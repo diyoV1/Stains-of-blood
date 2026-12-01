@@ -53,7 +53,7 @@ Use one of these on every claim:
 CLAUDE.md                     this file
 README.md                     human overview
 .claude/agents/               7 specialised subagents
-.claude/skills/               11 reusable skills (update them as knowledge is verified)
+.claude/skills/               12 reusable skills (update them as knowledge is verified)
 research/                     evidence-based research docs, one subject per file
   sources/source-registry.md  every source we use, with access status
 reverse-engineering/          RE scope, tools, file formats, findings

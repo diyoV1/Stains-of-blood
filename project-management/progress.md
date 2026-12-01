@@ -1,5 +1,10 @@
 # Progress log
 
+## 2026-12-01 — First full playtest feedback; fall fix; game-feel skill
+- Owner Studio test: map ok, rig = description, round 1 started; **player fell out of the map** each life. Cause: no SpawnLocation → character loads at origin outside the floor, and server PivotTo doesn't stick on client-owned characters. Fix: invisible SpawnLocation in the Boiling House; MovementGuard teleport check ignores downward free-fall. (commit ee3b009)
+- Owner wants: massive map upgrade with a dark gothic ("Dark Souls"-like mood, original) theme, more animation, a realistic gun — planning next.
+- New skill `.claude/skills/game-feel/` (not preloaded): research workflow, principles → tunable features, playtest checklist, ethics rule (no manipulation, pay-to-win or gambling). Validated.
+
 ## 2026-12-01 — Movement (D-014), HUD, zombie animations + ragdoll
 - Movement: shared `MovementConfig`/`MovementMath`/`MovementStateMachine`, client `Movement/` (controller, camera feel, `CharacterAdapter`), server `MovementGuard`; first-person camera; starts after menu closes (`MenuOpen` attribute). Deviations from spec to review: linear accel; guard bucket uses tight bound (lag slack only for teleport check); slide cooldown from slide start; stamina-chain math (§8) needs re-check; sprint flapping at 0 stamina; crouch camera-only.
 - HUD (approved layout): minimap from map markers, burning round number, crosshair/hit marker, +points popups, health bar + Blood, gun/ammo panel (shows "—" until WeaponService), damage vignette. Hooks `showHitMarker`/`showPoints` for the weapon step.
