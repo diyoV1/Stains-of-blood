@@ -284,3 +284,4 @@ Small enough that StreamingEnabled does not matter for this map (HYPOTHESIS); wh
 | Date | Change | Reason |
 |---|---|---|
 | 2026-12-01 | First paper plan | Roadmap C2 |
+| 2026-12-01 | Paper plan APPROVED by owner. Open items in §0, §7, §8.1 and §10 answered by `roblox-architect` in [`architecture/map-markers.md`](../../architecture/map-markers.md) §9 (PROPOSED): marker attribute changes (door `ZoneA`/`ZoneB` instead of `Links`, no `Links` on `Barricade`, `CanQuery = false`, `PlayerBlocker` child, `OneWay`), collision-group player blocker at the window, window zombies wait at attack spots until all boards are open, player spawns via `PlayerSpawn` markers with `CharacterAutoLoads = false`, test placeholder values (door 750, wall-buy 500, attack spots 3). The plan body above is not rewritten; where it differs, `map-markers.md` wins. | Owner approval; C1 marker convention |

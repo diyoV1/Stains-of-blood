@@ -8,7 +8,7 @@
 | Level script thread (`round_think`) | GSC threads, `notify`/`waittill` | Service with explicit state machine; signals/BindableEvents or a Signal module | Avoid literal porting of threads |
 | `level.zombie_vars[...]` | Global tunables | `Config` ModuleScript | Each value cites research + confidence |
 | Zones (`info_volume` + flags) | Map volumes, adjacency, flags | Tagged parts (`Zone`) + attributes; graph in ZoneService | Spatial queries for occupancy |
-| Spawn structs (`script_noteworthy` tokens) | Radiant KVPs | Tagged parts (`ZombieSpawn`, attribute `Zone`, `Kind`) | |
+| Spawn structs (`script_noteworthy` tokens) | Radiant KVPs | Tagged parts (`ZombieSpawn`, attributes `ZoneId`, `Kind`) | Full convention: `map-markers.md` |
 | Actor + behaviour tree + ASM | Engine AI | Server AI tick + state machines + Animator | No behaviour-tree engine in Roblox |
 | Navmesh, `setgoal` | Engine | `PathfindingService` waypoints + steering | Throttle path recompute |
 | Notetracks (`zombie_melee`) | Animation events | `AnimationTrack:GetMarkerReachedSignal` | |
