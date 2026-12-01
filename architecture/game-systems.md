@@ -21,13 +21,14 @@
 | `WeaponService` | Server weapon state (ammo, fire-rate checks) | — | weapons (TBD) |
 | `InteractionService` | Buy/repair/open/revive prompts, validation | EconomyService, ZoneService | TBD |
 | `BarricadeService` | Boards per window, zombie tearing, player repair + rewards (D-012) | MapMarkers, EconomyService, NPCService | barricades.md |
+| `MovementGuard` | Server sanity checks on player movement: speed/teleport/fly → pull back + log, never kick (D-014) | PlayerStateService | movement.md |
 | `MapMarkers` (+ pure `MarkerSchema`) | Read & validate map markers once at start; stop on a broken map (D-011) | — | map-markers.md |
 
 ## Pure shared modules
 `RoundFormulas` (count, health, spawn delay, speed roll), `PointsTable`, `Config` (all tunables with research citation + confidence).
 
 ## Client
-`InputController`, `WeaponController` (viewmodel, recoil, local effects), `HudController` (round, points, prompts), `AudioController`.
+`InputController`, `MovementController` + `CameraFeelController` (D-014; pure `MovementConfig`/`MovementStateMachine`/`MovementMath` in shared), `WeaponController` (viewmodel, recoil, local effects), `HudController` (round, points, prompts), `AudioController`.
 
 ## Prototype order (see roadmap Phase 3)
 RoundFormulas → Config → NPCService → ZoneService(1 zone) → SpawnService → ZombieAIService(basic chase/melee) → RoundService → DamageService + WeaponService(1 hitscan gun) → EconomyService → PlayerStateService(down/game over) → HUD.

@@ -1,6 +1,6 @@
 # System spec: Player movement
 
-> Status: **PROPOSED** (D-014 PENDING) · Research: none for player movement (see §1) · zombie speed tiers: `research/ai/zombie-ai.md`
+> Status: **APPROVED** by owner 2026-12-01 (D-014): slide-jump chaining above sprint allowed (stamina-limited); sprint = hold on keyboard; zombie speed ratios adopted as AI targets · Research: none for player movement (see §1) · zombie speed tiers: `research/ai/zombie-ai.md`
 > Adding the modules below to `architecture/game-systems.md` needs owner approval (CLAUDE.md rule 8). Not edited there yet.
 
 ## Summary
