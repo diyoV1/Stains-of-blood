@@ -1,5 +1,19 @@
 # Progress log
 
+## 2026-12-01 — NPC benchmark built (D-009); toolchain on Windows
+**Done**
+- luau-developer built `benchmarks/npc/` (own Rojo project, 3 rig drivers, central AI tick, path scheduler, stats, client autopilot, README with Windows run steps) and `tests/TestHarness.luau` (D-007). `default.project.json` / `implementation/` untouched.
+- Toolchain on the Windows PC (owner approved install): `rokit install` failed to download (TLS error from rokit's HTTP client; curl works — likely antivirus HTTPS scanning, UNCONFIRMED). Same pinned releases fetched with curl from the official GitHub release pages into `~/.rokit/tool-storage/`; versions match `rokit.toml` (Rojo 7.7.1, StyLua 2.6.0, Selene 0.33.0, Lune 0.11.2).
+- Results: `lune run benchmarks/npc/tests/run.luau` → 43 passed, 0 failed · `stylua --check` → exit 0 · `rojo build` → OK.
+
+**Not done**
+- `selene` not run: it cannot download the Roblox API dump (same TLS error, also outside the sandbox). Owner action needed (see below).
+- No Studio run yet; Studio-only checks listed in the hand-off (lite rig settling, anchored rig welds, R6 fallback cost, `CreateHumanoidModelFromDescriptionAsync` offline).
+
+**Next**
+- Owner: get `selene update-roblox-std` working (e.g. temporarily pause antivirus HTTPS scanning), then `selene benchmarks/npc/src`.
+- qa-engineer review → owner runs the ~12 mandatory runs on Windows.
+
 ## 2026-12-01 — D-009: NPC benchmark design approved
 - Owner approved `architecture/npc-benchmark.md`; mandatory runs on **Windows**; thresholds T1–T8 and tie-break accepted. Recorded as D-009 (APPROVED). D-005 stays PENDING until results are in.
 - Next: luau-developer builds `benchmarks/npc/` per the spec's Hand-off section; qa-engineer checks it; owner runs the ~12 mandatory runs.

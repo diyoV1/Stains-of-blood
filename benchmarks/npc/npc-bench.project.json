@@ -1,0 +1,50 @@
+{
+  "name": "npc-bench",
+  "globIgnorePaths": ["**/*.md", "**/tests/**"],
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "NpcBench": { "$path": "src/server" }
+    },
+    "ReplicatedStorage": {
+      "NpcBenchShared": { "$path": "src/shared" }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "NpcBenchClient": { "$path": "src/client" }
+      }
+    },
+    "Workspace": {
+      "Floor": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [240, 1, 240],
+          "CFrame": {
+            "CFrame": {
+              "position": [0, -0.5, 0],
+              "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+            }
+          },
+          "Color": [0.35, 0.35, 0.35]
+        }
+      },
+      "SpawnLocation": {
+        "$className": "SpawnLocation",
+        "$properties": {
+          "Anchored": true,
+          "CanCollide": false,
+          "Neutral": true,
+          "Duration": 0,
+          "Size": [6, 0.2, 6],
+          "CFrame": {
+            "CFrame": {
+              "position": [85, 0.1, 45],
+              "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+            }
+          }
+        }
+      }
+    }
+  }
+}

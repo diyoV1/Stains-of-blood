@@ -1,0 +1,14 @@
+{
+  "className": "Configuration",
+  "attributes": {
+    "RunId": "M1",
+    "Rig": "H6",
+    "Count": 24,
+    "RepathInterval": 1.0,
+    "AiTickHz": 10,
+    "TargetMode": "players",
+    "WarmupSeconds": 30,
+    "MeasureSeconds": 120,
+    "ChurnPerSecond": 0
+  }
+}
