@@ -1,0 +1,2 @@
+# Selene linting (version pinned in rokit.toml). Uses Selene's built-in Roblox standard library.
+std = "roblox"

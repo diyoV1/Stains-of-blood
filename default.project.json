@@ -1,0 +1,18 @@
+{
+  "name": "stains-of-blood",
+  "globIgnorePaths": ["**/.gitkeep", "**/*.md"],
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "Server": { "$path": "implementation/server" }
+    },
+    "ReplicatedStorage": {
+      "Shared": { "$path": "implementation/shared" }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": { "$path": "implementation/client" }
+      }
+    }
+  }
+}

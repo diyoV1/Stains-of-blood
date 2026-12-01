@@ -2,10 +2,11 @@
 
 Empty by design. Gameplay code starts only after the owner approves the architecture (D-003) and the first prototype (roadmap Phase 4).
 
-Planned Rojo layout:
+Rojo layout (`default.project.json`):
 ```
 implementation/
-  server/   -> ServerScriptService   (services, bootstrap)
-  client/   -> StarterPlayerScripts  (controllers)
-  shared/   -> ReplicatedStorage     (RoundFormulas, Config, types)
+  server/   -> ServerScriptService.Server                 (services, bootstrap)
+  client/   -> StarterPlayer.StarterPlayerScripts.Client  (controllers)
+  shared/   -> ReplicatedStorage.Shared                   (RoundFormulas, Config, types)
 ```
+`.gitkeep` and `*.md` files are ignored by Rojo (`globIgnorePaths`).

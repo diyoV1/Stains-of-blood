@@ -1,0 +1,64 @@
+# ---- External research clones (decompiled dumps, community repos) ----
+ext/
+
+# ---- BO3 / Activision game files: never commit ----
+*.ff
+*.xpak
+*.d3dbsp
+*.gdt
+*.iwi
+*.xmodel_bin
+*.xmodel_export
+*.xanim_bin
+*.xanim_export
+*.gsc
+*.csc
+*.gsh
+*.gscc
+*.cscc
+**/share/raw/**
+**/usermaps/**
+**/mods/**/zone/**
+
+# ---- Secrets, credentials, sensitive local files ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+id_rsa*
+id_ed25519*
+*.cookie
+.ROBLOSECURITY*
+*credentials*
+*secret*
+*token*
+!**/*token*.md
+.claude/settings.local.json
+.netrc
+.npmrc
+.pypirc
+
+# ---- Roblox build output and place files ----
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+!implementation/**/assets/*.rbxm
+sourcemap.json
+/build/
+/out/
+
+# ---- Tooling / OS ----
+.DS_Store
+Thumbs.db
+desktop.ini
+__pycache__/
+*.pyc
+.vscode/settings.json
+.idea/
+*.swp
+*~
