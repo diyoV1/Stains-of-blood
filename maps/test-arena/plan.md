@@ -1,6 +1,6 @@
 # Map plan — `test-arena` (Content track C2)
 
-> Status: **PROPOSED** (paper plan, not approved) · Stage: **paper** · Last updated: 2026-12-01 · Agent: level-designer
+> Status: **APPROVED** by owner 2026-12-01 (paper plan; marker overrides in `architecture/map-markers.md` §9) · Stage: **paper** · Last updated: 2026-12-01 · Agent: level-designer
 > Purpose: a small test map for Phase 4 steps 3–8 (ZoneService + SpawnService, AI chase/melee, round loop, one hitscan gun, one wall-buy, player down/game over).
 > Owner approval is required before any greybox (Rojo files) is built.
 
