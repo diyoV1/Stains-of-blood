@@ -89,4 +89,40 @@ local loopPoints: { Marker } = {
 }
 ArenaLayout.loopPoints = loopPoints
 
+-- Loop start index for the k-th joining client (1-based): starts are spread a quarter loop apart
+-- (L1, L3, L5, L7 with 8 points). Used by Bench.server assignLoopStart.
+function ArenaLayout.loopStartFor(joinOrder: number): number
+	local n = #loopPoints
+	local spacing = math.max(1, math.floor(n / 4))
+	return ((joinOrder - 1) * spacing) % n + 1
+end
+
+local function flat(a: Vec, b: Vec): number
+	return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
+end
+
+-- QA-03: the route (loop indices, in order) a client walks from the player spawn to its loop start.
+-- The only non-loop segment is playerSpawn -> L1 (clear; checked by tests). From L1 it walks along the
+-- loop, forwards or backwards, whichever is shorter, so it never cuts across the central block.
+-- The last element is always `startIndex`.
+function ArenaLayout.approachRoute(startIndex: number): { number }
+	local n = #loopPoints
+	assert(startIndex >= 1 and startIndex <= n and startIndex % 1 == 0, "startIndex out of range")
+	local function walk(step: number): ({ number }, number)
+		local route = { 1 }
+		local length = flat(ArenaLayout.playerSpawn, loopPoints[1].position)
+		local index = 1
+		while index ~= startIndex do
+			local nextIndex = (index - 1 + step) % n + 1
+			length += flat(loopPoints[index].position, loopPoints[nextIndex].position)
+			index = nextIndex
+			table.insert(route, index)
+		end
+		return route, length
+	end
+	local forward, forwardLength = walk(1)
+	local backward, backwardLength = walk(-1)
+	return if backwardLength < forwardLength then backward else forward
+end
+
 return table.freeze(ArenaLayout)

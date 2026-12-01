@@ -1,6 +1,6 @@
 --!strict
--- Runs the QA regression tests (QaFindings.spec.luau). Expected to FAIL until the defects in
--- tests/reports/npc-benchmark-qa.md are fixed. From the repo root:
+-- Runs only the QA regression tests (QaFindings.spec.luau). They pass since the QA-03 / QA-04 fixes and
+-- are also part of the main suite (run.luau). From the repo root:
 --   lune run benchmarks/npc/tests/run_qa.luau
 
 local process = require("@lune/process")

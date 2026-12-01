@@ -12,6 +12,9 @@ local specs: { (typeof(T)) -> () } = {
 	require("./BenchTunables.spec"),
 	require("./ReportValidation.spec"),
 	require("./ArenaLayout.spec"),
+	require("./ChaseLogic.spec"),
+	-- QA regression tests (qa-engineer); pass since the QA-03 / QA-04 fixes, also runnable via run_qa.luau
+	require("./QaFindings.spec"),
 }
 
 for _, register in specs do

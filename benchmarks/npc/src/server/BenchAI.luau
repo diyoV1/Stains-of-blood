@@ -4,10 +4,16 @@
 --   1. Retarget: nearest target by straight-line distance (mirrors BO3 get_closest_valid_player,
 --      [DECOMP] STRONGLY SUPPORTED, research/ai/zombie-ai.md; no ignore list / points of interest).
 --   2. Melee stop: within MELEE_STOP_STUDS -> driver.stop() + face target (no damage).
---   3. Waypoint following; with no path (or the path ran out) steer straight at the target and
---      count a "no-path tick".
+--   3. Waypoint following (ChaseLogic.steerMode). With no path yet: steer straight at the target and
+--      count a "no-path tick" (spec §6, T4). If the path ran out while the target is out of range: steer
+--      straight, force a recompute and count an "exhausted tick" instead (QA-01; not a no-path tick).
 --   4. Stuck tracking (moved < STUCK_DISTANCE in STUCK_WINDOW while out of melee range).
--- then starts the path recomputes allowed by RepathScheduler, handles respawns, spawning and churn.
+-- then starts the path recomputes allowed by RepathScheduler (counted by cause: scheduled / forced /
+-- blocked). That is the AI decision part, timed as tickSeconds (T2, "Bench.AITick").
+-- Housekeeping (respawns, spawning, churn, ownership sweep) runs after it and is timed separately as
+-- housekeepingSeconds ("Bench.Housekeeping") so spawn cost does not inflate T2 (QA-07).
+-- Both parts run under pcall: an error is counted (errorCount / tickErrors) and warned, and never
+-- escapes to Bench's Heartbeat handler, so the phase machine keeps running (QA-12).
 -- No per-NPC threads or loops; each ComputeAsync runs in its own task (PathWorker) because it yields.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,6 +22,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage.NpcBenchShared
 local BenchTunables = require(Shared.BenchTunables)
 local RepathScheduler = require(Shared.RepathScheduler)
+local ChaseLogic = require(Shared.ChaseLogic)
 local NpcFactory = require(script.Parent.NpcFactory)
 local PathWorker = require(script.Parent.PathWorker)
 local AnchoredDriver = require(script.Parent.drivers.AnchoredDriver)
@@ -41,9 +48,14 @@ type NpcState = {
 }
 
 export type Metrics = {
-	tickSeconds: { number },
-	queueSamples: { number },
+	tickSeconds: { number }, -- AI decision part only (T2)
+	housekeepingSeconds: { number }, -- respawn/spawn/churn/ownership sweep (QA-07)
+	queueSamples: { number }, -- queue length per tick BEFORE dispatch (QA-06)
+	queueAfterSamples: { number }, -- queue length per tick after dispatch
 	pathStarts: number,
+	pathStartsScheduled: number,
+	pathStartsForced: number,
+	pathStartsBlocked: number,
 	pathLatencies: { number },
 	pathSuccess: number,
 	pathNoPath: number,
@@ -52,6 +64,7 @@ export type Metrics = {
 	blockedEvents: number,
 	npcTicks: number,
 	noPathTicks: number,
+	exhaustedTicks: number,
 	stuckEvents: number,
 	respawnsStuck: number,
 	respawnsFell: number,
@@ -59,6 +72,7 @@ export type Metrics = {
 	ownershipChecks: number,
 	ownershipViolations: number,
 	npcSeconds: number,
+	tickErrors: number,
 }
 
 export type Params = {
@@ -73,6 +87,8 @@ export type BenchAI = {
 	setMeasuring: (on: boolean) -> (),
 	getMetrics: () -> Metrics,
 	aliveCount: () -> number,
+	-- errors caught inside tick since the bench started (warm-up included) (QA-12)
+	errorCount: () -> number,
 	maxStartsPerTick: number,
 	destroy: () -> (),
 }
@@ -80,8 +96,13 @@ export type BenchAI = {
 local function newMetrics(): Metrics
 	return {
 		tickSeconds = {},
+		housekeepingSeconds = {},
 		queueSamples = {},
+		queueAfterSamples = {},
 		pathStarts = 0,
+		pathStartsScheduled = 0,
+		pathStartsForced = 0,
+		pathStartsBlocked = 0,
 		pathLatencies = {},
 		pathSuccess = 0,
 		pathNoPath = 0,
@@ -90,6 +111,7 @@ local function newMetrics(): Metrics
 		blockedEvents = 0,
 		npcTicks = 0,
 		noPathTicks = 0,
+		exhaustedTicks = 0,
 		stuckEvents = 0,
 		respawnsStuck = 0,
 		respawnsFell = 0,
@@ -97,6 +119,7 @@ local function newMetrics(): Metrics
 		ownershipChecks = 0,
 		ownershipViolations = 0,
 		npcSeconds = 0,
+		tickErrors = 0,
 	}
 end
 
@@ -142,7 +165,36 @@ function BenchAI.new(params: Params): BenchAI
 	local churnAccumulator = 0
 	local nextOwnershipCheck = 0
 	local errorWarnings = 0
+	local tickErrorTotal = 0
+	local tickErrorWarnings = 0
 	local destroyed = false
+
+	-- Profiler labels opened through these helpers are closed again if a stage errors (QA-12), so the
+	-- MicroProfiler label stack stays balanced.
+	local profileDepth = 0
+	local function profileBegin(label: string)
+		debug.profilebegin(label)
+		profileDepth += 1
+	end
+	local function profileEnd()
+		if profileDepth > 0 then
+			profileDepth -= 1
+			debug.profileend()
+		end
+	end
+	local function recordTickError(stage: string, err: any)
+		while profileDepth > 0 do
+			profileEnd()
+		end
+		tickErrorTotal += 1
+		if measuring then
+			metrics.tickErrors += 1
+		end
+		if tickErrorWarnings < MAX_ERROR_WARNINGS then
+			tickErrorWarnings += 1
+			warn(string.format("[NpcBench] error in AI tick (%s): %s", stage, tostring(err)))
+		end
+	end
 
 	for i = 1, count do
 		table.insert(spawnQueue, i)
@@ -203,7 +255,7 @@ function BenchAI.new(params: Params): BenchAI
 		local blockedConnection = path.Blocked:Connect(function(blockedIndex: number)
 			-- only blocks AHEAD of the agent trigger a recompute (Creator pathfinding guide pattern)
 			if state and state.hasPath and blockedIndex >= state.waypointIndex then
-				scheduler:requestNow(id)
+				scheduler:requestNow(id, "blocked")
 				if measuring then
 					metrics.blockedEvents += 1
 				end
@@ -286,13 +338,9 @@ function BenchAI.new(params: Params): BenchAI
 		end
 	end
 
-	local function tick(now: number, dt: number)
-		if destroyed then
-			return
-		end
-		local t0 = os.clock()
-		debug.profilebegin("Bench.AITick")
-
+	-- AI decision part (T2): steering for every NPC, then the path starts. Returns NPCs to respawn.
+	local function aiStep(now: number): { NpcState }
+		profileBegin("Bench.AITick")
 		local targets = params.getTargets()
 		local toRespawn: { NpcState } = {}
 		local tunables = BenchTunables
@@ -311,12 +359,12 @@ function BenchAI.new(params: Params): BenchAI
 				continue
 			end
 
-			debug.profilebegin("Bench.Retarget")
+			profileBegin("Bench.Retarget")
 			local target, dist = nearest(targets, pos)
-			debug.profileend()
+			profileEnd()
 			state.targetPosition = target
 
-			debug.profilebegin("Bench.Drive")
+			profileBegin("Bench.Drive")
 			local inMelee = false
 			if target == nil then
 				driver.stop()
@@ -334,20 +382,23 @@ function BenchAI.new(params: Params): BenchAI
 					index += 1
 				end
 				state.waypointIndex = index
-				if state.hasPath and index <= #waypoints then
+				local mode = ChaseLogic.steerMode(state.hasPath, index, #waypoints)
+				if mode == "follow" then
 					driver.setGoal(waypoints[index], speed)
 				else
-					if state.hasPath then
-						-- waypoint list ran out while the target is not in range
-						scheduler:requestNow(state.id)
-					end
 					driver.setGoal(target, speed)
-					if measuring then
+					if mode == "exhausted" then
+						-- waypoint list ran out while the target is not in range (QA-01: not a no-path tick)
+						scheduler:requestNow(state.id, "forced")
+						if measuring then
+							metrics.exhaustedTicks += 1
+						end
+					elseif measuring then
 						metrics.noPathTicks += 1
 					end
 				end
 			end
-			debug.profileend()
+			profileEnd()
 
 			-- stuck tracking (spec Metrics "Stuck events")
 			if inMelee or target == nil or flatDistance(pos, state.anchorPosition) >= tunables.STUCK_DISTANCE then
@@ -375,7 +426,7 @@ function BenchAI.new(params: Params): BenchAI
 			AnchoredDriver.flush()
 		end
 
-		debug.profilebegin("Bench.PathStart")
+		profileBegin("Bench.PathStart")
 		local starts = scheduler:tick(now)
 		for _, start in starts do
 			local state = byId[start.npcId]
@@ -388,6 +439,13 @@ function BenchAI.new(params: Params): BenchAI
 			state.inFlightRequest = start.requestId
 			if measuring then
 				metrics.pathStarts += 1
+				if start.kind == "scheduled" then
+					metrics.pathStartsScheduled += 1
+				elseif start.kind == "forced" then
+					metrics.pathStartsForced += 1
+				else
+					metrics.pathStartsBlocked += 1
+				end
 			end
 			PathWorker.start(
 				state.path,
@@ -398,8 +456,15 @@ function BenchAI.new(params: Params): BenchAI
 				onPathResult
 			)
 		end
-		debug.profileend()
+		profileEnd()
 
+		profileEnd() -- Bench.AITick
+		return toRespawn
+	end
+
+	-- Housekeeping (QA-07: timed apart from the AI decision part): respawns, spawning, churn, ownership.
+	local function housekeeping(now: number, dt: number, toRespawn: { NpcState })
+		profileBegin("Bench.Housekeeping")
 		for _, state in toRespawn do
 			if byId[state.id] then
 				respawn(state)
@@ -408,10 +473,10 @@ function BenchAI.new(params: Params): BenchAI
 
 		-- spawning (initial population + respawns), SPAWN_PER_TICK per tick
 		local spawned = 0
-		while spawned < tunables.SPAWN_PER_TICK and #spawnQueue > 0 do
+		while spawned < BenchTunables.SPAWN_PER_TICK and #spawnQueue > 0 do
 			local staggerIndex = table.remove(spawnQueue, 1) :: number
-			spawnOne(now, staggerIndex)
 			spawned += 1
+			spawnOne(now, staggerIndex)
 		end
 
 		-- optional churn (imitates kills)
@@ -429,16 +494,40 @@ function BenchAI.new(params: Params): BenchAI
 		end
 
 		if now >= nextOwnershipCheck then
-			nextOwnershipCheck = now + tunables.OWNERSHIP_CHECK_SECONDS
+			nextOwnershipCheck = now + BenchTunables.OWNERSHIP_CHECK_SECONDS
 			if measuring then
 				checkOwnership()
 			end
 		end
+		profileEnd()
+	end
 
-		debug.profileend()
+	local function tick(now: number, dt: number)
+		if destroyed then
+			return
+		end
+		local t0 = os.clock()
+		local aiOk, aiResult = pcall(aiStep, now)
+		local aiSeconds = os.clock() - t0
+		local toRespawn: { NpcState } = {}
+		if aiOk then
+			toRespawn = aiResult
+		else
+			recordTickError("ai", aiResult)
+		end
+
+		local t1 = os.clock()
+		local hkOk, hkErr = pcall(housekeeping, now, dt, toRespawn)
+		local hkSeconds = os.clock() - t1
+		if not hkOk then
+			recordTickError("housekeeping", hkErr)
+		end
+
 		if measuring then
-			table.insert(metrics.tickSeconds, os.clock() - t0)
-			table.insert(metrics.queueSamples, scheduler:queueLength())
+			table.insert(metrics.tickSeconds, aiSeconds)
+			table.insert(metrics.housekeepingSeconds, hkSeconds)
+			table.insert(metrics.queueSamples, scheduler.queueBeforeDispatch)
+			table.insert(metrics.queueAfterSamples, scheduler:queueLength())
 			metrics.npcSeconds += #alive * dt
 		end
 	end
@@ -465,6 +554,9 @@ function BenchAI.new(params: Params): BenchAI
 		end,
 		aliveCount = function(): number
 			return #alive
+		end,
+		errorCount = function(): number
+			return tickErrorTotal
 		end,
 		maxStartsPerTick = maxStartsPerTick,
 		destroy = destroy,

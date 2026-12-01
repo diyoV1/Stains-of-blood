@@ -2,7 +2,9 @@
 -- BenchClient: client side of the NPC benchmark (architecture/npc-benchmark.md §3/§5/§6, D-009). Throwaway.
 --   * Autopilot: walks the local character around the loop points (ArenaLayout.loopPoints, the same data
 --     the server uses for the BenchLoopPoint markers) so runs are repeatable without a human driving.
---     Each client starts at the loop point given by the server (player attribute BenchLoopStart).
+--     Each client starts at the loop point given by the server (player attribute BenchLoopStart) and
+--     reaches it along ArenaLayout.approachRoute (spawn -> L1 -> along the loop), never straight across
+--     the central block (QA-03).
 --     Press the toggle key (P) to switch autopilot off/on for the manual feel check.
 --   * Sampling during the measurement window: FPS from RenderStepped, Stats.DataReceiveKbps and
 --     Stats.PhysicsReceiveKbps once per second, client memory at the end.
@@ -38,6 +40,8 @@ end
 
 local autopilotEnabled = true
 local loopIndex = 1
+-- loop indices still to visit before the loop proper starts at loopIndex (QA-03)
+local approach: { number } = {}
 local lastIssue = 0
 local currentHumanoid: Humanoid? = nil
 local currentRoot: BasePart? = nil
@@ -63,8 +67,20 @@ local function onCharacter(character: Model)
 	else
 		loopIndex = 1
 	end
+	approach = ArenaLayout.approachRoute(loopIndex)
 	lastIssue = 0
-	log(string.format("autopilot %s, starting at loop point %d", if autopilotEnabled then "ON" else "OFF", loopIndex))
+	local names = {}
+	for _, index in approach do
+		table.insert(names, ArenaLayout.loopPoints[index].name)
+	end
+	log(
+		string.format(
+			"autopilot %s, starting at loop point %d (approach %s)",
+			if autopilotEnabled then "ON" else "OFF",
+			loopIndex,
+			table.concat(names, ">")
+		)
+	)
 end
 
 local toggleKey = (Enum.KeyCode :: any)[BenchTunables.AUTOPILOT_TOGGLE_KEY] :: Enum.KeyCode
@@ -88,11 +104,27 @@ local function stepAutopilot(now: number)
 	if not autopilotEnabled or humanoid == nil or root == nil or humanoid.Health <= 0 then
 		return
 	end
-	local goal = loopPoints[loopIndex]
-	if flatDistance(root.Position, goal) <= BenchTunables.AUTOPILOT_REACHED_STUDS then
-		loopIndex = (loopIndex % #loopPoints) + 1
+	local goal: Vector3
+	if #approach > 0 then
+		-- approach route; its last element is the loop start (loopIndex) itself
+		goal = loopPoints[approach[1]]
+		if flatDistance(root.Position, goal) <= BenchTunables.AUTOPILOT_REACHED_STUDS then
+			table.remove(approach, 1)
+			lastIssue = 0
+			if #approach > 0 then
+				goal = loopPoints[approach[1]]
+			else
+				loopIndex = (loopIndex % #loopPoints) + 1
+				goal = loopPoints[loopIndex]
+			end
+		end
+	else
 		goal = loopPoints[loopIndex]
-		lastIssue = 0
+		if flatDistance(root.Position, goal) <= BenchTunables.AUTOPILOT_REACHED_STUDS then
+			loopIndex = (loopIndex % #loopPoints) + 1
+			goal = loopPoints[loopIndex]
+			lastIssue = 0
+		end
 	end
 	-- Humanoid:MoveTo times out after 8 s (API reference); re-issue regularly
 	if now - lastIssue >= BenchTunables.AUTOPILOT_REISSUE_SECONDS then

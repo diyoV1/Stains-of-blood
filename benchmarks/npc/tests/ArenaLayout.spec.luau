@@ -129,4 +129,32 @@ return function(T: typeof(TestHarness))
 			expect(position[3]).toBe(ArenaLayout.playerSpawn.z)
 		end)
 	end)
+
+	describe("ArenaLayout client starts (QA-03)", function()
+		it("loopStartFor spreads clients 1..4 a quarter loop apart (L1, L3, L5, L7)", function()
+			expect({
+				ArenaLayout.loopStartFor(1),
+				ArenaLayout.loopStartFor(2),
+				ArenaLayout.loopStartFor(3),
+				ArenaLayout.loopStartFor(4),
+			}).toEqual({ 1, 3, 5, 7 })
+		end)
+
+		it("approachRoute goes spawn -> L1 -> along the loop the shorter way", function()
+			expect(ArenaLayout.approachRoute(1)).toEqual({ 1 })
+			expect(ArenaLayout.approachRoute(3)).toEqual({ 1, 2, 3 })
+			expect(ArenaLayout.approachRoute(5)).toEqual({ 1, 2, 3, 4, 5 })
+			expect(ArenaLayout.approachRoute(7)).toEqual({ 1, 8, 7 })
+		end)
+
+		it("the spawn -> L1 segment (the only non-loop segment) is clear", function()
+			local spawn = ArenaLayout.playerSpawn
+			local l1 = ArenaLayout.loopPoints[1].position
+			for s = 0, 20 do
+				local t = s / 20
+				local clearance = minClearance(spawn.x + (l1.x - spawn.x) * t, spawn.z + (l1.z - spawn.z) * t)
+				expect(clearance).toBeGreaterThanOrEqual(PATH_CLEARANCE)
+			end
+		end)
+	end)
 end

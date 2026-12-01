@@ -5,23 +5,41 @@
 --
 -- Rules implemented:
 --   * Each NPC has `nextRepathAt`. Initial value is staggered: start + ((i - 1) / N) * interval.
---   * A recompute is due when now >= nextRepathAt, or when `requestNow` was called
---     (Path.Blocked ahead of the agent / waypoints ran out while out of range).
+--   * A recompute is due when now >= nextRepathAt ("scheduled"), or when `requestNow` was called
+--     ("blocked": Path.Blocked ahead of the agent; "forced": waypoints ran out while out of range).
+--     If both apply when the NPC is enqueued, the start counts as "scheduled".
 --   * Budget per tick: at most `maxStartsPerTick` new calls and `maxInFlight` concurrent calls.
---     Due calls over budget wait in a FIFO queue (queue length is a metric).
---   * At most one call in flight per NPC. When a call starts, nextRepathAt = now + interval.
+--     Due calls over budget wait in a FIFO queue (queue length is a metric). `queueBeforeDispatch`
+--     holds the queue length of the last tick measured after enqueuing and BEFORE dispatching
+--     (QA-06: the true per-tick peak; `queueLength()` after `tick` is the post-dispatch remainder).
+--   * At most one call in flight per NPC. Re-arming when a call starts (QA-04):
+--       - scheduled start: nextRepathAt = nextRepathAt + interval (fixed grid of due times), so
+--         heartbeat jitter (AI ticks land late by up to one tick) does not stretch the real interval and
+--         the long-run rate stays N / interval. Only if that grid time has already passed (the start was
+--         delayed by more than one interval, i.e. the budget is saturated) is the missed slot dropped and
+--         the grid restarted at now + interval, so one NPC never gets back-to-back calls to catch up.
+--         (Equivalent to the QA-04 suggestion max(nextRepathAt + interval, now) except in that
+--         saturated case, where it avoids an immediate re-queue.)
+--       - forced / blocked start: nextRepathAt = now + interval. The NPC just got a fresh path, so the
+--         next periodic recompute is one full interval away (this deliberately moves it off its grid).
 --   * Every started call gets a unique request id. A completion is "fresh" only if the NPC still
 --     exists and the id is its latest request; otherwise the result is stale and must be discarded.
 --     The in-flight slot is released either way.
 
-export type Start = { npcId: number, requestId: number }
+-- Why a call was started (QA-01): periodic schedule, Path.Blocked ahead, or path ran out ("forced").
+export type StartKind = "scheduled" | "forced" | "blocked"
+-- Reason passed to `requestNow`.
+export type ForceReason = "forced" | "blocked"
+
+export type Start = { npcId: number, requestId: number, kind: StartKind }
 
 type Entry = {
 	nextRepathAt: number,
 	queued: boolean,
 	inFlightRequest: number?,
 	latestRequest: number,
-	forced: boolean,
+	forceReason: ForceReason?, -- pending requestNow reason (nil = none)
+	queuedKind: StartKind, -- kind decided when the entry was enqueued
 }
 
 export type Params = {
@@ -44,6 +62,7 @@ export type RepathScheduler = typeof(setmetatable(
 		_inFlightCount: number,
 		_nextRequestId: number,
 		startedTotal: number,
+		queueBeforeDispatch: number,
 	},
 	RepathScheduler
 ))
@@ -75,6 +94,7 @@ function RepathScheduler.new(params: Params): RepathScheduler
 		_inFlightCount = 0,
 		_nextRequestId = 0,
 		startedTotal = 0,
+		queueBeforeDispatch = 0,
 	}, RepathScheduler)
 	return self
 end
@@ -87,7 +107,8 @@ function RepathScheduler.add(self: RepathScheduler, npcId: number, firstDueAt: n
 		queued = false,
 		inFlightRequest = nil,
 		latestRequest = 0,
-		forced = false,
+		forceReason = nil,
+		queuedKind = "scheduled",
 	}
 	table.insert(self._order, npcId)
 end
@@ -107,14 +128,16 @@ function RepathScheduler.remove(self: RepathScheduler, npcId: number)
 	-- queued ids for removed NPCs are skipped lazily in `tick`
 end
 
--- Marks a recompute as due immediately (Path.Blocked ahead / waypoints ran out).
--- Ignored while a call for this NPC is already queued or in flight.
-function RepathScheduler.requestNow(self: RepathScheduler, npcId: number)
+-- Marks a recompute as due immediately. `reason` defaults to "forced" (waypoints ran out); pass
+-- "blocked" for Path.Blocked ahead of the agent. Ignored while a call for this NPC is already queued
+-- or in flight. If a request is already pending, the first reason is kept.
+function RepathScheduler.requestNow(self: RepathScheduler, npcId: number, reason: ForceReason?)
 	local entry = self._entries[npcId]
-	if entry == nil or entry.queued or entry.inFlightRequest ~= nil then
+	if entry == nil or entry.queued or entry.inFlightRequest ~= nil or entry.forceReason ~= nil then
 		return
 	end
-	entry.forced = true
+	local resolved: ForceReason = if reason == "blocked" then "blocked" else "forced"
+	entry.forceReason = resolved
 end
 
 function RepathScheduler.has(self: RepathScheduler, npcId: number): boolean
@@ -159,13 +182,23 @@ function RepathScheduler.tick(self: RepathScheduler, now: number): { Start }
 	for _, npcId in self._order do
 		local entry = self._entries[npcId]
 		if entry and not entry.queued and entry.inFlightRequest == nil then
-			if entry.forced or now >= entry.nextRepathAt then
+			local reason = entry.forceReason
+			local due = now >= entry.nextRepathAt
+			if due or reason ~= nil then
 				entry.queued = true
-				entry.forced = false
+				local kind: StartKind = "scheduled"
+				if not due and reason == "blocked" then
+					kind = "blocked"
+				elseif not due then
+					kind = "forced"
+				end
+				entry.queuedKind = kind
+				entry.forceReason = nil
 				table.insert(self._queue, npcId)
 			end
 		end
 	end
+	self.queueBeforeDispatch = self:queueLength()
 
 	local starts: { Start } = {}
 	local params = self._params
@@ -182,11 +215,17 @@ function RepathScheduler.tick(self: RepathScheduler, now: number): { Start }
 			local requestId = self._nextRequestId
 			entry.inFlightRequest = requestId
 			entry.latestRequest = requestId
-			entry.nextRepathAt = now + params.interval
+			local kind = entry.queuedKind
+			if kind == "scheduled" then
+				local gridNext = entry.nextRepathAt + params.interval
+				entry.nextRepathAt = if gridNext > now then gridNext else now + params.interval
+			else
+				entry.nextRepathAt = now + params.interval
+			end
 			self._inFlight[requestId] = npcId
 			self._inFlightCount += 1
 			self.startedTotal += 1
-			table.insert(starts, { npcId = npcId, requestId = requestId })
+			table.insert(starts, { npcId = npcId, requestId = requestId, kind = kind })
 		end
 	end
 	compactQueue(self)

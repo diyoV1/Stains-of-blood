@@ -14,6 +14,7 @@ local Stats = game:GetService("Stats")
 local Shared = ReplicatedStorage.NpcBenchShared
 local BenchTunables = require(Shared.BenchTunables)
 local BenchStats = require(Shared.BenchStats)
+local ArenaLayout = require(Shared.ArenaLayout)
 local ArenaBuilder = require(script.Parent.ArenaBuilder)
 local NpcFactory = require(script.Parent.NpcFactory)
 local BenchAI = require(script.Parent.BenchAI)
@@ -55,13 +56,12 @@ benchState:SetAttribute("RunId", settings.runId)
 local arena = ArenaBuilder.build()
 log(string.format("arena built: %d spawn pads, %d loop points", #arena.spawnPads, #arena.loopPoints))
 
--- each client starts its autopilot at a different loop point (join order)
+-- each client starts its autopilot at a different loop point (join order); the client reaches it via
+-- ArenaLayout.approachRoute (QA-03)
 local joinCounter = 0
 local function assignLoopStart(player: Player)
 	joinCounter += 1
-	local n = #arena.loopPoints
-	local spacing = math.max(1, math.floor(n / 4))
-	player:SetAttribute("BenchLoopStart", ((joinCounter - 1) * spacing) % n + 1)
+	player:SetAttribute("BenchLoopStart", ArenaLayout.loopStartFor(joinCounter))
 end
 Players.PlayerAdded:Connect(assignLoopStart)
 for _, player in Players:GetPlayers() do
@@ -137,6 +137,7 @@ local function buildResultLine(): string
 	local window = settings.measureSeconds
 	local hb = BenchStats.summarizeFrames(heartbeatDeltas)
 	local aiStats = BenchStats.summarize(m.tickSeconds)
+	local hkStats = BenchStats.summarize(m.housekeepingSeconds)
 	local latency = BenchStats.summarize(m.pathLatencies)
 	local q = m.queueSamples
 	local half = math.floor(#q / 2)
@@ -146,6 +147,9 @@ local function buildResultLine(): string
 	end
 	local completed = m.pathSuccess + m.pathNoPath + m.pathErrors
 	local npcMinutes = m.npcSeconds / 60
+	local function pctOfNpcTicks(value: number): string
+		return fmt(if m.npcTicks > 0 then value / m.npcTicks * 100 else 0, 2)
+	end
 
 	local fields: { string } = {
 		"BENCH_RESULT",
@@ -178,7 +182,7 @@ local function buildResultLine(): string
 		"queueMax=" .. tostring(BenchStats.max(q)),
 		"queueMaxH1=" .. tostring(BenchStats.max(firstHalf)),
 		"queueMaxH2=" .. tostring(BenchStats.max(secondHalf)),
-		"queueEnd=" .. tostring(q[#q] or 0),
+		"queueEnd=" .. tostring(m.queueAfterSamples[#m.queueAfterSamples] or 0),
 		"startsPerTick=" .. tostring(ai.maxStartsPerTick),
 		-- T4 failures
 		"pathCalls=" .. tostring(m.pathStarts),
@@ -188,7 +192,8 @@ local function buildResultLine(): string
 		"errors=" .. tostring(m.pathErrors),
 		"stale=" .. tostring(m.staleResults),
 		"blocked=" .. tostring(m.blockedEvents),
-		"noPathTickPct=" .. fmt(if m.npcTicks > 0 then m.noPathTicks / m.npcTicks * 100 else 0, 2),
+		-- QA-01: true no-path ticks only (no path yet); path-ran-out ticks are in exhaustedTickPct
+		"noPathTickPct=" .. pctOfNpcTicks(m.noPathTicks),
 		-- T5 robustness
 		"stuck=" .. tostring(m.stuckEvents),
 		"stuckPer100NpcMin=" .. fmt(if npcMinutes > 0 then m.stuckEvents / npcMinutes * 100 else 0, 2),
@@ -225,6 +230,35 @@ local function buildResultLine(): string
 				fmt(r.memMb, 1)
 			)
 		)
+	end
+
+	-- Fields added after the QA review (tests/reports/npc-benchmark-qa.md). Appended at the end so
+	-- the order of every earlier field is unchanged.
+	local scheduledPerSec = m.pathStartsScheduled / window
+	local appended: { string } = {
+		-- QA-01: path starts by cause (pathCalls = sum of the three); compare pathSchedPerSec with pathExpected
+		"pathScheduled=" .. tostring(m.pathStartsScheduled),
+		"pathForced=" .. tostring(m.pathStartsForced),
+		"pathBlocked=" .. tostring(m.pathStartsBlocked),
+		"pathSchedPerSec=" .. fmt(scheduledPerSec, 2),
+		"exhaustedTicks=" .. tostring(m.exhaustedTicks),
+		"exhaustedTickPct=" .. pctOfNpcTicks(m.exhaustedTicks),
+		"noPathTicks=" .. tostring(m.noPathTicks),
+		"npcTicks=" .. tostring(m.npcTicks),
+		-- QA-06: queueMax* above are now sampled before dispatch; this is the post-dispatch remainder max
+		"queueAfterMax=" .. tostring(BenchStats.max(m.queueAfterSamples)),
+		-- QA-07: spawn/respawn/churn/ownership-sweep time, measured apart from the AI tick (aiAvgMs/P95/Max)
+		"hkAvgMs=" .. fmt(hkStats.mean * 1000, 3),
+		"hkP95Ms=" .. fmt(hkStats.p95 * 1000, 3),
+		"hkMaxMs=" .. fmt(hkStats.max * 1000, 3),
+		-- QA-12: errors caught inside the AI tick (whole session, not just the window); > 0 = invalid run
+		"tickErr=" .. tostring(ai.errorCount()),
+		"tickErrMeas=" .. tostring(m.tickErrors),
+		-- QA-08: BenchClientReport sends dropped (rate limit, early, duplicate or invalid)
+		"dropped=" .. tostring(receiver.droppedCount()),
+	}
+	for _, field in appended do
+		table.insert(fields, field)
 	end
 	return table.concat(fields, ",")
 end

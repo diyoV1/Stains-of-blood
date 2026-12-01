@@ -17,6 +17,8 @@ export type Receiver = {
 	-- Accepted reports, keyed by player name, in arrival order.
 	getReports: () -> { { player: string, report: Report } },
 	reportCount: () -> number,
+	-- Sends dropped so far (rate-limited, before the window, duplicate or invalid); printed in BENCH_RESULT (QA-08).
+	droppedCount: () -> number,
 	destroy: () -> (),
 }
 
@@ -84,6 +86,10 @@ function ClientReportReceiver.new(remote: RemoteEvent, runId: string): Receiver
 		return #reports
 	end
 
+	local function droppedCount(): number
+		return dropped
+	end
+
 	local function destroy()
 		for _, connection in connections do
 			connection:Disconnect()
@@ -94,7 +100,13 @@ function ClientReportReceiver.new(remote: RemoteEvent, runId: string): Receiver
 		end
 	end
 
-	return { openWindow = openWindow, getReports = getReports, reportCount = reportCount, destroy = destroy }
+	return {
+		openWindow = openWindow,
+		getReports = getReports,
+		reportCount = reportCount,
+		droppedCount = droppedCount,
+		destroy = destroy,
+	}
 end
 
 return ClientReportReceiver

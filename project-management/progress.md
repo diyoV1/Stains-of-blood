@@ -1,5 +1,11 @@
 # Progress log
 
+## 2026-12-01 — NPC benchmark: QA fixes (QA-01/02/03/04/06/07/08/12)
+- luau-developer fixed the owner-approved findings from `tests/reports/npc-benchmark-qa.md`. Exhausted-path ticks are now separate from no-path ticks, and path starts are split into scheduled/forced/blocked. Scheduled recomputes stay on a fixed due-time grid. The L root is now 2 x 5 x 1, matching the R6 torso footprint (limb collision UNCONFIRMED). Clients follow an approach route to their loop start. The queue is sampled before dispatch. Housekeeping time is reported apart from the AI tick. Errors in the AI tick are caught and counted. Dropped reports are printed. New `BENCH_RESULT` fields are appended at the end of the line (README lists them).
+- QA-05/09/10/11 are kept as notes (owner decision). The QA proving tests now pass and are part of `run.luau`.
+- Results: `run.luau` 57 passed / 0 failed · `run_qa.luau` 2 / 0 · `stylua --check` OK · `selene` 0 errors / 0 warnings · `rojo build` OK (re-run independently before commit).
+- Next: qa-engineer re-check → owner first-run checks (README) → mandatory matrix.
+
 ## 2026-12-01 — NPC benchmark built (D-009); toolchain on Windows
 **Done**
 - luau-developer built `benchmarks/npc/` (own Rojo project, 3 rig drivers, central AI tick, path scheduler, stats, client autopilot, README with Windows run steps) and `tests/TestHarness.luau` (D-007). `default.project.json` / `implementation/` untouched.

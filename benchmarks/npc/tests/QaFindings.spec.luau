@@ -1,7 +1,9 @@
 --!strict
 -- QA regression tests for defects found in the NPC-benchmark review (tests/reports/npc-benchmark-qa.md).
--- These assert the CORRECT behaviour, so they FAIL until the defects are fixed. They are run by their own
--- runner (tests/run_qa.luau) so the developer suite (tests/run.luau) stays green meanwhile.
+-- These assert the CORRECT behaviour. QA-03 and QA-04 are fixed, so the file is now also part of the main
+-- suite (tests/run.luau); tests/run_qa.luau still runs it on its own.
+-- QA-03 was updated by luau-developer with the fix: the client no longer walks straight from the spawn
+-- to its loop start but follows ArenaLayout.approachRoute, so the test now checks that route.
 -- Owner: qa-engineer. Run from the repo root:  lune run benchmarks/npc/tests/run_qa.luau
 
 -- selene: allow(unused_variable) -- used only in typeof() annotations
@@ -84,22 +86,28 @@ return function(T: typeof(TestHarness))
 	local describe, it = T.describe, T.it
 
 	describe("QA findings", function()
-		it("QA-03: every client can walk straight from the SpawnLocation to its loop start", function()
-			-- Bench.server.luau assignLoopStart: spacing = floor(n / 4), start = ((k - 1) * spacing) % n + 1
-			-- BenchClient.client.luau stepAutopilot: plain Humanoid:MoveTo(goal), no pathfinding.
-			local n = #ArenaLayout.loopPoints
-			local spacing = math.max(1, math.floor(n / 4))
+		it("QA-03: every client's route from the SpawnLocation to its loop start is clear", function()
+			-- Bench.server.luau assignLoopStart -> ArenaLayout.loopStartFor(joinOrder).
+			-- BenchClient.client.luau stepAutopilot: plain Humanoid:MoveTo along ArenaLayout.approachRoute.
 			local spawn = ArenaLayout.playerSpawn
 			local problems = {}
 			for k = 1, 4 do
-				local index = ((k - 1) * spacing) % n + 1
-				local goal = ArenaLayout.loopPoints[index].position
-				local hit = firstBlocked(spawn.x, spawn.z, goal.x, goal.z)
-				if hit then
-					table.insert(
-						problems,
-						string.format("client %d -> %s: %s", k, ArenaLayout.loopPoints[index].name, hit)
-					)
+				local index = ArenaLayout.loopStartFor(k)
+				local route = ArenaLayout.approachRoute(index)
+				if route[#route] ~= index then
+					table.insert(problems, string.format("client %d: route does not end at its loop start", k))
+				end
+				local fromX, fromZ = spawn.x, spawn.z
+				for _, stop in route do
+					local goal = ArenaLayout.loopPoints[stop].position
+					local hit = firstBlocked(fromX, fromZ, goal.x, goal.z)
+					if hit then
+						table.insert(
+							problems,
+							string.format("client %d -> %s: %s", k, ArenaLayout.loopPoints[stop].name, hit)
+						)
+					end
+					fromX, fromZ = goal.x, goal.z
 				end
 			end
 			if #problems > 0 then

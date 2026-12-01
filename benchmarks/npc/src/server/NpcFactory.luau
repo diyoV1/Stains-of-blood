@@ -11,6 +11,15 @@
 --   Scripts inside the template (e.g. a default Animate script, if any) are removed: animations are a
 --   non-goal of the mandatory runs (spec "Risks / limitations").
 -- Rig L: one unanchored collision root (no Humanoid) + massless, non-colliding R6-like cosmetic parts.
+--   Root footprint (owner ruling 2026-12-01 on QA-02, spec Rigs table): the horizontal footprint matches
+--   what collides on the R6 Humanoid rig, so the rigs differ in cost, not in crowding. On R6 the colliding
+--   parts are Torso (2 x 2 x 1) and Head (2 x 1 x 1), stacked; HumanoidRootPart is non-colliding (this
+--   file sets that for the manual rig). Their union footprint is the Torso's: 2 wide (X) x 1 deep (Z).
+--   UNCONFIRMED: that the engine-built R6 rig's arms and legs do not collide (Humanoid behaviour, not
+--   checked in docs or Studio). If they do collide, the H6 footprint is 4 wide (arms) and this root must
+--   be widened to match. First-run check in benchmarks/npc/README.md.
+--   Height = AGENT_HEIGHT (5): the root spans feet to head top like the silhouette, so it rests on the
+--   floor under gravity (Humanoids hover on HipHeight instead; the L rig has no such mechanism).
 -- Rig A: same model with an anchored root, moved by AnchoredDriver.
 
 local Players = game:GetService("Players")
@@ -51,17 +60,24 @@ local DISABLED_STATES: { Enum.HumanoidStateType } = {
 	Enum.HumanoidStateType.StrafingNoPhysics,
 }
 
+-- Classic R6 part sizes (studs), shared by the manual R6 fallback, the L/A silhouette and the L root footprint.
+local R6_TORSO_SIZE = Vector3.new(2, 2, 1)
+local R6_HEAD_SIZE = Vector3.new(2, 1, 1)
+
+-- Rig L collision root: R6 colliding footprint (Torso X/Z, see header) x AGENT_HEIGHT — QA-02 owner ruling.
+local LITE_ROOT_SIZE = Vector3.new(R6_TORSO_SIZE.X, BenchTunables.AGENT_HEIGHT, R6_TORSO_SIZE.Z)
+
 -- R6-like silhouette, offsets relative to a root whose centre is 2.5 studs above the feet.
 type PartSpec = { name: string, size: Vector3, offset: Vector3 }
 local SILHOUETTE: { PartSpec } = {
-	{ name = "Head", size = Vector3.new(2, 1, 1), offset = Vector3.new(0, 2, 0) },
-	{ name = "Torso", size = Vector3.new(2, 2, 1), offset = Vector3.new(0, 0.5, 0) },
+	{ name = "Head", size = R6_HEAD_SIZE, offset = Vector3.new(0, 2, 0) },
+	{ name = "Torso", size = R6_TORSO_SIZE, offset = Vector3.new(0, 0.5, 0) },
 	{ name = "Left Arm", size = Vector3.new(1, 2, 1), offset = Vector3.new(-1.5, 0.5, 0) },
 	{ name = "Right Arm", size = Vector3.new(1, 2, 1), offset = Vector3.new(1.5, 0.5, 0) },
 	{ name = "Left Leg", size = Vector3.new(1, 2, 1), offset = Vector3.new(-0.5, -1.5, 0) },
 	{ name = "Right Leg", size = Vector3.new(1, 2, 1), offset = Vector3.new(0.5, -1.5, 0) },
 }
-local LITE_ROOT_HALF_HEIGHT = 2.5
+local LITE_ROOT_HALF_HEIGHT = LITE_ROOT_SIZE.Y / 2
 
 local NPC_COLOR = Color3.fromRGB(110, 140, 90)
 
@@ -98,9 +114,9 @@ local function buildManualR6(): Model
 	root.CanCollide = false
 	root.Parent = model
 
-	local torso = newPart("Torso", Vector3.new(2, 2, 1))
+	local torso = newPart("Torso", R6_TORSO_SIZE)
 	torso.Parent = model
-	local head = newPart("Head", Vector3.new(2, 1, 1))
+	local head = newPart("Head", R6_HEAD_SIZE)
 	head.Parent = model
 	local limbs: { [string]: Part } = {}
 	for _, name in { "Left Arm", "Right Arm", "Left Leg", "Right Leg" } do
@@ -184,10 +200,7 @@ end
 local function buildLiteModel(anchored: boolean): Model
 	local model = Instance.new("Model")
 	model.Name = "NpcTemplate"
-	local root = newPart(
-		"Root",
-		Vector3.new(BenchTunables.AGENT_RADIUS * 2, BenchTunables.AGENT_HEIGHT, BenchTunables.AGENT_RADIUS)
-	)
+	local root = newPart("Root", LITE_ROOT_SIZE)
 	root.Transparency = 1
 	root.Anchored = anchored
 	root.CanCollide = not anchored -- rig A has no physics collision (spec: needs its own avoidance)

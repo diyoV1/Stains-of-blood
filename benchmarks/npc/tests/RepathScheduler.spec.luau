@@ -15,6 +15,14 @@ local function ids(starts: { RepathScheduler.Start }): { number }
 	return out
 end
 
+local function kinds(starts: { RepathScheduler.Start }): { string }
+	local out = {}
+	for _, s in starts do
+		table.insert(out, s.kind)
+	end
+	return out
+end
+
 -- Simulates `seconds` of ticks at `hz` with `count` staggered NPCs. Calls complete after
 -- `latencyTicks` ticks. Returns starts per whole second (index 1 = [0, 1) s).
 local function simulate(count: number, interval: number, hz: number, seconds: number, latencyTicks: number): { number }
@@ -94,6 +102,82 @@ return function(T: typeof(TestHarness))
 			local second = sched:tick(0.125)
 			expect(ids(second)).toEqual({ 4, 5, 6 })
 			expect(sched:queueLength()).toBe(4)
+		end)
+
+		it("QA-06: queueBeforeDispatch is the queue length before this tick's starts", function()
+			local sched = RepathScheduler.new({ interval = 1, maxStartsPerTick = 3, maxInFlight = 100 })
+			expect(sched.queueBeforeDispatch).toBe(0)
+			for i = 1, 10 do
+				sched:add(i, 0)
+			end
+			sched:tick(0)
+			expect(sched.queueBeforeDispatch).toBe(10)
+			expect(sched:queueLength()).toBe(7)
+			sched:tick(0.125)
+			expect(sched.queueBeforeDispatch).toBe(7)
+			expect(sched:queueLength()).toBe(4)
+		end)
+
+		it("QA-04: a scheduled start re-arms on its due-time grid, not from the (late) tick time", function()
+			local sched = RepathScheduler.new({ interval = 1, maxStartsPerTick = 5, maxInFlight = 5 })
+			sched:add(1, 0)
+			local started = sched:tick(0.125) -- tick lands 0.125 s after the due time
+			expect(kinds(started)).toEqual({ "scheduled" })
+			sched:complete(started[1].requestId)
+			expect(#sched:tick(0.875)).toBe(0)
+			local again = sched:tick(1) -- due at 0 + 1, not 0.125 + 1
+			expect(ids(again)).toEqual({ 1 })
+			sched:complete(again[1].requestId)
+			expect(#sched:tick(1.875)).toBe(0)
+			expect(#sched:tick(2)).toBe(1)
+		end)
+
+		it("QA-04: a forced start re-arms from the start time (now + interval)", function()
+			local sched = RepathScheduler.new({ interval = 1, maxStartsPerTick = 5, maxInFlight = 5 })
+			sched:add(1, 0)
+			sched:complete(sched:tick(0)[1].requestId) -- next due 1.0
+			sched:requestNow(1)
+			local forced = sched:tick(0.25)
+			expect(kinds(forced)).toEqual({ "forced" })
+			sched:complete(forced[1].requestId)
+			expect(#sched:tick(1)).toBe(0) -- moved to 0.25 + 1
+			expect(kinds(sched:tick(1.25))).toEqual({ "scheduled" })
+		end)
+
+		it("QA-04: a start delayed by more than one interval drops the missed slot (no back-to-back call)", function()
+			local sched = RepathScheduler.new({ interval = 1, maxStartsPerTick = 5, maxInFlight = 1 })
+			sched:add(2, 0)
+			sched:add(1, 0)
+			local first = sched:tick(0)
+			expect(ids(first)).toEqual({ 2 }) -- NPC 1 waits in the queue (in-flight cap)
+			sched:complete(first[1].requestId)
+			local late = sched:tick(1.5) -- NPC 1 starts 1.5 s after its due time
+			expect(ids(late)).toEqual({ 1 })
+			sched:complete(late[1].requestId)
+			local nextStarts = sched:tick(2.375)
+			expect(ids(nextStarts)).toEqual({ 2 }) -- NPC 1 is not due again yet
+			sched:complete(nextStarts[1].requestId)
+			expect(ids(sched:tick(2.5))).toEqual({ 1 }) -- 1.5 + 1
+		end)
+
+		it("QA-01: starts carry their cause: scheduled, forced or blocked", function()
+			local sched = RepathScheduler.new({ interval = 10, maxStartsPerTick = 5, maxInFlight = 5 })
+			sched:add(1, 0)
+			sched:add(2, 100)
+			sched:add(3, 100)
+			sched:requestNow(2)
+			sched:requestNow(3, "blocked")
+			expect(kinds(sched:tick(0))).toEqual({ "scheduled", "forced", "blocked" })
+		end)
+
+		it("QA-01: a forced request on an NPC that is also due counts as scheduled; first reason kept", function()
+			local sched = RepathScheduler.new({ interval = 10, maxStartsPerTick = 5, maxInFlight = 5 })
+			sched:add(1, 0)
+			sched:add(2, 100)
+			sched:requestNow(1)
+			sched:requestNow(2, "blocked")
+			sched:requestNow(2, "forced")
+			expect(kinds(sched:tick(0))).toEqual({ "scheduled", "blocked" })
 		end)
 
 		it("never exceeds maxInFlight concurrent calls", function()
