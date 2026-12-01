@@ -1,5 +1,13 @@
 # Progress log
 
+## 2026-12-01 — Decision review D-002/003/004/007
+**Decisions (owner)**
+- D-002, D-003, D-004 reviewed option-by-option and reconfirmed; status now APPROVED (2026-12-01). D-004: display names other than **Blood** still deferred to Phase 5.
+- D-007 APPROVED: own minimal in-repo test harness run with `lune run` (no external test library). `luau-development` skill updated.
+
+**Next**
+- Build the test harness alongside the first pure module (`RoundFormulas`) once the owner gives the implementation go-ahead (CLAUDE.md rule 8).
+
 ## 2026-12-01 — Owner decisions D-002/003/004; UQ-013 closed; barricade research
 **Decisions (owner)**
 - D-002: BO3 units → studs via character-height ratio (`Config.UNITS_TO_STUDS`); factor value still HYPOTHESIS (UQ-006).

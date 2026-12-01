@@ -36,7 +36,7 @@ How we write Luau so a solo developer can maintain it: small typed modules, pure
 - Reproduce BO3 integer behaviour exactly (`math.floor` where BO3 uses `int()` on non-negative values).
 - Server modules never live in ReplicatedStorage; clients never compute authoritative results.
 - Config comment format: `-- 24 — research/zombies/spawning-and-zones.md — STRONGLY SUPPORTED`.
-- Test runner choice for Lune is still an open decision — propose one in `decisions.md` before the first tests.
+- Test runner (D-007, APPROVED): our own minimal describe/it/expect harness kept in `tests/`, run with `lune run`. No external test library without a new owner decision.
 
 ## Expected deliverables
 Code under `implementation/`, tests under `tests/`, passing StyLua/Selene, and a hand-off note: implements (spec + decision ID) · files · test command + result · known limitations.
