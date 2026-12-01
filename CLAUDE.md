@@ -62,7 +62,13 @@ implementation/               Luau source (empty until prototype is approved)
 tests/                        test plans + reference models of BO3 formulas
 project-management/           roadmap, progress, unresolved questions, decisions
 templates/                    copy these when writing new docs
+default.project.json          Rojo mapping of implementation/ to the DataModel
+rokit.toml · stylua.toml · selene.toml · .luaurc   toolchain + code style config
+.claude/settings.json         Claude Code permissions (blocks secret reads, asks before installs/pushes)
+.githooks/pre-commit          guard against committing game files and secrets (enable: git config core.hooksPath .githooks)
 ```
+
+Ownership (one owner per artefact): research docs, source registry, unresolved questions, `zombies-mechanics` skill → `bo3-researcher` · code references + `tests/reference-model/` → `gsc-analyst` · RE findings → `re-specialist` · `architecture/` + PROPOSED decisions → `roblox-architect` · `implementation/` → `luau-developer` · test reports → `qa-engineer` · APPROVED decisions → owner only.
 
 ## Agents (in `.claude/agents/`)
 

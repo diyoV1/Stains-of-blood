@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)",
+      "Read(~/.ssh/**)",
+      "Read(~/.netrc)",
+      "Bash(git push --force*)",
+      "Bash(git add ext/*)",
+      "Bash(git add -f *)"
+    ],
+    "ask": [
+      "Bash(git push*)",
+      "Bash(rokit add*)",
+      "Bash(rokit install*)",
+      "Bash(npm install*)",
+      "Bash(pip install*)",
+      "Bash(sudo *)",
+      "Bash(git clone*)"
+    ]
+  }
+}
