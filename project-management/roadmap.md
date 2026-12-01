@@ -6,7 +6,8 @@ Every major system follows: research → documentation → technical analysis �
 
 ## Phase 0 — Environment (owner) · *in progress*
 - [ ] Vinegar + Roblox Studio on Linux; confirm Studio playtest incl. *Clients and Servers* works (risk R1)
-- [ ] Rokit → `rokit install` (Rojo 7.7.1, StyLua, Selene, Lune); `rojo plugin install`
+- [x] Rokit → `rokit install` (Rojo 7.7.1, StyLua 2.6.0, Selene 0.33.0, Lune 0.11.2) — done 2026-12-01, versions match `rokit.toml`
+- [ ] `rojo plugin install` — confirm plugin appears in Studio under Vinegar
 - [ ] Claude Code installed; repo pushed to GitHub (`stains-of-blood`)
 - [ ] Decide: install BO3 Mod Tools on Windows for `share/raw` cross-check? (unlocks VERIFIED)
 
