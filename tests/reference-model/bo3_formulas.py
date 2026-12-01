@@ -86,6 +86,14 @@ def move_speed_roll_range(n_round_completed: int) -> tuple[int, int]:
     return s, s + 35
 
 
+def move_speed_roll_range_for_round(n_round: int) -> tuple[int, int]:
+    """Range used for zombies spawned in round n_round (UQ-026). Round 1 uses the init value 1
+    (research/ai/zombie-ai.md section 7); later rounds use the value set when the previous round ended."""
+    if n_round <= 1:
+        return 1, 36
+    return move_speed_roll_range(n_round - 1)
+
+
 def classify_speed(roll: int) -> str:
     if roll <= 35:
         return "walk"
@@ -298,6 +306,10 @@ def main() -> int:
         print(f"\n{len(known)} documented discrepancy(ies) — not failures:")
         for k in known:
             print("  ~", k)
+
+    for r, exp in ((1, (1, 36)), (2, (4, 39)), (10, (36, 71))):
+        if move_speed_roll_range_for_round(r) != exp:
+            failures.append(f"speed range R{r}: {move_speed_roll_range_for_round(r)} != {exp}")
 
     if failures:
         print(f"\n{len(failures)} mismatch(es):")

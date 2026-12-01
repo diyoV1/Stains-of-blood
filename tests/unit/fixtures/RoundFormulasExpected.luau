@@ -1,6 +1,6 @@
 --!strict
 -- GENERATED FILE - do not edit by hand.
--- Source oracle: tests/reference-model/bo3_formulas.py (sha256 prefix 17bfeb8e4ad8d611)
+-- Source oracle: tests/reference-model/bo3_formulas.py (sha256 prefix d8208c5d23423f2a)
 -- Regenerate:    python tests/unit/fixtures/generate_round_formulas_fixture.py
 -- Float values are Python repr() (exact float64 round-trip), compared with exact equality.
 

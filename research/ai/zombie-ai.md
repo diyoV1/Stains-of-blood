@@ -11,7 +11,7 @@ BO3 zombies are engine **actors** driven by a **behaviour tree** plus an **anima
 
 - **Spawning in:** a zombie first goes to its entrance (window/barricade), tears boards off one at a time (or attacks through), then climbs into the playable area.
 - **Target:** each think, it picks the **closest valid player** (straight-line distance) not on its temporary ignore list. A "point of interest" (e.g. a distraction grenade) overrides players. If nothing is valid, it stands still.
-- **Speed:** at spawn each zombie rolls a number in `[S, S+35)` where `S = round × 4` (set as the round ends). ≤35 → walk, ≤70 → run, otherwise sprint. So round 1 is all walkers, sprinters appear from round ~2–3 onward and dominate later. In rounds 4–9, when only one zombie remains it is forced to sprint.
+- **Speed:** at spawn each zombie rolls a number in `[S, S+35)` where `S = round × 4` (set as the round ends). ≤35 → walk, ≤70 → run, otherwise sprint. So round 1 is all walkers, sprinters appear from round ~2–3 onward and dominate later. In rounds 4–9, once few zombies remain (UQ-027: best reading is <=4 still to spawn, not "one alive"; HYPOTHESIS, source not re-read) speed is forced up to sprint.
 - **Melee:** allowed when the enemy is within 64 units and within ±60° of facing.
 - **Goal radius:** 30 units when chasing.
 
@@ -57,7 +57,7 @@ Speed mix by round (reference model, roll range `[4R', 4R'+35)` where R' is the 
 None at VERIFIED yet.
 
 ## 7. Assumptions
-- (Resolved) Round 1: init sets `zombie_move_speed = 1` when the round is 1, so rolls are in [1, 36) → all walkers. [DECOMP] STRONGLY SUPPORTED.
+- (Resolved, UQ-026; reference model `move_speed_roll_range_for_round`) Round 1: init sets `zombie_move_speed = 1` when the round is 1, so rolls are in [1, 36) → all walkers. [DECOMP] STRONGLY SUPPORTED.
 - 64 units ≈ melee reach; conversion to studs pending UQ-006.
 
 ## 8. Unknowns
