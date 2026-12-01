@@ -1,5 +1,11 @@
 # Progress log
 
+## 2026-12-01 — Benchmark M1 run; D-005 provisional; Phase 4 go-ahead (D-010)
+- Owner ran M1 (Humanoid R6, 24 NPCs, solo): server passed T1–T5, tickErr 0; client FPS 35.8 avg / 14.8 min (T6 FAIL, cause unknown). Results in `tests/reports/npc-benchmark-results.md`.
+- Forced repaths (path ran out) outnumber scheduled ones ~2:1 — architect review needed before Stage 3.
+- D-005 PROVISIONAL: Humanoid R6, cap 24. Remaining benchmark runs deferred (before Phase 6).
+- D-010: owner go-ahead for Phase 4 step 1 (`RoundFormulas` + `Config`).
+
 ## 2026-12-01 — NPC benchmark: QA fixes (QA-01/02/03/04/06/07/08/12)
 - luau-developer fixed the owner-approved findings from `tests/reports/npc-benchmark-qa.md`. Exhausted-path ticks are now separate from no-path ticks, and path starts are split into scheduled/forced/blocked. Scheduled recomputes stay on a fixed due-time grid. The L root is now 2 x 5 x 1, matching the R6 torso footprint (limb collision UNCONFIRMED). Clients follow an approach route to their loop start. The queue is sampled before dispatch. Housekeeping time is reported apart from the AI tick. Errors in the AI tick are caught and counted. Dropped reports are printed. New `BENCH_RESULT` fields are appended at the end of the line (README lists them).
 - QA-05/09/10/11 are kept as notes (owner decision). The QA proving tests now pass and are part of `run.luau`.
