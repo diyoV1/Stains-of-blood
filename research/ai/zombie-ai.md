@@ -28,7 +28,9 @@ BO3 zombies are engine **actors** driven by a **behaviour tree** plus an **anima
 | Melee condition: distance² ≤ 4096 (64 units), |yaw| ≤ 60°, has enemy, not ignoring melee | [DECOMP] | STRONGLY SUPPORTED | S01 `shared/ai/zombie.gsc :: zombieshouldmeleecondition` |
 | `meleeattackdist = 64` set at spawn | [DECOMP] | STRONGLY SUPPORTED | S01 `_zm_spawner.gsc` |
 | Melee damage applied on animation notetrack `zombie_melee` | [DECOMP] | STRONGLY SUPPORTED (mechanism); damage amount UNKNOWN | S01 `zombie.gsc` |
-| Barricade behaviours: go to entrance, get attack spot, tear/grab/pull board, attack through boards, taunt, enter playable area, mantle | [DECOMP] | STRONGLY SUPPORTED (exist); timings UNKNOWN | S01 `_zm_behavior.gsc` |
+| Barricade behaviours: go to entrance, get attack spot, tear/grab/pull board, attack through boards, taunt, enter playable area, mantle | [DECOMP] | STRONGLY SUPPORTED (exist); timings UNKNOWN (UQ-021) | S01 `_zm_behavior.gsc` |
+| Tearing: one zombie per attack spot (slot count from the zbarrier asset); each picks a random intact board; board opens on the `destroy_piece` animation notetrack (no script timer); zombie climbs in only when all boards are open | [DECOMP] | STRONGLY SUPPORTED | S01 `_zm_behavior.gsc`, `_zm_blockers.gsc`; see `research/zombies/barricades.md` |
+| Attack through window: player alive, not downed, within 109.8 units (2D) + 50 % roll (`zombie_reachin_freq`); hit lands only if the player is also within 51 units of the window's repair point; needs asset reach-through support while boards remain | [DECOMP] | STRONGLY SUPPORTED; damage UNKNOWN (UQ-011) | S01 `zombieshouldattackthroughboardscondition`, `notetrackboardmelee` |
 | Attack cooldown, melee damage per hit, animation durations | — | UNKNOWN (animation/asset-driven) | |
 | Stuck/out-of-world failsafe respawns | [DECOMP] | STRONGLY SUPPORTED | see spawning doc |
 
@@ -61,7 +63,7 @@ None at VERIFIED yet.
 ## 8. Unknowns
 - UQ-010 retail target-selection path (script vs code).
 - UQ-011 melee damage, attack cooldown, animation-driven timings.
-- UQ-012 board tear timing and number of boards per barricade.
+- UQ-021 board tear time per board (animation-driven); UQ-020 boards per barricade and attack slots (zbarrier asset data). See `research/zombies/barricades.md`.
 - UQ-006 units.
 
 ## 9. Roblox implementation considerations

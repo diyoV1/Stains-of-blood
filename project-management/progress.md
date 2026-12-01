@@ -1,5 +1,21 @@
 # Progress log
 
+## 2026-12-01 — Owner decisions D-002/003/004; UQ-013 closed; barricade research
+**Decisions (owner)**
+- D-002: BO3 units → studs via character-height ratio (`Config.UNITS_TO_STUDS`); factor value still HYPOTHESIS (UQ-006).
+- D-003: service architecture in `architecture/game-systems.md` APPROVED. First gameplay implementation still needs owner go-ahead.
+- D-004: naming rule approved; currency = **Blood**; other names by Phase 5.
+
+**Research**
+- UQ-013 CLOSED (gsc-analyst, [DECOMP] STRONGLY SUPPORTED): round-up-to-10 = truncate then ceiling, applied before the point scalar; penalties rounded up. Reference model updated, all cross-checks pass (24 documented discrepancies unchanged).
+- UQ-012 partially answered (bo3-researcher): new `research/zombies/barricades.md`. Repair reward 10/board, cap min(50R,500) with add-then-check (max 490/round from R10), 1 board/s repair. Remaining parts split to UQ-020 (boards per window), UQ-021 (tear time), UQ-022 (Speed Cola contradiction).
+- New questions UQ-023 (ADS points event reachability), UQ-024 (point-split condition), UQ-025 (GSC `%` on fractions).
+- Evidence: individual files from S01 fetched into `ext/` (gitignored); nothing VERIFIED — Mod Tools cross-check (D-001) still pending.
+
+**Next**
+- Owner: D-001 (Mod Tools), R6/R15 reference rig, in-game checks for UQ-020–023; push to GitHub.
+- roblox-architect: barricade design with unknowns as Config tunables.
+
 ## 2026-12-01 — Phase 0: toolchain installed
 **Done**
 - `rokit install` run on the owner's Linux machine (rokit 1.2.0). Installed versions match `rokit.toml`: Rojo 7.7.1, StyLua 2.6.0, Selene 0.33.0, Lune 0.11.2.

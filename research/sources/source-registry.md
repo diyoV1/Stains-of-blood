@@ -11,7 +11,7 @@ Last full review: 2026-12-01.
 
 | # | Source | Origin | Status | Use | Reliability notes |
 |---|---|---|---|---|---|
-| S01 | **ate47/bo3-source** — decompiled BO3 GSC/CSC dump. https://github.com/ate47/bo3-source (commit `fe040b1`) | [DECOMP] | ACCESSED 2026-12-01 (shallow blob-filtered clone; read `_zm.gsc`, `_zm_score.gsc`, `_zm_spawner.gsc`, `_zm_zonemgr.gsc`, `_zm_laststand.gsc`, `_zm_blockers.gsc`, `_zm_behavior.gsc`, `_zm_utility.gsc`, `shared/ai/zombie.gsc`, `shared/ai/zombie_utility.gsc`) | Core formulas and logic | Produced with Atian COD Tools. Decompiler output, dev strings stripped. The author says it is "a simple port" and better dumps may exist. No licence file for the code (it is Activision's). **Do not copy into repo.** Max confidence STRONGLY SUPPORTED until cross-checked with S02. |
+| S01 | **ate47/bo3-source** — decompiled BO3 GSC/CSC dump. https://github.com/ate47/bo3-source (commit `fe040b1`) | [DECOMP] | ACCESSED 2026-12-01 (shallow blob-filtered clone; read `_zm.gsc`, `_zm_score.gsc`, `_zm_spawner.gsc`, `_zm_zonemgr.gsc`, `_zm_laststand.gsc`, `_zm_blockers.gsc`, `_zm_behavior.gsc`, `_zm_utility.gsc`, `shared/ai/zombie.gsc`, `shared/ai/zombie_utility.gsc`). 2026-12-01 (barricades): individual raw fetches @ `fe040b1` into `ext/bo3-source/` of `_zm_blockers.gsc` (window parts read in full), `_zm_behavior.gsc`, `_zm_spawner.gsc`, `_zm_utility.gsc`, `_zm.gsc`, `_zm_score.gsc`, `_zm_powerup_carpenter.gsc`, `_zm_powerups.gsc`, `_zm_pers_upgrades.gsc`, `shared/util_shared.gsc`) | Core formulas and logic | Produced with Atian COD Tools. Decompiler output, dev strings stripped. The author says it is "a simple port" and better dumps may exist. No licence file for the code (it is Activision's). **Do not copy into repo.** Max confidence STRONGLY SUPPORTED until cross-checked with S02. |
 | S02 | **BO3 Mod Tools `share/raw/scripts`** — stock scripts shipped with the official Mod Tools (Steam, Windows) | [MODTOOLS] | NOT YET CHECKED (needs owner's install) | Upgrade S01 findings to VERIFIED | Existence strongly supported: Resxt/T7-Scripts README tells modders to look in `share\raw\scripts` and to load it into VS Code for searching; Modme tutorials resolve `#using` paths from `Share\Raw`. Whether *every* zm script is included raw is UNKNOWN. |
 | S03 | **Black Ops III game (retail)** — direct observation | [STOCK] | NOT YET CHECKED | Resolve contradictions (UQ-001 etc.) | Owner owns? → ask. Observation needs a method (e.g. counting hits with a known-damage weapon). |
 
@@ -39,6 +39,10 @@ Last full review: 2026-12-01.
 | S23 | Health tables (gamingreality.com 2011; callofdutyzombies.com zombie charts) | [COMMUNITY] | PARTIAL | BO1-era guides; table values diverge slightly from BO3 truncation from R11 (UQ-001). |
 | S24 | expertbeacon.com "How many zombies are in each round of Black Ops 3" | [COMMUNITY] | PARTIAL | **Unreliable** — claims a 70-per-round cap from R30, contradicted by code (S01) and S20/S21. Do not use. |
 | S25 | cyberpost.co articles on player scaling | [COMMUNITY] | PARTIAL | **Unreliable**, vague/SEO. Do not use as evidence. |
+| S26 | COD Engine Research wiki — "ZBarrier Asset" https://codresearch.dev/index.php/ZBarrier_Asset | [COMMUNITY] | ACCESSED 2026-12-01 | Community RE of the BO2/BO3 zbarrier asset: `boards[6]`, `numBoardsInBarrier`, `numAttackSlots`, `attackSpotHorzOffset`, `taunts`, `reachThroughAttacks`, `numRepsToPullProBoard`; example uses 6 boards. Authors say the source format is unknown/guessed. Not Treyarch documentation. |
+| S27 | Call of Duty Fandom wiki — "Barrier" https://callofduty.fandom.com/wiki/Barrier | [COMMUNITY] | INACCESSIBLE: HTTP 402 (2026-12-01); search snippets only | Snippets were about BO1 (6 planks, 10 pts) / BO2 — not BO3 evidence. |
+| S28 | Call of Duty Fandom wiki — Speed Cola | [COMMUNITY] | PARTIAL (search snippet only, 2026-12-01) | Says the perk greatly increases barrier rebuild rate, except the BO2 variant. Contradicts S01 code reading (UQ-022). |
+| S29 | GameSkinny "Black Ops 3 official zombies mode guide" https://www.gameskinny.com/tips/black-ops-3-official-zombies-mode-guide/ | [COMMUNITY] | INACCESSIBLE: HTTP 403 (2026-12-01); search snippet only | Snippet: "10 extra points per board" for BO3. Weak corroboration only. |
 
 ## Tier 4 — Reverse-engineering tools (not yet evaluated)
 
@@ -64,3 +68,5 @@ Last full review: 2026-12-01.
 | 2026-12-01 | GitHub REST API for ate47/bo3-source | Session-level API restriction (HTTP 403). Worked around with plain `git clone` (works). |
 | 2026-12-01 | Mod Tools `share/raw` (S02) | Not installed in the research environment; needs the owner's Windows machine. |
 | 2026-12-01 | Modme wiki pages | Only search snippets read so far; full pages not yet fetched. |
+| 2026-12-01 | Fandom wiki Barrier page (S27) | HTTP 402 to automated fetch. |
+| 2026-12-01 | GameSkinny BO3 guide (S29) | HTTP 403 to automated fetch. |

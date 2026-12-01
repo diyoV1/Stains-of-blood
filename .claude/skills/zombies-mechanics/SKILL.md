@@ -33,8 +33,9 @@ All `[DECOMP]` = ate47/bo3-source @ fe040b1 (registry S01). Policy: decompiled c
 | Move speed | R1: all walk. Later: base S = (round just completed) × 4; each zombie rolls [S, S+35): ≤35 walk, ≤70 run, else sprint. R4–R9: last remaining zombie forced to sprint | STRONGLY SUPPORTED | research/ai/zombie-ai.md |
 | Targeting | closest valid player, straight-line distance; point-of-interest overrides; map hooks can replace | STRONGLY SUPPORTED (retail path UQ-010) | research/ai/zombie-ai.md |
 | Melee check | enemy within 64 units and within ±60° of facing | STRONGLY SUPPORTED | research/ai/zombie-ai.md |
-| Points | hit 10; kill 50 + head 50 / neck 20 / torso 10 / melee 80 / burn 10; × point scalar; rounded up to 10 | STRONGLY SUPPORTED (rounding helper UQ-013) | research/economy/points-economy.md |
-| Barricade repair | reward = board cost per board, per-round cap min(50 × R, 500) | STRONGLY SUPPORTED (board cost UNKNOWN, UQ-012) | research/economy/points-economy.md |
+| Points | hit 10; kill 50 + head 50 / neck 20 / torso 10 / melee 80 / burn 10; rounded up to next 10 (truncate, then ceiling) **before** × point scalar; ADS bullet hit = 10 (UQ-023); penalties rounded up | STRONGLY SUPPORTED | research/economy/points-economy.md |
+| Barricade repair | hold Use; 1 board per 1 s; reward = board cost (default 10) × point scalar, paid while the round total (incl. this board, un-multiplied) < min(50 × R, 500); total reset each round | STRONGLY SUPPORTED (Speed Cola effect disputed, UQ-022) | research/zombies/barricades.md |
+| Barricade tearing | random intact board per zombie, one zombie per attack spot; reach-through 109.8 units, 50 %; enter when all boards open; boards per window (6?) and tear time UNKNOWN | STRONGLY SUPPORTED (logic); UNKNOWN (UQ-020, UQ-021) | research/zombies/barricades.md |
 | Start points | 500 per player (players 1–4) | STRONGLY SUPPORTED | research/economy/points-economy.md |
 | Penalties | downed −5%; when a player bleeds out, each other player −10% | STRONGLY SUPPORTED | research/economy/points-economy.md |
 | Revive time | 3 s; halved with the quick-revive perk | STRONGLY SUPPORTED | research/multiplayer/last-stand.md |
