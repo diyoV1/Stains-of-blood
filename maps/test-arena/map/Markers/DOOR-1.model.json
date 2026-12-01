@@ -1,0 +1,25 @@
+{
+  "className": "Part",
+  "properties": {
+    "Anchored": true,
+    "Size": [10, 12, 5],
+    "CFrame": {
+      "CFrame": {
+        "position": [50.0, 6.0, 97.5],
+        "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+      }
+    },
+    "Color": [0.3, 0.3, 0.32],
+    "Material": "DiamondPlate",
+    "Tags": ["Door"]
+  },
+  "attributes": {
+    "DoorId": "DOOR-1",
+    "Kind": "door",
+    "ZoneA": "zone_start",
+    "ZoneB": "zone_yard",
+    "Flag": "door_d1_open",
+    "OneWay": false,
+    "CostKey": "DOOR_COST_TEST_D1"
+  }
+}

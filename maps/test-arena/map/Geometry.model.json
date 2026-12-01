@@ -1,0 +1,421 @@
+{
+  "className": "Folder",
+  "children": [
+    {
+      "name": "Floor",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [155, 1, 130],
+        "CFrame": {
+          "CFrame": {
+            "position": [77.5, -0.5, 75.0],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.55, 0.55, 0.55],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Wall_Yard_N",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [125, 16, 5],
+        "CFrame": {
+          "CFrame": {
+            "position": [82.5, 8.0, 12.5],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall_Yard_W",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [5, 16, 65],
+        "CFrame": {
+          "CFrame": {
+            "position": [22.5, 8.0, 47.5],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall_Yard_S_West",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [25, 16, 5],
+        "CFrame": {
+          "CFrame": {
+            "position": [32.5, 8.0, 82.5],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall_Yard_S_East",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [90, 16, 5],
+        "CFrame": {
+          "CFrame": {
+            "position": [100.0, 8.0, 82.5],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall_Yard_E_North",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [5, 16, 20],
+        "CFrame": {
+          "CFrame": {
+            "position": [142.5, 8.0, 25.0],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall_Yard_E_South",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [5, 16, 20],
+        "CFrame": {
+          "CFrame": {
+            "position": [142.5, 8.0, 70.0],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall_Alcove_N",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [15, 16, 5],
+        "CFrame": {
+          "CFrame": {
+            "position": [147.5, 8.0, 37.5],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall_Alcove_E",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [5, 16, 15],
+        "CFrame": {
+          "CFrame": {
+            "position": [152.5, 8.0, 47.5],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall_Alcove_S",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [15, 16, 5],
+        "CFrame": {
+          "CFrame": {
+            "position": [147.5, 8.0, 57.5],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall_Passage_W",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [5, 16, 10],
+        "CFrame": {
+          "CFrame": {
+            "position": [42.5, 8.0, 90.0],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall_Passage_E",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [5, 16, 10],
+        "CFrame": {
+          "CFrame": {
+            "position": [57.5, 8.0, 90.0],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall_Room_N_West",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [25, 16, 5],
+        "CFrame": {
+          "CFrame": {
+            "position": [32.5, 8.0, 97.5],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall_Room_N_East",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [20, 16, 5],
+        "CFrame": {
+          "CFrame": {
+            "position": [65.0, 8.0, 97.5],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall_Room_DoorHeader",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [10, 4, 5],
+        "CFrame": {
+          "CFrame": {
+            "position": [50.0, 14.0, 97.5],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall_Room_E",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [5, 16, 35],
+        "CFrame": {
+          "CFrame": {
+            "position": [72.5, 8.0, 117.5],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall_Room_S",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [55, 16, 5],
+        "CFrame": {
+          "CFrame": {
+            "position": [47.5, 8.0, 137.5],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall_Room_W_North",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [5, 16, 10],
+        "CFrame": {
+          "CFrame": {
+            "position": [22.5, 8.0, 105.0],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall_Room_W_South",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [5, 16, 15],
+        "CFrame": {
+          "CFrame": {
+            "position": [22.5, 8.0, 127.5],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall_Room_WindowHeader",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [5, 8, 10],
+        "CFrame": {
+          "CFrame": {
+            "position": [22.5, 12.0, 115.0],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall_Pocket_N",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [20, 16, 5],
+        "CFrame": {
+          "CFrame": {
+            "position": [10.0, 8.0, 102.5],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall_Pocket_W",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [5, 16, 25],
+        "CFrame": {
+          "CFrame": {
+            "position": [2.5, 8.0, 117.5],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall_Pocket_S",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [20, 16, 5],
+        "CFrame": {
+          "CFrame": {
+            "position": [10.0, 8.0, 132.5],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Roof_BoilingHouse",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [55, 1, 45],
+        "CFrame": {
+          "CFrame": {
+            "position": [47.5, 16.5, 117.5],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.4, 0.4, 0.4],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Roof_Passage",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [20, 1, 15],
+        "CFrame": {
+          "CFrame": {
+            "position": [50.0, 16.5, 87.5],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.4, 0.4, 0.4],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "BrineTank",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [30, 12, 20],
+        "CFrame": {
+          "CFrame": {
+            "position": [80.0, 6.0, 45.0],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [0.45, 0.42, 0.38],
+        "Material": "CorrodedMetal"
+      }
+    }
+  ]
+}

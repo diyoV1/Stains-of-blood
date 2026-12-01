@@ -1,0 +1,133 @@
+{
+  "className": "Folder",
+  "children": [
+    {
+      "name": "Lamp_Room_West",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [2.0, 0.5, 2.0],
+        "CFrame": {
+          "CFrame": {
+            "position": [37.5, 15.75, 117.5],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [1.0, 0.95, 0.85],
+        "Material": "Neon",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      },
+      "children": [
+        {
+          "name": "PointLight",
+          "className": "PointLight",
+          "properties": {
+            "Brightness": 1.5,
+            "Range": 30,
+            "Color": [1.0, 0.92, 0.8],
+            "Shadows": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lamp_Room_NE",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [2.0, 0.5, 2.0],
+        "CFrame": {
+          "CFrame": {
+            "position": [57.5, 15.75, 107.5],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [1.0, 0.95, 0.85],
+        "Material": "Neon",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      },
+      "children": [
+        {
+          "name": "PointLight",
+          "className": "PointLight",
+          "properties": {
+            "Brightness": 1.5,
+            "Range": 30,
+            "Color": [1.0, 0.92, 0.8],
+            "Shadows": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lamp_Room_SE",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [2.0, 0.5, 2.0],
+        "CFrame": {
+          "CFrame": {
+            "position": [57.5, 15.75, 127.5],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [1.0, 0.95, 0.85],
+        "Material": "Neon",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      },
+      "children": [
+        {
+          "name": "PointLight",
+          "className": "PointLight",
+          "properties": {
+            "Brightness": 1.5,
+            "Range": 30,
+            "Color": [1.0, 0.92, 0.8],
+            "Shadows": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lamp_Passage",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [2, 0.5, 2],
+        "CFrame": {
+          "CFrame": {
+            "position": [50.0, 15.75, 90.0],
+            "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+          }
+        },
+        "Color": [1.0, 0.95, 0.85],
+        "Material": "Neon",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false,
+        "CastShadow": false
+      },
+      "children": [
+        {
+          "name": "PointLight",
+          "className": "PointLight",
+          "properties": {
+            "Brightness": 1.5,
+            "Range": 20,
+            "Color": [1.0, 0.92, 0.8],
+            "Shadows": false
+          }
+        }
+      ]
+    }
+  ]
+}

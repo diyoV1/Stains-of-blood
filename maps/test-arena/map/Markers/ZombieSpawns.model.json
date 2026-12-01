@@ -1,0 +1,224 @@
+{
+  "className": "Folder",
+  "children": [
+    {
+      "name": "ZS-A1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [2.0, 1, 2.0],
+        "CFrame": {
+          "CFrame": {
+            "position": [7.5, 0.5, 107.5],
+            "orientation": [[0.0, 0, -1.0], [0, 1, 0], [1.0, 0, 0.0]]
+          }
+        },
+        "Color": [1.0, 0.15, 0.15],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": ["ZombieSpawn"]
+      },
+      "attributes": {
+        "SpawnId": "ZS-A1",
+        "ZoneId": "zone_start",
+        "Kind": "window",
+        "BarricadeId": "BAR-1"
+      }
+    },
+    {
+      "name": "ZS-A2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [2.0, 1, 2.0],
+        "CFrame": {
+          "CFrame": {
+            "position": [7.5, 0.5, 117.5],
+            "orientation": [[0.0, 0, -1.0], [0, 1, 0], [1.0, 0, 0.0]]
+          }
+        },
+        "Color": [1.0, 0.15, 0.15],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": ["ZombieSpawn"]
+      },
+      "attributes": {
+        "SpawnId": "ZS-A2",
+        "ZoneId": "zone_start",
+        "Kind": "window",
+        "BarricadeId": "BAR-1"
+      }
+    },
+    {
+      "name": "ZS-A3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [2.0, 1, 2.0],
+        "CFrame": {
+          "CFrame": {
+            "position": [7.5, 0.5, 127.5],
+            "orientation": [[0.0, 0, -1.0], [0, 1, 0], [1.0, 0, 0.0]]
+          }
+        },
+        "Color": [1.0, 0.15, 0.15],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": ["ZombieSpawn"]
+      },
+      "attributes": {
+        "SpawnId": "ZS-A3",
+        "ZoneId": "zone_start",
+        "Kind": "window",
+        "BarricadeId": "BAR-1"
+      }
+    },
+    {
+      "name": "ZS-A4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [2.0, 1, 2.0],
+        "CFrame": {
+          "CFrame": {
+            "position": [32.5, 0.5, 102.5],
+            "orientation": [[-0.503871, 0, -0.863779], [0, 1, 0], [0.863779, 0, -0.503871]]
+          }
+        },
+        "Color": [1.0, 0.15, 0.15],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": ["ZombieSpawn"]
+      },
+      "attributes": {
+        "SpawnId": "ZS-A4",
+        "ZoneId": "zone_start",
+        "Kind": "riser"
+      }
+    },
+    {
+      "name": "ZS-B1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [2.0, 1, 2.0],
+        "CFrame": {
+          "CFrame": {
+            "position": [27.5, 0.5, 17.5],
+            "orientation": [[-0.464007, 0, -0.885832], [0, 1, 0], [0.885832, 0, -0.464007]]
+          }
+        },
+        "Color": [1.0, 0.15, 0.15],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": ["ZombieSpawn"]
+      },
+      "attributes": {
+        "SpawnId": "ZS-B1",
+        "ZoneId": "zone_yard",
+        "Kind": "riser"
+      }
+    },
+    {
+      "name": "ZS-B2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [2.0, 1, 2.0],
+        "CFrame": {
+          "CFrame": {
+            "position": [132.5, 0.5, 17.5],
+            "orientation": [[-0.464007, 0, 0.885832], [0, 1, 0], [-0.885832, 0, -0.464007]]
+          }
+        },
+        "Color": [1.0, 0.15, 0.15],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": ["ZombieSpawn"]
+      },
+      "attributes": {
+        "SpawnId": "ZS-B2",
+        "ZoneId": "zone_yard",
+        "Kind": "riser"
+      }
+    },
+    {
+      "name": "ZS-B3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [2.0, 1, 2.0],
+        "CFrame": {
+          "CFrame": {
+            "position": [132.5, 0.5, 77.5],
+            "orientation": [[0.526355, 0, 0.850265], [0, 1, 0], [-0.850265, 0, 0.526355]]
+          }
+        },
+        "Color": [1.0, 0.15, 0.15],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": ["ZombieSpawn"]
+      },
+      "attributes": {
+        "SpawnId": "ZS-B3",
+        "ZoneId": "zone_yard",
+        "Kind": "riser"
+      }
+    },
+    {
+      "name": "ZS-B4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [2.0, 1, 2.0],
+        "CFrame": {
+          "CFrame": {
+            "position": [147.5, 0.5, 47.5],
+            "orientation": [[0.0, 0, 1.0], [0, 1, 0], [-1.0, 0, 0.0]]
+          }
+        },
+        "Color": [1.0, 0.15, 0.15],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": ["ZombieSpawn"]
+      },
+      "attributes": {
+        "SpawnId": "ZS-B4",
+        "ZoneId": "zone_yard",
+        "Kind": "open"
+      }
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "className": "Folder",
+  "children": [
+    {
+      "name": "PS-1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [2.0, 1, 2.0],
+        "CFrame": {
+          "CFrame": {
+            "position": [57.5, 0.5, 112.5],
+            "orientation": [[0.0, 0, 1.0], [0, 1, 0], [-1.0, 0, 0.0]]
+          }
+        },
+        "Color": [0.1, 0.8, 0.2],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": ["PlayerSpawn"]
+      },
+      "attributes": {
+        "SpawnId": "PS-1",
+        "ZoneId": "zone_start",
+        "Order": 1
+      }
+    },
+    {
+      "name": "PS-2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [2.0, 1, 2.0],
+        "CFrame": {
+          "CFrame": {
+            "position": [67.5, 0.5, 112.5],
+            "orientation": [[0.0, 0, 1.0], [0, 1, 0], [-1.0, 0, 0.0]]
+          }
+        },
+        "Color": [0.1, 0.8, 0.2],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": ["PlayerSpawn"]
+      },
+      "attributes": {
+        "SpawnId": "PS-2",
+        "ZoneId": "zone_start",
+        "Order": 2
+      }
+    },
+    {
+      "name": "PS-3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [2.0, 1, 2.0],
+        "CFrame": {
+          "CFrame": {
+            "position": [57.5, 0.5, 127.5],
+            "orientation": [[0.0, 0, 1.0], [0, 1, 0], [-1.0, 0, 0.0]]
+          }
+        },
+        "Color": [0.1, 0.8, 0.2],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": ["PlayerSpawn"]
+      },
+      "attributes": {
+        "SpawnId": "PS-3",
+        "ZoneId": "zone_start",
+        "Order": 3
+      }
+    },
+    {
+      "name": "PS-4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [2.0, 1, 2.0],
+        "CFrame": {
+          "CFrame": {
+            "position": [67.5, 0.5, 127.5],
+            "orientation": [[0.0, 0, 1.0], [0, 1, 0], [-1.0, 0, 0.0]]
+          }
+        },
+        "Color": [0.1, 0.8, 0.2],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": ["PlayerSpawn"]
+      },
+      "attributes": {
+        "SpawnId": "PS-4",
+        "ZoneId": "zone_start",
+        "Order": 4
+      }
+    }
+  ]
+}

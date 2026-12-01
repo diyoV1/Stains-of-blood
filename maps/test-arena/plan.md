@@ -1,6 +1,6 @@
 # Map plan — `test-arena` (Content track C2)
 
-> Status: **APPROVED** by owner 2026-12-01 (paper plan; marker overrides in `architecture/map-markers.md` §9) · Stage: **paper** · Last updated: 2026-12-01 · Agent: level-designer
+> Status: **APPROVED** by owner 2026-12-01 (paper plan; marker overrides in `architecture/map-markers.md` §9) · Stage: **greybox** (built 2026-12-01; greybox itself PROPOSED until owner walk-through and QA route check) · Last updated: 2026-12-01 · Agent: level-designer
 > Purpose: a small test map for Phase 4 steps 3–8 (ZoneService + SpawnService, AI chase/melee, round loop, one hitscan gun, one wall-buy, player down/game over).
 > Owner approval is required before any greybox (Rojo files) is built.
 
@@ -264,6 +264,49 @@ Adjacency is declared on the `Door` (`Links` + `Flag`). Zones that touch with no
 
 Small enough that StreamingEnabled does not matter for this map (HYPOTHESIS); whole map fits on one Studio screen.
 
+## 9a. Greybox as built (2026-12-01)
+
+Files (Rojo 7.7.1, text only):
+
+| File | Contents |
+|---|---|
+| `test-arena.project.json` | Map alone: `Workspace.Map` (from `map/`) + `Lighting` (from `lighting.project.json`) |
+| `game+test-arena.project.json` | `default.project.json` tree (nested via `$path`) + the same `Workspace.Map` and `Lighting`. `default.project.json` is unchanged. |
+| `lighting.project.json` | Lighting + Atmosphere (nested project whose root is the `Lighting` service) |
+| `map/Geometry.model.json` | Floor, 22 walls, 2 roofs, brine tank |
+| `map/Lights.model.json` | 4 lamp parts with `PointLight`s |
+| `map/Markers/Zones.model.json`, `ZombieSpawns.model.json`, `PlayerSpawns.model.json`, `InteractSlots.model.json`, `DOOR-1.model.json` | Tagged markers |
+| `map/Markers/BAR-1/` | `Barricade` Model (`init.meta.json`): `Frame` (PrimaryPart, with `RepairPoint` + `AttackSpot1..3`), `Board1..6`, `PlayerBlocker` (+ `PathfindingModifier` `Label = "Barricade"`) |
+
+Part count, actual vs estimate (§9):
+
+| Group | Estimate | Actual | Note |
+|---|---|---|---|
+| Floors | 5 | 1 | one 155 × 130 slab under everything (fewer parts; walls enclose it) |
+| Walls | 23 | 22 | incl. door header and window header |
+| Roof | 2 | 2 | |
+| Brine tank | 1–2 | 1 | |
+| Door panel | 1 | 1 | |
+| Barricade (frame + 6 boards + blocker) | 8 | 8 | |
+| Zone volumes | 3 | 3 | |
+| Zombie spawns | 8 | 8 | |
+| Player spawns | 4 | 4 | |
+| Wall-buy slot | 1 | 1 | |
+| Lamps | 3–4 | 4 | 3 in the room, 1 in the passage |
+| **Total `Part`s** | **60–65** | **55** | plus 4 PointLights, 4 Attachments, 1 PathfindingModifier, 1 Model, 8 Folders |
+
+Build choices (all [ROBLOX] HYPOTHESIS, change after playtest):
+
+- Floor top at Y = 0, walls Y 0–16, roofs Y 16–17, tank Y 0–12, door Y 0–12 with a header above it, window opening Y 0–8 with a header above it.
+- Marker parts follow `map-markers.md` §2 (Anchored, CanCollide/CanTouch/CanQuery false, CastShadow false, Transparency 0.7, tag colour). `DOOR-1` and the boards are real geometry and keep normal properties (boards `CanCollide = false`).
+- `PlayerBlocker`: CanCollide true, `CollisionGroup = "PlayerBlocker"`, Transparency 1, and also `CanQuery = false` / `CanTouch = false` so players can shoot zombies through the window (map-markers.md does not state these two; question for the architect below).
+- Spawn markers 2 × 1 × 2 at Y 0–1. Front faces: window spawns face east (the window), ZS-B4 faces west, risers face the room/yard centre, player spawns face west, WB-1 faces north (front face at Z = 134, part Z 134–135 against the wall).
+- `RepairPoint` at (30, 3, 115); `AttackSpot1..3` at X 17, Y 3, Z 115 / 111 / 119 (priority 1 = centre). The frame is axis-aligned, so attachment offsets equal world offsets.
+- Boards: 6 planks 0.4 × 0.8 × 11 on the pocket side of the opening (X 20.8–21.2), Y centres 0.8 to 7.3.
+- The doorway cell (X 45–55, Z 95–100) is in no zone volume, as in §5.1. A player standing in the open doorway is briefly in no zone.
+
+Rojo notes (verified by building and decoding the `.rbxlx`): `Tags` as a property array (`"Tags": ["Zone"]`) and the `attributes` field both serialize; `PrimaryPart` is set with Rojo 7.5+ ref linking (`"id"` at the root of `Frame.model.json` + attribute `Rojo_Target_PrimaryPart` on the Model). Side effect: the attribute `Rojo_Target_PrimaryPart = "bar1_frame"` stays on the `BAR-1` Model at runtime. A child-level `"id"` inside one model file did **not** resolve in 7.7.1, so the frame has its own file.
+
 ## 10. Questions for other agents
 
 - **roblox-architect:** (1) confirm or change the marker tags/attributes in section 7; (2) how players are kept out of the window while zombies can pass (collision groups?); (3) should zombies path *to* attack spots and only through the window once all boards are gone (BO3 blocks nav until then, barricades.md §3.2); (4) door cost and wall-buy cost values or declared test values; (5) player spawns as plain marker parts placed by PlayerStateService vs Roblox `SpawnLocation`; (6) adjacency declared on `Door` vs a separate map data file.
@@ -285,3 +328,4 @@ Small enough that StreamingEnabled does not matter for this map (HYPOTHESIS); wh
 |---|---|---|
 | 2026-12-01 | First paper plan | Roadmap C2 |
 | 2026-12-01 | Paper plan APPROVED by owner. Open items in §0, §7, §8.1 and §10 answered by `roblox-architect` in [`architecture/map-markers.md`](../../architecture/map-markers.md) §9 (PROPOSED): marker attribute changes (door `ZoneA`/`ZoneB` instead of `Links`, no `Links` on `Barricade`, `CanQuery = false`, `PlayerBlocker` child, `OneWay`), collision-group player blocker at the window, window zombies wait at attack spots until all boards are open, player spawns via `PlayerSpawn` markers with `CharacterAutoLoads = false`, test placeholder values (door 750, wall-buy 500, attack spots 3). The plan body above is not rewritten; where it differs, `map-markers.md` wins. | Owner approval; C1 marker convention |
+| 2026-12-01 | Greybox built (Stage paper → greybox): Rojo files under `maps/test-arena/`, markers per `map-markers.md` (18 tagged instances: Zone 3, ZombieSpawn 8, PlayerSpawn 4, Barricade 1, Door 1, InteractSlot 1), 55 parts vs about 60–65 estimated (one floor slab instead of 5). See §9a. | Owner go-ahead for greybox; D-011/D-013 |

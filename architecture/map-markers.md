@@ -204,3 +204,9 @@ To be added to `Config.luau` by `luau-developer` (the architect does not edit Co
 1. Approve this marker convention (tags, attributes, adjacency on doors, single `MapMarkers` reader that stops start-up on a bad map).
 2. Approve two modules not in `game-systems.md`: `MapMarkers` + pure `MarkerSchema`, and a barricade owner — either a new `BarricadeService` (as barricades.md proposes) or folding barricades into `InteractionService` + `ZombieAIService`. Architect's recommendation: a separate `BarricadeService` (board state + repair loop in one place).
 3. Accept the test placeholder costs (750 door, 500 wall-buy) and 3 attack spots.
+
+## Clarifications (2026-12-01, from the test-arena greybox build)
+- **PlayerBlocker** is `CanQuery = false` and `CanTouch = false`: it blocks player movement only; bullets and raycasts pass through so players can shoot through the window. [ROBLOX] design.
+- **Boards** stay `CanQuery = true` (default) for now — whether boards stop bullets in BO3 is UNKNOWN; revisit with weapons research (UQ-009). Tunable later by setting the property on board parts, not in code.
+- **MarkerSchema ignores any attribute whose name starts with `Rojo_`** (e.g. `Rojo_Target_PrimaryPart` left by Rojo 7.5+ ref linking).
+- Unregistered CollisionGroup names on parts at edit time: behaviour UNKNOWN — luau-developer verifies in Studio when registering groups at server start.
