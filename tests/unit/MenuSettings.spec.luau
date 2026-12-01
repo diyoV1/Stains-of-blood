@@ -1,0 +1,70 @@
+--!strict
+-- Unit tests for implementation/shared/MenuSettings.luau.
+
+-- selene: allow(unused_variable) -- used only in typeof() annotations
+local TestHarness = require("../TestHarness")
+local MenuSettings = require("../../implementation/shared/MenuSettings")
+
+return function(T: typeof(TestHarness))
+	local describe, it, expect = T.describe, T.it, T.expect
+
+	describe("MenuSettings", function()
+		it("clamps volume to 0..1 and rounds to 2 decimals", function()
+			expect(MenuSettings.clampVolume(-3)).toBe(0)
+			expect(MenuSettings.clampVolume(7)).toBe(1)
+			expect(MenuSettings.clampVolume(0.456)).toBe(0.46)
+		end)
+
+		it("falls back to the default for non-numbers and NaN", function()
+			expect(MenuSettings.clampVolume("loud")).toBe(MenuSettings.DEFAULT_VOLUME)
+			expect(MenuSettings.clampVolume(nil)).toBe(MenuSettings.DEFAULT_VOLUME)
+			expect(MenuSettings.clampVolume(0 / 0)).toBe(MenuSettings.DEFAULT_VOLUME)
+		end)
+
+		it("steps volume without float drift and stops at the ends", function()
+			local v = 0
+			for _ = 1, 10 do
+				v = MenuSettings.stepVolume(v, 1)
+			end
+			expect(v).toBe(1)
+			expect(MenuSettings.stepVolume(1, 1)).toBe(1)
+			expect(MenuSettings.stepVolume(0, -1)).toBe(0)
+			expect(MenuSettings.stepVolume(0.3, -1)).toBe(0.2)
+		end)
+
+		it("maps slider fractions to volume", function()
+			expect(MenuSettings.volumeFromFraction(0.5)).toBe(0.5)
+			expect(MenuSettings.volumeFromFraction(2)).toBe(1)
+		end)
+
+		it("normalizes option strings", function()
+			expect(MenuSettings.normalizeEffects("Low")).toBe("Low")
+			expect(MenuSettings.normalizeEffects("Ultra")).toBe("High")
+			expect(MenuSettings.normalizeUiSize("Large")).toBe("Large")
+			expect(MenuSettings.normalizeUiSize(5)).toBe("Normal")
+		end)
+
+		it("returns UI scales", function()
+			expect(MenuSettings.uiScale("Small")).toBe(0.85)
+			expect(MenuSettings.uiScale("Normal")).toBe(1)
+			expect(MenuSettings.uiScale("Large")).toBe(1.2)
+			expect(MenuSettings.uiScale("bogus")).toBe(1)
+		end)
+
+		it("scales effect density by effects setting and graphics level", function()
+			expect(MenuSettings.effectDensity("High", nil)).toBe(1)
+			expect(MenuSettings.effectDensity("High", 0)).toBe(1)
+			expect(MenuSettings.effectDensity("High", 8)).toBe(1)
+			expect(MenuSettings.effectDensity("High", 2)).toBe(0.5)
+			expect(MenuSettings.effectDensity("Low", 8)).toBe(0.35)
+			expect(MenuSettings.effectDensity("Low", 1)).toBeCloseTo(0.175)
+		end)
+
+		it("provides defaults", function()
+			local d = MenuSettings.defaults()
+			expect(d.volume).toBe(0.8)
+			expect(d.effects).toBe("High")
+			expect(d.uiSize).toBe("Normal")
+		end)
+	end)
+end

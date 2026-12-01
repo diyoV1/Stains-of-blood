@@ -13,6 +13,7 @@ local specs: { (typeof(T)) -> () } = {
 	require("./RoundFormulas.spec"),
 	require("./ZombieHealth.spec"),
 	require("./Signal.spec"),
+	require("./MenuSettings.spec"),
 }
 
 for _, register in specs do
