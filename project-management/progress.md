@@ -7,11 +7,10 @@
 - Results: `lune run benchmarks/npc/tests/run.luau` → 43 passed, 0 failed · `stylua --check` → exit 0 · `rojo build` → OK.
 
 **Not done**
-- `selene` not run: it cannot download the Roblox API dump (same TLS error, also outside the sandbox). Owner action needed (see below).
+- ~~`selene` not run~~ — fixed after owner paused antivirus HTTPS scanning: `selene update-roblox-std` OK; `selene benchmarks/npc/src` 0 errors / 0 warnings. 5 false-positive `unused_variable` warnings in test files (harness used only in `typeof()` annotations) silenced with `-- selene: allow(unused_variable)`.
 - No Studio run yet; Studio-only checks listed in the hand-off (lite rig settling, anchored rig welds, R6 fallback cost, `CreateHumanoidModelFromDescriptionAsync` offline).
 
 **Next**
-- Owner: get `selene update-roblox-std` working (e.g. temporarily pause antivirus HTTPS scanning), then `selene benchmarks/npc/src`.
 - qa-engineer review → owner runs the ~12 mandatory runs on Windows.
 
 ## 2026-12-01 — D-009: NPC benchmark design approved

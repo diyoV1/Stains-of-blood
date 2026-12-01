@@ -2,6 +2,7 @@
 -- Lune unit tests for src/shared/BenchStats.luau (architecture/npc-benchmark.md test plan item 1).
 -- Registered by tests/run.luau. Deltas use binary-exact values (0.25, 0.5) to avoid float noise.
 
+-- selene: allow(unused_variable) -- used only in typeof() annotations
 local TestHarness = require("../../../tests/TestHarness")
 local BenchStats = require("../src/shared/BenchStats")
 

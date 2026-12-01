@@ -1,6 +1,7 @@
 --!strict
 -- Lune unit tests for src/shared/BenchTunables.luau (BenchConfig parsing, spec §4 "Run configuration").
 
+-- selene: allow(unused_variable) -- used only in typeof() annotations
 local TestHarness = require("../../../tests/TestHarness")
 local BenchTunables = require("../src/shared/BenchTunables")
 

@@ -6,6 +6,7 @@
 local fs = require("@lune/fs")
 local serde = require("@lune/serde")
 
+-- selene: allow(unused_variable) -- used only in typeof() annotations
 local TestHarness = require("../../../tests/TestHarness")
 local ArenaLayout = require("../src/shared/ArenaLayout")
 local BenchTunables = require("../src/shared/BenchTunables")

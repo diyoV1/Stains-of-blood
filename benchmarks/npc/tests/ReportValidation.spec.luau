@@ -2,6 +2,7 @@
 -- Lune unit tests for src/server/ReportValidation.luau (BenchClientReport validation, spec §5 and
 -- test plan item 4: wrong types, NaN/inf, huge numbers, wrong RunId, oversized strings, rate limit).
 
+-- selene: allow(unused_variable) -- used only in typeof() annotations
 local TestHarness = require("../../../tests/TestHarness")
 local ReportValidation = require("../src/server/ReportValidation")
 

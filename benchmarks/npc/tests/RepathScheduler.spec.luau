@@ -3,6 +3,7 @@
 -- stagger gives N / interval starts per second (+-1), budget caps respected, FIFO queue, stale discard.
 -- Tick times use multiples of 0.125 s (8 Hz) so time arithmetic is binary-exact.
 
+-- selene: allow(unused_variable) -- used only in typeof() annotations
 local TestHarness = require("../../../tests/TestHarness")
 local RepathScheduler = require("../src/shared/RepathScheduler")
 
