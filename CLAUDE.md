@@ -52,13 +52,15 @@ Use one of these on every claim:
 ```
 CLAUDE.md                     this file
 README.md                     human overview
-.claude/agents/               6 specialised subagents
-.claude/skills/               8 reusable skills (update them as knowledge is verified)
+.claude/agents/               7 specialised subagents
+.claude/skills/               10 reusable skills (update them as knowledge is verified)
 research/                     evidence-based research docs, one subject per file
   sources/source-registry.md  every source we use, with access status
 reverse-engineering/          RE scope, tools, file formats, findings
 architecture/                 Roblox system design (PROPOSED until owner approves)
 implementation/               Luau source (empty until prototype is approved)
+maps/                         original maps: paper plans, Rojo greybox files, lighting, per-map asset lists
+content/                      shared asset registry (origin + licence for every asset)
 tests/                        test plans + reference models of BO3 formulas
 project-management/           roadmap, progress, unresolved questions, decisions
 templates/                    copy these when writing new docs
@@ -68,7 +70,7 @@ rokit.toml · stylua.toml · selene.toml · .luaurc   toolchain + code style con
 .githooks/pre-commit          guard against committing game files and secrets (enable: git config core.hooksPath .githooks)
 ```
 
-Ownership (one owner per artefact): research docs, source registry, unresolved questions, `zombies-mechanics` skill → `bo3-researcher` · code references + `tests/reference-model/` → `gsc-analyst` · RE findings → `re-specialist` · `architecture/` + PROPOSED decisions → `roblox-architect` · `implementation/` → `luau-developer` · test reports → `qa-engineer` · APPROVED decisions → owner only.
+Ownership (one owner per artefact): research docs, source registry, unresolved questions, `zombies-mechanics` skill → `bo3-researcher` · code references + `tests/reference-model/` → `gsc-analyst` · RE findings → `re-specialist` · `architecture/` + PROPOSED decisions → `roblox-architect` · `implementation/` → `luau-developer` · test reports → `qa-engineer` · `research/level-design/`, `maps/`, `content/` → `level-designer` · APPROVED decisions → owner only.
 
 ## Agents (in `.claude/agents/`)
 
@@ -80,8 +82,9 @@ Ownership (one owner per artefact): research docs, source registry, unresolved q
 | `roblox-architect` | Translating a documented mechanic into a Roblox design. |
 | `luau-developer` | Implementing approved designs in Luau. |
 | `qa-engineer` | Reviewing code against specs, finding bugs and exploits. |
+| `level-designer` | Original map research, paper plans, Rojo greybox maps, marker placement, lighting, asset list. |
 
-Hand-offs: researcher/analyst → research doc → architect → design doc → (owner approval) → developer → qa-engineer.
+Hand-offs: researcher/analyst → research doc → architect → design doc → (owner approval) → developer → qa-engineer. Maps: level-designer → plan/greybox → (owner approval) → rules questions to architect, spawn/route checks to qa-engineer.
 
 ## Research doc requirements
 
