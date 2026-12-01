@@ -1,5 +1,11 @@
 # Progress log
 
+## 2026-12-01 — Movement (D-014), HUD, zombie animations + ragdoll
+- Movement: shared `MovementConfig`/`MovementMath`/`MovementStateMachine`, client `Movement/` (controller, camera feel, `CharacterAdapter`), server `MovementGuard`; first-person camera; starts after menu closes (`MenuOpen` attribute). Deviations from spec to review: linear accel; guard bucket uses tight bound (lag slack only for teleport check); slide cooldown from slide start; stamina-chain math (§8) needs re-check; sprint flapping at 0 stamina; crouch camera-only.
+- HUD (approved layout): minimap from map markers, burning round number, crosshair/hit marker, +points popups, health bar + Blood, gun/ammo panel (shows "—" until WeaponService), damage vignette. Hooks `showHitMarker`/`showPoints` for the weapon step.
+- Zombies: Roblox stock R6 idle/walk/run/attack animations (IDs recalled, UNVERIFIED), ragdoll deaths (ragdolled models destroyed, not pooled), corpse collision group.
+- Checks re-run: 221/221 unit tests, StyLua, Selene, both Rojo builds. Nothing run in Studio yet; owner test pending.
+
 ## 2026-12-01 — Movement design approved (D-014); UQ-026 closed
 - `architecture/movement.md` APPROVED: walk 16 / sprint 24 (4 s stamina) / crouch 8 / slide 32→12 (cap 40), jump 5 studs, mantle 2–4.5, coyote 0.12 s, buffer 0.15 s; server MovementGuard pulls back, never kicks. Owner choices: slide-jump chaining allowed, sprint = hold, zombie speed ratios adopted (≈7/15/22 studs/s).
 - UQ-026 closed (round-1 roll [1,36)); UQ-027 partial (sprint when ≤4 left to spawn, R4–9, HYPOTHESIS — dump not on this PC).

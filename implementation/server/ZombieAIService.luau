@@ -71,6 +71,7 @@ type ZombieState = {
 	targetPosition: Vector3?,
 	stuck: Logic.Stuck,
 	meleeReadyAt: number?,
+	swingSignalledFor: number?, -- meleeReadyAt value whose windup was already announced
 }
 
 type BarricadeInfo = { spots: { Attachment }, repair: Attachment }
@@ -102,6 +103,9 @@ local ZombieAIService = {}
 
 -- Fired as (zombieId: number, player: Player, damage: number) for every melee hit that was applied.
 ZombieAIService.MeleeHit = Signal.new()
+-- Fired as (zombieId: number) once per attack cycle when its windup starts (presentation hook: NPCService plays the
+-- attack animation from it). Does not affect timing or damage.
+ZombieAIService.MeleeWindup = Signal.new()
 
 local initialised = false
 local started = false
@@ -434,6 +438,10 @@ local function tickChase(state: ZombieState, now: number, targets: { Target }, c
 	local inRange = distance <= meleeParams.range
 	local fire, readyAt = Logic.meleeStep(inRange, now, state.meleeReadyAt, meleeParams)
 	state.meleeReadyAt = readyAt
+	if readyAt ~= nil and state.swingSignalledFor ~= readyAt and readyAt - now <= meleeParams.windup + 1e-6 then
+		state.swingSignalledFor = readyAt
+		ZombieAIService.MeleeWindup.fire(state.id)
+	end
 	if inRange then
 		stopMoving(state)
 		faceTarget(root, target.position)
@@ -593,6 +601,7 @@ local function register(handle: NPCService.ZombieHandle, spawn: any)
 		targetPosition = nil,
 		stuck = Logic.newStuck(pos.X, pos.Z, now),
 		meleeReadyAt = nil,
+		swingSignalledFor = nil,
 	}
 	applySpeed(state)
 	states[id] = state
@@ -651,6 +660,7 @@ function ZombieAIService.start()
 	end
 	started = true
 	table.insert(connections, SpawnService.Spawned.connect(register))
+	table.insert(connections, ZombieAIService.MeleeWindup.connect(NPCService.playAttack))
 	table.insert(
 		connections,
 		NPCService.Died.connect(function(id: number)

@@ -80,6 +80,7 @@ function MenuController.start()
 		return
 	end
 	started = true
+	player:SetAttribute("MenuOpen", true) -- HUD hook (HudConfig.MENU_ATTRIBUTE): HUD stays hidden while true
 
 	local camera = Workspace.CurrentCamera :: Camera
 	local playerGui = player:WaitForChild("PlayerGui") :: PlayerGui
@@ -350,6 +351,7 @@ function MenuController.start()
 		camera.CameraType = Enum.CameraType.Custom
 		setAnchored(character, false)
 		setControls(true)
+		player:SetAttribute("MenuOpen", false) -- HUD appears (under the fading fire sweep)
 	end
 
 	---------------------------------------------------------------- PLAY: fire sweep, then tear down

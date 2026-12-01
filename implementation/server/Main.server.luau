@@ -2,7 +2,7 @@
 -- Server bootstrap: calls every service's init() in order, then every start() in the same order
 -- (architecture/game-systems.md, D-003). Add services as they are implemented, dependencies first.
 --
--- Order: MapMarkers -> ZoneService -> NPCService -> SpawnService -> ZombieAIService (+ PlayerPlacement, interim).
+-- Order: MapMarkers -> ZoneService -> NPCService -> MovementGuard -> SpawnService -> ZombieAIService (+ PlayerPlacement, interim).
 -- MapMarkers errors (stopping start-up) when Workspace.Map exists but is invalid (D-011). When there is no
 -- Workspace.Map (e.g. a place built from default.project.json alone, menu only) it prints a warning and
 -- ZoneService / SpawnService / ZombieAIService / PlayerPlacement are not started; NPCService still is.
@@ -21,6 +21,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local MapMarkers = require(script.Parent:WaitForChild("MapMarkers"))
+local MovementGuard = require(script.Parent:WaitForChild("MovementGuard"))
 local NPCService = require(script.Parent:WaitForChild("NPCService"))
 
 type Service = { init: () -> (), start: () -> () }
@@ -36,6 +37,8 @@ if hasMap then
 	table.insert(SERVICES, { name = "ZoneService", service = ZoneService })
 end
 table.insert(SERVICES, { name = "NPCService", service = NPCService })
+-- MovementGuard needs no map (it only samples character positions); PlayerPlacement below calls grantTeleport on it.
+table.insert(SERVICES, { name = "MovementGuard", service = MovementGuard })
 if hasMap then
 	SpawnService = require(script.Parent:WaitForChild("SpawnService"))
 	table.insert(SERVICES, { name = "SpawnService", service = SpawnService })

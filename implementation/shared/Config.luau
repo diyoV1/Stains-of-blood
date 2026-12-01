@@ -83,6 +83,12 @@ export type Config = {
 	ZOMBIE_STUCK_DESPAWN_SECONDS: number,
 	ZOMBIE_ENTRY_REACHED_STUDS: number,
 	ZOMBIE_ENTRY_TIMEOUT: number,
+	ZOMBIE_ANIM_REFERENCE_SPEED: number,
+	ZOMBIE_ANIM_SPEED_MIN: number,
+	ZOMBIE_ANIM_SPEED_MAX: number,
+	ZOMBIE_RAGDOLL_IMPULSE: number,
+	ZOMBIE_RAGDOLL_UPWARD: number,
+	ZOMBIE_CORPSE_COLLIDES_WITH_PLAYERS: boolean,
 
 	-- Test-map placeholders (D-013) and barricade layout
 	DOOR_COST_TEST_D1: number,
@@ -99,7 +105,9 @@ export type Config = {
 	DEBUG_SPAWN_ROUND: number,
 }
 
--- Player reference speeds (studs/s) used to derive the zombie speeds below.
+-- Player reference speeds (studs/s) used to derive the zombie speeds below. They must equal MovementConfig.WALK_SPEED /
+-- SPRINT_SPEED (the single source for player movement); tests/unit/MovementConfig.spec.luau enforces it. Config cannot
+-- require MovementConfig: Lune and Roblox resolve require() paths differently.
 local PLAYER_WALK = 16
 local PLAYER_SPRINT = 24
 
@@ -220,9 +228,9 @@ local Config: Config = {
 	-- instead of forcing a repath (benchmark: forced repaths were ~2x the scheduled ones). false = always force.
 	ZOMBIE_PREFER_DIRECT_WHEN_LOS = true,
 	-- 16 studs/s — architecture/movement.md section 8, D-014 (APPROVED 2026-12-01) — [ROBLOX] HYPOTHESIS: player walk speed.
-	-- Only the reference for the zombie ratios below; player movement itself is a later step.
+	-- Must equal MovementConfig.WALK_SPEED (test-enforced); reference for the zombie ratios below.
 	PLAYER_WALK_SPEED = PLAYER_WALK,
-	-- 24 studs/s — architecture/movement.md section 8, D-014 — [ROBLOX] HYPOTHESIS: player sprint speed (reference only).
+	-- 24 studs/s — architecture/movement.md section 8, D-014 — [ROBLOX] HYPOTHESIS: player sprint speed; must equal MovementConfig.SPRINT_SPEED (test-enforced).
 	PLAYER_SPRINT_SPEED = PLAYER_SPRINT,
 	-- 0.45 x player walk — architecture/movement.md section 8, D-014; stands in for the BO3 walk tier (research/ai/zombie-ai.md,
 	-- UNITS_TO_STUDS nil, D-002) — [ROBLOX] HYPOTHESIS
@@ -263,6 +271,19 @@ local Config: Config = {
 	ZOMBIE_ENTRY_REACHED_STUDS = 2.5,
 	-- 20 s — [ROBLOX] HYPOTHESIS: a window zombie that has not finished entering by then falls back to normal chase
 	ZOMBIE_ENTRY_TIMEOUT = 20,
+	-- 14.5 studs/s — [ROBLOX] HYPOTHESIS: WalkSpeed at which a zombie walk/run animation plays at 1.0x (the stock R6
+	-- Animate script scales its walk animation by speed / 14.5); playback rate = WalkSpeed / this, clamped below
+	ZOMBIE_ANIM_REFERENCE_SPEED = 14.5,
+	-- 0.4 — [ROBLOX] HYPOTHESIS: slowest animation playback rate (keeps the slow walk readable)
+	ZOMBIE_ANIM_SPEED_MIN = 0.4,
+	-- 2 — [ROBLOX] HYPOTHESIS: fastest animation playback rate (sprint tier is about 1.5x)
+	ZOMBIE_ANIM_SPEED_MAX = 2,
+	-- 22 studs/s — [ROBLOX] HYPOTHESIS: velocity added to every ragdoll part, away from the killer, on death (presentation only)
+	ZOMBIE_RAGDOLL_IMPULSE = 22,
+	-- 0.35 — [ROBLOX] HYPOTHESIS: upward share of the ragdoll push (vertical / horizontal before normalising)
+	ZOMBIE_RAGDOLL_UPWARD = 0.35,
+	-- false — [ROBLOX] HYPOTHESIS: corpses block players and living zombies (false = collide with the world only)
+	ZOMBIE_CORPSE_COLLIDES_WITH_PLAYERS = false,
 
 	-- Test-map placeholders (maps/test-arena; architecture/map-markers.md section 9.5, D-013) ----------------
 	-- 750 — architecture/map-markers.md §9.5 — [ROBLOX] HYPOTHESIS, TEST PLACEHOLDER, not a BO3 value (door costs UNKNOWN)

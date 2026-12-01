@@ -19,6 +19,11 @@ local specs: { (typeof(T)) -> () } = {
 	require("./SpawnScheduler.spec"),
 	require("./ZombieAILogic.spec"),
 	require("./RepathScheduler.spec"),
+	require("./MovementConfig.spec"),
+	require("./MovementMath.spec"),
+	require("./MovementStateMachine.spec"),
+	require("./ZombiePresentationLogic.spec"),
+	require("./HudMath.spec"),
 }
 
 for _, register in specs do

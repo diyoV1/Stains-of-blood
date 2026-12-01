@@ -1,6 +1,33 @@
 --!strict
--- Client bootstrap: shows the main menu on join (UI only; no server involvement).
+-- Client bootstrap: shows the main menu on join (UI only; no server involvement), then starts player movement once the
+-- menu has closed. Movement stays off while the menu is up: MenuController freezes the character and owns the camera, and
+-- sets the Player attribute "MenuOpen" (true while shown, false after teardown).
+
+local Players = game:GetService("Players")
 
 local MenuController = require(script.Parent:WaitForChild("MainMenu"):WaitForChild("MenuController"))
 
-MenuController.start()
+local player = Players.LocalPlayer
+
+local function startMovement()
+	local movement = script.Parent:WaitForChild("Movement")
+	require(movement:WaitForChild("MovementController")).start()
+	require(movement:WaitForChild("CameraFeelController")).start()
+end
+
+MenuController.start() -- sets MenuOpen = true synchronously
+-- HUD hides itself while MenuOpen is true, so it can start right away.
+require(script.Parent:WaitForChild("Hud"):WaitForChild("HudController")).start()
+if player:GetAttribute("MenuOpen") == false then
+	startMovement()
+else
+	local connection: RBXScriptConnection? = nil
+	connection = player:GetAttributeChangedSignal("MenuOpen"):Connect(function()
+		if player:GetAttribute("MenuOpen") == false then
+			if connection then
+				connection:Disconnect()
+			end
+			startMovement()
+		end
+	end)
+end

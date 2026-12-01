@@ -24,7 +24,20 @@
 -- Pooling: despawned models are parked (Parent = nil) in a pool of at most Config.ZOMBIE_POOL_SIZE and reused
 -- by later spawns; extra or damaged models are destroyed. A model whose root part is destroyed by the engine
 -- (e.g. fell below FallenPartsDestroyHeight) is despawned without a Died event and never pooled.
+--
+-- Presentation ([ROBLOX], server side; animations on a server-owned Animator replicate to clients):
+--   * Animations: stock Roblox R6 assets (ZombiePresentationLogic.ANIMATION_IDS). Locomotion (idle/walk/run) follows
+--     Humanoid.Running (event driven, no per-zombie loop); playback rate = WalkSpeed / Config.ZOMBIE_ANIM_REFERENCE_SPEED.
+--     The attack swing is played via NPCService.playAttack (ZombieAIService calls it on the melee windup).
+--   * Ragdoll death: on the killing hit every Motor6D (except the invisible root joint) is disabled and replaced by a
+--     BallSocketConstraint, and the body gets a push away from the damage source. Ragdolled models are NEVER pooled:
+--     they are destroyed when the corpse delay ends. Restoring a ragdoll (Motor6Ds, part poses, attachments,
+--     constraints, velocities, collision flags) is more fragile than cloning a fresh R6 template, and corpses are rare
+--     compared with the pool-saving cases (stuck/explicit despawns still pool).
+--   * Corpses use collision group "ZombieCorpses": collide with the world (Default) only, not with Players/Zombies/
+--     each other (Config.ZOMBIE_CORPSE_COLLIDES_WITH_PLAYERS = false).
 
+local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -33,6 +46,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local RoundFormulas = require(Shared:WaitForChild("RoundFormulas"))
 local Signal = require(Shared:WaitForChild("Signal"))
+local Presentation = require(Shared:WaitForChild("ZombiePresentationLogic"))
 local ZombieHealth = require(Shared:WaitForChild("ZombieHealth"))
 
 export type ZombieHandle = {
@@ -54,6 +68,11 @@ type PooledModel = {
 	parts: { BasePart },
 	broken: boolean,
 	destroyingConn: RBXScriptConnection,
+	tracks: { [string]: AnimationTrack }?,
+	runningConn: RBXScriptConnection?,
+	locomotion: Presentation.Locomotion?,
+	animating: boolean, -- true while the zombie is alive in play (gates Humanoid.Running handling)
+	ragdolled: boolean, -- true once the body was turned into a ragdoll: never pooled
 }
 
 type ZombieRecord = {
@@ -85,6 +104,21 @@ local PANTS_COLOR = Color3.fromRGB(45, 45, 60)
 local R6_TORSO_SIZE = Vector3.new(2, 2, 1)
 local R6_HEAD_SIZE = Vector3.new(2, 1, 1)
 local R6_LIMB_SIZE = Vector3.new(1, 2, 1)
+
+-- Presentation constants ([ROBLOX] HYPOTHESIS).
+local CORPSE_GROUP = "ZombieCorpses"
+local IDLE_BELOW_SPEED = 0.5 -- studs/s: Humanoid.Running below this shows the idle animation
+local ANIM_FADE = 0.15 -- seconds
+-- Ragdoll joint limits in degrees: { cone half-angle, twist half-angle }.
+local RAGDOLL_LIMITS: { [string]: { number } } = {
+	Neck = { 45, 30 },
+	["Left Shoulder"] = { 100, 45 },
+	["Right Shoulder"] = { 100, 45 },
+	["Left Hip"] = { 70, 25 },
+	["Right Hip"] = { 70, 25 },
+}
+local RAGDOLL_DEFAULT_LIMIT = { 60, 30 }
+local ROOT_JOINT = "RootJoint" -- HumanoidRootPart <-> Torso: kept as a rigid joint
 
 -- Small lift so a spawned rig settles onto the floor instead of starting interpenetrated.
 local SPAWN_LIFT = 0.1
@@ -228,6 +262,9 @@ local function buildTemplate(): (Model, string)
 	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	humanoid.NameDisplayDistance = 0
+	if humanoid:FindFirstChildOfClass("Animator") == nil then
+		Instance.new("Animator").Parent = humanoid
+	end
 	return model, source
 end
 
@@ -242,6 +279,86 @@ local function configureHumanoid(humanoid: Humanoid)
 	for _, state in DISABLED_STATES do
 		humanoid:SetStateEnabled(state, false)
 	end
+end
+
+-- Animation ---------------------------------------------------------------------------------------------------
+
+local function stopAnimations(entry: PooledModel)
+	entry.animating = false
+	entry.locomotion = nil
+	if entry.tracks then
+		for _, track in entry.tracks do
+			track:Stop(0)
+		end
+	end
+end
+
+local function setLocomotion(entry: PooledModel, speed: number)
+	local tracks = entry.tracks
+	if tracks == nil or not entry.animating then
+		return
+	end
+	local runFrom = (Config.ZOMBIE_WALK_SPEED + Config.ZOMBIE_RUN_SPEED) / 2
+	local state = Presentation.locomotionState(speed, IDLE_BELOW_SPEED, runFrom)
+	local rate = Presentation.playbackSpeed(
+		entry.humanoid.WalkSpeed,
+		Config.ZOMBIE_ANIM_REFERENCE_SPEED,
+		Config.ZOMBIE_ANIM_SPEED_MIN,
+		Config.ZOMBIE_ANIM_SPEED_MAX
+	)
+	if state ~= entry.locomotion then
+		local old = if entry.locomotion then tracks[entry.locomotion] else nil
+		if old then
+			old:Stop(ANIM_FADE)
+		end
+		entry.locomotion = state
+		tracks[state]:Play(ANIM_FADE)
+	end
+	if state ~= "idle" then
+		tracks[state]:AdjustSpeed(rate)
+	end
+end
+
+-- Loads the animation tracks once per pooled model (needs the model inside the DataModel). Does not yield.
+local function ensureAnimations(entry: PooledModel)
+	if entry.tracks ~= nil then
+		return
+	end
+	local animator = entry.humanoid:FindFirstChildOfClass("Animator")
+	if animator == nil then
+		local created = Instance.new("Animator")
+		created.Parent = entry.humanoid
+		animator = created
+	end
+	local tracks: { [string]: AnimationTrack } = {}
+	for name, id in Presentation.ANIMATION_IDS do
+		local animation = Instance.new("Animation")
+		animation.Name = name
+		animation.AnimationId = id
+		local track = (animator :: Animator):LoadAnimation(animation)
+		if name == "attack" then
+			track.Priority = Enum.AnimationPriority.Action
+			track.Looped = false
+		elseif name == "idle" then
+			track.Priority = Enum.AnimationPriority.Idle
+			track.Looped = true
+		else
+			track.Priority = Enum.AnimationPriority.Movement
+			track.Looped = true
+		end
+		tracks[name] = track
+	end
+	entry.tracks = tracks
+	entry.runningConn = entry.humanoid.Running:Connect(function(speed: number)
+		setLocomotion(entry, speed)
+	end)
+end
+
+local function startAnimations(entry: PooledModel)
+	ensureAnimations(entry)
+	stopAnimations(entry)
+	entry.animating = true
+	setLocomotion(entry, 0)
 end
 
 -- Pool --------------------------------------------------------------------------------------------------------
@@ -265,6 +382,11 @@ local function createPooledModel(): PooledModel
 		humanoid = humanoid,
 		parts = parts,
 		broken = false,
+		tracks = nil,
+		runningConn = nil,
+		locomotion = nil,
+		animating = false,
+		ragdolled = false,
 		destroyingConn = root.Destroying:Connect(function()
 			entry.broken = true
 			local id = idByModel[model]
@@ -286,6 +408,10 @@ end
 
 local function destroyPooledModel(entry: PooledModel)
 	entry.destroyingConn:Disconnect()
+	if entry.runningConn then
+		entry.runningConn:Disconnect()
+		entry.runningConn = nil
+	end
 	entry.model:Destroy()
 end
 
@@ -302,7 +428,8 @@ end
 
 local function releaseModel(entry: PooledModel)
 	idByModel[entry.model] = nil
-	if not isIntact(entry) or #pool >= Config.ZOMBIE_POOL_SIZE then
+	stopAnimations(entry)
+	if entry.ragdolled or not isIntact(entry) or #pool >= Config.ZOMBIE_POOL_SIZE then
 		destroyPooledModel(entry)
 		return
 	end
@@ -356,6 +483,98 @@ local function setServerOwnership(entry: PooledModel)
 	end
 end
 
+-- Ragdoll -----------------------------------------------------------------------------------------------------
+
+local function registerGroup(name: string)
+	if not PhysicsService:IsCollisionGroupRegistered(name) then
+		PhysicsService:RegisterCollisionGroup(name)
+	end
+end
+
+local function setupCorpseGroup()
+	registerGroup(CORPSE_GROUP)
+	registerGroup("Players")
+	registerGroup("Zombies")
+	PhysicsService:CollisionGroupSetCollidable(CORPSE_GROUP, CORPSE_GROUP, false)
+	local collides = Config.ZOMBIE_CORPSE_COLLIDES_WITH_PLAYERS
+	PhysicsService:CollisionGroupSetCollidable(CORPSE_GROUP, "Players", collides)
+	PhysicsService:CollisionGroupSetCollidable(CORPSE_GROUP, "Zombies", collides)
+end
+
+-- Where the damage came from, when the opaque source says so: a Player (their root part), a BasePart or a Vector3.
+local function sourcePosition(source: DamageSource?): Vector3?
+	if typeof(source) == "Vector3" then
+		return source
+	elseif typeof(source) == "Instance" then
+		local inst = source :: Instance
+		if inst:IsA("BasePart") then
+			return inst.Position
+		elseif inst:IsA("Player") then
+			local character = inst.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			if root and root:IsA("BasePart") then
+				return root.Position
+			end
+		end
+	end
+	return nil
+end
+
+-- Replaces the Motor6Ds with BallSocketConstraints so the body collapses under physics, then pushes it.
+local function ragdollBody(entry: PooledModel, from: Vector3?)
+	entry.ragdolled = true
+	stopAnimations(entry)
+	local humanoid = entry.humanoid
+	humanoid.PlatformStand = true
+	humanoid.WalkSpeed = 0
+	humanoid.AutoRotate = false
+
+	for _, d in entry.model:GetDescendants() do
+		if d:IsA("Motor6D") and d.Name ~= ROOT_JOINT and d.Part0 and d.Part1 then
+			local part0, part1 = d.Part0, d.Part1
+			local a0 = Instance.new("Attachment")
+			a0.Name = "RagdollAttachment0"
+			a0.CFrame = d.C0
+			a0.Parent = part0
+			local a1 = Instance.new("Attachment")
+			a1.Name = "RagdollAttachment1"
+			a1.CFrame = d.C1
+			a1.Parent = part1
+			local limit = RAGDOLL_LIMITS[d.Name] or RAGDOLL_DEFAULT_LIMIT
+			local socket = Instance.new("BallSocketConstraint")
+			socket.Attachment0 = a0
+			socket.Attachment1 = a1
+			socket.LimitsEnabled = true
+			socket.UpperAngle = limit[1]
+			socket.TwistLimitsEnabled = true
+			socket.TwistLowerAngle = -limit[2]
+			socket.TwistUpperAngle = limit[2]
+			socket.Parent = part0
+			local noCollide = Instance.new("NoCollisionConstraint")
+			noCollide.Part0 = part0
+			noCollide.Part1 = part1
+			noCollide.Parent = part0
+			d.Enabled = false
+		end
+	end
+
+	for _, part in entry.parts do
+		part.CollisionGroup = CORPSE_GROUP
+		part.CanCollide = part ~= entry.root
+	end
+
+	local pos = entry.root.Position
+	local dx, dy, dz = 0, 1, 0
+	if from then
+		dx, dy, dz = Presentation.impulseDirection(from.X, from.Z, pos.X, pos.Z, Config.ZOMBIE_RAGDOLL_UPWARD)
+	end
+	local push = Vector3.new(dx, dy, dz) * Config.ZOMBIE_RAGDOLL_IMPULSE
+	for _, part in entry.parts do
+		part.AssemblyLinearVelocity += push
+	end
+	setServerOwnership(entry)
+end
+
 -- Lifecycle ---------------------------------------------------------------------------------------------------
 
 -- Sets up state. Does not yield.
@@ -364,6 +583,7 @@ function NPCService.init()
 		return
 	end
 	initialised = true
+	setupCorpseGroup()
 	formulas = RoundFormulas.new(Config)
 	local existing = Workspace:FindFirstChild("Zombies")
 	if existing and existing:IsA("Folder") then
@@ -426,6 +646,7 @@ function NPCService.spawn(cframe: CFrame, round: number): ZombieHandle?
 	model.Parent = folder
 	configureHumanoid(entry.humanoid)
 	setServerOwnership(entry)
+	startAnimations(entry)
 
 	local handle: ZombieHandle = table.freeze({
 		id = id,
@@ -467,6 +688,10 @@ function NPCService.damage(id: number, amount: number, source: DamageSource?): b
 	alive -= 1
 	record.handle.model:SetAttribute("Dead", true)
 	local position = record.handle.root.Position
+	local ragdolled, ragdollErr = pcall(ragdollBody, record.pooled, sourcePosition(source))
+	if not ragdolled then
+		warn("[NPCService] ragdoll failed: " .. tostring(ragdollErr))
+	end
 	task.delay(Config.ZOMBIE_CORPSE_DESPAWN_DELAY, function()
 		if records[id] == record then
 			despawnInternal(id)
@@ -494,6 +719,18 @@ end
 -- Removes a zombie (alive or dead) immediately without a Died event. Returns false for unknown ids.
 function NPCService.despawn(id: number): boolean
 	return despawnInternal(id)
+end
+
+-- Plays the attack swing on a living zombie (no-op for unknown/dead ids). Called by ZombieAIService on the melee windup.
+function NPCService.playAttack(id: number)
+	local record = records[id]
+	if record == nil or not record.alive then
+		return
+	end
+	local tracks = record.pooled.tracks
+	if tracks and record.pooled.animating then
+		tracks.attack:Play(ANIM_FADE)
+	end
 end
 
 -- Handles of all living zombies (a new array each call; order unspecified).

@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local MapMarkers = require(script.Parent:WaitForChild("MapMarkers"))
+local MovementGuard = require(script.Parent:WaitForChild("MovementGuard"))
 
 local SPAWN_LIFT = 3.5 -- studs above the marker's centre so the character settles on the floor — [ROBLOX] presentation
 
@@ -56,7 +57,9 @@ local function onCharacter(player: Player, character: Model)
 	end
 	-- Yields until the character is built; the character may be gone by then.
 	if character:WaitForChild("HumanoidRootPart", 10) and character.Parent ~= nil then
-		character:PivotTo(marker.CFrame * CFrame.new(0, SPAWN_LIFT, 0))
+		local target = marker.CFrame * CFrame.new(0, SPAWN_LIFT, 0)
+		MovementGuard.grantTeleport(player, target) -- before the move, same frame: the guard must not read it as a hack
+		character:PivotTo(target)
 	end
 end
 
