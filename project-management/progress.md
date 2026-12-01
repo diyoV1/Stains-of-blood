@@ -1,5 +1,16 @@
 # Progress log
 
+## 2026-12-01 — Level-designer agent + content skills; Content track
+**Done**
+- New agent `.claude/agents/level-designer.md` (owns map-design research in `research/level-design/`, paper plans, Rojo greybox maps under `maps/<map-id>/`, marker placement, lighting, asset lists). Original maps only. Hands gameplay rules to `roblox-architect`, spawn/route checks to `qa-engineer`.
+- New skills `.claude/skills/level-design/` and `.claude/skills/content-pipeline/`, same section structure as existing skills.
+- Roadmap: Content track C1–C6 added with dependencies.
+- `claude plugin validate .claude/agents` and `.claude/skills`: both passed.
+
+**Open**
+- Marker tag/attribute convention in `level-design` is PROPOSED — needs `roblox-architect` review and owner approval.
+- `CLAUDE.md` agent table / ownership list not yet updated (7 agents, 10 skills) — awaiting owner OK (important file).
+
 ## 2026-12-01 — Decision review D-002/003/004/007
 **Decisions (owner)**
 - D-002, D-003, D-004 reviewed option-by-option and reconfirmed; status now APPROVED (2026-12-01). D-004: display names other than **Blood** still deferred to Phase 5.
