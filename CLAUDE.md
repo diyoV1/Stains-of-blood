@@ -53,7 +53,7 @@ Use one of these on every claim:
 CLAUDE.md                     this file
 README.md                     human overview
 .claude/agents/               7 specialised subagents
-.claude/skills/               10 reusable skills (update them as knowledge is verified)
+.claude/skills/               11 reusable skills (update them as knowledge is verified)
 research/                     evidence-based research docs, one subject per file
   sources/source-registry.md  every source we use, with access status
 reverse-engineering/          RE scope, tools, file formats, findings
@@ -73,6 +73,8 @@ rokit.toml · stylua.toml · selene.toml · .luaurc   toolchain + code style con
 Ownership (one owner per artefact): research docs, source registry, unresolved questions, `zombies-mechanics` skill → `bo3-researcher` · code references + `tests/reference-model/` → `gsc-analyst` · RE findings → `re-specialist` · `architecture/` + PROPOSED decisions → `roblox-architect` · `implementation/` → `luau-developer` · test reports → `qa-engineer` · `research/level-design/`, `maps/`, `content/` → `level-designer` · APPROVED decisions → owner only.
 
 ## Agents (in `.claude/agents/`)
+
+Prefer the main session for small tasks; use subagents only for large, self-contained jobs. Agents load skills on demand (Skill tool); none are preloaded. `luau-developer`, `qa-engineer`, `gsc-analyst` run on `sonnet`; the others inherit the session model.
 
 | Agent | Use it for |
 |---|---|
