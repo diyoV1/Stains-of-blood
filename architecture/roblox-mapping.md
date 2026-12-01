@@ -17,13 +17,15 @@
 | Dvars | Engine config | `Config` + optional server attributes for live tuning | |
 
 ## Original naming (no Treyarch trademarks in the game)
-| BO3 thing | Our name (placeholder — owner to choose) |
+Rule approved (D-004): code uses neutral IDs (e.g. `perk_health`, `powerup_max_ammo`); display names live in one table. Remaining names are placeholders, to be chosen by Phase 5.
+
+| BO3 thing | Our name (placeholder unless marked DECIDED) |
 |---|---|
 | Pack-a-Punch | "Blood Forge" |
 | Mystery Box | "Reliquary" |
 | Juggernog / Quick Revive / Speed Cola / Double Tap | "Iron Vial" / "Second Wind" / "Quickhands" / "Twin Fang" |
 | Max Ammo / Insta-Kill / Double Points / Nuke / Carpenter | "Resupply" / "Deathtouch" / "Bounty" / "Purge" / "Rebuild" |
-| Points | "Blood" (fits the game name) |
+| Points | **"Blood" — DECIDED (D-004)** |
 
 ## Units
-BO3 distances (64-unit melee, 24-unit failsafe, 30-unit goal radius) need a conversion factor. UQ-006 — decide once with the owner and record in decisions.md.
+BO3 distances (64-unit melee, 24-unit failsafe, 30-unit goal radius) convert via `Config.UNITS_TO_STUDS` = Roblox reference character height ÷ BO3 player height (D-002). Factor is HYPOTHESIS until BO3 player height is sourced and the reference rig is chosen. Per-value overrides allowed after playtests, each recorded with its reason.

@@ -1,6 +1,6 @@
 # Game systems overview
 
-> Status: **PROPOSED** — needs owner approval before any implementation (decision D-003 pending)
+> Status: **APPROVED** by owner 2026-12-01 (D-003). First gameplay implementation still needs owner go-ahead (CLAUDE.md rule 8).
 
 ## Guiding principles
 - Server-authoritative: all rules and state on the server.
@@ -31,6 +31,6 @@
 RoundFormulas → Config → NPCService → ZoneService(1 zone) → SpawnService → ZombieAIService(basic chase/melee) → RoundService → DamageService + WeaponService(1 hitscan gun) → EconomyService → PlayerStateService(down/game over) → HUD.
 
 ## Decisions requested from owner
-1. Approve this service split (or ask for alternatives: e.g. ECS-style "systems" over plain services).
-2. Unit conversion BO3 units → studs (UQ-006).
+1. ~~Approve this service split~~ — APPROVED (D-003).
+2. ~~Unit conversion~~ — DECIDED (D-002): character-height ratio in `Config.UNITS_TO_STUDS`.
 3. NPC approach: Humanoid zombies (simple, costly) vs custom lightweight rigs (faster, more work) — decide after benchmark R2.
