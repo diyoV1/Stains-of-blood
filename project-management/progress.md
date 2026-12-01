@@ -1,5 +1,12 @@
 # Progress log
 
+## 2026-12-01 — Phase 4 step 1 done: RoundFormulas + Config
+- `implementation/shared/Config.luau` (frozen, every value cited with origin + confidence; `UNITS_TO_STUDS = nil` until D-002 factor known; alive cap 24 PROVISIONAL) and `implementation/shared/RoundFormulas.luau` (pure: health, count, spawn delay, speed roll/class).
+- Tests `tests/unit/` (D-007 harness): 29 passed, 0 failed; expected values generated from `tests/reference-model/bo3_formulas.py` (rounds 1–200 × 1–4 players, exact match). StyLua, Selene, `rojo build default.project.json` clean (re-run independently).
+- UQ choices: UQ-001 per-step truncation; UQ-002 script form; UQ-003 keep previous health above int32 (stops growing R162).
+- New: UQ-026 (round-1 speed roll mismatch), UQ-027 (last-zombie sprint trigger).
+- Not done: strict type check (no luau-analyze installed); no Studio smoke test (no services yet). Next: Phase 4 step 2 `NPCService`.
+
 ## 2026-12-01 — Benchmark M1 run; D-005 provisional; Phase 4 go-ahead (D-010)
 - Owner ran M1 (Humanoid R6, 24 NPCs, solo): server passed T1–T5, tickErr 0; client FPS 35.8 avg / 14.8 min (T6 FAIL, cause unknown). Results in `tests/reports/npc-benchmark-results.md`.
 - Forced repaths (path ran out) outnumber scheduled ones ~2:1 — architect review needed before Stage 3.
