@@ -2,10 +2,10 @@
 -- Server bootstrap: calls every service's init() in order, then every start() in the same order
 -- (architecture/game-systems.md, D-003). Add services as they are implemented, dependencies first.
 --
--- Order: MapMarkers -> ZoneService -> NPCService -> SpawnService (+ PlayerPlacement, interim).
+-- Order: MapMarkers -> ZoneService -> NPCService -> SpawnService -> ZombieAIService (+ PlayerPlacement, interim).
 -- MapMarkers errors (stopping start-up) when Workspace.Map exists but is invalid (D-011). When there is no
 -- Workspace.Map (e.g. a place built from default.project.json alone, menu only) it prints a warning and
--- ZoneService / SpawnService / PlayerPlacement are not started; NPCService still is.
+-- ZoneService / SpawnService / ZombieAIService / PlayerPlacement are not started; NPCService still is.
 --
 -- Debug (implementation/shared/Config.luau):
 --   DEBUG_SPAWN_ZOMBIES_ON_START: spawn DEBUG_SPAWN_COUNT zombies in a row near the world origin on start. If nothing
@@ -30,7 +30,7 @@ MapMarkers.init()
 local hasMap = MapMarkers.hasMap()
 
 local SERVICES: { { name: string, service: Service } } = { { name = "MapMarkers", service = MapMarkers } }
-local ZoneService, SpawnService
+local ZoneService, SpawnService, ZombieAIService
 if hasMap then
 	ZoneService = require(script.Parent:WaitForChild("ZoneService"))
 	table.insert(SERVICES, { name = "ZoneService", service = ZoneService })
@@ -39,6 +39,8 @@ table.insert(SERVICES, { name = "NPCService", service = NPCService })
 if hasMap then
 	SpawnService = require(script.Parent:WaitForChild("SpawnService"))
 	table.insert(SERVICES, { name = "SpawnService", service = SpawnService })
+	ZombieAIService = require(script.Parent:WaitForChild("ZombieAIService"))
+	table.insert(SERVICES, { name = "ZombieAIService", service = ZombieAIService })
 	table.insert(
 		SERVICES,
 		{ name = "PlayerPlacement", service = require(script.Parent:WaitForChild("PlayerPlacement")) }

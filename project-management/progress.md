@@ -3,7 +3,7 @@
 ## 2026-12-01 — Movement design approved (D-014); UQ-026 closed
 - `architecture/movement.md` APPROVED: walk 16 / sprint 24 (4 s stamina) / crouch 8 / slide 32→12 (cap 40), jump 5 studs, mantle 2–4.5, coyote 0.12 s, buffer 0.15 s; server MovementGuard pulls back, never kicks. Owner choices: slide-jump chaining allowed, sprint = hold, zombie speed ratios adopted (≈7/15/22 studs/s).
 - UQ-026 closed (round-1 roll [1,36)); UQ-027 partial (sprint when ≤4 left to spawn, R4–9, HYPOTHESIS — dump not on this PC).
-- Phase 4 step 4 (ZombieAIService) in progress.
+- Phase 4 step 4 code done: `ZombieAIService` (10 Hz central tick, staggered repaths, direct steering when in line of sight, window entry via AttackSpot→RepairPoint, melee placeholder 25 dmg / 0.5 s windup / 1.5 s cooldown (UQ-011/017 UNKNOWN), stuck repath 3 s / despawn 12 s, last-zombie sprint per UQ-027 HYPOTHESIS), pure `ZombieAILogic` + `RepathScheduler`. Zombie speeds 7.2/15.2/22.08 from D-014 ratios. Checks re-run: 122/122 tests, StyLua, Selene, both builds. Not yet run in Studio.
 
 ## 2026-12-01 — Test arena greybox (C2) + Phase 4 step 3 (markers, zones, spawns)
 - Greybox `maps/test-arena/` built: 55 parts, 18 markers matching the plan; standalone and combined `game+test-arena.project.json` builds. Marker clarifications added to `architecture/map-markers.md`.

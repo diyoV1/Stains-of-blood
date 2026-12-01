@@ -17,6 +17,8 @@ local specs: { (typeof(T)) -> () } = {
 	require("./MarkerSchema.spec"),
 	require("./ZoneGraph.spec"),
 	require("./SpawnScheduler.spec"),
+	require("./ZombieAILogic.spec"),
+	require("./RepathScheduler.spec"),
 }
 
 for _, register in specs do

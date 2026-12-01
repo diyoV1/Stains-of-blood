@@ -56,6 +56,34 @@ export type Config = {
 	ZOMBIE_RESPAWN_DELAY: number,
 	SPAWN_LOOP_STEP: number,
 
+	-- ZombieAIService (Roblox design values, D-005 PROVISIONAL)
+	ZOMBIE_AI_TICK_HZ: number,
+	ZOMBIE_PATH_INTERVAL: number,
+	ZOMBIE_PATH_MAX_STARTS_PER_TICK: number,
+	ZOMBIE_PATH_MAX_IN_FLIGHT: number,
+	ZOMBIE_PATH_AGENT_RADIUS: number,
+	ZOMBIE_PATH_AGENT_HEIGHT: number,
+	ZOMBIE_WAYPOINT_REACHED_STUDS: number,
+	ZOMBIE_PREFER_DIRECT_WHEN_LOS: boolean,
+	PLAYER_WALK_SPEED: number,
+	PLAYER_SPRINT_SPEED: number,
+	ZOMBIE_WALK_SPEED_RATIO: number,
+	ZOMBIE_RUN_SPEED_RATIO: number,
+	ZOMBIE_SPRINT_SPEED_RATIO: number,
+	ZOMBIE_WALK_SPEED: number,
+	ZOMBIE_RUN_SPEED: number,
+	ZOMBIE_SPRINT_SPEED: number,
+	ZOMBIE_LAST_SPRINT_REMAINING_MAX: number,
+	ZOMBIE_MELEE_RANGE_STUDS: number,
+	ZOMBIE_MELEE_WINDUP: number,
+	ZOMBIE_MELEE_COOLDOWN: number,
+	ZOMBIE_MELEE_DAMAGE: number,
+	ZOMBIE_STUCK_DISTANCE: number,
+	ZOMBIE_STUCK_REPATH_SECONDS: number,
+	ZOMBIE_STUCK_DESPAWN_SECONDS: number,
+	ZOMBIE_ENTRY_REACHED_STUDS: number,
+	ZOMBIE_ENTRY_TIMEOUT: number,
+
 	-- Test-map placeholders (D-013) and barricade layout
 	DOOR_COST_TEST_D1: number,
 	WALLBUY_COST_TEST_WB1: number,
@@ -70,6 +98,10 @@ export type Config = {
 	DEBUG_SPAWN_COUNT: number,
 	DEBUG_SPAWN_ROUND: number,
 }
+
+-- Player reference speeds (studs/s) used to derive the zombie speeds below.
+local PLAYER_WALK = 16
+local PLAYER_SPRINT = 24
 
 local Config: Config = {
 	-- Players ---------------------------------------------------------------
@@ -167,6 +199,70 @@ local Config: Config = {
 	-- 0.1 s — [ROBLOX] HYPOTHESIS: poll step of the single spawn loop. Equal to the shortest spawn delay
 	-- (ZOMBIE_SPAWN_DELAY_MIN), so the loop never adds more than one step of lateness. Not BO3 data.
 	SPAWN_LOOP_STEP = 0.1,
+
+	-- ZombieAIService (Roblox design values, not BO3 data) -------------------------------
+	-- 10 Hz — architecture/game-systems.md (D-003 central tick), D-005 PROVISIONAL — [ROBLOX] HYPOTHESIS: AI tick rate
+	ZOMBIE_AI_TICK_HZ = 10,
+	-- 1.0 s — D-005 PROVISIONAL (benchmark M1) — [ROBLOX] HYPOTHESIS: seconds between scheduled path recomputes per zombie
+	ZOMBIE_PATH_INTERVAL = 1.0,
+	-- 5 — ceil(ZOMBIE_AI_LIMIT / (ZOMBIE_PATH_INTERVAL * ZOMBIE_AI_TICK_HZ)) + 2 = ceil(24 / 10) + 2 (benchmark formula,
+	-- architecture/npc-benchmark.md section 6) — [ROBLOX] HYPOTHESIS: max new ComputeAsync calls per AI tick
+	ZOMBIE_PATH_MAX_STARTS_PER_TICK = 5,
+	-- 16 — architecture/npc-benchmark.md section 6 (MAX_PATHS_IN_FLIGHT) — [ROBLOX] HYPOTHESIS: max concurrent ComputeAsync calls
+	ZOMBIE_PATH_MAX_IN_FLIGHT = 16,
+	-- 2 studs — [ROBLOX] HYPOTHESIS: PathfindingService agent radius for R6 (torso 2 wide); tune with D-005
+	ZOMBIE_PATH_AGENT_RADIUS = 2,
+	-- 5 studs — [ROBLOX] HYPOTHESIS: agent height for R6 (about 5 studs tall); tune with D-005
+	ZOMBIE_PATH_AGENT_HEIGHT = 5,
+	-- 3 studs — [ROBLOX] HYPOTHESIS: a waypoint counts as reached within this flat distance (benchmark used 2 with a 10 Hz tick)
+	ZOMBIE_WAYPOINT_REACHED_STUDS = 3,
+	-- true — [ROBLOX] HYPOTHESIS: when the path ran out and the target is in line of sight, steer straight at it
+	-- instead of forcing a repath (benchmark: forced repaths were ~2x the scheduled ones). false = always force.
+	ZOMBIE_PREFER_DIRECT_WHEN_LOS = true,
+	-- 16 studs/s — architecture/movement.md section 8, D-014 (APPROVED 2026-12-01) — [ROBLOX] HYPOTHESIS: player walk speed.
+	-- Only the reference for the zombie ratios below; player movement itself is a later step.
+	PLAYER_WALK_SPEED = PLAYER_WALK,
+	-- 24 studs/s — architecture/movement.md section 8, D-014 — [ROBLOX] HYPOTHESIS: player sprint speed (reference only).
+	PLAYER_SPRINT_SPEED = PLAYER_SPRINT,
+	-- 0.45 x player walk — architecture/movement.md section 8, D-014; stands in for the BO3 walk tier (research/ai/zombie-ai.md,
+	-- UNITS_TO_STUDS nil, D-002) — [ROBLOX] HYPOTHESIS
+	ZOMBIE_WALK_SPEED_RATIO = 0.45,
+	-- 0.95 x player walk — architecture/movement.md section 8, D-014; stands in for the BO3 run tier — [ROBLOX] HYPOTHESIS
+	ZOMBIE_RUN_SPEED_RATIO = 0.95,
+	-- 0.92 x player sprint — architecture/movement.md section 8, D-014; stands in for the BO3 sprint tier — [ROBLOX] HYPOTHESIS
+	ZOMBIE_SPRINT_SPEED_RATIO = 0.92,
+	-- 7.2 studs/s (= 0.45 x 16) — architecture/movement.md section 8, D-014 — [ROBLOX] HYPOTHESIS (derived)
+	ZOMBIE_WALK_SPEED = 0.45 * PLAYER_WALK,
+	-- 15.2 studs/s (= 0.95 x 16) — architecture/movement.md section 8, D-014 — [ROBLOX] HYPOTHESIS (derived)
+	ZOMBIE_RUN_SPEED = 0.95 * PLAYER_WALK,
+	-- 22.08 studs/s (= 0.92 x 24) — architecture/movement.md section 8, D-014 — [ROBLOX] HYPOTHESIS (derived)
+	ZOMBIE_SPRINT_SPEED = 0.92 * PLAYER_SPRINT,
+	-- 4 — research/ai/zombie-ai.md, UQ-027 PARTIAL — [DECOMP] HYPOTHESIS: last-zombie sprint applies once at most this many
+	-- zombies remain to spawn (rounds ZOMBIE_LAST_SPRINT_MIN_ROUND..MAX_ROUND). "Only one zombie alive" is the rival reading.
+	ZOMBIE_LAST_SPRINT_REMAINING_MAX = 4,
+	-- 4.5 studs (root part to root part) — research/ai/zombie-ai.md (melee range 64 BO3 units, [DECOMP] STRONGLY SUPPORTED)
+	-- — [ROBLOX] HYPOTHESIS PLACEHOLDER: not converted, UNITS_TO_STUDS is nil (D-002). The +-60 degree facing check is not
+	-- modelled: the zombie turns to face its target.
+	ZOMBIE_MELEE_RANGE_STUDS = 4.5,
+	-- 0.5 s — research/ai/zombie-ai.md (attack timing is animation-driven, UNKNOWN, UQ-011) — [ROBLOX] UNKNOWN placeholder:
+	-- delay between entering melee range and the first hit
+	ZOMBIE_MELEE_WINDUP = 0.5,
+	-- 1.5 s — research/ai/zombie-ai.md (attack cooldown UNKNOWN, UQ-011) — [ROBLOX] UNKNOWN placeholder
+	ZOMBIE_MELEE_COOLDOWN = 1.5,
+	-- 25 — research/ai/zombie-ai.md (damage per hit UNKNOWN, UQ-011 / UQ-017) — [ROBLOX] UNKNOWN placeholder; interim
+	-- Humanoid:TakeDamage until PlayerStateService owns player health
+	ZOMBIE_MELEE_DAMAGE = 25,
+	-- 1 stud — [ROBLOX] HYPOTHESIS: less flat movement than this over the window counts as "no progress"
+	ZOMBIE_STUCK_DISTANCE = 1,
+	-- 3 s — [ROBLOX] HYPOTHESIS: no progress for this long forces a repath (once per stall)
+	ZOMBIE_STUCK_REPATH_SECONDS = 3,
+	-- 12 s — [ROBLOX] HYPOTHESIS (benchmark used 15): no progress this long despawns the zombie (counts as lost, the
+	-- SpawnService credits the budget back)
+	ZOMBIE_STUCK_DESPAWN_SECONDS = 12,
+	-- 2.5 studs — [ROBLOX] HYPOTHESIS: flat distance at which a window zombie has reached its AttackSpot / RepairPoint
+	ZOMBIE_ENTRY_REACHED_STUDS = 2.5,
+	-- 20 s — [ROBLOX] HYPOTHESIS: a window zombie that has not finished entering by then falls back to normal chase
+	ZOMBIE_ENTRY_TIMEOUT = 20,
 
 	-- Test-map placeholders (maps/test-arena; architecture/map-markers.md section 9.5, D-013) ----------------
 	-- 750 — architecture/map-markers.md §9.5 — [ROBLOX] HYPOTHESIS, TEST PLACEHOLDER, not a BO3 value (door costs UNKNOWN)
