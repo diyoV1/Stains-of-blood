@@ -1,5 +1,9 @@
 # Progress log
 
+## 2026-12-01 — D-009: NPC benchmark design approved
+- Owner approved `architecture/npc-benchmark.md`; mandatory runs on **Windows**; thresholds T1–T8 and tie-break accepted. Recorded as D-009 (APPROVED). D-005 stays PENDING until results are in.
+- Next: luau-developer builds `benchmarks/npc/` per the spec's Hand-off section; qa-engineer checks it; owner runs the ~12 mandatory runs.
+
 ## 2026-12-01 — NPC benchmark designed (R2 / D-005)
 **Done**
 - roblox-architect wrote `architecture/npc-benchmark.md` (PROPOSED): throwaway Rojo-built arena under `benchmarks/npc/`, Humanoid R6 vs lightweight physics rig (LinearVelocity + AlignOrientation, no Humanoid) at 24/48 NPCs, central 10 Hz AI tick, staggered PathfindingService recomputes; ~12 mandatory runs in 3 stages; results sheet, thresholds T1–T8 (HYPOTHESIS) and decision rule for D-005.

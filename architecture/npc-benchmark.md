@@ -1,6 +1,6 @@
 # System spec: NPC benchmark spike (risk R2, decision D-005)
 
-> Status: **PROPOSED** (roblox-architect, 2026-12-01) · Throwaway test, never shipped · Research: `research/ai/zombie-ai.md`, `research/zombies/spawning-and-zones.md` · Roadmap: Phase 3, risk R2 · Feeds decision **D-005** (PENDING)
+> Status: **APPROVED** by owner 2026-12-01 (D-009): design, Windows as run machine, thresholds T1–T8 and tie-break accepted · drafted by roblox-architect · Throwaway test, never shipped · Research: `research/ai/zombie-ai.md`, `research/zombies/spawning-and-zones.md` · Roadmap: Phase 3, risk R2 · Feeds decision **D-005** (PENDING)
 
 ## Summary
 A separate, throwaway Rojo test place in which 24 or 48 server-controlled NPCs chase players around an obstacle arena using `PathfindingService`. It compares **Humanoid zombies** with a **lightweight physics rig** (no Humanoid). It also tries three path recompute intervals and runs with 1 and 4 players. The bench script records its own numbers (server heartbeat, AI tick time, path calls, failures, stuck NPCs), and the owner adds numbers from Studio's built-in tools. The results decide D-005: which rig to use, how many zombies can be alive at once, how often to recompute paths, and how fast the AI should tick.
@@ -216,7 +216,7 @@ The pass/fail thresholds T1–T8 (under Metrics below) **are** the proposed budg
 
 ### 0. Once per machine
 1. Record machine info in the results sheet: OS, CPU, RAM, GPU, Studio version (Help/About), Vinegar version on Linux, Studio graphics quality setting, client window size.
-2. Use the **same machine for all mandatory runs**. Multi-client under Vinegar is unverified (UQ-019). **First try one Server & Clients session with 2 clients on Linux.** If it fails or is unstable, do **all** mandatory runs on Windows (risk R1 fallback). Linux solo numbers then become optional run O6.
+2. **Owner decision (D-009): all mandatory runs on Windows.** Use the **same machine for all mandatory runs**. Multi-client under Vinegar is unverified (UQ-019). **First try one Server & Clients session with 2 clients on Linux.** If it fails or is unstable, do **all** mandatory runs on Windows (risk R1 fallback). Linux solo numbers then become optional run O6.
 3. Close other heavy apps. Plug in the laptop, if it is one.
 
 ### 1. Build the place (Rojo)
@@ -294,7 +294,7 @@ Machine: OS ___ CPU ___ RAM ___ GPU ___ Studio ver ___ Vinegar ver ___ Date ___
 | M1  | H6  |24 | 1   | 10 | 1  |        |          |          |           |        |        |        |                  |           |        |       |         |          |                        |          |                      |                 |                      |                   |                     |          |           |       |
 ```
 
-**Pass/fail thresholds: PROPOSED tunables, all `[HYPOTHESIS]`:**
+**Pass/fail thresholds: accepted by owner (D-009) as the decision criteria; the values themselves remain `[HYPOTHESIS]` tunables:**
 | ID | Threshold (pass if…) | Rationale |
 |---|---|---|
 | T1 | Server heartbeat avg ≥ **55 Hz** and min-1s ≥ **45 Hz** | Roblox servers aim at ~60 Hz (Dev Console heartbeat); leave room for future weapons/damage/round services `[HYPOTHESIS]` |
