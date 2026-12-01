@@ -1,5 +1,15 @@
 # Progress log
 
+## 2026-12-01 — NPC benchmark designed (R2 / D-005)
+**Done**
+- roblox-architect wrote `architecture/npc-benchmark.md` (PROPOSED): throwaway Rojo-built arena under `benchmarks/npc/`, Humanoid R6 vs lightweight physics rig (LinearVelocity + AlignOrientation, no Humanoid) at 24/48 NPCs, central 10 Hz AI tick, staggered PathfindingService recomputes; ~12 mandatory runs in 3 stages; results sheet, thresholds T1–T8 (HYPOTHESIS) and decision rule for D-005.
+- D-005 row updated to reference the spec; still PENDING. No code written.
+- Roadmap: benchmark uses its own synthetic arena, so it no longer waits on C2.
+
+**Owner decisions needed**
+- Approve the benchmark design (then luau-developer builds it); pick machine (Linux/Vinegar if UQ-019 multi-client works, else Windows); accept thresholds T1–T8; accept tie-break (Humanoid R6 unless lightweight is ≥30% cheaper).
+- Several Studio shortcuts/panel names and Rojo project syntax are unconfirmed — listed in the spec; check on first run.
+
 ## 2026-12-01 — Level-designer agent + content skills; Content track
 **Done**
 - New agent `.claude/agents/level-designer.md` (owns map-design research in `research/level-design/`, paper plans, Rojo greybox maps under `maps/<map-id>/`, marker placement, lighting, asset lists). Original maps only. Hands gameplay rules to `roblox-architect`, spawn/route checks to `qa-engineer`.
@@ -9,7 +19,7 @@
 
 **Open**
 - Marker tag/attribute convention in `level-design` is PROPOSED — needs `roblox-architect` review and owner approval.
-- `CLAUDE.md` agent table / ownership list not yet updated (7 agents, 10 skills) — awaiting owner OK (important file).
+- ~~`CLAUDE.md` agent table / ownership list~~ — updated with owner OK (commit b142ccf).
 
 ## 2026-12-01 — Decision review D-002/003/004/007
 **Decisions (owner)**

@@ -24,7 +24,7 @@ Triggered only by questions Mod Tools/scripts can't answer (UQ-009/011/015 candi
 ## Phase 3 — Architecture
 - [ ] Owner approves `architecture/game-systems.md`, `networking.md`, `roblox-mapping.md`
 - [ ] Unit conversion decision (UQ-006)
-- [ ] **NPC benchmark spike** (risk R2): 24/48 zombies with pathfinding on a test server; Humanoid vs lightweight rig. Output: alive cap and NPC approach.
+- [ ] **NPC benchmark spike** (risk R2) — design PROPOSED in `architecture/npc-benchmark.md`: 24/48 zombies with pathfinding on a test server; Humanoid vs lightweight rig. Output: alive cap and NPC approach.
 - [ ] Rojo project layout + `default.project.json`; lint/format/test pipeline
 
 ## Phase 4 — Initial prototype (solo, one small map)
@@ -51,7 +51,7 @@ Special enemies (dog-style rounds), boss enemy, wonder weapon, map quest / Easte
 ## Content track (parallel) · owner: `level-designer`
 Runs alongside the phases above. Original maps only — no layouts, landmarks, names, art or audio from Treyarch maps. Skills: `level-design`, `content-pipeline`.
 - **C1 — Map-design research & conventions** (with Phase 1/3): `research/level-design/` principles doc; marker tag/attribute convention agreed with `roblox-architect`; `content/asset-registry.md` started.
-- **C2 — Test arena greybox** (before the Phase 3 benchmark and Phase 4 step 3): 1–2 zones, spawns, one barricade slot, player spawn; Rojo text files under `maps/`; builds with `rojo build`.
+- **C2 — Test arena greybox** (before Phase 4 step 3; the Phase 3 benchmark has its own arena, see `architecture/npc-benchmark.md`): 1–2 zones, spawns, one barricade slot, player spawn; Rojo text files under `maps/`; builds with `rojo build`.
 - **C3 — First real map: paper plan → greybox** (for Phase 5): zone graph, doors/debris, barricades, power, interactable slots (original names); owner review of paper plan before greybox.
 - **C4 — Route & spawn checks** (with Phase 5/6): `qa-engineer` verifies every spawn reaches every opened zone, loops work, no stuck/out-of-bounds spots, at 1 and 4 players.
 - **C5 — Lighting pass + asset list complete** (end of Phase 6): readability-first lighting; every asset registered with origin + licence; content audit.
@@ -64,7 +64,7 @@ Phase 1 core ─► Phase 3 design
 Weapons research (UQ-009) ─► Phase 4 step 6 (can start with placeholder tunables)
 Zones ─► doors/power/box placement
 PlayerState ─► revive/multiplayer
-C1 marker convention ─► C2 test arena ─► Phase 3 benchmark + Phase 4 step 3
+C1 marker convention ─► C2 test arena ─► Phase 4 step 3 (benchmark uses its own synthetic arena; re-run on C2 optional)
 C3 first map greybox ─► Phase 5 doors/power/box placement ─► C4 route checks
 D-005 (NPC size) ─► final corridor/window widths in C3
 ```
