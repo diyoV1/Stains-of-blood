@@ -1,6 +1,6 @@
 # Implementation
 
-Empty by design. Gameplay code starts only after the owner approves the architecture (D-003) and the first prototype (roadmap Phase 4).
+Phase 4 in progress (owner go-ahead D-010). Done: step 1 — `shared/Config.luau` (cited tunables) and `shared/RoundFormulas.luau` (pure round maths). Tests: `lune run tests/unit/run.luau`.
 
 Rojo layout (`default.project.json`):
 ```

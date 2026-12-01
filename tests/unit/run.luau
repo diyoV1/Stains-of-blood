@@ -1,0 +1,21 @@
+--!strict
+-- Runs every gameplay unit test with the project harness (D-007).
+-- From the repo root:  lune run tests/unit/run.luau
+-- Exit code 0 = all passed, 1 = at least one failure.
+-- Fixture: tests/unit/fixtures/RoundFormulasExpected.luau is generated from the oracle with
+--   python tests/unit/fixtures/generate_round_formulas_fixture.py
+
+local process = require("@lune/process")
+local T = require("../TestHarness")
+
+local specs: { (typeof(T)) -> () } = {
+	require("./Config.spec"),
+	require("./RoundFormulas.spec"),
+}
+
+for _, register in specs do
+	register(T)
+end
+
+local failed = T.run()
+process.exit(if failed == 0 then 0 else 1)
