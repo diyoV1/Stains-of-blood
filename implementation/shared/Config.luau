@@ -46,6 +46,15 @@ export type Config = {
 
 	-- Units
 	UNITS_TO_STUDS: number?,
+
+	-- NPCService (Roblox design values)
+	ZOMBIE_POOL_SIZE: number,
+	ZOMBIE_CORPSE_DESPAWN_DELAY: number,
+
+	-- Debug
+	DEBUG_SPAWN_ZOMBIES_ON_START: boolean,
+	DEBUG_SPAWN_COUNT: number,
+	DEBUG_SPAWN_ROUND: number,
 }
 
 local Config: Config = {
@@ -127,6 +136,23 @@ local Config: Config = {
 	-- only PROVISIONAL (R6, D-005) and the BO3 player height is not sourced, so no number is invented here.
 	-- Any code converting distances must error while this is nil rather than assume a factor.
 	UNITS_TO_STUDS = nil,
+
+	-- NPCService (Roblox design values, not BO3 data) ----------------------------
+	-- 12 — architecture/game-systems.md (NPCService "pool") — [ROBLOX] HYPOTHESIS: max idle zombie models kept for
+	-- reuse instead of Destroy + rebuild. Half the alive cap; tune after profiling churn at the cap (D-005).
+	ZOMBIE_POOL_SIZE = 12,
+	-- 1.5 s — architecture/game-systems.md (NPCService) — [ROBLOX] HYPOTHESIS: how long a dead zombie's model stays
+	-- before it is despawned/pooled. BO3 corpse lifetime is not researched (UNKNOWN); pure presentation choice.
+	ZOMBIE_CORPSE_DESPAWN_DELAY = 1.5,
+
+	-- Debug (development only; keep false in commits meant for play) ----------------
+	-- false — [ROBLOX] developer switch: when true, Main.server.luau spawns DEBUG_SPAWN_COUNT zombies near the
+	-- world origin on start so they can be inspected in Studio. Not gameplay data.
+	DEBUG_SPAWN_ZOMBIES_ON_START = false,
+	-- 3 — [ROBLOX] developer switch: number of debug zombies (capped by ZOMBIE_AI_LIMIT).
+	DEBUG_SPAWN_COUNT = 3,
+	-- 1 — [ROBLOX] developer switch: round used for the debug zombies' health (R1 = 150).
+	DEBUG_SPAWN_ROUND = 1,
 }
 
 local function deepFreeze<T>(value: T): T

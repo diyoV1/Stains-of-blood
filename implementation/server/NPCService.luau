@@ -1,0 +1,539 @@
+--!strict
+-- NPCService: creates, pools and despawns zombie models; owns authoritative zombie health on the server.
+-- Spec: architecture/game-systems.md, NPCService row "Create/pool/destroy zombie models, server health, network
+-- ownership" (D-003, APPROVED); prototype order step after Config; go-ahead D-010.
+-- Rig: Humanoid R6, alive cap Config.ZOMBIE_AI_LIMIT — D-005 PROVISIONAL (benchmark M1 only).
+-- Research: research/zombies/zombie-health.md (max health per round via RoundFormulas.zombieHealth).
+--
+-- Scope: no AI, no spawn loop, no zones (later services). Server only.
+--
+-- Authority model ([ROBLOX]):
+--   * Authoritative health lives in a ZombieHealth state held in this module, never in the Humanoid.
+--   * The Humanoid is only a movement/physics controller: its own Health is never changed and its Dead state is
+--     disabled, so engine effects (e.g. neck joint loss) cannot kill a zombie behind our back.
+--   * Model attributes Health / MaxHealth / ZombieId / Dead mirror the state for client display only. Clients
+--     cannot change them for anyone else (client-side attribute writes do not replicate).
+--   * All parts are server network-owned (SetNetworkOwner(nil)) every time a model enters the workspace.
+--
+-- Lifecycle: init() (no yield) -> start() (builds the zombie template; may yield on the Async character API).
+-- spawn() before start() is an error.
+--
+-- Spawn position contract: `cframe.Position` is the point on the floor where the zombie's feet go; the zombie
+-- faces cframe.LookVector projected onto the horizontal plane.
+--
+-- Pooling: despawned models are parked (Parent = nil) in a pool of at most Config.ZOMBIE_POOL_SIZE and reused
+-- by later spawns; extra or damaged models are destroyed. A model whose root part is destroyed by the engine
+-- (e.g. fell below FallenPartsDestroyHeight) is despawned without a Died event and never pooled.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("Config"))
+local RoundFormulas = require(Shared:WaitForChild("RoundFormulas"))
+local Signal = require(Shared:WaitForChild("Signal"))
+local ZombieHealth = require(Shared:WaitForChild("ZombieHealth"))
+
+export type ZombieHandle = {
+	id: number,
+	model: Model,
+	root: BasePart,
+	humanoid: Humanoid,
+	round: number,
+	maxHealth: number,
+}
+
+-- Who/what caused damage (a Player, a hazard name, ...). Opaque to this service; passed through to Died.
+export type DamageSource = any
+
+type PooledModel = {
+	model: Model,
+	root: BasePart,
+	humanoid: Humanoid,
+	parts: { BasePart },
+	broken: boolean,
+	destroyingConn: RBXScriptConnection,
+}
+
+type ZombieRecord = {
+	handle: ZombieHandle,
+	pooled: PooledModel,
+	health: ZombieHealth.Health,
+	alive: boolean,
+}
+
+-- Humanoid states never needed by zombies (same set as the NPC benchmark, D-009) plus Dead (see header).
+local DISABLED_STATES: { Enum.HumanoidStateType } = {
+	Enum.HumanoidStateType.Climbing,
+	Enum.HumanoidStateType.Swimming,
+	Enum.HumanoidStateType.Seated,
+	Enum.HumanoidStateType.Ragdoll,
+	Enum.HumanoidStateType.FallingDown,
+	Enum.HumanoidStateType.GettingUp,
+	Enum.HumanoidStateType.Flying,
+	Enum.HumanoidStateType.StrafingNoPhysics,
+	Enum.HumanoidStateType.Dead,
+}
+
+-- Placeholder look ([ROBLOX] original art, not BO3 content).
+local SKIN_COLOR = Color3.fromRGB(110, 140, 90)
+local SHIRT_COLOR = Color3.fromRGB(70, 60, 55)
+local PANTS_COLOR = Color3.fromRGB(45, 45, 60)
+
+-- Classic R6 part sizes (studs) for the in-code fallback rig.
+local R6_TORSO_SIZE = Vector3.new(2, 2, 1)
+local R6_HEAD_SIZE = Vector3.new(2, 1, 1)
+local R6_LIMB_SIZE = Vector3.new(1, 2, 1)
+
+-- Small lift so a spawned rig settles onto the floor instead of starting interpenetrated.
+local SPAWN_LIFT = 0.1
+
+local NPCService = {}
+
+-- Fired as (id: number, source: DamageSource, position: Vector3) on the hit that kills a zombie.
+NPCService.Died = Signal.new()
+-- Fired as (id: number) whenever a zombie's model leaves play (after death delay, explicit despawn, or breakage).
+NPCService.Despawned = Signal.new()
+
+local initialised = false
+local started = false
+local folder: Folder? = nil
+local formulas: RoundFormulas.Formulas? = nil
+local healthByRound: { [number]: number } = {}
+local template: Model? = nil
+local templateSource = "none" -- "description" | "manual"
+local rootHeight = 3 -- root centre above feet, measured from the template in start()
+local records: { [number]: ZombieRecord } = {}
+local idByModel: { [Model]: number } = {}
+local pool: { PooledModel } = {}
+local alive = 0
+local nextId = 0
+
+-- Model construction ---------------------------------------------------------------------------------------
+
+local function newPart(name: string, size: Vector3, color: Color3): Part
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Size = size
+	part.Color = color
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	return part
+end
+
+-- In-code R6 rig (fallback when the character API fails, e.g. offline/no asset access). Same joint layout as the
+-- benchmark's manual rig; static pose only (no animations yet).
+local function buildManualR6(): Model
+	local model = Instance.new("Model")
+
+	local root = newPart("HumanoidRootPart", R6_TORSO_SIZE, SKIN_COLOR)
+	root.Transparency = 1
+	root.CanCollide = false
+	root.Parent = model
+
+	local torso = newPart("Torso", R6_TORSO_SIZE, SHIRT_COLOR)
+	torso.Parent = model
+	local head = newPart("Head", R6_HEAD_SIZE, SKIN_COLOR)
+	head.Parent = model
+	local limbs: { [string]: Part } = {}
+	for _, name in { "Left Arm", "Right Arm" } do
+		limbs[name] = newPart(name, R6_LIMB_SIZE, SKIN_COLOR)
+	end
+	for _, name in { "Left Leg", "Right Leg" } do
+		limbs[name] = newPart(name, R6_LIMB_SIZE, PANTS_COLOR)
+	end
+	for _, limb in limbs do
+		limb.CanCollide = false
+		limb.Parent = model
+	end
+
+	local function motor(name: string, part0: BasePart, part1: BasePart, c0: CFrame, c1: CFrame)
+		local m = Instance.new("Motor6D")
+		m.Name = name
+		m.Part0 = part0
+		m.Part1 = part1
+		m.C0 = c0
+		m.C1 = c1
+		m.Parent = part0
+	end
+	motor("RootJoint", root, torso, CFrame.identity, CFrame.identity)
+	motor("Neck", torso, head, CFrame.new(0, 1, 0), CFrame.new(0, -0.5, 0))
+	motor("Left Shoulder", torso, limbs["Left Arm"], CFrame.new(-1, 0.5, 0), CFrame.new(0.5, 0.5, 0))
+	motor("Right Shoulder", torso, limbs["Right Arm"], CFrame.new(1, 0.5, 0), CFrame.new(-0.5, 0.5, 0))
+	motor("Left Hip", torso, limbs["Left Leg"], CFrame.new(-1, -1, 0), CFrame.new(-0.5, 1, 0))
+	motor("Right Hip", torso, limbs["Right Leg"], CFrame.new(1, -1, 0), CFrame.new(0.5, 1, 0))
+
+	-- root at y = 3 so the feet are at y = 0
+	local rootCf = CFrame.new(0, 3, 0)
+	root.CFrame = rootCf
+	torso.CFrame = rootCf
+	head.CFrame = rootCf * CFrame.new(0, 1.5, 0)
+	limbs["Left Arm"].CFrame = rootCf * CFrame.new(-1.5, 0, 0)
+	limbs["Right Arm"].CFrame = rootCf * CFrame.new(1.5, 0, 0)
+	limbs["Left Leg"].CFrame = rootCf * CFrame.new(-0.5, -2, 0)
+	limbs["Right Leg"].CFrame = rootCf * CFrame.new(0.5, -2, 0)
+
+	local humanoid = Instance.new("Humanoid")
+	humanoid.RigType = Enum.HumanoidRigType.R6
+	humanoid.Parent = model
+	return model
+end
+
+local function buildDescription(): HumanoidDescription
+	local description = Instance.new("HumanoidDescription")
+	description.HeadColor = SKIN_COLOR
+	description.LeftArmColor = SKIN_COLOR
+	description.RightArmColor = SKIN_COLOR
+	description.TorsoColor = SHIRT_COLOR
+	description.LeftLegColor = PANTS_COLOR
+	description.RightLegColor = PANTS_COLOR
+	return description
+end
+
+-- Builds the zombie template. Primary: Players:CreateHumanoidModelFromDescriptionAsync (the non-Async form is
+-- deprecated, see benchmarks/npc NpcFactory notes); fallback: in-code R6. Yields.
+local function buildTemplate(): (Model, string)
+	local description = buildDescription()
+	local ok, result = pcall(function(): Model
+		return Players:CreateHumanoidModelFromDescriptionAsync(description, Enum.HumanoidRigType.R6)
+	end)
+	description:Destroy()
+	local model: Model
+	local source: string
+	if ok and result then
+		model, source = result :: Model, "description"
+	else
+		warn("[NPCService] CreateHumanoidModelFromDescriptionAsync failed, using in-code R6 rig: " .. tostring(result))
+		model, source = buildManualR6(), "manual"
+	end
+
+	-- Strip every script (e.g. a default Animate script): zombies run no per-model code.
+	for _, d in model:GetDescendants() do
+		if d:IsA("LuaSourceContainer") then
+			d:Destroy()
+		end
+	end
+
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if humanoid == nil or root == nil or not root:IsA("BasePart") then
+		error("[NPCService] zombie template has no Humanoid or HumanoidRootPart")
+	end
+	model.PrimaryPart = root
+	model.Name = "Zombie"
+	humanoid.RigType = Enum.HumanoidRigType.R6
+	humanoid.BreakJointsOnDeath = false
+	humanoid.RequiresNeck = false
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	humanoid.NameDisplayDistance = 0
+	return model, source
+end
+
+-- Height of the root centre above the model's lowest point.
+local function measureRootHeight(model: Model, root: BasePart): number
+	local cf, size = model:GetBoundingBox()
+	return root.Position.Y - (cf.Position.Y - size.Y / 2)
+end
+
+-- Per-instance Humanoid settings that are not cloneable properties (state enable flags).
+local function configureHumanoid(humanoid: Humanoid)
+	for _, state in DISABLED_STATES do
+		humanoid:SetStateEnabled(state, false)
+	end
+end
+
+-- Pool --------------------------------------------------------------------------------------------------------
+
+local despawnInternal: (id: number) -> boolean
+
+local function createPooledModel(): PooledModel
+	local model = (template :: Model):Clone()
+	local root = model.PrimaryPart :: BasePart
+	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
+	local parts: { BasePart } = {}
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			table.insert(parts, d)
+		end
+	end
+	local entry: PooledModel
+	entry = {
+		model = model,
+		root = root,
+		humanoid = humanoid,
+		parts = parts,
+		broken = false,
+		destroyingConn = root.Destroying:Connect(function()
+			entry.broken = true
+			local id = idByModel[model]
+			if id ~= nil then
+				-- deferred: we are inside the engine's destroy of the root part
+				task.defer(despawnInternal, id)
+			end
+		end),
+	}
+	return entry
+end
+
+local function isIntact(entry: PooledModel): boolean
+	return not entry.broken
+		and entry.root.Parent == entry.model
+		and entry.humanoid.Parent == entry.model
+		and entry.model.PrimaryPart == entry.root
+end
+
+local function destroyPooledModel(entry: PooledModel)
+	entry.destroyingConn:Disconnect()
+	entry.model:Destroy()
+end
+
+local function takeModel(): PooledModel
+	while #pool > 0 do
+		local entry = table.remove(pool) :: PooledModel
+		if isIntact(entry) then
+			return entry
+		end
+		destroyPooledModel(entry)
+	end
+	return createPooledModel()
+end
+
+local function releaseModel(entry: PooledModel)
+	idByModel[entry.model] = nil
+	if not isIntact(entry) or #pool >= Config.ZOMBIE_POOL_SIZE then
+		destroyPooledModel(entry)
+		return
+	end
+	entry.model.Parent = nil
+	for _, name in { "ZombieId", "Health", "MaxHealth", "Dead" } do
+		entry.model:SetAttribute(name, nil)
+	end
+	entry.model.Name = "Zombie"
+	table.insert(pool, entry)
+end
+
+-- Helpers -----------------------------------------------------------------------------------------------------
+
+local function healthForRound(round: number): number
+	local cached = healthByRound[round]
+	if cached == nil then
+		cached = (formulas :: RoundFormulas.Formulas).zombieHealth(round) -- errors on an invalid round
+		healthByRound[round] = cached
+	end
+	return cached
+end
+
+local function isFiniteVector(v: Vector3): boolean
+	for _, c in { v.X, v.Y, v.Z } do
+		if c ~= c or c == math.huge or c == -math.huge then
+			return false
+		end
+	end
+	return true
+end
+
+local function placementFor(cframe: CFrame): CFrame
+	local feet = cframe.Position
+	local look = cframe.LookVector
+	local flat = Vector3.new(look.X, 0, look.Z)
+	if flat.Magnitude < 0.05 then
+		flat = -Vector3.zAxis
+	end
+	local rootPos = feet + Vector3.new(0, rootHeight + SPAWN_LIFT, 0)
+	return CFrame.lookAt(rootPos, rootPos + flat.Unit)
+end
+
+local function setServerOwnership(entry: PooledModel)
+	for _, part in entry.parts do
+		if part:IsDescendantOf(Workspace) and not part.Anchored then
+			local canSet = part:CanSetNetworkOwnership()
+			if canSet then
+				part:SetNetworkOwner(nil)
+			end
+		end
+	end
+end
+
+-- Lifecycle ---------------------------------------------------------------------------------------------------
+
+-- Sets up state. Does not yield.
+function NPCService.init()
+	if initialised then
+		return
+	end
+	initialised = true
+	formulas = RoundFormulas.new(Config)
+	local existing = Workspace:FindFirstChild("Zombies")
+	if existing and existing:IsA("Folder") then
+		folder = existing
+	else
+		local f = Instance.new("Folder")
+		f.Name = "Zombies"
+		f.Parent = Workspace
+		folder = f
+	end
+end
+
+-- Builds the zombie template. May yield (character API).
+function NPCService.start()
+	assert(initialised, "[NPCService] start() called before init()")
+	if started then
+		return
+	end
+	local model, source = buildTemplate()
+	template = model
+	templateSource = source
+	rootHeight = measureRootHeight(model, model.PrimaryPart :: BasePart)
+	started = true
+end
+
+-- "description" (engine-built R6) or "manual" (in-code fallback); "none" before start().
+function NPCService.getTemplateSource(): string
+	return templateSource
+end
+
+-- Public API --------------------------------------------------------------------------------------------------
+
+-- Spawns a zombie with the given round's health. Returns nil (no error) when the alive cap is reached.
+-- Errors on programmer mistakes: not started, bad cframe, invalid round.
+function NPCService.spawn(cframe: CFrame, round: number): ZombieHandle?
+	assert(started, "[NPCService] spawn() called before start()")
+	if typeof(cframe) ~= "CFrame" or not isFiniteVector(cframe.Position) then
+		error("[NPCService] spawn: cframe must be a finite CFrame", 2)
+	end
+	if alive >= Config.ZOMBIE_AI_LIMIT then
+		return nil
+	end
+	local maxHealth = healthForRound(round)
+
+	local entry = takeModel()
+	nextId += 1
+	local id = nextId
+	local model = entry.model
+
+	model.Name = "Zombie_" .. tostring(id)
+	model:SetAttribute("ZombieId", id)
+	model:SetAttribute("MaxHealth", maxHealth)
+	model:SetAttribute("Health", maxHealth)
+	model:SetAttribute("Dead", false)
+	model:PivotTo(placementFor(cframe))
+	for _, part in entry.parts do
+		part.AssemblyLinearVelocity = Vector3.zero
+		part.AssemblyAngularVelocity = Vector3.zero
+	end
+	model.Parent = folder
+	configureHumanoid(entry.humanoid)
+	setServerOwnership(entry)
+
+	local handle: ZombieHandle = table.freeze({
+		id = id,
+		model = model,
+		root = entry.root,
+		humanoid = entry.humanoid,
+		round = round,
+		maxHealth = maxHealth,
+	})
+	records[id] = {
+		handle = handle,
+		pooled = entry,
+		health = ZombieHealth.new(maxHealth),
+		alive = true,
+	}
+	idByModel[model] = id
+	alive += 1
+	return handle
+end
+
+-- Applies damage to a live zombie. Invalid amounts (NaN, inf, negative, non-number), unknown ids and dead zombies
+-- are ignored. Returns true only on the killing hit. On death: fires Died(id, source, position) and despawns the
+-- model after Config.ZOMBIE_CORPSE_DESPAWN_DELAY seconds.
+function NPCService.damage(id: number, amount: number, source: DamageSource?): boolean
+	local record = records[id]
+	if record == nil or not record.alive then
+		return false
+	end
+	local before = record.health.getHealth()
+	local health, died = record.health.applyDamage(amount)
+	if health ~= before then
+		record.handle.model:SetAttribute("Health", health)
+	end
+	if not died then
+		return false
+	end
+
+	record.alive = false
+	alive -= 1
+	record.handle.model:SetAttribute("Dead", true)
+	local position = record.handle.root.Position
+	task.delay(Config.ZOMBIE_CORPSE_DESPAWN_DELAY, function()
+		if records[id] == record then
+			despawnInternal(id)
+		end
+	end)
+	NPCService.Died.fire(id, source, position)
+	return true
+end
+
+despawnInternal = function(id: number): boolean
+	local record = records[id]
+	if record == nil then
+		return false
+	end
+	records[id] = nil
+	if record.alive then
+		record.alive = false
+		alive -= 1
+	end
+	releaseModel(record.pooled)
+	NPCService.Despawned.fire(id)
+	return true
+end
+
+-- Removes a zombie (alive or dead) immediately without a Died event. Returns false for unknown ids.
+function NPCService.despawn(id: number): boolean
+	return despawnInternal(id)
+end
+
+-- Handles of all living zombies (a new array each call; order unspecified).
+function NPCService.getAlive(): { ZombieHandle }
+	local list = {}
+	for _, record in records do
+		if record.alive then
+			table.insert(list, record.handle)
+		end
+	end
+	return list
+end
+
+function NPCService.aliveCount(): number
+	return alive
+end
+
+function NPCService.isAlive(id: number): boolean
+	local record = records[id]
+	return record ~= nil and record.alive
+end
+
+-- Handle for a zombie that is still in play (alive or corpse), else nil.
+function NPCService.getHandle(id: number): ZombieHandle?
+	local record = records[id]
+	return if record then record.handle else nil
+end
+
+-- (health, maxHealth) for a zombie in play, else nil.
+function NPCService.getHealth(id: number): (number?, number?)
+	local record = records[id]
+	if record == nil then
+		return nil, nil
+	end
+	return record.health.getHealth(), record.health.getMaxHealth()
+end
+
+-- Number of idle models waiting in the pool (diagnostics).
+function NPCService.poolCount(): number
+	return #pool
+end
+
+return NPCService

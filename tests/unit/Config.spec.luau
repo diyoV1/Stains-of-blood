@@ -38,6 +38,19 @@ return function(T: typeof(TestHarness))
 			end
 		end)
 
+		it("debug zombie spawning is off by default", function()
+			expect(Config.DEBUG_SPAWN_ZOMBIES_ON_START).toBe(false)
+		end)
+
+		it("NPCService tunables are sane", function()
+			expect(Config.ZOMBIE_POOL_SIZE % 1).toBe(0)
+			expect(Config.ZOMBIE_POOL_SIZE).toBeGreaterThanOrEqual(0)
+			expect(Config.ZOMBIE_POOL_SIZE).toBeLessThanOrEqual(Config.ZOMBIE_AI_LIMIT)
+			expect(Config.ZOMBIE_CORPSE_DESPAWN_DELAY).toBeGreaterThanOrEqual(0)
+			expect(Config.DEBUG_SPAWN_COUNT).toBeGreaterThanOrEqual(1)
+			expect(Config.DEBUG_SPAWN_ROUND).toBeGreaterThanOrEqual(1)
+		end)
+
 		it("is deeply frozen", function()
 			expect(table.isfrozen(Config)).toBeTruthy()
 			expect(table.isfrozen(Config.ZOMBIE_SPAWN_DELAY_BASE)).toBeTruthy()

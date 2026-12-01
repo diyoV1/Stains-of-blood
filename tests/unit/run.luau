@@ -11,6 +11,8 @@ local T = require("../TestHarness")
 local specs: { (typeof(T)) -> () } = {
 	require("./Config.spec"),
 	require("./RoundFormulas.spec"),
+	require("./ZombieHealth.spec"),
+	require("./Signal.spec"),
 }
 
 for _, register in specs do
