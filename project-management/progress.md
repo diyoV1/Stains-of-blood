@@ -4,7 +4,8 @@
 - New: `implementation/server/NPCService.luau` (R6 Humanoid zombies, pooled, server-owned physics, authoritative health in pure `shared/ZombieHealth.luau`, `Died`/`Despawned` signals, alive cap from Config), `shared/Signal.luau`, `server/Main.server.luau` bootstrap; debug flag `DEBUG_SPAWN_ZOMBIES_ON_START` (default false) spawns 3 zombies for a visual check.
 - Checks (re-run independently): unit tests 50/50, StyLua, Selene, `rojo build default.project.json` all clean.
 - Not verified until Studio: description-built rig vs fallback, Humanoid death disabled, pooled models returning cleanly, fall-out-of-world handling. No death animation, no AI yet.
-- Main menu: text wireframe shown to owner; awaiting approval + Quit decision before building.
+- Owner Studio check 2026-12-01: debug zombies appear as expected (step 2 visually confirmed; pooling/death paths still untested in Studio).
+- Main menu wireframe APPROVED by owner 2026-12-01; **no Quit button** (Roblox games can't close themselves). Build started.
 
 ## 2026-12-01 — Cheaper subagents; ui-ux-design skill
 - All 7 agents: `skills:` preload removed (Skill tool added to each `tools:` list so skills still load on demand); "Read CLAUDE.md first" replaced by a "Knowledge sources" section (read only what the task needs). Models: `sonnet` for luau-developer, qa-engineer, gsc-analyst; `inherit` for bo3-researcher, roblox-architect, re-specialist, level-designer.
