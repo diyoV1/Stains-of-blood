@@ -1,0 +1,19 @@
+{
+  "className": "SpawnLocation",
+  "properties": {
+    "Anchored": true,
+    "CanCollide": false,
+    "CanTouch": false,
+    "CanQuery": false,
+    "Transparency": 1,
+    "Neutral": true,
+    "Duration": 0,
+    "Size": [6, 0.2, 6],
+    "CFrame": {
+      "CFrame": {
+        "position": [62.5, 0.1, 117.5],
+        "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+      }
+    }
+  }
+}

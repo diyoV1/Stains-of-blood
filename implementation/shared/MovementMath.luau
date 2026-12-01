@@ -193,15 +193,17 @@ function MovementMath.new(cfg: Cfg): Math
 		end
 		local dx, dy, dz = s.x - g.x, s.y - g.y, s.z - g.z
 		local dxz = math.sqrt(dx * dx + dz * dz)
-		local dist3 = math.sqrt(dx * dx + dy * dy + dz * dz)
 		local allowed = M.allowedDisplacement(dt, cfg.SLIDE_SPEED_CAP, pingS, speedMult)
 
 		local violation: Violation? = nil
 		local bucket = math.max(0, g.bucket - cfg.GUARD_BUCKET_DRAIN * dt)
 		local flyTimer = g.flyTimer
 
-		if dist3 > cfg.GUARD_TELEPORT_DIST and dist3 > allowed then
-			violation = { check = "teleport", magnitude = dist3 }
+		-- Falling is not a teleport: downward motion under gravity is ignored, only horizontal + upward displacement counts.
+		local rise = math.max(0, dy)
+		local teleportDist = math.sqrt(dxz * dxz + rise * rise)
+		if teleportDist > cfg.GUARD_TELEPORT_DIST and teleportDist > allowed then
+			violation = { check = "teleport", magnitude = teleportDist }
 		end
 
 		-- The bucket uses the TIGHT bound (no lag slack, no ping term): with the slack added per sample, a 100 stud/s
