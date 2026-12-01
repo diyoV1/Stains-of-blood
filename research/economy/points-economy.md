@@ -8,10 +8,10 @@ How players earn and lose points (hits, kills, headshots, melee, barricade repai
 
 ## 2. Explanation
 - **Start:** 500 points each (players 1–4). A table entry gives 3000 for players 5–8, which normal games don't reach.
-- **Hit:** every damaging hit on a zombie gives 10 points (both the normal and the "light" hit event are 10). A separate aim-down-sights hit event computes `int(10 × 1.25)` = 12 before the round-up-to-10 step; whether that becomes 20 depends on the exact rounding helper (UQ-013), and when that event fires is not yet traced.
+- **Hit:** every damaging hit on a zombie gives 10 points (both the normal and the "light" hit event are 10). A separate aim-down-sights hit event (`damage_ads`) computes `int(10 × 1.25)` = 12, which the rounding helper turns into 20. However, in the default flow that event is only awarded for `MOD_BURNED` damage while ADS routing requires a bullet hit, so an ordinary ADS bullet hit gives 10 (HYPOTHESIS, UQ-023).
 - **Kill:** 50 base + location bonus: head/helmet +50, neck +20, torso +10, other +0. Melee kill bonus +80 instead. Burn kill +10.
 - **Multiplier:** a per-team point scalar (normally 1, 2 during double points) multiplies the result, after rounding up to a multiple of 10.
-- **Barricades:** each board repaired gives its cost in points, until a per-round cap of `min(50 × round, 500)` is reached.
+- **Barricades:** each board repaired gives its cost in points (10 by default), until a per-round cap of `min(50 × round, 500)` is reached; the total is counted before the check, so the last paid board leaves the total just under the cap (40 at R1, 490 from R10). Details: `research/zombies/barricades.md`.
 - **Penalties:** going down costs 5% of your points (rounded to 10). If a player dies without revive, each *other* player loses 10%.
 - **Points are individual** (team points are always 0 in the default code).
 - **Purchases:** allowed if points ≥ cost (or a specific GobbleGum makes it free).
@@ -26,9 +26,12 @@ Points for the killing blow (kill event only; the 10 points per earlier hit come
 | Hit points granted per damaging hit unless the zombie is flagged `no_damage_points`, attacker can't score, or the weapon is a riot shield | [DECOMP] | STRONGLY SUPPORTED | S01 `_zm_spawner.gsc :: zombie_damage` |
 | Kill base 50 for 1–4 players (separate vars per count, all 50) | [DECOMP] | STRONGLY SUPPORTED | S01 |
 | Bonus head/helmet 50, neck 20, torso_upper/lower 10, melee 80, burn 10 | [DECOMP] | STRONGLY SUPPORTED | S01 `player_add_points_kill_bonus` |
-| Result = scalar × round-up-to-10(points) | [DECOMP] | STRONGLY SUPPORTED (exact helper semantics HYPOTHESIS, UQ-013) | S01 |
+| Result = scalar × round_up_score(points, 10); helper = truncate to int, then ceiling to next multiple of 10 (multiples unchanged); rounding **before** scalar; `add_to_player_score` rounds again (no-op for integer scalars). Penalties = `round_up_to_ten(int(score × pct))`, i.e. rounded up | [DECOMP] | STRONGLY SUPPORTED (UQ-013 closed) | S01 `_zm_utility.gsc :: round_up_score`, `round_up_to_ten`; `_zm_score.gsc :: player_add_points`, `add_to_player_score`, `player_reduce_points` |
 | Team points 0 by default | [DECOMP] | STRONGLY SUPPORTED | S01 `get_zombie_death_team_points` |
-| Barricade reward per board = board cost; capped per round at min(50 × round, 500) per player (`rebuild_barrier_reward` accumulates) | [DECOMP] | STRONGLY SUPPORTED; board cost value UNKNOWN (UQ-012) | S01 `_zm_blockers.gsc`, `_zm.gsc` |
+| Barricade reward per board = board `cost`, default **10** (per-window override: `zombie_cost` KVP) | [DECOMP] | STRONGLY SUPPORTED (10/board also in a BO3 guide snippet, S29) | S01 `_zm_blockers.gsc :: blocker_trigger_think` |
+| Per-player accumulator `rebuild_barrier_reward` += cost first, then paid only if strictly below cap min(50 × round, 500); cap recomputed and accumulator reset to 0 at every round start ⇒ base max 40 (R1), 90 (R2) … 490 (R10+) | [DECOMP] | STRONGLY SUPPORTED | S01 `_zm_blockers.gsc :: handle_post_board_repair_rewards`, `_zm.gsc :: round_think` |
+| Repair payout goes through `player_add_points("rebuild_board")` → × point scalar; cap counts un-multiplied cost, so double points doubles per-board pay and the round maximum | [DECOMP] | STRONGLY SUPPORTED | S01 `_zm_score.gsc :: player_add_points` |
+| Carpenter power-up pays each player 200 (× scalar), outside the repair cap | [DECOMP] | STRONGLY SUPPORTED | S01 `_zm_powerup_carpenter.gsc :: start_carpenter_new` |
 | Down penalty 5%; no-revive penalty 10% to teammates; died penalty 0% | [DECOMP] | STRONGLY SUPPORTED | S01 |
 | Point split mechanic (`point_split_receiver`) on kills | [DECOMP] | STRONGLY SUPPORTED exists; when used UNKNOWN | S01 |
 | Wall-buy, door, perk, box prices | — | UNKNOWN — per map/asset data | |
@@ -50,8 +53,9 @@ None at VERIFIED yet.
 - Standard zombies, no powerups active, default map.
 
 ## 8. Unknowns
-- UQ-012 board repair cost value.
-- UQ-013 exact `round_up_score` semantics (affects ADS hit: 12 → 20?).
+- UQ-012 answered for the economy part (cost 10 default, cap behaviour) — see `research/zombies/barricades.md`; remaining barricade unknowns are UQ-020–UQ-022.
+- UQ-023 whether the `damage_ads` event (12 → 20) is reachable in stock maps.
+- UQ-024 point-split condition (likely decompiler artefact).
 - UQ-014 purchase prices (we will set our own anyway).
 
 ## 9. Roblox implementation considerations

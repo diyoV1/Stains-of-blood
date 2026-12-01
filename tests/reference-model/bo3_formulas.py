@@ -94,13 +94,66 @@ def classify_speed(roll: int) -> str:
     return "sprint"
 
 
-def round_up_to_ten(x: float) -> int:
-    """HYPOTHESIS on exact helper semantics: ceil to next multiple of 10."""
-    return int(math.ceil(x / 10.0) * 10)
+def _gsc_rem(a: int, b: int) -> int:
+    """Integer remainder with C semantics (sign follows the dividend).
+    HYPOTHESIS: GSC '%' on ints behaves like C. For the round-up helpers the
+    result is the same under C or Python (floor) modulo — both give a ceiling —
+    so this assumption does not change any output."""
+    r = abs(a) % abs(b)
+    return -r if a < 0 else r
+
+
+def round_up_score(score: float, value: int = 10) -> int:
+    """research/economy/points-economy.md, UQ-013.
+    [DECOMP] S01 _zm_utility.gsc :: round_up_score(score, value).
+    Steps: truncate to int toward zero FIRST, then raise to the next multiple of
+    `value` unless already a multiple (i.e. integer ceiling). `value` has no
+    default in the script — every call site passes 10. Note the int() comes
+    before the ceiling, so 10.9 -> 10 (not 20) while 12 -> 20."""
+    s = int(score)  # Python int() truncates toward zero, like GSC int()
+    new = s - _gsc_rem(s, value)
+    if new < s:
+        new += value
+    return new
+
+
+def round_up_to_ten(score: int) -> int:
+    """[DECOMP] S01 _zm_utility.gsc :: round_up_to_ten(score).
+    Same ceiling as round_up_score(score, 10) but WITHOUT the int() step. Every
+    call site already wraps its argument in int(), so float input is never
+    seen; GSC '%' on floats is UNKNOWN, hence we refuse floats here."""
+    if not isinstance(score, int):
+        raise TypeError("round_up_to_ten: callers always pass int(); float semantics UNKNOWN")
+    new = score - _gsc_rem(score, 10)
+    if new < score:
+        new += 10
+    return new
+
+
+def _award(raw_points: float, scalar: float = 1) -> int:
+    """Order of operations in _zm_score.gsc :: player_add_points (default path,
+    no hooks): raw -> round_up_score(raw, 10) -> * scalar (zombie_point_scalar,
+    1 or 2 for double points). Then add_to_player_score applies
+    round_up_score(points, 10) again before adding (a no-op for integer
+    scalars; matters only for a non-integer map scalar)."""
+    player_points = scalar * round_up_score(raw_points, 10)
+    return round_up_score(player_points, 10)
+
+
+HIT_EVENT_POINTS = {
+    "damage": 10,                 # zombie_score_damage_normal
+    "damage_light": 10,           # zombie_score_damage_light
+    "damage_ads": int(10 * 1.25),  # = 12 before rounding
+}
+
+
+def hit_points(event: str = "damage", scalar: float = 1) -> int:
+    """Points credited for one damaging hit event."""
+    return _award(HIT_EVENT_POINTS[event], scalar)
 
 
 def kill_points(hit_location: str | None, melee: bool = False, scalar: int = 1) -> int:
-    """research/economy/points-economy.md (event 'death')."""
+    """research/economy/points-economy.md (event 'death', no insta-kill, no split)."""
     base = 50
     if melee:
         bonus = 80
@@ -112,7 +165,15 @@ def kill_points(hit_location: str | None, melee: bool = False, scalar: int = 1) 
         bonus = 10
     else:
         bonus = 0
-    return scalar * round_up_to_ten(base + bonus)
+    return _award(base + bonus, scalar)
+
+
+def score_after_penalty(score: int, percent: float) -> int:
+    """_zm_score.gsc :: player_reduce_points for 'downed' (0.05) /
+    'no_revive_penalty' (0.1): lost = round_up_to_ten(int(score * percent));
+    new score = max(0, score - lost)."""
+    lost = round_up_to_ten(int(score * percent))
+    return max(0, score - lost)
 
 
 def barricade_reward_cap(n_round: int) -> int:
@@ -186,6 +247,37 @@ def main() -> int:
             else:
                 failures.append(f"count R{r} {n}p: model {got} != community {exp}")
 
+    # Rounding helpers (UQ-013) — hand-computed worked examples from the
+    # decompiled helper bodies. These are self-consistency checks of OUR
+    # model against the hand trace, not an independent source.
+    rounding_cases = [
+        (0, 0), (1, 10), (9, 10), (10, 10), (11, 20), (12, 20), (19, 20),
+        (20, 20), (50, 50), (100, 100), (-5, 0), (-15, -10), (-10, -10),
+        (12.5, 20), (10.9, 10), (-0.5, 0),
+    ]
+    for x, exp in rounding_cases:
+        got = round_up_score(x, 10)
+        if got != exp:
+            failures.append(f"round_up_score({x}, 10): model {got} != hand trace {exp}")
+    for x in (0, 1, 9, 10, 11, 61, -15):
+        if round_up_to_ten(x) != round_up_score(x, 10):
+            failures.append(f"round_up_to_ten({x}) disagrees with round_up_score")
+    points_cases = [
+        (hit_points("damage"), 10), (hit_points("damage_light"), 10),
+        (hit_points("damage_ads"), 20),
+        (hit_points("damage", 2), 20), (hit_points("damage_ads", 2), 40),
+        (kill_points(None), 50), (kill_points("head"), 100),
+        (kill_points(None, scalar=2), 100), (kill_points("head", scalar=2), 200),
+        (kill_points("neck"), 70), (kill_points(None, melee=True), 130),
+        (score_after_penalty(1234, 0.05), 1164),  # int(61.7)=61 -> 70
+        (score_after_penalty(1000, 0.05), 950),   # 50 already a multiple
+        (score_after_penalty(5, 0.05), 5),        # int(0.25)=0 -> 0 lost
+        (score_after_penalty(25, 0.1), 15),       # int(2.5)=2 -> 10 lost
+    ]
+    for got, exp in points_cases:
+        if got != exp:
+            failures.append(f"points: model {got} != hand trace {exp}")
+
     print("Sample values (defaults, no map overrides):")
     print(" round | health   | zombies 1p/2p/3p/4p | spawn delay 1p/4p")
     for r in (1, 2, 5, 6, 9, 10, 15, 20, 30, 50, 100):
@@ -198,6 +290,9 @@ def main() -> int:
     print("Kill points body/torso/neck/head/melee:",
           kill_points(None), kill_points("torso_upper"), kill_points("neck"),
           kill_points("head"), kill_points(None, melee=True))
+    print("Hit points damage/light/ads (x1 | x2):",
+          "/".join(str(hit_points(e)) for e in HIT_EVENT_POINTS), "|",
+          "/".join(str(hit_points(e, 2)) for e in HIT_EVENT_POINTS))
 
     if known:
         print(f"\n{len(known)} documented discrepancy(ies) — not failures:")
