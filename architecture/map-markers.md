@@ -1,6 +1,6 @@
 # Map markers — convention
 
-> Status: **PROPOSED** · Last updated: 2026-12-01 · Agent: roblox-architect
+> Status: **APPROVED** by owner 2026-12-01 (D-011, D-012, D-013) · Last updated: 2026-12-01 · Agent: roblox-architect
 > Scope: how a map tells the server where zones, spawns, barricades, doors, player spawns and interactables are. Applies to every map; first user is `maps/test-arena/plan.md` (APPROVED 2026-12-01).
 > Depends on: `architecture/game-systems.md` (D-003), `research/zombies/spawning-and-zones.md`, `research/zombies/barricades.md`.
 > Rulings on the test-arena plan's open questions are in section 9.

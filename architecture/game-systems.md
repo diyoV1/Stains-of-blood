@@ -20,6 +20,8 @@
 | `PlayerStateService` | Alive/Downed/Spectating, revive, respawn | EconomyService | last-stand.md |
 | `WeaponService` | Server weapon state (ammo, fire-rate checks) | — | weapons (TBD) |
 | `InteractionService` | Buy/repair/open/revive prompts, validation | EconomyService, ZoneService | TBD |
+| `BarricadeService` | Boards per window, zombie tearing, player repair + rewards (D-012) | MapMarkers, EconomyService, NPCService | barricades.md |
+| `MapMarkers` (+ pure `MarkerSchema`) | Read & validate map markers once at start; stop on a broken map (D-011) | — | map-markers.md |
 
 ## Pure shared modules
 `RoundFormulas` (count, health, spawn delay, speed roll), `PointsTable`, `Config` (all tunables with research citation + confidence).

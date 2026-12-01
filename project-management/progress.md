@@ -1,5 +1,10 @@
 # Progress log
 
+## 2026-12-01 — Main menu built; test arena plan approved; D-011/012/013
+- Main menu (client-only) committed: 3D fire backdrop, burning title, igniting PLAY/SETTINGS, no Quit; placeholder sounds/textures/font. Not yet viewed in Studio.
+- Test arena paper plan APPROVED; architect wrote `architecture/map-markers.md`. Owner approved marker rules (D-011, broken map stops server), new BarricadeService (D-012), test prices door 750 / wall-buy 500 / 3 attack spots (D-013).
+- Next: level-designer builds the greybox; then Phase 4 step 3 (MapMarkers + ZoneService + SpawnService).
+
 ## 2026-12-01 — Phase 4 step 2 code done: NPCService (needs Studio check)
 - New: `implementation/server/NPCService.luau` (R6 Humanoid zombies, pooled, server-owned physics, authoritative health in pure `shared/ZombieHealth.luau`, `Died`/`Despawned` signals, alive cap from Config), `shared/Signal.luau`, `server/Main.server.luau` bootstrap; debug flag `DEBUG_SPAWN_ZOMBIES_ON_START` (default false) spawns 3 zombies for a visual check.
 - Checks (re-run independently): unit tests 50/50, StyLua, Selene, `rojo build default.project.json` all clean.
