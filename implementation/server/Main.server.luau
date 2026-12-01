@@ -1,22 +1,49 @@
 --!strict
 -- Server bootstrap: calls every service's init() in order, then every start() in the same order
--- (architecture/game-systems.md, D-003). Add services to SERVICES as they are implemented, dependencies first.
+-- (architecture/game-systems.md, D-003). Add services as they are implemented, dependencies first.
 --
--- Debug: set Config.DEBUG_SPAWN_ZOMBIES_ON_START = true (implementation/shared/Config.luau) to spawn
--- Config.DEBUG_SPAWN_COUNT zombies in a row near the world origin on start. If nothing is under the origin
--- (e.g. a place built with `rojo build`, which has no Baseplate) a small anchored DebugFloor part is created.
+-- Order: MapMarkers -> ZoneService -> NPCService -> SpawnService (+ PlayerPlacement, interim).
+-- MapMarkers errors (stopping start-up) when Workspace.Map exists but is invalid (D-011). When there is no
+-- Workspace.Map (e.g. a place built from default.project.json alone, menu only) it prints a warning and
+-- ZoneService / SpawnService / PlayerPlacement are not started; NPCService still is.
+--
+-- Debug (implementation/shared/Config.luau):
+--   DEBUG_SPAWN_ZOMBIES_ON_START: spawn DEBUG_SPAWN_COUNT zombies in a row near the world origin on start. If nothing
+--     is under the origin (e.g. a place built with `rojo build`, which has no Baseplate) a small DebugFloor is created.
+--   DEBUG_AUTOSTART_ROUND: with a map loaded, wait for the first player to join, wait DEBUG_AUTOSTART_DELAY seconds,
+--     then call SpawnService.startRound(1, current player count). Zombies appear at the active ZombieSpawn markers.
+--     Temporary until RoundService (step 5).
+--   DEBUG_SHOW_MARKERS: keep the marker parts visible (Transparency 0.7) so you can see zones and spawns.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
+local MapMarkers = require(script.Parent:WaitForChild("MapMarkers"))
 local NPCService = require(script.Parent:WaitForChild("NPCService"))
 
 type Service = { init: () -> (), start: () -> () }
 
-local SERVICES: { { name: string, service: Service } } = {
-	{ name = "NPCService", service = NPCService },
-}
+-- MapMarkers first: its result decides which services exist.
+MapMarkers.init()
+local hasMap = MapMarkers.hasMap()
+
+local SERVICES: { { name: string, service: Service } } = { { name = "MapMarkers", service = MapMarkers } }
+local ZoneService, SpawnService
+if hasMap then
+	ZoneService = require(script.Parent:WaitForChild("ZoneService"))
+	table.insert(SERVICES, { name = "ZoneService", service = ZoneService })
+end
+table.insert(SERVICES, { name = "NPCService", service = NPCService })
+if hasMap then
+	SpawnService = require(script.Parent:WaitForChild("SpawnService"))
+	table.insert(SERVICES, { name = "SpawnService", service = SpawnService })
+	table.insert(
+		SERVICES,
+		{ name = "PlayerPlacement", service = require(script.Parent:WaitForChild("PlayerPlacement")) }
+	)
+end
 
 for _, entry in SERVICES do
 	entry.service.init()
@@ -25,6 +52,18 @@ for _, entry in SERVICES do
 	entry.service.start()
 end
 print("[Main] services started; NPC rig source: " .. NPCService.getTemplateSource())
+
+if hasMap and Config.DEBUG_AUTOSTART_ROUND then
+	task.spawn(function()
+		if #Players:GetPlayers() == 0 then
+			Players.PlayerAdded:Wait()
+		end
+		task.wait(Config.DEBUG_AUTOSTART_DELAY)
+		local count = math.clamp(#Players:GetPlayers(), Config.MIN_PLAYERS, Config.MAX_PLAYERS)
+		print("[Main] DEBUG_AUTOSTART_ROUND: starting round 1")
+		SpawnService.startRound(1, count)
+	end)
+end
 
 local DEBUG_SPACING = 4 -- studs between debug zombies — [ROBLOX] presentation only
 local DEBUG_ROW_Z = -12 -- studs; row in front of a default SpawnLocation at the origin — [ROBLOX]

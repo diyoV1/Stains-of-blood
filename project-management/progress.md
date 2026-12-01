@@ -1,5 +1,11 @@
 # Progress log
 
+## 2026-12-01 — Test arena greybox (C2) + Phase 4 step 3 (markers, zones, spawns)
+- Greybox `maps/test-arena/` built: 55 parts, 18 markers matching the plan; standalone and combined `game+test-arena.project.json` builds. Marker clarifications added to `architecture/map-markers.md`.
+- Step 3: `MapMarkers` (+ pure `MarkerSchema`), `ZoneService` (+ pure `ZoneGraph`), `SpawnService` (+ pure `SpawnScheduler`), interim `PlayerPlacement`; Config test values (D-013) and debug flags `DEBUG_AUTOSTART_ROUND`, `DEBUG_SHOW_MARKERS` (default false).
+- Checks re-run independently: 95/95 unit tests, StyLua, Selene, both Rojo builds clean. Not yet run in Studio (collision groups, zone occupancy, spawn placement).
+- Known gaps: `PlayerPlacement` is temporary until PlayerStateService; 30 s stuck/below-world failsafe sweep not built; spawn choice uniform random (UQ-007).
+
 ## 2026-12-01 — Main menu built; test arena plan approved; D-011/012/013
 - Main menu (client-only) committed: 3D fire backdrop, burning title, igniting PLAY/SETTINGS, no Quit; placeholder sounds/textures/font. Not yet viewed in Studio.
 - Test arena paper plan APPROVED; architect wrote `architecture/map-markers.md`. Owner approved marker rules (D-011, broken map stops server), new BarricadeService (D-012), test prices door 750 / wall-buy 500 / 3 attack spots (D-013).

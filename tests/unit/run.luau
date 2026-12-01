@@ -14,6 +14,9 @@ local specs: { (typeof(T)) -> () } = {
 	require("./ZombieHealth.spec"),
 	require("./Signal.spec"),
 	require("./MenuSettings.spec"),
+	require("./MarkerSchema.spec"),
+	require("./ZoneGraph.spec"),
+	require("./SpawnScheduler.spec"),
 }
 
 for _, register in specs do

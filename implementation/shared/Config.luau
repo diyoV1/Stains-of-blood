@@ -51,7 +51,21 @@ export type Config = {
 	ZOMBIE_POOL_SIZE: number,
 	ZOMBIE_CORPSE_DESPAWN_DELAY: number,
 
+	-- Zones and spawning
+	ZONE_UPDATE_INTERVAL: number,
+	ZOMBIE_RESPAWN_DELAY: number,
+	SPAWN_LOOP_STEP: number,
+
+	-- Test-map placeholders (D-013) and barricade layout
+	DOOR_COST_TEST_D1: number,
+	WALLBUY_COST_TEST_WB1: number,
+	BARRICADE_ATTACK_SPOTS: number,
+	BARRICADE_BOARD_COUNT: number,
+
 	-- Debug
+	DEBUG_SHOW_MARKERS: boolean,
+	DEBUG_AUTOSTART_ROUND: boolean,
+	DEBUG_AUTOSTART_DELAY: number,
 	DEBUG_SPAWN_ZOMBIES_ON_START: boolean,
 	DEBUG_SPAWN_COUNT: number,
 	DEBUG_SPAWN_ROUND: number,
@@ -145,7 +159,33 @@ local Config: Config = {
 	-- before it is despawned/pooled. BO3 corpse lifetime is not researched (UNKNOWN); pure presentation choice.
 	ZOMBIE_CORPSE_DESPAWN_DELAY = 1.5,
 
+	-- Zones and spawning --------------------------------------------------------------
+	-- 1 s — research/zombies/spawning-and-zones.md — [DECOMP] STRONGLY SUPPORTED (zone manager updates about once per second)
+	ZONE_UPDATE_INTERVAL = 1,
+	-- 0.1 s — research/zombies/spawning-and-zones.md — [DECOMP] STRONGLY SUPPORTED (respawned/failsafe zombies use a 0.1 s delay)
+	ZOMBIE_RESPAWN_DELAY = 0.1,
+	-- 0.1 s — [ROBLOX] HYPOTHESIS: poll step of the single spawn loop. Equal to the shortest spawn delay
+	-- (ZOMBIE_SPAWN_DELAY_MIN), so the loop never adds more than one step of lateness. Not BO3 data.
+	SPAWN_LOOP_STEP = 0.1,
+
+	-- Test-map placeholders (maps/test-arena; architecture/map-markers.md section 9.5, D-013) ----------------
+	-- 750 — architecture/map-markers.md §9.5 — [ROBLOX] HYPOTHESIS, TEST PLACEHOLDER, not a BO3 value (door costs UNKNOWN)
+	DOOR_COST_TEST_D1 = 750,
+	-- 500 — architecture/map-markers.md §9.5 — [ROBLOX] HYPOTHESIS, TEST PLACEHOLDER, not a BO3 value (weapon costs UNKNOWN)
+	WALLBUY_COST_TEST_WB1 = 500,
+	-- 3 — architecture/map-markers.md §9.5 (D-013) — test placeholder, not research; stock count UNKNOWN (UQ-020)
+	BARRICADE_ATTACK_SPOTS = 3,
+	-- 6 — research/zombies/barricades.md §3.1 — [COMMUNITY] HYPOTHESIS (UQ-020)
+	BARRICADE_BOARD_COUNT = 6,
+
 	-- Debug (development only; keep false in commits meant for play) ----------------
+	-- false — [ROBLOX] developer switch: show markers (Transparency 0.7) instead of hiding them (map-markers.md section 2).
+	DEBUG_SHOW_MARKERS = false,
+	-- false — [ROBLOX] developer switch: Main.server.luau calls SpawnService.startRound(1, players) once a player has
+	-- joined and DEBUG_AUTOSTART_DELAY seconds have passed (no RoundService yet, step 5).
+	DEBUG_AUTOSTART_ROUND = false,
+	-- 5 s — [ROBLOX] developer switch: delay before the autostarted round, after the first player joins.
+	DEBUG_AUTOSTART_DELAY = 5,
 	-- false — [ROBLOX] developer switch: when true, Main.server.luau spawns DEBUG_SPAWN_COUNT zombies near the
 	-- world origin on start so they can be inspected in Studio. Not gameplay data.
 	DEBUG_SPAWN_ZOMBIES_ON_START = false,
