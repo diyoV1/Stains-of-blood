@@ -179,6 +179,183 @@
       }
     },
     {
+      "name": "WB-P1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5,
+          4,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              310,
+              4,
+              81.5
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "WB-P1",
+        "ZoneId": "zone_pond",
+        "Kind": "wallbuy",
+        "CostKey": "WALLBUY_COST_CHB_P1",
+        "ItemId": "gravel_12"
+      }
+    },
+    {
+      "name": "WB-T1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5,
+          4,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              42.5,
+              4,
+              115
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "WB-T1",
+        "ZoneId": "zone_turbine",
+        "Kind": "wallbuy",
+        "CostKey": "WALLBUY_COST_CHB_T1",
+        "ItemId": "bulwark_lmg"
+      }
+    },
+    {
+      "name": "WB-K1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5,
+          4,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              95,
+              4,
+              97.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "WB-K1",
+        "ZoneId": "zone_control",
+        "Kind": "wallbuy",
+        "CostKey": "WALLBUY_COST_CHB_K1",
+        "ItemId": "thresher_rx"
+      }
+    },
+    {
       "name": "PK-1",
       "className": "Part",
       "properties": {
@@ -356,6 +533,65 @@
       }
     },
     {
+      "name": "PK-4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4,
+          7,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              130,
+              3.5,
+              176.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "PK-4",
+        "ZoneId": "zone_turbine",
+        "Kind": "perk",
+        "CostKey": "PERK_COST_HEALTH",
+        "ItemId": "perk_health"
+      }
+    },
+    {
       "name": "BOX-1",
       "className": "Part",
       "properties": {
@@ -469,6 +705,238 @@
         "ZoneId": "zone_admin",
         "Kind": "box",
         "CostKey": "BOX_COST_CHB"
+      }
+    },
+    {
+      "name": "BOX-3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          6,
+          3,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              417,
+              1.5,
+              160
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "BOX-3",
+        "ZoneId": "zone_pond",
+        "Kind": "box",
+        "CostKey": "BOX_COST_CHB"
+      }
+    },
+    {
+      "name": "BOX-4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          6,
+          3,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              200,
+              1.5,
+              103.5
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "BOX-4",
+        "ZoneId": "zone_turbine",
+        "Kind": "box",
+        "CostKey": "BOX_COST_CHB"
+      }
+    },
+    {
+      "name": "PWR-1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          3,
+          5,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              105,
+              4,
+              22.5
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "PWR-1",
+        "ZoneId": "zone_control",
+        "Kind": "power",
+        "CostKey": "POWER_COST"
+      }
+    },
+    {
+      "name": "FORGE-1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          6,
+          5,
+          4
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              140,
+              2.5,
+              96
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "FORGE-1",
+        "ZoneId": "zone_core",
+        "Kind": "upgrade",
+        "CostKey": "UPGRADE_COST_CHB"
       }
     }
   ]

@@ -1,0 +1,13 @@
+{
+  "className": "Model",
+  "properties": {
+    "Tags": [
+      "Barricade"
+    ]
+  },
+  "attributes": {
+    "BarricadeId": "BAR-P1",
+    "ZoneId": "zone_pond",
+    "Rojo_Target_PrimaryPart": "bar_p1_frame"
+  }
+}

@@ -168,6 +168,470 @@
         "OneWay": false,
         "CostKey": "DOOR_COST_CHB_D3"
       }
+    },
+    {
+      "name": "D4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4.5,
+          12,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              260,
+              6,
+              230
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3922,
+          0.4078,
+          0.3922
+        ],
+        "Material": "DiamondPlate",
+        "Tags": [
+          "Door"
+        ]
+      },
+      "attributes": {
+        "DoorId": "D4",
+        "Kind": "door",
+        "ZoneA": "zone_street",
+        "ZoneB": "zone_pond",
+        "Flag": "chb_d4_open",
+        "OneWay": false,
+        "CostKey": "DOOR_COST_CHB_D4"
+      }
+    },
+    {
+      "name": "D5",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          12,
+          4.5
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              110,
+              6,
+              180
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3137,
+          0.3373,
+          0.3608
+        ],
+        "Material": "DiamondPlate",
+        "Tags": [
+          "Door"
+        ]
+      },
+      "attributes": {
+        "DoorId": "D5",
+        "Kind": "door",
+        "ZoneA": "zone_admin",
+        "ZoneB": "zone_turbine",
+        "Flag": "chb_d5_open",
+        "OneWay": false,
+        "CostKey": "DOOR_COST_CHB_D5"
+      }
+    },
+    {
+      "name": "D6",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4.5,
+          12,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              260,
+              6,
+              140
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3451,
+          0.2275,
+          0.1647
+        ],
+        "Material": "CorrodedMetal",
+        "Tags": [
+          "Door"
+        ]
+      },
+      "attributes": {
+        "DoorId": "D6",
+        "Kind": "debris",
+        "ZoneA": "zone_pond",
+        "ZoneB": "zone_turbine",
+        "Flag": "chb_d6_open",
+        "OneWay": false,
+        "CostKey": "DOOR_COST_CHB_D6"
+      },
+      "children": [
+        {
+          "name": "FallenPipe_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              12,
+              2.2,
+              2.2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  260,
+                  3,
+                  140
+                ],
+                "orientation": [
+                  [
+                    0,
+                    0,
+                    -1
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.4706,
+              0.3059,
+              0.2118
+            ],
+            "Material": "CorrodedMetal",
+            "Shape": "Cylinder"
+          }
+        },
+        {
+          "name": "FallenRack",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              3,
+              0.6,
+              12
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  260,
+                  8,
+                  138
+                ],
+                "orientation": [
+                  [
+                    0.939693,
+                    -0.34202,
+                    0
+                  ],
+                  [
+                    0.34202,
+                    0.939693,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.3608,
+              0.3843,
+              0.4078
+            ],
+            "Material": "CorrodedMetal"
+          }
+        }
+      ]
+    },
+    {
+      "name": "D7",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          12,
+          4.5
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              75,
+              6,
+              100
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.3294,
+          0.3765
+        ],
+        "Material": "DiamondPlate",
+        "Tags": [
+          "Door"
+        ]
+      },
+      "attributes": {
+        "DoorId": "D7",
+        "Kind": "door",
+        "ZoneA": "zone_turbine",
+        "ZoneB": "zone_control",
+        "Flag": "chb_d7_open",
+        "OneWay": false,
+        "CostKey": "DOOR_COST_CHB_D7"
+      }
+    },
+    {
+      "name": "D8",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4.5,
+          14,
+          14
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              120,
+              7,
+              50
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4314,
+          0.1569,
+          0.1412
+        ],
+        "Material": "DiamondPlate",
+        "Tags": [
+          "Door"
+        ]
+      },
+      "attributes": {
+        "DoorId": "D8",
+        "Kind": "door",
+        "ZoneA": "zone_control",
+        "ZoneB": "zone_core",
+        "Flag": "chb_d8_open",
+        "OneWay": false,
+        "CostKey": "DOOR_COST_CHB_D8",
+        "RequiresFlag": "power_on"
+      },
+      "children": [
+        {
+          "name": "D8_Stripe_Top",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              4.8,
+              0.6,
+              14
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  120.0,
+                  13.7,
+                  50.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.1569,
+              0.1176
+            ],
+            "Material": "Neon",
+            "CanCollide": false
+          }
+        },
+        {
+          "name": "D8_Seam",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              4.8,
+              14,
+              0.4
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  120.0,
+                  7.0,
+                  50.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.1569,
+              0.1176,
+              0.1176
+            ],
+            "Material": "Metal",
+            "CanCollide": false
+          }
+        }
+      ]
     }
   ]
 }

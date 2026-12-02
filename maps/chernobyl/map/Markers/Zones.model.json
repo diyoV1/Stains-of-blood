@@ -112,7 +112,7 @@
       "attributes": {
         "ZoneId": "zone_street",
         "IsStartZone": false,
-        "EnableFlag": "chb_d1_open,chb_d3_open"
+        "EnableFlag": "chb_d1_open,chb_d3_open,chb_d4_open"
       }
     },
     {
@@ -169,7 +169,292 @@
       "attributes": {
         "ZoneId": "zone_admin",
         "IsStartZone": false,
-        "EnableFlag": "chb_d2_open,chb_d3_open"
+        "EnableFlag": "chb_d2_open,chb_d3_open,chb_d5_open"
+      }
+    },
+    {
+      "name": "zone_admin_V2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          14,
+          20
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              110,
+              7,
+              190
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.0,
+          0.4,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Zone"
+        ]
+      },
+      "attributes": {
+        "ZoneId": "zone_admin",
+        "IsStartZone": false,
+        "EnableFlag": "chb_d2_open,chb_d3_open,chb_d5_open"
+      }
+    },
+    {
+      "name": "zone_pond_V1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          160,
+          30,
+          220
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              340,
+              15,
+              190
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.0,
+          0.4,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Zone"
+        ]
+      },
+      "attributes": {
+        "ZoneId": "zone_pond",
+        "IsStartZone": false,
+        "EnableFlag": "chb_d4_open,chb_d6_open"
+      }
+    },
+    {
+      "name": "zone_turbine_V1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          220,
+          40,
+          80
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              150,
+              20,
+              140
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.0,
+          0.4,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Zone"
+        ]
+      },
+      "attributes": {
+        "ZoneId": "zone_turbine",
+        "IsStartZone": false,
+        "EnableFlag": "chb_d5_open,chb_d6_open,chb_d7_open"
+      }
+    },
+    {
+      "name": "zone_control_V1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          80,
+          16,
+          80
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              80,
+              8,
+              60
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.0,
+          0.4,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Zone"
+        ]
+      },
+      "attributes": {
+        "ZoneId": "zone_control",
+        "IsStartZone": false,
+        "EnableFlag": "chb_d7_open,chb_d8_open"
+      }
+    },
+    {
+      "name": "zone_core_V1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          140,
+          50,
+          100
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              190,
+              25,
+              50
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.0,
+          0.4,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Zone"
+        ]
+      },
+      "attributes": {
+        "ZoneId": "zone_core",
+        "IsStartZone": false,
+        "EnableFlag": "chb_d8_open"
       }
     }
   ]

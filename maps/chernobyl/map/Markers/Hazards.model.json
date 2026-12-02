@@ -114,6 +114,177 @@
         "Kind": "fire",
         "ZoneId": "zone_admin"
       }
+    },
+    {
+      "name": "HZ-R2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          24,
+          8,
+          20
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              408,
+              4,
+              290
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.27,
+          1.0,
+          0.7
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Hazard"
+        ]
+      },
+      "attributes": {
+        "HazardId": "HZ-R2",
+        "Kind": "radiation",
+        "ZoneId": "zone_pond"
+      }
+    },
+    {
+      "name": "HZ-F2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          8,
+          8,
+          30
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              224,
+              4,
+              140
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.47,
+          0.12
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Hazard"
+        ]
+      },
+      "attributes": {
+        "HazardId": "HZ-F2",
+        "Kind": "fire",
+        "ZoneId": "zone_turbine"
+      }
+    },
+    {
+      "name": "HZ-R3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          48,
+          8,
+          64
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              190,
+              4,
+              50
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.27,
+          1.0,
+          0.7
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Hazard"
+        ]
+      },
+      "attributes": {
+        "HazardId": "HZ-R3",
+        "Kind": "radiation",
+        "ZoneId": "zone_core"
+      }
     }
   ]
 }
