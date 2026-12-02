@@ -35,7 +35,7 @@ local hasMap = MapMarkers.hasMap()
 
 local SERVICES: { { name: string, service: Service } } = { { name = "MapMarkers", service = MapMarkers } }
 local ZoneService, SpawnService, ZombieAIService, InteractionService, RoundService, PlayerStateService
-local BarricadeService, PerkService, BossService
+local BarricadeService, PerkService, BossService, ArmoryService
 if hasMap then
 	ZoneService = require(script.Parent:WaitForChild("ZoneService"))
 	table.insert(SERVICES, { name = "ZoneService", service = ZoneService })
@@ -82,6 +82,9 @@ if hasMap then
 	-- Buyable doors (D-023): needs MapMarkers, ZoneService, EconomyService.
 	InteractionService = require(script.Parent:WaitForChild("InteractionService"))
 	table.insert(SERVICES, { name = "InteractionService", service = InteractionService })
+	-- Reliquary box + Blood Forge (D-041): needs InteractionService, EconomyService, WeaponService.
+	ArmoryService = require(script.Parent:WaitForChild("ArmoryService"))
+	table.insert(SERVICES, { name = "ArmoryService", service = ArmoryService })
 	-- Round loop (D-022): needs SpawnService + NPCService; starts last so everything it drives is ready.
 	RoundService = require(script.Parent:WaitForChild("RoundService"))
 	table.insert(SERVICES, { name = "RoundService", service = RoundService })
@@ -116,6 +119,9 @@ if RoundService then
 		end
 		if PerkService then
 			PerkService.resetGame() -- D-028
+		end
+		if ArmoryService then
+			ArmoryService.resetBox() -- D-041: the box starts each game at a random spot
 		end
 	end)
 	-- D-024: dead players come back at the end of every round (co-op rule).

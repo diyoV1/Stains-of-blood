@@ -611,14 +611,55 @@ function WeaponModels.addLogo(model: Model, logoId: string)
 	decal.Parent = handle
 end
 
+-- D-041 Blood Forge look: untextured parts darken toward blood red and a glowing ember strip runs along the top.
+function WeaponModels.addForgedLook(model: Model)
+	local handle = model.PrimaryPart
+	if handle == nil then
+		return
+	end
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") and d.Transparency < 1 then
+			local textured = d:IsA("MeshPart") and d.TextureID ~= ""
+			if not textured then
+				d.Color = d.Color:Lerp(Color3.fromRGB(120, 18, 12), 0.45)
+			end
+		end
+	end
+	local _, size = model:GetBoundingBox()
+	local length = math.max(size.X, size.Y, size.Z)
+	local strip = Instance.new("Part")
+	strip.Name = "ForgeStrip"
+	strip.Size = Vector3.new(0.05, 0.05, length * 0.6)
+	strip.Material = Enum.Material.Neon
+	strip.Color = Color3.fromRGB(255, 90, 30)
+	strip.CanCollide = false
+	strip.CanQuery = false
+	strip.CanTouch = false
+	strip.Massless = true
+	strip.CFrame = handle.CFrame * CFrame.new(0, 0.2, -length * 0.15)
+	local weld = Instance.new("Weld")
+	weld.Part0 = handle
+	weld.Part1 = strip
+	weld.C0 = handle.CFrame:ToObjectSpace(strip.CFrame)
+	weld.Parent = strip
+	strip.Parent = model
+end
+
 -- Builds the model for a weapon id (WeaponConfig ids). Unknown ids get the rifle so nothing ever breaks visually.
 function WeaponModels.build(weaponId: string): Model
-	local model = WeaponModels.importedFor(weaponId) -- D-039: the owner's imported model wins
+	-- D-041: "<id>_forged" = the plain model with the forged look on top
+	local suffix = "_forged"
+	local forged = #weaponId > #suffix and string.sub(weaponId, -#suffix) == suffix
+	local baseId = if forged then string.sub(weaponId, 1, #weaponId - #suffix) else weaponId
+	local model = WeaponModels.importedFor(baseId) -- D-039: the owner's imported model wins
 	if model == nil then
-		local builder = BUILDERS[weaponId] or WeaponModels.buildTestRifle
+		local builder = BUILDERS[baseId] or WeaponModels.buildTestRifle
 		model = builder()
 	end
 	assert(model, "unreachable")
+	if forged then
+		WeaponModels.addForgedLook(model)
+	end
 	-- maker logo from WeaponConfig (required lazily: WeaponConfig is pure data and never requires this module)
 	local ok, WeaponConfig = pcall(require, (script.Parent :: Instance):FindFirstChild("WeaponConfig") :: ModuleScript)
 	if ok and WeaponConfig then

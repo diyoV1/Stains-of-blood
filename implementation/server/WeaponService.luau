@@ -351,6 +351,43 @@ function WeaponService.giveWeapon(player: Player, weaponId: string): boolean
 	return true
 end
 
+-- D-041: every weapon id the player holds (set), for the Reliquary's "never roll what you own" rule.
+function WeaponService.ownedIds(player: Player): { [string]: boolean }
+	local out: { [string]: boolean } = {}
+	local loadout = loadouts[player]
+	if loadout then
+		for _, state in loadout.slots do
+			out[state.def.id] = true
+		end
+	end
+	return out
+end
+
+-- D-041: id of the equipped weapon, or nil.
+function WeaponService.equippedId(player: Player): string?
+	local loadout = loadouts[player]
+	local state = if loadout then equippedState(loadout) else nil
+	return if state then state.def.id else nil
+end
+
+-- D-041 Blood Forge: swaps the held `oldId` for `newId` in the same slot with full ammo (re-equips if it was equipped).
+-- Returns false when the player does not hold oldId or newId is unknown.
+function WeaponService.replaceWeapon(player: Player, oldId: string, newId: string): boolean
+	local def = WeaponConfig.get(newId)
+	local loadout = loadouts[player]
+	local slot = WeaponService.slotOf(player, oldId)
+	if def == nil or loadout == nil or slot == nil then
+		return false
+	end
+	local old = loadout.slots[slot :: number]
+	old.reloadToken += 1
+	loadout.slots[slot :: number] = newSlotState(def :: WeaponDef, os.clock())
+	publish(player, loadout)
+	refreshThirdPerson(player, loadout)
+	WeaponService.Given.fire(player, newId)
+	return true
+end
+
 function WeaponService.hasWeapon(player: Player): boolean
 	return loadouts[player] ~= nil
 end

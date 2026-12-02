@@ -49,6 +49,8 @@ export type WeaponDef = {
 	MELEE_ARC_DEG: number, -- melee: full width of the swing cone
 	MELEE_MAX_TARGETS: number, -- melee: zombies one swing can cut
 	TRACER_COLOR: { number }, -- { r, g, b } 0-255; empty = default brass streak
+	FORGED: boolean, -- D-041: Blood Forge upgrade of BASE_ID
+	BASE_ID: string, -- D-041: the plain weapon a forged one came from ("" for plain weapons)
 	RPM: number,
 	MAG_SIZE: number,
 	RESERVE_MAX: number,
@@ -149,6 +151,8 @@ local TEST_RIFLE: WeaponDef = {
 	MELEE_ARC_DEG = 0,
 	MELEE_MAX_TARGETS = 0,
 	TRACER_COLOR = {},
+	FORGED = false,
+	BASE_ID = "",
 	-- Gun stats: UNKNOWN in research/weapons/README.md (UQ-009) -> placeholders, TTK table in weapons.md section 9.
 	RPM = 600, -- 600 rounds/min — research/weapons/README.md UQ-009 — UNKNOWN (placeholder)
 	MAG_SIZE = 30, -- 30 rounds — UQ-009 — UNKNOWN (placeholder)
@@ -293,6 +297,8 @@ local TEST_PISTOL: WeaponDef = {
 	MELEE_ARC_DEG = 0,
 	MELEE_MAX_TARGETS = 0,
 	TRACER_COLOR = {},
+	FORGED = false,
+	BASE_ID = "",
 	RPM = 420, -- semi-auto cap — UQ-009 — UNKNOWN (placeholder)
 	MAG_SIZE = 12, -- UQ-009 — UNKNOWN (placeholder)
 	RESERVE_MAX = 72, -- UQ-009 — UNKNOWN (placeholder)
@@ -987,6 +993,40 @@ do
 	end
 	DEFS[def.id] = def
 end
+-- D-041 Blood Forge: every real weapon gets a forged twin "<id>_forged". [ROBLOX] HYPOTHESIS numbers (BO3 upgrade
+-- stats are not researched, UQ-009): double damage, +50 % magazine (at least +1), double reserve, explosives +4 studs of
+-- radius, beams pierce 3 more, a red-gold tracer. Not sold on walls (WALL_PRICE 0); rarity kept for the HUD colour.
+WeaponConfig.FORGED_SUFFIX = "_forged"
+WeaponConfig.FORGED_PREFIX = "Bloodforged "
+local function forge(def: WeaponDef): WeaponDef
+	local f = table.clone(def) :: any
+	f.id = def.id .. WeaponConfig.FORGED_SUFFIX
+	f.displayName = WeaponConfig.FORGED_PREFIX .. def.displayName
+	f.FORGED = true
+	f.BASE_ID = def.id
+	f.WALL_PRICE = 0
+	f.DAMAGE = def.DAMAGE * 2
+	f.EXPLOSION_DAMAGE = def.EXPLOSION_DAMAGE * 2
+	f.EXPLOSION_RADIUS = if def.EXPLOSION_RADIUS > 0 then def.EXPLOSION_RADIUS + 4 else 0
+	f.PIERCE = if def.ATTACK == "beam" then def.PIERCE + 3 else def.PIERCE
+	if not def.INFINITE_AMMO then
+		f.MAG_SIZE = math.max(def.MAG_SIZE + 1, math.ceil(def.MAG_SIZE * 1.5))
+		f.RESERVE_MAX = math.max(def.RESERVE_MAX * 2, f.MAG_SIZE * 2)
+	end
+	f.TRACER_COLOR = if def.ATTACK == "beam" then { 255, 120, 60 } else { 255, 84, 40 }
+	return f :: WeaponDef
+end
+local plain: { WeaponDef } = {}
+for _, def in DEFS do
+	if string.sub(def.id, 1, 5) ~= "test_" then
+		table.insert(plain, def)
+	end
+end
+for _, def in plain do
+	local f = forge(def)
+	DEFS[f.id] = f
+end
+
 deepFreeze(DEFS)
 deepFreeze(WeaponConfig.RARITY)
 deepFreeze(WeaponConfig.MAKERS)
@@ -1002,6 +1042,16 @@ end
 function WeaponConfig.priceOf(id: string): number
 	local def = DEFS[id]
 	return if def then def.WALL_PRICE else 0
+end
+
+-- D-041: the forged id for a weapon (nil when it has none: test guns, already forged, unknown).
+function WeaponConfig.forgedOf(id: string): string?
+	local def = DEFS[id]
+	if def == nil or def.FORGED then
+		return nil
+	end
+	local fid = id .. WeaponConfig.FORGED_SUFFIX
+	return if DEFS[fid] then fid else nil
 end
 
 -- Every weapon id (diagnostics / tests).

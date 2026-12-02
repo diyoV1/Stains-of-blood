@@ -349,7 +349,7 @@ local Config: Config = {
 	WALLBUY_COST_CHB_G1 = 500,
 	WALLBUY_COST_CHB_S1 = 1200,
 	WALLBUY_COST_CHB_A1 = 1500,
-	-- 950 — Reliquary (random weapon box) placeholder; no box service yet — [HYPOTHESIS], BO3 price not researched
+	-- 950 — Reliquary (random weapon box) price; ArmoryService D-041 — [HYPOTHESIS], BO3 price not researched
 	BOX_COST_CHB = 950,
 	-- run item 6: remaining Zone-7 zones (pond, turbine, control, core) — plan §6.4/§6.6 style placeholders, [HYPOTHESIS]
 	DOOR_COST_CHB_D4 = 1000,

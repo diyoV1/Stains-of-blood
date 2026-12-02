@@ -21,6 +21,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local EconomyConfig = require(Shared:WaitForChild("EconomyConfig"))
 local EconomyLogic = require(Shared:WaitForChild("EconomyLogic"))
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
+local ArmoryConfig = require(Shared:WaitForChild("ArmoryConfig"))
 local WeaponModels = require(Shared:WaitForChild("WeaponModels"))
 local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
 local WeaponService = require(script.Parent:WaitForChild("WeaponService"))
@@ -112,6 +113,11 @@ local function mayBuy(player: Player, anchor: BasePart, reach: number): boolean
 	return root ~= nil and (root.Position - anchor.Position).Magnitude <= reach
 end
 
+-- D-041: the same purchase gate for the Reliquary / Blood Forge (ArmoryService).
+function InteractionService.canBuy(player: Player, anchor: BasePart, reach: number): boolean
+	return mayBuy(player, anchor, reach)
+end
+
 local function onTriggered(door: DoorState, player: Player)
 	if door.requiresFlag ~= "" and not ZoneService.hasFlag(door.requiresFlag) then
 		return -- e.g. the power is still off
@@ -128,6 +134,17 @@ end
 
 local function onWallBuy(wall: WallBuy, player: Player)
 	if not mayBuy(player, wall.anchor, wall.reach) or not WeaponService.hasWeapon(player) then
+		return
+	end
+	-- D-041: holding the forged version of this wall gun buys forged ammo (ArmoryConfig.FORGED_AMMO_MULT x the price)
+	local forgedId = WeaponConfig.forgedOf(wall.weaponId)
+	if forgedId and WeaponService.slotOf(player, forgedId) ~= nil then
+		if WeaponService.isAmmoFull(player, forgedId) then
+			return
+		end
+		if EconomyService.trySpend(player, wall.ammoCost * ArmoryConfig.FORGED_AMMO_MULT, "ammo:" .. forgedId) then
+			WeaponService.refillAmmo(player, forgedId)
+		end
 		return
 	end
 	if WeaponService.slotOf(player, wall.weaponId) ~= nil then
