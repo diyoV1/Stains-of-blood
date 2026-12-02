@@ -120,7 +120,8 @@ local function peekAllowed(mode: string): boolean
 	if player == nil then
 		return true
 	end
-	return player:GetAttribute("MenuOpen") ~= true and player:GetAttribute("LifeState") == nil
+	local life = player:GetAttribute("LifeState")
+	return player:GetAttribute("MenuOpen") ~= true and (life == nil or life == "Alive")
 end
 
 -- Sideways camera offset for this frame, pulled in so the camera never goes into a wall (the server also checks that
