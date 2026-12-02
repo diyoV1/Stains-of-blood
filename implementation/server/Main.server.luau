@@ -2,7 +2,7 @@
 -- Server bootstrap: calls every service's init() in order, then every start() in the same order
 -- (architecture/game-systems.md, D-003). Add services as they are implemented, dependencies first.
 --
--- Order: MapMarkers -> ZoneService -> NPCService -> MovementGuard -> DamageService -> WeaponService -> EconomyService -> AdrenalineService -> PlayerStateService -> BarricadeService -> SpawnService -> ZombieAIService
+-- Order: MapMarkers -> ZoneService -> NPCService -> MovementGuard -> DamageService -> WeaponService -> EconomyService -> AdrenalineService -> PlayerStateService -> PerkService -> BarricadeService -> SpawnService -> ZombieAIService
 -- (+ PlayerPlacement, interim) -> InteractionService -> RoundService.
 -- MapMarkers errors (stopping start-up) when Workspace.Map exists but is invalid (D-011). When there is no
 -- Workspace.Map (e.g. a place built from default.project.json alone, menu only) it prints a warning and
@@ -35,7 +35,7 @@ local hasMap = MapMarkers.hasMap()
 
 local SERVICES: { { name: string, service: Service } } = { { name = "MapMarkers", service = MapMarkers } }
 local ZoneService, SpawnService, ZombieAIService, InteractionService, RoundService, PlayerStateService
-local BarricadeService
+local BarricadeService, PerkService
 if hasMap then
 	ZoneService = require(script.Parent:WaitForChild("ZoneService"))
 	table.insert(SERVICES, { name = "ZoneService", service = ZoneService })
@@ -58,6 +58,9 @@ if hasMap then
 	-- Last stand (D-024): loads characters itself, downs instead of killing, revive / bleed-out; needs EconomyService.
 	PlayerStateService = require(script.Parent:WaitForChild("PlayerStateService"))
 	table.insert(SERVICES, { name = "PlayerStateService", service = PlayerStateService })
+	-- Perks (D-028): needs MapMarkers, ZoneService, EconomyService, PlayerStateService.
+	PerkService = require(script.Parent:WaitForChild("PerkService"))
+	table.insert(SERVICES, { name = "PerkService", service = PerkService })
 	-- Window boards + repair (D-026): needs MapMarkers, EconomyService; ZombieAIService reads it through hooks.
 	BarricadeService = require(script.Parent:WaitForChild("BarricadeService"))
 	table.insert(SERVICES, { name = "BarricadeService", service = BarricadeService })
@@ -101,6 +104,9 @@ if RoundService then
 		if states then
 			states.respawnAll() -- D-024: everyone not standing gets a fresh character
 		end
+		if PerkService then
+			PerkService.resetGame() -- D-028
+		end
 	end)
 	-- D-024: dead players come back at the end of every round (co-op rule).
 	-- D-026: repair point totals restart every round (cap min(50 x round, 500)).
@@ -114,6 +120,10 @@ if RoundService then
 			states.respawnDead()
 		end
 	end)
+end
+-- D-028: solo Second Wind lets a downed player get back up.
+if PlayerStateService and PerkService then
+	PlayerStateService.setSelfReviveCheck(PerkService.selfReviveTime)
 end
 -- D-026: zombies at a window tear its boards before climbing in.
 if ZombieAIService and BarricadeService then

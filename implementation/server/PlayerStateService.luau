@@ -31,6 +31,8 @@ PlayerStateService.Died = Signal.new() -- (player)
 
 local initialised = false
 local started = false
+-- D-028: asked when a player goes down; returns a self-revive delay (solo Second Wind) or nil.
+local selfReviveCheck: ((player: Player) -> number?)? = nil
 local connections: { RBXScriptConnection } = {}
 local downToken: { [Player]: number } = {}
 
@@ -70,6 +72,7 @@ local function setState(player: Player, state: LastStandLogic.State)
 	player:SetAttribute("LifeState", state)
 	if state ~= "Downed" then
 		player:SetAttribute("BleedoutEnd", nil)
+		player:SetAttribute("SelfReviving", nil)
 	end
 end
 
@@ -156,12 +159,21 @@ local function goDown(player: Player, humanoid: Humanoid)
 	local endsAt = Workspace:GetServerTimeNow() + LastStandConfig.BLEEDOUT_TIME
 	player:SetAttribute("BleedoutEnd", endsAt)
 	EconomyService.penalize(player, EconomyConfig.DOWN_PENALTY, "downed")
+	local selfRevive = if selfReviveCheck then selfReviveCheck(player) else nil
 	addDownedUi(player, root :: BasePart)
-	PlayerStateService.Downed.fire(player)
-	print(string.format("[PlayerStateService] %s is down", player.Name))
-
 	local token = (downToken[player] or 0) + 1
 	downToken[player] = token
+	if selfRevive then
+		-- D-028 solo Second Wind: RoundService counts a self-reviving player as standing (no instant game over)
+		player:SetAttribute("SelfReviving", true)
+		task.delay(selfRevive, function()
+			if downToken[player] == token and getState(player) == "Downed" then
+				revive(player, player)
+			end
+		end)
+	end
+	PlayerStateService.Downed.fire(player) -- perks are cleared here (PerkService), after the self-revive check
+	print(string.format("[PlayerStateService] %s is down", player.Name))
 	task.spawn(function()
 		while downToken[player] == token and player.Parent ~= nil do
 			if LastStandLogic.bleedoutLeft(endsAt, Workspace:GetServerTimeNow()) <= 0 then
@@ -177,6 +189,10 @@ local function goDown(player: Player, humanoid: Humanoid)
 			task.wait(LastStandConfig.TICK)
 		end
 	end)
+end
+
+function PlayerStateService.setSelfReviveCheck(fn: ((player: Player) -> number?)?)
+	selfReviveCheck = fn
 end
 
 -- Damage from zombies (and later other server sources). Fatal hits down the player instead of killing them.

@@ -1,0 +1,278 @@
+--!strict
+-- PerkService (server): perk machines and perk effects (D-028). Research: research/zombies/perks.md.
+--   * Every InteractSlot with Kind "perk" (ItemId = perk id, CostKey = price) gets a machine (a coloured block built on
+--     the slot) and a "Buy" prompt. Server checks: alive, distance, rate limit, power (if PerkConfig.REQUIRE_POWER),
+--     not owned, under the 4-perk limit, solo Second Wind bought fewer than 3 times; then spends the price.
+--   * Effects (Player attributes, server written; the weapon code and HUD read them):
+--       Iron Vial    Humanoid.MaxHealth = 100 + 100
+--       Second Wind  ReviveTimeMult 0.5 (reviving others, client-side prompt time); solo: self-revive once when downed
+--       Quickhands   ReloadMult 0.5
+--       Twin Fang    FireRateMult 1.33
+--     Perks = "id,id" (HUD).
+--   * All perks are lost when the player goes down (PlayerStateService.Downed), and on a fresh character.
+-- Base max health 100 = `player_base_health` [DECOMP] (last-stand.md) = Roblox's default.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("Config"))
+local EconomyConfig = require(Shared:WaitForChild("EconomyConfig"))
+local PerkConfig = require(Shared:WaitForChild("PerkConfig"))
+local PerkLogic = require(Shared:WaitForChild("PerkLogic"))
+local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
+local MapMarkers = require(script.Parent:WaitForChild("MapMarkers"))
+local PlayerStateService = require(script.Parent:WaitForChild("PlayerStateService"))
+local ZoneService = require(script.Parent:WaitForChild("ZoneService"))
+
+local BASE_HEALTH = 100 -- `player_base_health` — [DECOMP] STRONGLY SUPPORTED
+
+type Machine = {
+	slotId: string,
+	perkId: string,
+	cost: number,
+	anchor: BasePart,
+	prompt: ProximityPrompt,
+}
+
+local PerkService = {}
+local initialised = false
+local started = false
+local machines: { Machine } = {}
+local owned: { [Player]: { string } } = {}
+local soloRevivesBought = 0
+local lastBuy: { [Player]: number } = {}
+local connections: { RBXScriptConnection } = {}
+
+local function isSolo(): boolean
+	return #Players:GetPlayers() == 1
+end
+
+local function apply(player: Player)
+	local perks = owned[player] or {}
+	local bonus, reload, rate, revive = PerkLogic.effects(perks, PerkConfig)
+	player:SetAttribute("Perks", PerkLogic.encode(perks))
+	player:SetAttribute("ReloadMult", reload)
+	player:SetAttribute("FireRateMult", rate)
+	player:SetAttribute("ReviveTimeMult", revive)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		local newMax = BASE_HEALTH + bonus
+		local gained = newMax - humanoid.MaxHealth
+		humanoid.MaxHealth = newMax
+		-- [HYPOTHESIS] the extra health is granted at once; losing it clamps current health
+		humanoid.Health = math.clamp(humanoid.Health + math.max(0, gained), 0, newMax)
+	end
+end
+
+function PerkService.hasPerk(player: Player, perkId: string): boolean
+	return table.find(owned[player] or {}, perkId) ~= nil
+end
+
+function PerkService.clear(player: Player)
+	owned[player] = {}
+	if player.Parent then
+		apply(player)
+	end
+end
+
+-- New game: every player loses their perks and the solo Second Wind counter restarts.
+function PerkService.resetGame()
+	soloRevivesBought = 0
+	for _, player in Players:GetPlayers() do
+		PerkService.clear(player)
+	end
+end
+
+local function price(m: Machine): number
+	return PerkLogic.price(m.perkId, m.cost, isSolo(), PerkConfig.REVIVE_SOLO_COST)
+end
+
+local function refreshPrompts()
+	for _, m in machines do
+		local def = PerkConfig.PERKS[m.perkId]
+		m.prompt.ObjectText = string.format("%s  %d %s", def.displayName, price(m), EconomyConfig.CURRENCY_NAME)
+	end
+end
+
+local function onBuy(m: Machine, player: Player)
+	local now = os.clock()
+	if now - (lastBuy[player] or -math.huge) < EconomyConfig.PURCHASE_MIN_INTERVAL then
+		return
+	end
+	lastBuy[player] = now
+	if PlayerStateService.getState(player) ~= "Alive" then
+		return
+	end
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if root == nil or not root:IsA("BasePart") then
+		return
+	end
+	local reach = EconomyConfig.PROMPT_DISTANCE + EconomyConfig.PURCHASE_DISTANCE_SLACK + m.anchor.Size.Magnitude / 2
+	if ((root :: BasePart).Position - m.anchor.Position).Magnitude > reach then
+		return
+	end
+	if PerkConfig.REQUIRE_POWER and not ZoneService.hasFlag("power_on") then
+		return
+	end
+	local perks = owned[player] or {}
+	local solo = isSolo()
+	if
+		PerkLogic.refusal(m.perkId, perks, PerkConfig.LIMIT, solo, soloRevivesBought, PerkConfig.REVIVE_SOLO_MAX)
+		~= nil
+	then
+		return
+	end
+	if not EconomyService.trySpend(player, price(m), "perk:" .. m.perkId) then
+		return
+	end
+	if m.perkId == "perk_revive" and solo then
+		soloRevivesBought += 1
+	end
+	table.insert(perks, m.perkId)
+	owned[player] = perks
+	apply(player)
+	print(string.format("[PerkService] %s bought %s", player.Name, m.perkId))
+end
+
+local function buildMachine(anchor: BasePart, def: PerkConfig.PerkDef): Model
+	local model = Instance.new("Model")
+	model.Name = "PerkMachine_" .. def.id
+	local color = Color3.fromRGB(def.color[1], def.color[2], def.color[3])
+	local body = Instance.new("Part")
+	body.Name = "Body"
+	body.Anchored = true
+	body.Size = anchor.Size
+	body.CFrame = anchor.CFrame
+	body.Color = Color3.fromRGB(40, 40, 44)
+	body.Material = Enum.Material.Metal
+	body.Parent = model
+	local panel = Instance.new("Part")
+	panel.Name = "Panel"
+	panel.Anchored = true
+	panel.CanCollide = false
+	panel.Size = Vector3.new(anchor.Size.X * 0.7, anchor.Size.Y * 0.45, 0.2)
+	panel.CFrame = anchor.CFrame * CFrame.new(0, anchor.Size.Y * 0.12, -anchor.Size.Z / 2 - 0.1)
+	panel.Color = color
+	panel.Material = Enum.Material.Neon
+	panel.Parent = model
+	local light = Instance.new("PointLight")
+	light.Color = color
+	light.Range = 10
+	light.Brightness = 1.2
+	light.Parent = panel
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Front
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 40
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.GothamBlack
+	label.TextScaled = true
+	label.TextColor3 = Color3.fromRGB(20, 16, 14)
+	label.Text = string.upper(def.displayName)
+	label.Parent = gui
+	gui.Parent = panel
+	model.PrimaryPart = body
+	model.Parent = anchor.Parent
+	return model
+end
+
+-- Second Wind in solo: PlayerStateService asks this when the player goes down. Returns the self-revive time or nil.
+function PerkService.selfReviveTime(player: Player): number?
+	if isSolo() and PerkService.hasPerk(player, "perk_revive") then
+		return PerkConfig.SELF_REVIVE_TIME
+	end
+	return nil
+end
+
+function PerkService.init()
+	if initialised then
+		return
+	end
+	initialised = true
+	for _, slot in MapMarkers.getInteractSlots() do
+		if slot.kind ~= "perk" then
+			continue
+		end
+		local anchor = slot.ref :: Instance?
+		local perkId = slot.itemId or ""
+		local def = PerkConfig.PERKS[perkId]
+		local cost = (Config :: any)[slot.costKey]
+		if anchor == nil or not anchor:IsA("BasePart") or def == nil or type(cost) ~= "number" then
+			warn(string.format("[PerkService] perk slot %s skipped (bad part, perk '%s' or cost)", slot.slotId, perkId))
+			continue
+		end
+		local a = anchor :: BasePart
+		buildMachine(a, def)
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = "PerkPrompt"
+		prompt.ActionText = "Buy"
+		prompt.HoldDuration = 0
+		prompt.RequiresLineOfSight = false
+		prompt.MaxActivationDistance = EconomyConfig.PROMPT_DISTANCE
+		prompt.KeyboardKeyCode = Enum.KeyCode.F
+		prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+		prompt.Parent = a
+		table.insert(machines, { slotId = slot.slotId, perkId = perkId, cost = cost, anchor = a, prompt = prompt })
+	end
+	refreshPrompts()
+end
+
+function PerkService.start()
+	assert(initialised, "[PerkService] start() called before init()")
+	if started then
+		return
+	end
+	started = true
+	for _, m in machines do
+		table.insert(
+			connections,
+			m.prompt.Triggered:Connect(function(player: Player)
+				onBuy(m, player)
+			end)
+		)
+	end
+	PlayerStateService.Downed.connect(function(player: Player)
+		if PerkConfig.LOSE_ON_DOWN then
+			PerkService.clear(player)
+		end
+	end)
+	local function track(player: Player)
+		owned[player] = {}
+		table.insert(
+			connections,
+			player.CharacterAdded:Connect(function()
+				task.defer(PerkService.clear, player) -- fresh body, no perks (after the Humanoid exists)
+			end)
+		)
+		refreshPrompts()
+	end
+	table.insert(connections, Players.PlayerAdded:Connect(track))
+	for _, player in Players:GetPlayers() do
+		track(player)
+	end
+	table.insert(
+		connections,
+		Players.PlayerRemoving:Connect(function(player: Player)
+			owned[player] = nil
+			lastBuy[player] = nil
+			task.defer(refreshPrompts)
+		end)
+	)
+	print(string.format("[PerkService] %d perk machine(s)", #machines))
+end
+
+-- Disconnects every listener (teardown / tests).
+function PerkService.stop()
+	for _, c in connections do
+		c:Disconnect()
+	end
+	table.clear(connections)
+	started = false
+end
+
+return PerkService

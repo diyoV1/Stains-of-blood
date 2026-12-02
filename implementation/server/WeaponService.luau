@@ -443,7 +443,9 @@ local function onReload(player: Player, ...: any)
 		return recordReject(player, "reload_no_reserve")
 	end
 
-	local duration = if state.mag == 0 then state.def.RELOAD_EMPTY_TIME else state.def.RELOAD_TIME
+	local reloadAttr = player:GetAttribute("ReloadMult") -- server-written by PerkService (D-028)
+	local reloadMult = if type(reloadAttr) == "number" and reloadAttr > 0 then reloadAttr else 1
+	local duration = (if state.mag == 0 then state.def.RELOAD_EMPTY_TIME else state.def.RELOAD_TIME) * reloadMult
 	state.reloading = true
 	state.reloadEndsAt = now + duration
 	state.reloadToken += 1
@@ -520,7 +522,9 @@ local function onFire(player: Player, ...: any)
 		return recordReject(player, "no_ammo")
 	end
 	-- 9. rate (token bucket)
-	local bucket, allowed = WeaponMath.fireBucket(state.bucket, now, def)
+	local rateAttr = player:GetAttribute("FireRateMult") -- server-written by PerkService (D-028)
+	local rateMult = if type(rateAttr) == "number" and rateAttr > 0 then rateAttr else 1
+	local bucket, allowed = WeaponMath.fireBucket(state.bucket, now, def, rateMult)
 	state.bucket = bucket
 	if not allowed then
 		return recordReject(player, "rate")

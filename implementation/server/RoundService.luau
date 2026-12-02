@@ -63,7 +63,9 @@ local function allDown(): boolean
 	for _, player in Players:GetPlayers() do
 		local life = player:GetAttribute("LifeState")
 		local character = player.Character
-		if life == "Downed" or life == "Dead" then
+		if life == "Downed" and player:GetAttribute("SelfReviving") == true then
+			table.insert(alive, true) -- D-028: solo Second Wind is getting back up
+		elseif life == "Downed" or life == "Dead" then
 			table.insert(alive, false) -- counted even when the body is gone (D-024)
 		elseif character and character:FindFirstChildOfClass("Humanoid") then
 			table.insert(alive, playerAlive(player))

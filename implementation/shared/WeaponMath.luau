@@ -44,9 +44,10 @@ end
 
 -- Token bucket: refills RPM/60 tokens per second up to FIRE_BURST_TOLERANCE; a shot costs 1. Returns (newBucket, accepted).
 -- Over any window t the accepted shots never exceed RPM/60 * t + FIRE_BURST_TOLERANCE.
-function WeaponMath.fireBucket(b: Bucket, now: number, def: Def): (Bucket, boolean)
+-- rateMult (default 1) scales RPM, e.g. the fire-rate perk (D-028).
+function WeaponMath.fireBucket(b: Bucket, now: number, def: Def, rateMult: number?): (Bucket, boolean)
 	local elapsed = math.max(0, now - b.last)
-	local tokens = math.min(def.FIRE_BURST_TOLERANCE, b.tokens + elapsed * def.RPM / 60)
+	local tokens = math.min(def.FIRE_BURST_TOLERANCE, b.tokens + elapsed * def.RPM * (rateMult or 1) / 60)
 	if tokens >= 1 - EPS then
 		return { tokens = tokens - 1, last = now }, true
 	end

@@ -37,6 +37,7 @@ task.spawn(function()
 end)
 require(script.Parent:WaitForChild("Hud"):WaitForChild("RoundStatus")).start() -- round state line (D-022)
 require(script.Parent:WaitForChild("Hud"):WaitForChild("LastStandHud")).start() -- downed / dead screen (D-024)
+require(script.Parent:WaitForChild("Hud"):WaitForChild("PerkHud")).start() -- perk badges + revive speed (D-028)
 -- Zombie hit reactions, ragdolls and headshot mist (D-020): presentation only, independent of the menu.
 require(script.Parent:WaitForChild("Zombies"):WaitForChild("ZombieFxController")).start()
 if player:GetAttribute("MenuOpen") == false then

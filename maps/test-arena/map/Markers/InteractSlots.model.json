@@ -177,6 +177,242 @@
         "ItemId": "warden_dmr",
         "CostKey": "WALLBUY_COST_TEST_WB3"
       }
+    },
+    {
+      "name": "PK-1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4,
+          7,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              30,
+              3.5,
+              102.5
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "PK-1",
+        "ZoneId": "zone_start",
+        "Kind": "perk",
+        "ItemId": "perk_revive",
+        "CostKey": "PERK_COST_REVIVE"
+      }
+    },
+    {
+      "name": "PK-2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4,
+          7,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              38,
+              3.5,
+              102.5
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "PK-2",
+        "ZoneId": "zone_start",
+        "Kind": "perk",
+        "ItemId": "perk_health",
+        "CostKey": "PERK_COST_HEALTH"
+      }
+    },
+    {
+      "name": "PK-3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4,
+          7,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              120,
+              3.5,
+              77.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "PK-3",
+        "ZoneId": "zone_yard",
+        "Kind": "perk",
+        "ItemId": "perk_reload",
+        "CostKey": "PERK_COST_RELOAD"
+      }
+    },
+    {
+      "name": "PK-4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4,
+          7,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              130,
+              3.5,
+              77.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "PK-4",
+        "ZoneId": "zone_yard",
+        "Kind": "perk",
+        "ItemId": "perk_firerate",
+        "CostKey": "PERK_COST_FIRERATE"
+      }
     }
   ]
 }

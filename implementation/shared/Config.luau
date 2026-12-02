@@ -95,6 +95,11 @@ export type Config = {
 	WALLBUY_COST_TEST_WB1: number,
 	WALLBUY_COST_TEST_WB2: number,
 	WALLBUY_COST_TEST_WB3: number,
+	PERK_COST_HEALTH: number,
+	PERK_COST_REVIVE: number,
+	PERK_COST_RELOAD: number,
+	PERK_COST_FIRERATE: number,
+	POWER_COST: number,
 	BARRICADE_ATTACK_SPOTS: number,
 	BARRICADE_BOARD_COUNT: number,
 
@@ -295,6 +300,14 @@ local Config: Config = {
 	-- 1200 / 1500 — D-025 wall guns in the yard — [ROBLOX] HYPOTHESIS, TEST PLACEHOLDER (BO3 weapon costs UNKNOWN)
 	WALLBUY_COST_TEST_WB2 = 1200,
 	WALLBUY_COST_TEST_WB3 = 1500,
+	-- Perk prices (D-028, research/zombies/perks.md) — `register_perk_basic_info` / `revive_cost_override` — [DECOMP]
+	-- STRONGLY SUPPORTED. Second Wind costs PerkConfig.REVIVE_SOLO_COST (500) in solo.
+	PERK_COST_HEALTH = 2500,
+	PERK_COST_REVIVE = 1500,
+	PERK_COST_RELOAD = 3000,
+	PERK_COST_FIRERATE = 2000,
+	-- 0 — the power switch is free (InteractSlot Kind power needs a CostKey, D-027) — [ROBLOX]
+	POWER_COST = 0,
 	-- 3 — architecture/map-markers.md §9.5 (D-013) — test placeholder, not research; stock count UNKNOWN (UQ-020)
 	BARRICADE_ATTACK_SPOTS = 3,
 	-- 6 — research/zombies/barricades.md §3.1 — [COMMUNITY] HYPOTHESIS (UQ-020)

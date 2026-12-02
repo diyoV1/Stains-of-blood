@@ -221,7 +221,9 @@ local function beginReload(now: number)
 	reloading = true
 	reloadStart = now
 	reloadWasEmpty = mag == 0
-	reloadDuration = if reloadWasEmpty then d.RELOAD_EMPTY_TIME else d.RELOAD_TIME
+	local reloadAttr = player:GetAttribute("ReloadMult") -- reload perk (D-028), server written
+	reloadDuration = (if reloadWasEmpty then d.RELOAD_EMPTY_TIME else d.RELOAD_TIME)
+		* (if type(reloadAttr) == "number" and reloadAttr > 0 then reloadAttr else 1)
 	reloadSoundStage = 0
 	if reloadRemote then
 		reloadRemote:FireServer()
@@ -490,7 +492,8 @@ local function onFrame(dtRaw: number)
 			end
 			nextFireAt = now + DRY_FIRE_RETRY
 		else
-			local interval = 60 / d.RPM
+			local rateAttr = player:GetAttribute("FireRateMult") -- fire-rate perk (D-028), server written
+			local interval = 60 / (d.RPM * (if type(rateAttr) == "number" and rateAttr > 0 then rateAttr else 1))
 			if now - nextFireAt > interval then
 				nextFireAt = now -- first shot after a pause is immediate
 			end
