@@ -64,8 +64,9 @@ for _, entry in SERVICES do
 end
 print("[Main] services started; NPC rig source: " .. NPCService.getTemplateSource())
 
--- TEMPORARY (until wall-buys / EconomyService): every player gets the test rifle on every spawn.
-WeaponService.giveOnSpawn(WeaponConfig.DEFAULT_WEAPON_ID)
+-- TEMPORARY (until wall-buys / EconomyService): every player gets the test rifle (slot 1) and test pistol (slot 2) on every
+-- spawn (D-019).
+WeaponService.giveOnSpawn(WeaponConfig.DEFAULT_LOADOUT)
 
 if hasMap and Config.DEBUG_AUTOSTART_ROUND then
 	task.spawn(function()

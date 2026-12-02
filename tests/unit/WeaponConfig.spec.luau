@@ -41,8 +41,30 @@ return function(T: typeof(TestHarness))
 
 		it("returns nil for an unknown id and lists the known ids", function()
 			expect(WeaponConfig.get("nope")).toBeNil()
-			expect(WeaponConfig.ids()[1]).toBe("test_rifle")
+			expect(table.find(WeaponConfig.ids(), "test_rifle") ~= nil).toBeTruthy()
 			expect(WeaponConfig.get(WeaponConfig.DEFAULT_WEAPON_ID) ~= nil).toBeTruthy()
+		end)
+
+		it("default loadout: rifle primary (auto) in slot 1, pistol secondary (semi) in slot 2", function()
+			local ids = WeaponConfig.DEFAULT_LOADOUT
+			expect(#ids).toBe(2)
+			local a = WeaponConfig.get(ids[1]) :: any
+			local b = WeaponConfig.get(ids[2]) :: any
+			expect(a.SLOT).toBe("primary")
+			expect(a.FIRE_MODE).toBe("auto")
+			expect(b.SLOT).toBe("secondary")
+			expect(b.FIRE_MODE).toBe("semi")
+			expect(table.isfrozen(ids)).toBeTruthy()
+		end)
+
+		it("every weapon has every field the rifle has", function()
+			local rifle = WeaponConfig.get("test_rifle") :: any
+			for _, id in WeaponConfig.ids() do
+				local d = WeaponConfig.get(id) :: any
+				for key in rifle do
+					expect(d[key] ~= nil).toBeTruthy()
+				end
+			end
 		end)
 
 		it("is deeply frozen", function()

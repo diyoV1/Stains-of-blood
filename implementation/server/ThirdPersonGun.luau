@@ -24,7 +24,7 @@ export type Attached = {
 	originalC0: CFrame?,
 }
 
-ThirdPersonGun.MODEL_NAME = "TestRifle_TP"
+ThirdPersonGun.MODEL_NAME = "Gun_TP" -- the equipped gun, whatever it is (D-019); the client hides its own copy by this name
 
 -- Axis of the raise rotation inside the shoulder frame. UNVERIFIED (see header).
 local function raise(degrees: number): CFrame
@@ -32,7 +32,7 @@ local function raise(degrees: number): CFrame
 end
 
 -- Adds the gun to a character and raises the right arm. Returns nil when the character has no arm yet.
-function ThirdPersonGun.attach(character: Model, armRaiseDeg: number): Attached?
+function ThirdPersonGun.attach(character: Model, armRaiseDeg: number, weaponId: string): Attached?
 	local arm = character:FindFirstChild("Right Arm")
 	local isR6 = arm ~= nil and arm:IsA("BasePart")
 	if not isR6 then
@@ -46,7 +46,7 @@ function ThirdPersonGun.attach(character: Model, armRaiseDeg: number): Attached?
 		old:Destroy()
 	end
 
-	local gun = WeaponModels.buildTestRifle()
+	local gun = WeaponModels.build(weaponId)
 	gun.Name = ThirdPersonGun.MODEL_NAME
 	local handle = gun.PrimaryPart :: BasePart
 	local gripR = handle:FindFirstChild("GripR") :: Attachment

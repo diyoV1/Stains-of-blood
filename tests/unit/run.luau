@@ -27,6 +27,7 @@ local specs: { (typeof(T)) -> () } = {
 	require("./WeaponConfig.spec"),
 	require("./WeaponMath.spec"),
 	require("./WeaponAnim.spec"),
+	require("./WeaponSwitch.spec"),
 }
 
 for _, register in specs do

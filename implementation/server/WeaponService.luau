@@ -1,11 +1,13 @@
 --!strict
--- WeaponService (server): per-player gun state, the FireWeapon / Reload remotes, ammo, reload timing, replicated attributes
--- and the third-person gun (architecture/weapons.md sections 2-5, 7; D-015 APPROVED). Dependency order: NPCService ->
--- DamageService -> WeaponService.
+-- WeaponService (server): per-player two-slot loadout, the FireWeapon / Reload / SwitchWeapon remotes, ammo per slot, reload
+-- timing, replicated attributes and the third-person gun (architecture/weapons.md sections 2-5, 7; D-015 APPROVED; two slots and
+-- switching D-019). Dependency order: NPCService -> DamageService -> WeaponService.
 --
 -- Remotes (ReplicatedStorage.WeaponRemotes, created in init):
---   FireWeapon  C->S reliable   (origin: Vector3, direction: Vector3, shotId: number, claim: number?)
---   Reload      C->S reliable   ()
+--   FireWeapon   C->S reliable   (origin: Vector3, direction: Vector3, shotId: number, claim: number?)  uses the EQUIPPED slot
+--   Reload       C->S reliable   ()                                                                    reloads the equipped slot
+--   SwitchWeapon C->S reliable   (slot: number)   integer 1..SLOT_COUNT, slot must hold a gun, rate limited; cancels a reload;
+--                                                 the new gun may not fire for SWITCH_RAISE_TIME - SWITCH_FIRE_TOLERANCE
 --   HitConfirm  S->C reliable   (shotId: number, kind: string)         sent by DamageService
 --   WeaponFx    S->C unreliable (shooter: Player, origin, hitPos, surface: number)   sent by DamageService
 -- FireWeapon validation runs in the order of the spec table; the first failure rejects (counted and logged, never a kick).
@@ -16,7 +18,8 @@
 -- getClaimStats(). If the miss rate stays above LAGCOMP_TRIGGER_RATE at real-world ping, build the rewind (spec section 5).
 --
 -- Server-authoritative state is published as Player attributes: WeaponId, WeaponName, AmmoMag, AmmoMagMax, AmmoReserve,
--- Reloading. Client writes to attributes never replicate, so they cannot change the server state.
+-- Reloading (all for the EQUIPPED gun), WeaponSlot (equipped slot), Slot1Id / Slot2Id (loadout). Client writes to attributes
+-- never replicate, so they cannot change the server state.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,12 +28,14 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Signal = require(Shared:WaitForChild("Signal"))
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
+local WeaponFeelConfig = require(Shared:WaitForChild("WeaponFeelConfig"))
 local WeaponMath = require(Shared:WaitForChild("WeaponMath"))
 local DamageService = require(script.Parent:WaitForChild("DamageService"))
 local ThirdPersonGun = require(script.Parent:WaitForChild("ThirdPersonGun"))
 
 type WeaponDef = WeaponConfig.WeaponDef
 
+-- One gun in a slot.
 type State = {
 	def: WeaponDef,
 	mag: number,
@@ -39,9 +44,18 @@ type State = {
 	reloadEndsAt: number,
 	reloadToken: number,
 	bucket: WeaponMath.Bucket,
-	lastShotId: number,
 	lastReloadRequest: number,
+}
+
+-- A player's loadout. lastShotId is shared by every slot (the client's shot ids never restart).
+type Loadout = {
+	slots: { [number]: State },
+	equipped: number,
+	lastShotId: number,
+	switchReadyAt: number,
+	lastSwitchAt: number,
 	attached: ThirdPersonGun.Attached?,
+	attachToken: number,
 }
 
 type RejectInfo = { count: number, reasons: { [string]: number }, lastWarn: number }
@@ -59,7 +73,7 @@ WeaponService.Taken = Signal.new()
 
 local initialised = false
 local started = false
-local states: { [Player]: State } = {}
+local loadouts: { [Player]: Loadout } = {}
 local lastShotIds: { [Player]: number } = {} -- survives take / give: the client's shot ids never restart
 local rejects: { [Player]: RejectInfo } = {}
 local connections: { RBXScriptConnection } = {}
@@ -68,6 +82,8 @@ local claimMisses = 0
 local lastStatsLog = 0
 local fireRemote: RemoteEvent
 local reloadRemote: RemoteEvent
+local switchRemote: RemoteEvent
+local SLOT_ATTRS = { "Slot1Id", "Slot2Id" }
 
 ---------------------------------------------------------------------------------------------------- helpers
 
@@ -112,13 +128,26 @@ local function isAlive(player: Player): (boolean, Humanoid?)
 	return true, humanoid
 end
 
-local function publish(player: Player, state: State?)
-	if state == nil then
-		for _, name in { "WeaponId", "WeaponName", "AmmoMag", "AmmoMagMax", "AmmoReserve", "Reloading" } do
+local function equippedState(loadout: Loadout): State?
+	return loadout.slots[loadout.equipped]
+end
+
+local function publish(player: Player, loadout: Loadout?)
+	local state = if loadout then equippedState(loadout) else nil
+	if loadout == nil or state == nil then
+		for _, name in { "WeaponId", "WeaponName", "AmmoMag", "AmmoMagMax", "AmmoReserve", "Reloading", "WeaponSlot" } do
+			player:SetAttribute(name, nil)
+		end
+		for _, name in SLOT_ATTRS do
 			player:SetAttribute(name, nil)
 		end
 		return
 	end
+	for i, name in SLOT_ATTRS do
+		local slotState = loadout.slots[i]
+		player:SetAttribute(name, if slotState then slotState.def.id else nil)
+	end
+	player:SetAttribute("WeaponSlot", loadout.equipped)
 	player:SetAttribute("WeaponId", state.def.id)
 	player:SetAttribute("WeaponName", state.def.displayName)
 	player:SetAttribute("AmmoMagMax", state.def.MAG_SIZE)
@@ -141,36 +170,8 @@ end
 
 ---------------------------------------------------------------------------------------------------- give / take
 
--- Removes the player's gun (state, attributes, third-person model). Safe when they have none.
-function WeaponService.take(player: Player)
-	local state = states[player]
-	if state == nil then
-		return
-	end
-	states[player] = nil
-	lastShotIds[player] = state.lastShotId
-	state.reloadToken += 1 -- cancels a pending reload
-	if state.attached then
-		ThirdPersonGun.detach(state.attached)
-		state.attached = nil
-	end
-	if player.Parent then
-		publish(player, nil)
-	end
-	WeaponService.Taken.fire(player, state.def.id)
-end
-
--- Gives a weapon with a full magazine and full reserve, replacing any current one. Returns false for an unknown id.
--- The third-person model is added when the character has its arm (waits up to ATTACH_WAIT seconds, does not block the caller).
-function WeaponService.give(player: Player, weaponId: string): boolean
-	local def = WeaponConfig.get(weaponId)
-	if def == nil then
-		warn("[WeaponService] give: unknown weapon id " .. tostring(weaponId))
-		return false
-	end
-	WeaponService.take(player)
-	local now = os.clock()
-	local state: State = {
+local function newSlotState(def: WeaponDef, now: number): State
+	return {
 		def = def,
 		mag = def.MAG_SIZE,
 		reserve = def.RESERVE_MAX,
@@ -178,40 +179,127 @@ function WeaponService.give(player: Player, weaponId: string): boolean
 		reloadEndsAt = 0,
 		reloadToken = 0,
 		bucket = WeaponMath.newBucket(def, now),
-		lastShotId = lastShotIds[player] or 0,
 		lastReloadRequest = -math.huge,
-		attached = nil,
 	}
-	states[player] = state
-	publish(player, state)
+end
 
-	local character = player.Character
-	if character then
-		task.spawn(function()
-			local arm = character:WaitForChild("Right Arm", ATTACH_WAIT) or character:WaitForChild("RightHand", 0.1)
-			if arm == nil or states[player] ~= state or player.Character ~= character then
-				return
-			end
-			if state.attached == nil then
-				state.attached = ThirdPersonGun.attach(character, def.ARM_RAISE_DEG)
-			end
-		end)
+-- Swaps the third-person model to the equipped gun (waits up to ATTACH_WAIT for the arm; does not block the caller).
+local function refreshThirdPerson(player: Player, loadout: Loadout)
+	if loadout.attached then
+		ThirdPersonGun.detach(loadout.attached)
+		loadout.attached = nil
 	end
-	WeaponService.Given.fire(player, def.id)
+	loadout.attachToken += 1
+	local token = loadout.attachToken
+	local state = equippedState(loadout)
+	local character = player.Character
+	if state == nil or character == nil then
+		return
+	end
+	local def = state.def
+	task.spawn(function()
+		local arm = character:FindFirstChild("Right Arm")
+			or character:WaitForChild("Right Arm", ATTACH_WAIT)
+			or character:FindFirstChild("RightHand")
+		if
+			arm == nil
+			or loadouts[player] ~= loadout
+			or loadout.attachToken ~= token
+			or player.Character ~= character
+		then
+			return
+		end
+		loadout.attached = ThirdPersonGun.attach(character, def.ARM_RAISE_DEG, def.id)
+	end)
+end
+
+-- Removes every gun of the player (loadout, attributes, third-person model). Safe when they have none.
+function WeaponService.take(player: Player)
+	local loadout = loadouts[player]
+	if loadout == nil then
+		return
+	end
+	loadouts[player] = nil
+	lastShotIds[player] = loadout.lastShotId
+	for _, state in loadout.slots do
+		state.reloadToken += 1 -- cancels a pending reload
+	end
+	loadout.attachToken += 1
+	if loadout.attached then
+		ThirdPersonGun.detach(loadout.attached)
+		loadout.attached = nil
+	end
+	if player.Parent then
+		publish(player, nil)
+	end
+	local first = loadout.slots[1] or loadout.slots[2]
+	WeaponService.Taken.fire(player, if first then first.def.id else "")
+end
+
+-- Gives a loadout (slot i = weaponIds[i], at most SLOT_COUNT) with full ammo, replacing any current one; slot 1 is equipped.
+-- Returns false (and gives nothing) when any id is unknown or the list is empty.
+function WeaponService.giveLoadout(player: Player, weaponIds: { string }): boolean
+	if #weaponIds == 0 or #weaponIds > WeaponFeelConfig.SLOT_COUNT then
+		warn("[WeaponService] giveLoadout: bad slot count " .. #weaponIds)
+		return false
+	end
+	local defs: { WeaponDef } = {}
+	for _, id in weaponIds do
+		local def = WeaponConfig.get(id)
+		if def == nil then
+			warn("[WeaponService] giveLoadout: unknown weapon id " .. tostring(id))
+			return false
+		end
+		table.insert(defs, def)
+	end
+	WeaponService.take(player)
+	local now = os.clock()
+	local loadout: Loadout = {
+		slots = {},
+		equipped = 1,
+		lastShotId = lastShotIds[player] or 0,
+		switchReadyAt = 0,
+		lastSwitchAt = -math.huge,
+		attached = nil,
+		attachToken = 0,
+	}
+	for i, def in defs do
+		loadout.slots[i] = newSlotState(def, now)
+	end
+	loadouts[player] = loadout
+	publish(player, loadout)
+	refreshThirdPerson(player, loadout)
+	for _, def in defs do
+		WeaponService.Given.fire(player, def.id)
+	end
 	return true
 end
 
-function WeaponService.hasWeapon(player: Player): boolean
-	return states[player] ~= nil
+-- Gives a single gun in slot 1 (compatibility with the one-gun API).
+function WeaponService.give(player: Player, weaponId: string): boolean
+	return WeaponService.giveLoadout(player, { weaponId })
 end
 
--- Read-only snapshot of a player's gun state (diagnostics / tests), or nil.
-function WeaponService.getState(player: Player): { weaponId: string, mag: number, reserve: number, reloading: boolean }?
-	local state = states[player]
-	if state == nil then
+function WeaponService.hasWeapon(player: Player): boolean
+	return loadouts[player] ~= nil
+end
+
+-- Read-only snapshot of the EQUIPPED gun (diagnostics / tests), or nil.
+function WeaponService.getState(
+	player: Player
+): { weaponId: string, mag: number, reserve: number, reloading: boolean, slot: number }?
+	local loadout = loadouts[player]
+	local state = if loadout then equippedState(loadout) else nil
+	if loadout == nil or state == nil then
 		return nil
 	end
-	return { weaponId = state.def.id, mag = state.mag, reserve = state.reserve, reloading = state.reloading }
+	return {
+		weaponId = state.def.id,
+		mag = state.mag,
+		reserve = state.reserve,
+		reloading = state.reloading,
+		slot = loadout.equipped,
+	}
 end
 
 -- (claims, misses): client-claimed zombie hits and how many of them the server ray did not confirm.
@@ -219,8 +307,10 @@ function WeaponService.getClaimStats(): (number, number)
 	return claims, claimMisses
 end
 
--- TEMPORARY (until wall-buys exist): give weaponId to every player on every spawn, including players already in the game.
-function WeaponService.giveOnSpawn(weaponId: string)
+-- TEMPORARY (until wall-buys exist): give a loadout (one id or a list of ids, slot order) to every player on every spawn,
+-- including players already in the game.
+function WeaponService.giveOnSpawn(weaponIds: string | { string })
+	local ids: { string } = if type(weaponIds) == "string" then { weaponIds } else weaponIds
 	local function track(player: Player)
 		local function onCharacter(character: Model)
 			task.spawn(function()
@@ -228,9 +318,9 @@ function WeaponService.giveOnSpawn(weaponId: string)
 				if humanoid == nil or not humanoid:IsA("Humanoid") or player.Character ~= character then
 					return
 				end
-				WeaponService.give(player, weaponId)
+				WeaponService.giveLoadout(player, ids)
 				humanoid.Died:Connect(function()
-					if states[player] and player.Character == character then
+					if loadouts[player] and player.Character == character then
 						WeaponService.take(player)
 					end
 				end)
@@ -259,9 +349,10 @@ local function onReload(player: Player, ...: any)
 	if select("#", ...) ~= 0 then
 		return recordReject(player, "reload_args")
 	end
-	local state = states[player]
+	local loadout = loadouts[player]
+	local state = if loadout then equippedState(loadout) else nil
 	local now = os.clock()
-	if state == nil then
+	if loadout == nil or state == nil then
 		return recordReject(player, "reload_no_weapon")
 	end
 	if now - state.lastReloadRequest < RELOAD_MIN_INTERVAL then
@@ -288,12 +379,14 @@ local function onReload(player: Player, ...: any)
 	local token = state.reloadToken
 	player:SetAttribute("Reloading", true)
 	task.delay(duration, function()
-		if states[player] ~= state or state.reloadToken ~= token or not state.reloading then
-			return -- taken, died or replaced meanwhile
+		if loadouts[player] ~= loadout or state.reloadToken ~= token or not state.reloading then
+			return -- taken, died, replaced or switched away meanwhile
 		end
 		state.mag, state.reserve = WeaponMath.reloadResult(state.mag, state.reserve, state.def.MAG_SIZE)
 		state.reloading = false
-		publish(player, state)
+		if equippedState(loadout) == state then
+			publish(player, loadout)
+		end
 	end)
 end
 
@@ -312,13 +405,14 @@ local function onFire(player: Player, ...: any)
 	end
 
 	-- 1-4. finite components, unit direction, shot id window, claim shape
-	local state = states[player]
+	local loadout = loadouts[player]
+	local state = if loadout then equippedState(loadout) else nil
 	local limits: WeaponDef = if state then state.def else WeaponConfig.get(WeaponConfig.DEFAULT_WEAPON_ID) :: WeaponDef
 	local ok, reason = WeaponMath.validateFireArgs(
 		{ x = origin.X, y = origin.Y, z = origin.Z },
 		{ x = direction.X, y = direction.Y, z = direction.Z },
 		shotId,
-		if state then state.lastShotId else 0,
+		if loadout then loadout.lastShotId else 0,
 		limits,
 		claim
 	)
@@ -327,10 +421,10 @@ local function onFire(player: Player, ...: any)
 	end
 
 	-- 6. has weapon (checked before 5 only because the state holds the replay window)
-	if state == nil then
+	if loadout == nil or state == nil then
 		return recordReject(player, "no_weapon")
 	end
-	state.lastShotId = shotId
+	loadout.lastShotId = shotId
 
 	-- 5. alive
 	if not (isAlive(player)) then
@@ -338,6 +432,10 @@ local function onFire(player: Player, ...: any)
 	end
 	local def = state.def
 	local now = os.clock()
+	-- 6b. the gun just switched to is still being raised (D-019)
+	if now < loadout.switchReadyAt then
+		return recordReject(player, "switching")
+	end
 	-- 7. not reloading
 	if state.reloading and now < state.reloadEndsAt - def.RELOAD_EARLY_TOLERANCE then
 		return recordReject(player, "reloading")
@@ -391,6 +489,45 @@ local function onFire(player: Player, ...: any)
 	end
 end
 
+local function onSwitch(player: Player, ...: any)
+	if select("#", ...) ~= 1 then
+		return recordReject(player, "switch_args")
+	end
+	local slot = ...
+	if type(slot) ~= "number" or slot ~= slot or slot % 1 ~= 0 or slot < 1 or slot > WeaponFeelConfig.SLOT_COUNT then
+		return recordReject(player, "switch_slot")
+	end
+	local loadout = loadouts[player]
+	if loadout == nil then
+		return recordReject(player, "switch_no_weapon")
+	end
+	local target = loadout.slots[slot]
+	if target == nil then
+		return recordReject(player, "switch_empty_slot")
+	end
+	local now = os.clock()
+	if now - loadout.lastSwitchAt < WeaponFeelConfig.SWITCH_MIN_INTERVAL then
+		return recordReject(player, "switch_rate")
+	end
+	if not (isAlive(player)) then
+		return recordReject(player, "switch_dead")
+	end
+	loadout.lastSwitchAt = now
+	if slot == loadout.equipped then
+		player:SetAttribute("WeaponSlot", slot) -- resync request: nothing changes
+		return
+	end
+	local current = equippedState(loadout)
+	if current and current.reloading then
+		current.reloading = false -- switching cancels a reload (the timer callback sees the new token)
+		current.reloadToken += 1
+	end
+	loadout.equipped = slot
+	loadout.switchReadyAt = now + WeaponFeelConfig.SWITCH_RAISE_TIME - WeaponFeelConfig.SWITCH_FIRE_TOLERANCE
+	publish(player, loadout)
+	refreshThirdPerson(player, loadout)
+end
+
 local function logClaimStats()
 	if claims == 0 then
 		return
@@ -434,12 +571,13 @@ function WeaponService.init()
 	end
 	fireRemote = makeRemote(f, "RemoteEvent", "FireWeapon") :: RemoteEvent
 	reloadRemote = makeRemote(f, "RemoteEvent", "Reload") :: RemoteEvent
+	switchRemote = makeRemote(f, "RemoteEvent", "SwitchWeapon") :: RemoteEvent
 	local confirm = makeRemote(f, "RemoteEvent", "HitConfirm") :: RemoteEvent
 	local fx = makeRemote(f, "UnreliableRemoteEvent", "WeaponFx") :: UnreliableRemoteEvent
 	DamageService.bindRemotes(confirm, fx)
 end
 
--- Disconnects every listener (teardown / tests). Guns already given stay until take().
+-- Disconnects every listener (teardown / tests). Loadouts already given stay until take().
 function WeaponService.stop()
 	for _, connection in connections do
 		connection:Disconnect()
@@ -456,6 +594,7 @@ function WeaponService.start()
 	started = true
 	table.insert(connections, fireRemote.OnServerEvent:Connect(onFire))
 	table.insert(connections, reloadRemote.OnServerEvent:Connect(onReload))
+	table.insert(connections, switchRemote.OnServerEvent:Connect(onSwitch))
 	table.insert(
 		connections,
 		Players.PlayerRemoving:Connect(function(player: Player)

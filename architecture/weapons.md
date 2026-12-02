@@ -220,3 +220,7 @@ Intent: strong R1–5, struggling by R10 (needs an upgrade) — matches the BO3 
 8. Third-person gun: welded model + shoulder pose (proposed) vs Roblox `Tool`.
 9. Confirm "no firing while sliding" (many modern shooters allow it; trivial to flip).
 10. Accept placeholder stats (§8, §9) for the first playtest.
+
+## Revisions
+
+- 2026-12-02 (D-019, owner request): two-slot loadout (rifle + pistol), `SwitchWeapon` remote, interruptible spring switching (`implementation/shared/WeaponSwitch.luau`), holding feel and kick values in `implementation/shared/WeaponFeelConfig.luau`. Player attributes added: `WeaponSlot`, `Slot1Id`, `Slot2Id`; third-person model renamed `Gun_TP` and built per weapon. Server fire validation gains step 6b "switching".

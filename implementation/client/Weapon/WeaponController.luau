@@ -1,12 +1,18 @@
 --!strict
--- WeaponController (client): the first gun's input, aiming, spread, recoil, viewmodel, reload animation, ammo prediction, hit
--- feedback and other players' effects (architecture/weapons.md sections 3 and 6, D-015 APPROVED). The server is authoritative:
--- the client only sends INTENT (origin, direction, shotId, claim) through FireWeapon / Reload and predicts everything cosmetic.
+-- WeaponController (client): input, aiming, spread, recoil, viewmodel, reload animation, ammo prediction, hit feedback and other
+-- players' effects (architecture/weapons.md sections 3 and 6, D-015 APPROVED), plus the two-slot loadout and switching (D-019).
+-- The server is authoritative: the client only sends INTENT (origin, direction, shotId, claim / reload / slot) through
+-- FireWeapon / Reload / SwitchWeapon and predicts everything cosmetic.
+--
+-- Switching (keys 1 / 2, mouse wheel, gamepad Y): the pure WeaponSwitch machine lowers the gun on a spring, swaps the model at
+-- SWITCH_SWAP_AT (that is when SwitchWeapon is sent), raises the new gun and only then allows firing. A switch request while
+-- raising swaps instantly with a whip flick, so spamming never queues a long animation. Feel numbers: WeaponFeelConfig.
 --
 -- Public API (spec section 2): start(), isAiming(), getAdsAlpha(), getSpreadDeg().
--- Start it after the main menu closed (Main.client does, same MenuOpen pattern as movement). The weapon is equipped while the
--- server-written Player attribute WeaponId is set; AmmoMag / AmmoReserve / Reloading are server truth, the local mag is only a
--- prediction that is reset to the attribute whenever no shot is in flight.
+-- Start it after the main menu closed (Main.client does, same MenuOpen pattern as movement). The loadout comes from the
+-- server-written Player attributes Slot1Id / Slot2Id; WeaponSlot is the server's equipped slot. AmmoMag / AmmoReserve / Reloading
+-- are server truth for the equipped gun; the local mag is a per-slot prediction that is reset to the attributes whenever no shot
+-- is in flight AND the server's WeaponSlot matches the gun shown.
 --
 -- Frame order (RenderStep): SoB_Weapon at Camera + 1 (after the default camera: measures the player's pull-down, fires, applies
 -- recoil through RecoilAdapter, sets the zoom), SoB_WeaponView at Camera + 2 (after CameraFeelController at +1: places the viewmodel).
@@ -23,7 +29,9 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local MovementConfig = require(Shared:WaitForChild("MovementConfig"))
 local WeaponAnim = require(Shared:WaitForChild("WeaponAnim"))
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
+local WeaponFeelConfig = require(Shared:WaitForChild("WeaponFeelConfig"))
 local WeaponMath = require(Shared:WaitForChild("WeaponMath"))
+local WeaponSwitch = require(Shared:WaitForChild("WeaponSwitch"))
 local ClientRoot = script.Parent.Parent
 local CameraFeelController = require(ClientRoot:WaitForChild("Movement"):WaitForChild("CameraFeelController"))
 local MovementController = require(ClientRoot:WaitForChild("Movement"):WaitForChild("MovementController"))
@@ -33,6 +41,8 @@ local Viewmodel = require(script.Parent:WaitForChild("Viewmodel"))
 local Fx = require(script.Parent:WaitForChild("WeaponFxClient"))
 
 type WeaponDef = WeaponConfig.WeaponDef
+local F = WeaponFeelConfig
+local switcher = WeaponSwitch.new(WeaponFeelConfig)
 
 local player = Players.LocalPlayer
 local random = Random.new()
@@ -42,14 +52,14 @@ end
 
 local FRAME_NAME = "SoB_Weapon"
 local VIEW_NAME = "SoB_WeaponView"
-local GUN_MODEL_TP = "TestRifle_TP" -- ThirdPersonGun.MODEL_NAME (server)
+local GUN_MODEL_TP = "Gun_TP" -- ThirdPersonGun.MODEL_NAME (server)
+local SLOT_ATTRS = { "Slot1Id", "Slot2Id" }
 local MAX_FRAME_DT = 0.1
 local RECONCILE_IDLE = 0.3 -- s without a shot before the predicted ammo is reset to the server's
 local RELOAD_REJECT_CHECK = 0.5 -- s after which a reload the server never confirmed is cancelled
 local DRY_FIRE_RETRY = 0.25 -- s between dry-fire clicks
 local TRACER_FAR = 300 -- studs: tracer length when the local ray hits nothing
 local BLOCKED_STATES: { [string]: boolean } = { Sprint = true, Slide = true, Mantle = true, Locked = true }
-local LOWERED_STATES: { [string]: boolean } = { Sprint = true, Slide = true, Mantle = true }
 local BOB_STATES: { [string]: boolean } = { Walk = true, Sprint = true, Crouch = true }
 local BLOOD = Color3.fromRGB(110, 14, 14)
 local STONE = Color3.fromRGB(150, 150, 150)
@@ -58,13 +68,25 @@ local WeaponController = {}
 
 local started = false
 local active = false
-local def: WeaponDef? = nil
+local def: WeaponDef? = nil -- the gun shown (switch.shown)
 local vm: Viewmodel.VM? = nil
 local fireRemote: RemoteEvent? = nil
 local reloadRemote: RemoteEvent? = nil
+local switchRemote: RemoteEvent? = nil
+
+-- loadout (D-019)
+type SlotAmmo = { mag: number, reserve: number }
+local loadoutIds: { string } = {}
+local slotDefs: { [number]: WeaponDef } = {}
+local slotVms: { [number]: Viewmodel.VM } = {}
+local slotAmmo: { [number]: SlotAmmo } = {}
+local switch: WeaponSwitch.State = switcher.initial(1)
+local pendingSlots: { number } = {}
+local lastSwitchSentAt = -10
 
 -- input
 local fireHeld = false
+local semiArmed = false -- semi-auto: one shot per press
 local adsHeld = false
 local adsToggled = false
 local reloadRequested = false
@@ -101,7 +123,8 @@ local swayPitch, swayPitchVel = 0, 0
 local punchZ, punchZVel = 0, 0
 local punchPitch, punchPitchVel = 0, 0
 local bobAmp = 0
-local sprintAlpha = 0
+local sprintAlpha, tacAlpha, slideAlpha = 0, 0, 0
+local strafeRoll, strafeRollVel = 0, 0
 
 -- own third-person gun hiding
 local hiddenGun: Instance? = nil
@@ -300,8 +323,90 @@ local function fire(d: WeaponDef, camera: Camera, now: number, moveState: string
 	pendingPitch += kickPitch
 	pendingYaw += kickYaw
 	bloom = WeaponMath.bloomStep(bloom, d)
-	punchZ = math.min(0.16, punchZ + 0.07)
-	punchPitch = math.min(3, punchPitch + 1.1)
+	local kickScale = 1 - (1 - F.KICK_ADS_MULT) * adsAlpha
+	punchZ = math.min(F.KICK_BACK_MAX, punchZ + F.KICK_BACK * kickScale)
+	punchPitch = math.min(F.KICK_PITCH_MAX, punchPitch + F.KICK_PITCH_DEG * kickScale)
+end
+
+---------------------------------------------------------------------------------------------------- switching
+
+local function sendSlot(slot: number, now: number)
+	lastSwitchSentAt = now
+	if switchRemote then
+		switchRemote:FireServer(slot)
+	end
+end
+
+-- The visible gun changes to `slot` (WeaponSwitch "Swap"): keep the old slot's predicted ammo, cancel its reload, show the new
+-- model, restore the new slot's ammo and tell the server.
+local function applySwap(slot: number, now: number)
+	local newDef = slotDefs[slot]
+	local newVm = slotVms[slot]
+	local camera = Workspace.CurrentCamera
+	if newDef == nil or newVm == nil or camera == nil then
+		return
+	end
+	for i, other in slotVms do
+		Viewmodel.setVisible(other, i == slot, camera)
+	end
+	local cache = slotAmmo[slot]
+	def, vm = newDef, newVm
+	reloading = false
+	magMax = newDef.MAG_SIZE
+	mag = if cache then cache.mag else newDef.MAG_SIZE
+	reserve = if cache then cache.reserve else newDef.RESERVE_MAX
+	bloom = 0
+	recoil = WeaponMath.newRecoil()
+	semiArmed = false
+	emptyHandled = false
+	nextFireAt = 0
+	RecoilAdapter.setMode(newDef.RECOIL_APPLY_MODE)
+	needReconcile = true
+	sendSlot(slot, now)
+end
+
+-- Next filled slot after `from` in direction dir (+1 / -1), or `from` when it is the only one.
+local function cycleSlot(from: number, dir: number): number
+	local count = WeaponFeelConfig.SLOT_COUNT
+	local slot = from
+	for _ = 1, count do
+		slot = ((slot - 1 + dir) % count) + 1
+		if slotDefs[slot] then
+			return slot
+		end
+	end
+	return from
+end
+
+local function processSwitch(dt: number, now: number, alive: boolean)
+	for _, slot in pendingSlots do
+		if alive and slotDefs[slot] then
+			local events
+			local before = switch.shown
+			switch, events = switcher.request(switch, slot, now)
+			if table.find(events, "Swap") then
+				slotAmmo[before] = { mag = mag, reserve = reserve }
+				applySwap(switch.shown, now)
+			end
+		end
+	end
+	table.clear(pendingSlots)
+	local before = switch.shown
+	local events
+	switch, events = switcher.step(switch, dt, now)
+	if table.find(events, "Swap") then
+		slotAmmo[before] = { mag = mag, reserve = reserve }
+		applySwap(switch.shown, now)
+	end
+	-- the server rejected or lost a switch: re-send our slot
+	local serverSlot = player:GetAttribute("WeaponSlot")
+	if
+		type(serverSlot) == "number"
+		and serverSlot ~= switch.shown
+		and now - lastSwitchSentAt > WeaponFeelConfig.SWITCH_RESYNC_AFTER
+	then
+		sendSlot(switch.shown, now)
+	end
 end
 
 ---------------------------------------------------------------------------------------------------- frame
@@ -319,6 +424,8 @@ local function onFrame(dtRaw: number)
 	local moveState = MovementController.getState()
 	local feel = MovementController.getFeel()
 	hideOwnBody(player.Character)
+	processSwitch(dt, now, alive)
+	d = def :: WeaponDef -- a swap this frame changes the gun
 
 	-- the player's own view change since last frame: pulling down counts toward recoil recovery
 	local playerPitch = RecoilAdapter.measure(camera)
@@ -337,7 +444,7 @@ local function onFrame(dtRaw: number)
 		sprintBlockSent = blockSprint
 		MovementController.setSprintBlocked(blockSprint)
 	end
-	local equipping = now < equipStart + d.EQUIP_TIME
+	local equipping = now < equipStart + d.EQUIP_TIME or not switcher.canFire(switch)
 	local canAct = alive and not menuOpen and not BLOCKED_STATES[moveState] and now >= sprintOutUntil and not equipping
 
 	-- reload
@@ -368,9 +475,11 @@ local function onFrame(dtRaw: number)
 	UserInputService.MouseDeltaSensitivity = baseSensitivity * (1 + (scale - 1) * adsAlpha)
 
 	-- fire
+	local semiBlocked = d.FIRE_MODE == "semi" and not semiArmed
 	if not wantFire then
 		emptyHandled = false
-	elseif canAct and not reloading and now >= nextFireAt then
+	elseif canAct and not reloading and now >= nextFireAt and not semiBlocked then
+		semiArmed = false
 		if mag <= 0 then
 			if not emptyHandled then
 				emptyHandled = true
@@ -405,7 +514,13 @@ local function onFrame(dtRaw: number)
 	pendingPitch, pendingYaw = 0, 0
 
 	-- ammo: reset the prediction to the server's value once no shot is in flight
-	if needReconcile and now - lastShotAt > RECONCILE_IDLE and not reloading then
+	if
+		needReconcile
+		and now - lastShotAt > RECONCILE_IDLE
+		and not reloading
+		and player:GetAttribute("WeaponSlot") == switch.shown
+		and player:GetAttribute("WeaponId") == d.id
+	then
 		needReconcile = false
 		mag = attrNumber("AmmoMag") or mag
 		reserve = attrNumber("AmmoReserve") or reserve
@@ -434,21 +549,48 @@ local function onView(dtRaw: number)
 	swayYaw, swayYawVel = WeaponMath.springStep(swayYaw, swayYawVel, yawTarget, d.VM_SWAY_FREQ, d.VM_SWAY_DAMP, dt)
 	swayPitch, swayPitchVel =
 		WeaponMath.springStep(swayPitch, swayPitchVel, pitchTarget, d.VM_SWAY_FREQ, d.VM_SWAY_DAMP, dt)
-	punchZ, punchZVel = WeaponMath.springStep(punchZ, punchZVel, 0, 14, 0.55, dt)
-	punchPitch, punchPitchVel = WeaponMath.springStep(punchPitch, punchPitchVel, 0, 14, 0.55, dt)
+	punchZ, punchZVel = WeaponMath.springStep(punchZ, punchZVel, 0, F.KICK_FREQ, F.KICK_DAMPING, dt)
+	punchPitch, punchPitchVel = WeaponMath.springStep(punchPitch, punchPitchVel, 0, F.KICK_FREQ, F.KICK_DAMPING, dt)
 
-	-- bob (figure-8 from the movement bob phase), quieter in ADS
-	local bobTarget = if BOB_STATES[moveState] then feel.speed01 else 0
-	bobAmp += (bobTarget - bobAmp) * (1 - math.exp(-dt / 0.1))
+	-- strafe tilt: the gun rolls into sideways movement, much less in ADS
+	local strafeTarget = -feel.strafe * F.STRAFE_TILT_DEG * (1 - (1 - F.STRAFE_TILT_ADS_MULT) * adsAlpha)
+	if moveState == "Air" or moveState == "Slide" then
+		strafeTarget *= 0.5
+	end
+	strafeRoll, strafeRollVel =
+		WeaponMath.springStep(strafeRoll, strafeRollVel, strafeTarget, F.STRAFE_TILT_FREQ, F.STRAFE_TILT_DAMPING, dt)
+
+	-- bob (figure-8 from the movement bob phase): amplitude follows the actual speed, quieter in ADS
+	local bobTarget = if BOB_STATES[moveState] then math.clamp(feel.speed / F.BOB_SPEED_REF, 0, F.BOB_MAX_MULT) else 0
+	bobAmp += (bobTarget - bobAmp) * (1 - math.exp(-dt / F.BOB_FADE_TAU))
 	local bobScale = d.VM_BOB_SCALE * bobAmp * (1 - (1 - d.VM_BOB_ADS_MULT) * adsAlpha)
 	local bobX = math.sin(feel.bobPhase * 2 * math.pi) * d.VM_BOB_AMP_X * bobScale
 	local bobY = math.sin(feel.bobPhase * 4 * math.pi) * d.VM_BOB_AMP_Y * bobScale
-	local dip = feel.landingImpulse * 0.8
+	local dip = feel.landingImpulse * F.LAND_DIP_SCALE
 
-	-- lowered pose while sprinting / sliding / mantling
-	local sprintTarget = if LOWERED_STATES[moveState] then 1 else 0
-	sprintAlpha = WeaponMath.approachAlpha(sprintAlpha, sprintTarget == 1, dt, 0.2)
+	-- movement poses: lowered while sprinting / mantling, swung further on a tactical sprint, tucked in a slide
+	local tac = moveState == "Sprint" and feel.tacSprint
+	sprintAlpha = WeaponMath.approachAlpha(
+		sprintAlpha,
+		(moveState == "Sprint" and not tac) or moveState == "Mantle",
+		dt,
+		F.POSE_LOWER_TIME
+	)
+	tacAlpha = WeaponMath.approachAlpha(tacAlpha, tac, dt, F.POSE_LOWER_TIME)
+	slideAlpha = WeaponMath.approachAlpha(slideAlpha, moveState == "Slide", dt, F.POSE_LOWER_TIME * 0.6)
 	local sprintPose = WeaponAnim.scaleMotion(WeaponAnim.fromKey(d.POSE_SPRINT), sprintAlpha)
+	local tacPose = WeaponAnim.scaleMotion(WeaponAnim.fromKey(F.POSE_TAC_SPRINT :: any), tacAlpha)
+	local slidePose = WeaponAnim.scaleMotion(WeaponAnim.fromKey(F.POSE_SLIDE :: any), slideAlpha)
+
+	-- switch: lowered amount h and the whip flick (WeaponSwitch)
+	local lowered = switch.h
+	local whip = switch.whip
+	local switchCF = CFrame.new(F.SWITCH_SIDE * lowered, -F.SWITCH_DROP * lowered, 0)
+		* CFrame.Angles(
+			math.rad(-F.SWITCH_PITCH_DEG * lowered),
+			math.rad(whip),
+			math.rad(F.SWITCH_ROLL_DEG * lowered + whip * F.WHIP_ROLL_RATIO)
+		)
 
 	-- equip / reload animation
 	local action = WeaponAnim.identity()
@@ -467,7 +609,7 @@ local function onView(dtRaw: number)
 			reloadSoundStage = 3
 			Fx.playSlot("BOLT")
 		end
-	elseif now < equipStart + d.EQUIP_TIME then
+	elseif now < equipStart + d.EQUIP_TIME and switch.swapAt < equipStart then
 		action = WeaponAnim.sample(d.TIMELINE_EQUIP, (now - equipStart) / d.EQUIP_TIME)
 	end
 
@@ -477,9 +619,16 @@ local function onView(dtRaw: number)
 	local ads = CFrame.new(0, 0, -d.VM_ADS_DEPTH) * CFrame.new(-currentVm.aimLocal)
 	local eased = adsAlpha * adsAlpha * (3 - 2 * adsAlpha)
 	local gunLocal = hip:Lerp(ads, eased)
+		* switchCF
 		* CFrame.new(bobX, bobY - dip, 0)
-		* CFrame.Angles(math.rad(swayPitch + punchPitch), math.rad(swayYaw), math.rad(feel.tiltDeg * 0.6))
+		* CFrame.Angles(
+			math.rad(swayPitch + punchPitch),
+			math.rad(swayYaw),
+			math.rad(feel.tiltDeg * F.SLIDE_ROLL_SCALE + strafeRoll)
+		)
 		* poseCFrame(sprintPose)
+		* poseCFrame(tacPose)
+		* poseCFrame(slidePose)
 		* poseCFrame(action)
 		* CFrame.new(0, 0, punchZ)
 
@@ -494,12 +643,17 @@ local function unequip()
 	end
 	active = false
 	def = nil
-	fireHeld, adsHeld, adsToggled, reloadRequested = false, false, false, false
+	vm = nil
+	fireHeld, adsHeld, adsToggled, reloadRequested, semiArmed = false, false, false, false, false
 	reloading = false
-	if vm then
-		Viewmodel.destroy(vm)
-		vm = nil
+	for _, v in slotVms do
+		Viewmodel.destroy(v)
 	end
+	table.clear(slotVms)
+	table.clear(slotDefs)
+	table.clear(slotAmmo)
+	table.clear(pendingSlots)
+	loadoutIds = {}
 	Fx.stop()
 	CameraFeelController.setZoom(nil, 0)
 	UserInputService.MouseDeltaSensitivity = baseSensitivity
@@ -512,45 +666,93 @@ local function unequip()
 	table.clear(hiddenParts)
 end
 
-local function equip(weaponId: string)
-	local newDef = WeaponConfig.get(weaponId)
+-- Builds every slot's viewmodel and shows `slot`. Ammo predictions start full; the equipped slot reads the server's attributes.
+local function equipLoadout(ids: { string }, slot: number)
 	local camera = Workspace.CurrentCamera
-	if newDef == nil or camera == nil then
+	if camera == nil then
 		return
 	end
 	if active then
 		unequip()
 	end
-	def = newDef
+	local first: WeaponDef? = nil
+	for i, id in ids do
+		local d = WeaponConfig.get(id)
+		if d then
+			slotDefs[i] = d
+			slotVms[i] = Viewmodel.create(camera, id)
+			Viewmodel.setVisible(slotVms[i], false, camera)
+			slotAmmo[i] = { mag = d.MAG_SIZE, reserve = d.RESERVE_MAX }
+			first = first or d
+		end
+	end
+	if first == nil then
+		return
+	end
+	if slotDefs[slot] == nil then
+		slot = cycleSlot(slot, 1)
+	end
+	loadoutIds = table.clone(ids)
+	local newDef = slotDefs[slot]
+	def, vm = newDef, slotVms[slot]
+	Viewmodel.setVisible(slotVms[slot], true, camera)
 	active = true
 	local now = os.clock()
-	vm = Viewmodel.create(camera)
+	switch = switcher.initial(slot)
 	Fx.start(newDef.SHELL_MAX, newDef.IMPACT_HOLE_MAX, newDef.SOUNDS)
 	RecoilAdapter.setMode(newDef.RECOIL_APPLY_MODE)
-	magMax = attrNumber("AmmoMagMax") or newDef.MAG_SIZE
-	mag = attrNumber("AmmoMag") or magMax
-	reserve = attrNumber("AmmoReserve") or newDef.RESERVE_MAX
+	magMax = newDef.MAG_SIZE
+	if player:GetAttribute("WeaponSlot") == slot then
+		mag = attrNumber("AmmoMag") or magMax
+		reserve = attrNumber("AmmoReserve") or newDef.RESERVE_MAX
+	else
+		mag, reserve = magMax, newDef.RESERVE_MAX
+		sendSlot(slot, now)
+	end
 	reloading = false
 	adsAlpha, adsWasOn, bloom = 0, false, 0
 	recoil = WeaponMath.newRecoil()
 	pendingPitch, pendingYaw = 0, 0
 	swayYaw, swayYawVel, swayPitch, swayPitchVel = 0, 0, 0, 0
 	punchZ, punchZVel, punchPitch, punchPitchVel = 0, 0, 0, 0
-	bobAmp, sprintAlpha = 0, 0
+	strafeRoll, strafeRollVel = 0, 0
+	bobAmp, sprintAlpha, tacAlpha, slideAlpha = 0, 0, 0, 0
 	nextFireAt, lastShotAt, sprintOutUntil = 0, -10, 0
 	equipStart = now
 	needReconcile = false
 	baseSensitivity = UserInputService.MouseDeltaSensitivity
 end
 
-local function onWeaponAttribute()
-	local id = player:GetAttribute("WeaponId")
-	if type(id) == "string" and id ~= "" then
-		if not active or (def and def.id ~= id) then
-			equip(id)
+local function onLoadoutAttribute()
+	local ids: { string } = {}
+	local any = false
+	for i, name in SLOT_ATTRS do
+		local id = player:GetAttribute(name)
+		if type(id) == "string" and id ~= "" then
+			ids[i] = id
+			any = true
 		end
-	else
+	end
+	if not any then
 		unequip()
+		return
+	end
+	local same = active
+	for i = 1, #SLOT_ATTRS do
+		if ids[i] ~= loadoutIds[i] then
+			same = false
+		end
+	end
+	if not same then
+		local slot = player:GetAttribute("WeaponSlot")
+		equipLoadout(ids, if type(slot) == "number" then slot else 1)
+	end
+end
+
+-- Queues a switch to `slot` (processed in the next frame, in order: spamming is fine).
+local function requestSlot(slot: number)
+	if active and slotDefs[slot] then
+		table.insert(pendingSlots, slot)
 	end
 end
 
@@ -563,6 +765,7 @@ local function onFireAction(
 ): Enum.ContextActionResult
 	if inputState == Enum.UserInputState.Begin then
 		fireHeld = true
+		semiArmed = true
 	elseif inputState == Enum.UserInputState.End or inputState == Enum.UserInputState.Cancel then
 		fireHeld = false
 	end
@@ -593,8 +796,37 @@ local function onReloadAction(
 	return Enum.ContextActionResult.Sink
 end
 
+local function onSlotAction(name: string, inputState: Enum.UserInputState, input: InputObject): Enum.ContextActionResult
+	if inputState ~= Enum.UserInputState.Begin then
+		return Enum.ContextActionResult.Sink
+	end
+	if name == "SoB_Slot1" then
+		requestSlot(1)
+	elseif name == "SoB_Slot2" then
+		requestSlot(2)
+	elseif input.KeyCode == Enum.KeyCode.ButtonY or name == "SoB_SlotNext" then
+		requestSlot(cycleSlot(switch.wanted, 1))
+	end
+	return Enum.ContextActionResult.Sink
+end
+
 local function bindInputs()
 	local priority = Enum.ContextActionPriority.High.Value
+	ContextActionService:BindActionAtPriority("SoB_Slot1", onSlotAction, false, priority, Enum.KeyCode.One)
+	ContextActionService:BindActionAtPriority("SoB_Slot2", onSlotAction, false, priority, Enum.KeyCode.Two)
+	ContextActionService:BindActionAtPriority("SoB_SlotNext", onSlotAction, true, priority, Enum.KeyCode.ButtonY)
+	ContextActionService:SetTitle("SoB_SlotNext", "Swap")
+	ContextActionService:SetPosition("SoB_SlotNext", UDim2.new(1, -250, 1, -230))
+	-- mouse wheel: up = previous slot, down = next (with two slots both simply swap)
+	UserInputService.InputChanged:Connect(function(input: InputObject, processed: boolean)
+		if processed or input.UserInputType ~= Enum.UserInputType.MouseWheel or not active then
+			return
+		end
+		if player:GetAttribute("MenuOpen") == true then
+			return
+		end
+		requestSlot(cycleSlot(switch.wanted, if input.Position.Z > 0 then -1 else 1))
+	end)
 	ContextActionService:BindActionAtPriority(
 		"SoB_Fire",
 		onFireAction,
@@ -638,6 +870,7 @@ local function connectRemotes()
 	end
 	fireRemote = folder:WaitForChild("FireWeapon", 5) :: RemoteEvent?
 	reloadRemote = folder:WaitForChild("Reload", 5) :: RemoteEvent?
+	switchRemote = folder:WaitForChild("SwitchWeapon", 5) :: RemoteEvent?
 	local confirm = folder:WaitForChild("HitConfirm", 5)
 	local fx = folder:WaitForChild("WeaponFx", 5)
 
@@ -707,10 +940,12 @@ function WeaponController.start()
 			needReconcile = true
 		end)
 	end
-	player:GetAttributeChangedSignal("WeaponId"):Connect(onWeaponAttribute)
+	for _, name in SLOT_ATTRS do
+		player:GetAttributeChangedSignal(name):Connect(onLoadoutAttribute)
+	end
 	RunService:BindToRenderStep(FRAME_NAME, Enum.RenderPriority.Camera.Value + 1, onFrame)
 	RunService:BindToRenderStep(VIEW_NAME, Enum.RenderPriority.Camera.Value + 2, onView)
-	onWeaponAttribute()
+	onLoadoutAttribute()
 end
 
 function WeaponController.isAiming(): boolean
@@ -724,6 +959,11 @@ end
 -- Current spread half-angle in degrees (0 with no weapon).
 function WeaponController.getSpreadDeg(): number
 	return if active then spreadNow else 0
+end
+
+-- Equipped slot (the gun shown) and whether a switch is in progress.
+function WeaponController.getSlot(): (number, boolean)
+	return switch.shown, not switcher.canFire(switch)
 end
 
 return WeaponController

@@ -61,9 +61,9 @@ local function newArm(name: string, parent: Instance): Part
 	return arm
 end
 
--- Builds the viewmodel under `parent` (the Camera). Hidden (parts exist, transparency from the caller's flow) until update().
-function Viewmodel.create(parent: Instance): VM
-	local model = WeaponModels.buildTestRifle()
+-- Builds the viewmodel for weaponId under `parent` (the Camera). setVisible(vm, false, ...) unparents it (two-slot loadout).
+function Viewmodel.create(parent: Instance, weaponId: string): VM
+	local model = WeaponModels.build(weaponId)
 	model.Name = "Viewmodel"
 	for _, d in model:GetDescendants() do
 		if d:IsA("Weld") then
@@ -172,6 +172,20 @@ function Viewmodel.update(vm: VM, cameraCF: CFrame, gunCF: CFrame, pose: WeaponA
 			vm.flash.CFrame = vm.muzzle.WorldCFrame * CFrame.Angles(0, 0, now * 40)
 		end
 	end
+end
+
+-- Shows / hides a viewmodel by parenting it to `parent` or nil (no per-part transparency to restore). Hiding also ends a flash.
+function Viewmodel.setVisible(vm: VM, visible: boolean, parent: Instance)
+	if vm.visible == visible then
+		return
+	end
+	vm.visible = visible
+	if not visible then
+		vm.flashUntil = 0
+		vm.flash.Transparency = 1
+		vm.light.Enabled = false
+	end
+	vm.model.Parent = if visible then parent else nil
 end
 
 function Viewmodel.destroy(vm: VM)

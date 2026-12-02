@@ -9,6 +9,7 @@
 local WeaponModels = {}
 
 WeaponModels.TEST_RIFLE_NAME = "TestRifle"
+WeaponModels.TEST_PISTOL_NAME = "TestPistol"
 
 -- Overall size factor (studs): the unscaled design is about 4 studs long; 0.75 fits an R6 arm and a first-person view.
 local SCALE = 0.75
@@ -136,7 +137,11 @@ function WeaponModels.buildTestRifle(): Model
 	addAttachment(handle, "GripR", Vector3.new(0, -0.62, 0.4))
 	addAttachment(handle, "GripL", Vector3.new(0, -0.15, -1.3))
 
-	-- Classic Weld with an explicit offset (deterministic, unlike a WeldConstraint made before the model is parented).
+	return WeaponModels._weld(model, handle)
+end
+
+-- Classic Weld with an explicit offset (deterministic, unlike a WeldConstraint made before the model is parented).
+function WeaponModels._weld(model: Model, handle: BasePart): Model
 	for _, child in model:GetChildren() do
 		if child:IsA("BasePart") and child ~= handle then
 			local weld = Instance.new("Weld")
@@ -148,6 +153,88 @@ function WeaponModels.buildTestRifle(): Model
 		end
 	end
 	return model
+end
+
+-- Builds the test pistol (D-019): same contract as the rifle. "Bolt" is the slide (moves back on an empty reload), "Magazine"
+-- sits in the grip. Original blocky design, in-house (D-016).
+function WeaponModels.buildTestPistol(): Model
+	local model = Instance.new("Model")
+	model.Name = WeaponModels.TEST_PISTOL_NAME
+
+	local handle = addPart(model, "Handle", Vector3.new(0.3, 0.3, 1.0), Vector3.zero, METAL_DARK, Enum.Material.Metal)
+	model.PrimaryPart = handle
+	local along = CFrame.Angles(0, math.rad(90), 0)
+	addPart(
+		model,
+		"Barrel",
+		Vector3.new(0.5, 0.12, 0.12),
+		Vector3.new(0, 0.02, -0.55),
+		METAL_MID,
+		Enum.Material.Metal,
+		along,
+		true
+	)
+	addPart(model, "Bolt", Vector3.new(0.32, 0.18, 1.05), Vector3.new(0, 0.23, -0.05), METAL_MID, Enum.Material.Metal)
+	addPart(
+		model,
+		"Grip",
+		Vector3.new(0.26, 0.7, 0.34),
+		Vector3.new(0, -0.45, 0.32),
+		POLYMER_DARK,
+		Enum.Material.SmoothPlastic,
+		CFrame.Angles(math.rad(-12), 0, 0)
+	)
+	addPart(
+		model,
+		"Magazine",
+		Vector3.new(0.18, 0.6, 0.26),
+		Vector3.new(0, -0.5, 0.33),
+		METAL_MID,
+		Enum.Material.Metal,
+		CFrame.Angles(math.rad(-12), 0, 0)
+	)
+	addPart(
+		model,
+		"TriggerGuard",
+		Vector3.new(0.08, 0.06, 0.4),
+		Vector3.new(0, -0.27, -0.05),
+		POLYMER,
+		Enum.Material.SmoothPlastic
+	)
+	addPart(
+		model,
+		"SightRear",
+		Vector3.new(0.2, 0.08, 0.06),
+		Vector3.new(0, 0.36, 0.42),
+		METAL_DARK,
+		Enum.Material.Metal
+	)
+	addPart(
+		model,
+		"SightFront",
+		Vector3.new(0.05, 0.08, 0.05),
+		Vector3.new(0, 0.36, -0.5),
+		METAL_DARK,
+		Enum.Material.Metal
+	)
+
+	addAttachment(handle, "Muzzle", Vector3.new(0, 0.05, -0.85))
+	addAttachment(handle, "Ejection", Vector3.new(0.17, 0.25, -0.05))
+	addAttachment(handle, "AimPoint", Vector3.new(0, 0.42, 0.42))
+	addAttachment(handle, "GripR", Vector3.new(0, -0.6, 0.38))
+	addAttachment(handle, "GripL", Vector3.new(-0.12, -0.55, 0.25))
+	return WeaponModels._weld(model, handle)
+end
+
+local BUILDERS: { [string]: () -> Model } = {
+	test_rifle = WeaponModels.buildTestRifle,
+	test_pistol = WeaponModels.buildTestPistol,
+}
+
+-- Builds the model for a weapon id (WeaponConfig ids). Unknown ids get the rifle so nothing ever breaks visually.
+function WeaponModels.build(weaponId: string): Model
+	local builder = BUILDERS[weaponId] or WeaponModels.buildTestRifle
+	return builder()
 end
 
 return table.freeze(WeaponModels)

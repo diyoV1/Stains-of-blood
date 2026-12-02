@@ -27,6 +27,8 @@ export type Timeline = { keys: { Key } }
 export type WeaponDef = {
 	id: string,
 	displayName: string,
+	SLOT: string, -- "primary" | "secondary" (default loadout position; D-019)
+	FIRE_MODE: string, -- "auto" (hold) | "semi" (one shot per press)
 	RPM: number,
 	MAG_SIZE: number,
 	RESERVE_MAX: number,
@@ -96,10 +98,14 @@ local WeaponConfig = {}
 WeaponConfig.REMOTES_FOLDER = "WeaponRemotes" -- [ROBLOX] naming
 -- Weapon id given on every spawn until wall-buys exist (architecture/weapons.md section 7).
 WeaponConfig.DEFAULT_WEAPON_ID = "test_rifle" -- [ROBLOX] temporary
+-- Loadout given on every spawn until wall-buys exist: slot 1 primary, slot 2 secondary (D-019) — [ROBLOX] temporary
+WeaponConfig.DEFAULT_LOADOUT = { "test_rifle", "test_pistol" }
 
 local TEST_RIFLE: WeaponDef = {
 	id = "test_rifle",
 	displayName = "Test Rifle", -- placeholder name, real names deferred by D-004
+	SLOT = "primary",
+	FIRE_MODE = "auto", -- [ROBLOX] HYPOTHESIS
 	-- Gun stats: UNKNOWN in research/weapons/README.md (UQ-009) -> placeholders, TTK table in weapons.md section 9.
 	RPM = 600, -- 600 rounds/min — research/weapons/README.md UQ-009 — UNKNOWN (placeholder)
 	MAG_SIZE = 30, -- 30 rounds — UQ-009 — UNKNOWN (placeholder)
@@ -234,6 +240,131 @@ local TEST_RIFLE: WeaponDef = {
 	},
 }
 
+-- Secondary (D-019). Every stat is a placeholder like the rifle's (UQ-009 UNKNOWN); feel numbers are [ROBLOX] HYPOTHESIS.
+local TEST_PISTOL: WeaponDef = {
+	id = "test_pistol",
+	displayName = "Test Pistol", -- placeholder name (D-004)
+	SLOT = "secondary",
+	FIRE_MODE = "semi", -- [ROBLOX] HYPOTHESIS
+	RPM = 420, -- semi-auto cap — UQ-009 — UNKNOWN (placeholder)
+	MAG_SIZE = 12, -- UQ-009 — UNKNOWN (placeholder)
+	RESERVE_MAX = 72, -- UQ-009 — UNKNOWN (placeholder)
+	RELOAD_TIME = 1.5, -- s — UQ-009 — UNKNOWN (placeholder)
+	RELOAD_EMPTY_TIME = 1.8, -- s — UQ-009 — UNKNOWN (placeholder)
+	DAMAGE = 40, -- UQ-009 — UNKNOWN (placeholder)
+	HEADSHOT_MULT = 2.0, -- UQ-009 — UNKNOWN (placeholder)
+	LIMB_MULT = 1.0, -- UQ-009 — UNKNOWN (placeholder)
+	FALLOFF_START = 25, -- studs — UQ-009 — UNKNOWN (placeholder)
+	FALLOFF_END = 80, -- studs — UQ-009 — UNKNOWN (placeholder)
+	FALLOFF_MIN_MULT = 0.6, -- UQ-009 — UNKNOWN (placeholder)
+	MAX_RANGE = 300, -- studs — [ROBLOX] HYPOTHESIS
+	SPREAD_HIP = 2.0, -- deg — [ROBLOX] HYPOTHESIS
+	SPREAD_ADS = 0.4, -- deg — [ROBLOX] HYPOTHESIS
+	SPREAD_BLOOM_PER_SHOT = 0.6, -- deg — [ROBLOX] HYPOTHESIS
+	SPREAD_BLOOM_MAX = 3, -- deg — [ROBLOX] HYPOTHESIS
+	SPREAD_BLOOM_DECAY = 10, -- deg/s — [ROBLOX] HYPOTHESIS
+	SPREAD_MOVE = 1.2, -- deg — [ROBLOX] HYPOTHESIS
+	SPREAD_AIR = 3.5, -- deg — [ROBLOX] HYPOTHESIS
+	SPREAD_CROUCH_MULT = 0.75, -- [ROBLOX] HYPOTHESIS
+	RECOIL_PATTERN = { -- sharper single kicks than the rifle — [ROBLOX] HYPOTHESIS
+		{ 1.4, 0.1 },
+		{ 1.5, -0.2 },
+		{ 1.5, 0.25 },
+		{ 1.6, -0.15 },
+		{ 1.5, 0.2 },
+		{ 1.6, -0.25 },
+		{ 1.5, 0.15 },
+		{ 1.6, -0.1 },
+		{ 1.5, 0.2 },
+		{ 1.6, -0.2 },
+	},
+	RECOIL_JITTER = 0.2, -- [ROBLOX] HYPOTHESIS
+	RECOIL_ADS_MULT = 0.75, -- [ROBLOX] HYPOTHESIS
+	RECOIL_RECOVERY_DELAY = 0.06, -- [ROBLOX] HYPOTHESIS
+	RECOIL_RECOVERY_FRACTION = 0.85, -- [ROBLOX] HYPOTHESIS
+	RECOIL_RECOVERY_TAU = 0.12, -- [ROBLOX] HYPOTHESIS
+	RECOIL_RESET_TIME = 0.4, -- [ROBLOX] HYPOTHESIS
+	RECOIL_APPLY_MODE = "persistent", -- [ROBLOX] HYPOTHESIS (same W-0 switch as the rifle)
+	ADS_TIME = 0.15, -- [ROBLOX] HYPOTHESIS
+	ADS_FOV = 60, -- [ROBLOX] HYPOTHESIS
+	SPRINT_OUT_TIME = 0.12, -- [ROBLOX] HYPOTHESIS
+	EQUIP_TIME = 0.3, -- [ROBLOX] HYPOTHESIS
+	VM_HIP_OFFSET = { x = 0.7, y = -0.75, z = -1.5 }, -- studs — [ROBLOX] HYPOTHESIS
+	VM_ADS_DEPTH = 1.2, -- studs — [ROBLOX] HYPOTHESIS
+	VM_SWAY_GAIN = 0.013, -- [ROBLOX] HYPOTHESIS (lighter gun sways more)
+	VM_SWAY_MAX = 5, -- deg — [ROBLOX] HYPOTHESIS
+	VM_SWAY_FREQ = 11, -- Hz — [ROBLOX] HYPOTHESIS
+	VM_SWAY_DAMP = 0.65, -- [ROBLOX] HYPOTHESIS
+	VM_BOB_SCALE = 1.1, -- [ROBLOX] HYPOTHESIS
+	VM_BOB_ADS_MULT = 0.25, -- [ROBLOX] HYPOTHESIS
+	VM_BOB_AMP_X = 0.05, -- studs — [ROBLOX] HYPOTHESIS
+	VM_BOB_AMP_Y = 0.04, -- studs — [ROBLOX] HYPOTHESIS
+	TRACER_EVERY = 1, -- [ROBLOX] HYPOTHESIS
+	SHELL_MAX = 20, -- [ROBLOX] HYPOTHESIS
+	IMPACT_HOLE_MAX = 40, -- [ROBLOX] HYPOTHESIS
+	FX_MAX_DIST = 300, -- studs — [ROBLOX] HYPOTHESIS
+	FIRE_BURST_TOLERANCE = 3, -- shots — [ROBLOX] HYPOTHESIS
+	SHOT_ID_MAX_GAP = 8, -- ids — [ROBLOX] HYPOTHESIS
+	RELOAD_EARLY_TOLERANCE = 0.05, -- s — [ROBLOX] HYPOTHESIS
+	ORIGIN_MAX_OFFSET = 4, -- studs — [ROBLOX] HYPOTHESIS
+	ORIGIN_SPEED_SLACK = 40, -- studs/s — [ROBLOX] HYPOTHESIS
+	PING_CAP = 0.5, -- s — [ROBLOX] HYPOTHESIS
+	LAGCOMP_TRIGGER_RATE = 0.05, -- [ROBLOX] HYPOTHESIS
+	LAGCOMP_MAX = 0.25, -- s — [ROBLOX] HYPOTHESIS (unused in v1)
+	INTERP_DELAY = 0.1, -- s — [ROBLOX] HYPOTHESIS (unused in v1)
+	ARM_RAISE_DEG = 85, -- deg — [ROBLOX] HYPOTHESIS
+	TIMELINE_EQUIP = {
+		keys = {
+			{ t = 0, py = -0.8, rx = -40 },
+			{ t = 1, py = 0, rx = 0 },
+		},
+	},
+	TIMELINE_RELOAD = {
+		keys = {
+			{ t = 0, px = 0, py = 0, pz = 0, rx = 0, rz = 0, magY = 0, magVis = 1, boltZ = 0 },
+			{ t = 0.15, px = -0.05, py = -0.05, rx = 18, rz = -20 },
+			{ t = 0.28, magY = -0.1 },
+			{ t = 0.40, magY = -1.6 },
+			{ t = 0.41, magVis = 0 },
+			{ t = 0.52, magY = -1.6 },
+			{ t = 0.53, magVis = 1 },
+			{ t = 0.72, magY = 0 },
+			{ t = 0.86, px = -0.05, py = -0.05, rx = 10, rz = -20 },
+			{ t = 1, px = 0, py = 0, rx = 0, rz = 0 },
+		},
+	},
+	TIMELINE_RELOAD_EMPTY = {
+		keys = {
+			{ t = 0, px = 0, py = 0, pz = 0, rx = 0, rz = 0, magY = 0, magVis = 1, boltZ = 0.3 },
+			{ t = 0.12, px = -0.05, py = -0.05, rx = 18, rz = -20 },
+			{ t = 0.24, magY = -0.1 },
+			{ t = 0.34, magY = -1.6 },
+			{ t = 0.35, magVis = 0 },
+			{ t = 0.45, magY = -1.6 },
+			{ t = 0.46, magVis = 1 },
+			{ t = 0.62, magY = 0 },
+			{ t = 0.80, boltZ = 0.3 },
+			{ t = 0.86, boltZ = 0 },
+			{ t = 1, px = 0, py = 0, rx = 0, rz = 0 },
+		},
+	},
+	POSE_SPRINT = { t = 0, px = 0.05, py = -0.45, pz = 0.1, rx = -35, ry = 10, rz = 5 },
+	SOUNDS = {
+		FIRE = "",
+		FIRE_TAIL = "",
+		DRY = "",
+		MAG_OUT = "",
+		MAG_IN = "",
+		BOLT = "",
+		ADS_IN = "",
+		ADS_OUT = "",
+		HIT = "",
+		HEADSHOT = "",
+		KILL = "",
+		SHELL = "",
+	},
+}
+
 local function deepFreeze<T>(value: T): T
 	if type(value) == "table" and not table.isfrozen(value) then
 		for _, child in value :: any do
@@ -244,8 +375,9 @@ local function deepFreeze<T>(value: T): T
 	return value
 end
 
-local DEFS: { [string]: WeaponDef } = { [TEST_RIFLE.id] = TEST_RIFLE }
+local DEFS: { [string]: WeaponDef } = { [TEST_RIFLE.id] = TEST_RIFLE, [TEST_PISTOL.id] = TEST_PISTOL }
 deepFreeze(DEFS)
+deepFreeze(WeaponConfig.DEFAULT_LOADOUT)
 
 -- Weapon definition for an id, or nil for an unknown id.
 function WeaponConfig.get(id: string): WeaponDef?
