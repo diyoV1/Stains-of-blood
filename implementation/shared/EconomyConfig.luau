@@ -28,6 +28,8 @@ local EconomyConfig = table.freeze({
 	POINT_SCALAR = 1,
 	-- 0.05 — down penalty share (last stand not built yet) — [DECOMP] STRONGLY SUPPORTED
 	DOWN_PENALTY = 0.05,
+	-- 0.10 — a player bleeds out: every OTHER player loses this share (`no_revive_penalty`) — [DECOMP] STRONGLY SUPPORTED
+	NO_REVIVE_PENALTY = 0.10,
 
 	-- Purchases (InteractionService)
 	-- 8 studs — [ROBLOX] HYPOTHESIS: ProximityPrompt MaxActivationDistance on doors

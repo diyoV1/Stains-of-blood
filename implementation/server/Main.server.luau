@@ -2,7 +2,7 @@
 -- Server bootstrap: calls every service's init() in order, then every start() in the same order
 -- (architecture/game-systems.md, D-003). Add services as they are implemented, dependencies first.
 --
--- Order: MapMarkers -> ZoneService -> NPCService -> MovementGuard -> DamageService -> WeaponService -> EconomyService -> AdrenalineService -> SpawnService -> ZombieAIService
+-- Order: MapMarkers -> ZoneService -> NPCService -> MovementGuard -> DamageService -> WeaponService -> EconomyService -> AdrenalineService -> PlayerStateService -> SpawnService -> ZombieAIService
 -- (+ PlayerPlacement, interim) -> InteractionService -> RoundService.
 -- MapMarkers errors (stopping start-up) when Workspace.Map exists but is invalid (D-011). When there is no
 -- Workspace.Map (e.g. a place built from default.project.json alone, menu only) it prints a warning and
@@ -34,7 +34,7 @@ MapMarkers.init()
 local hasMap = MapMarkers.hasMap()
 
 local SERVICES: { { name: string, service: Service } } = { { name = "MapMarkers", service = MapMarkers } }
-local ZoneService, SpawnService, ZombieAIService, InteractionService, RoundService
+local ZoneService, SpawnService, ZombieAIService, InteractionService, RoundService, PlayerStateService
 if hasMap then
 	ZoneService = require(script.Parent:WaitForChild("ZoneService"))
 	table.insert(SERVICES, { name = "ZoneService", service = ZoneService })
@@ -54,6 +54,9 @@ table.insert(
 	{ name = "AdrenalineService", service = require(script.Parent:WaitForChild("AdrenalineService")) }
 )
 if hasMap then
+	-- Last stand (D-024): loads characters itself, downs instead of killing, revive / bleed-out; needs EconomyService.
+	PlayerStateService = require(script.Parent:WaitForChild("PlayerStateService"))
+	table.insert(SERVICES, { name = "PlayerStateService", service = PlayerStateService })
 	SpawnService = require(script.Parent:WaitForChild("SpawnService"))
 	table.insert(SERVICES, { name = "SpawnService", service = SpawnService })
 	ZombieAIService = require(script.Parent:WaitForChild("ZombieAIService"))
@@ -81,12 +84,26 @@ print("[Main] services started; NPC rig source: " .. NPCService.getTemplateSourc
 -- D-023: every new game resets points to the start value and closes the doors.
 if RoundService then
 	local interaction = InteractionService
+	local states = PlayerStateService
 	RoundService.GameStarted.connect(function()
 		EconomyService.resetAll()
 		if interaction then
 			interaction.resetDoors()
 		end
+		if states then
+			states.respawnAll() -- D-024: everyone not standing gets a fresh character
+		end
 	end)
+	-- D-024: dead players come back at the end of every round (co-op rule).
+	RoundService.RoundEnded.connect(function()
+		if states then
+			states.respawnDead()
+		end
+	end)
+end
+-- D-024: zombie hits go through PlayerStateService so a fatal hit downs the player.
+if ZombieAIService and PlayerStateService then
+	ZombieAIService.setDamageHook(PlayerStateService.damage)
 end
 
 -- D-020: a non-lethal headshot briefly slows the zombie (ZombieAIService only exists when a map is loaded).

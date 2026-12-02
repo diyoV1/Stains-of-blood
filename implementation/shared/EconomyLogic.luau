@@ -9,6 +9,7 @@ export type Logic = {
 	hitPoints: (scalar: number?) -> number,
 	killPoints: (location: string?, melee: boolean?, scalar: number?) -> number,
 	downPenalty: (points: number) -> number,
+	penalty: (points: number, share: number) -> number,
 	canAfford: (points: number, cost: number) -> boolean,
 }
 
@@ -56,9 +57,15 @@ function EconomyLogic.new(cfg: any): Logic
 		return award(cfg.KILL_BASE + bonus, scalar)
 	end
 
-	-- Going down: round_up_to_ten(int(points x DOWN_PENALTY)) (used once last stand exists).
+	-- player_reduce_points: lost = round_up_to_ten(int(points x share)), never more than the player has.
+	local function penalty(points: number, share: number): number
+		local p = math.max(0, points)
+		return math.min(p, roundUpScore(truncate(p * share), 10))
+	end
+
+	-- Going down (D-024 last stand).
 	local function downPenalty(points: number): number
-		return roundUpScore(truncate(math.max(0, points) * cfg.DOWN_PENALTY), 10)
+		return penalty(points, cfg.DOWN_PENALTY)
 	end
 
 	-- can_player_purchase: points >= cost (no free-purchase effects yet).
@@ -72,6 +79,7 @@ function EconomyLogic.new(cfg: any): Logic
 		hitPoints = hitPoints,
 		killPoints = killPoints,
 		downPenalty = downPenalty,
+		penalty = penalty,
 		canAfford = canAfford,
 	})
 end

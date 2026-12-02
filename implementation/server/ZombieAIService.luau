@@ -19,9 +19,8 @@
 --     approach a free AttackSpot (flat MoveTo), then MoveTo the RepairPoint, then normal chase. Boards are ignored for
 --     now (BarricadeService is a later step). A timeout falls back to chase.
 --   * Melee: within Config.ZOMBIE_MELEE_RANGE_STUDS the zombie stops, faces the target and hits after a windup, then on
---     a cooldown. Damage is an interim Humanoid:TakeDamage and the MeleeHit signal fires.
---     TODO(PlayerStateService): replace TakeDamage with PlayerStateService.damage(player, amount, source) and make
---     "valid target" mean Alive (not Downed/Spectating). Damage amount, windup and cooldown are UNKNOWN (UQ-011/017).
+--     a cooldown. Damage goes through setDamageHook (PlayerStateService.damage, D-024; plain TakeDamage when no hook)
+--     and the MeleeHit signal fires. Only LifeState "Alive" players are targets. Damage amount, windup and cooldown are UNKNOWN (UQ-011/017).
 --   * Stuck: no flat progress for Config.ZOMBIE_STUCK_REPATH_SECONDS forces a repath; for
 --     ZOMBIE_STUCK_DESPAWN_SECONDS the zombie is despawned via NPCService (a lost zombie: SpawnService credits the budget).
 --   * Last-zombie sprint (UQ-027 PROVISIONAL HYPOTHESIS): in rounds ZOMBIE_LAST_SPRINT_MIN_ROUND..MAX_ROUND, once at most
@@ -185,11 +184,13 @@ local function applySpeed(state: ZombieState)
 	state.handle.humanoid.WalkSpeed = speed
 end
 
+local damageHook: ((player: Player, amount: number) -> ())? = nil
+
 -- Targets ------------------------------------------------------------------------------------------------------
 
 type Target = { player: Player, character: Model, humanoid: Humanoid, position: Vector3 }
 
--- Living players with a character. [ROBLOX] HYPOTHESIS until PlayerStateService defines "valid target".
+-- Living players with a character whose LifeState is Alive (PlayerStateService, D-024).
 local function gatherTargets(): ({ Target }, { Logic.Candidate })
 	local targets: { Target } = {}
 	local candidates: { Logic.Candidate } = {}
@@ -197,7 +198,9 @@ local function gatherTargets(): ({ Target }, { Logic.Candidate })
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart")
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		if character and root and root:IsA("BasePart") and humanoid and humanoid.Health > 0 then
+		local life = player:GetAttribute("LifeState")
+		local standing = life == nil or life == "Alive" -- D-024: Downed / Dead players are never targets
+		if standing and character and root and root:IsA("BasePart") and humanoid and humanoid.Health > 0 then
 			local p = root.Position
 			table.insert(targets, { player = player, character = character, humanoid = humanoid, position = p })
 			table.insert(candidates, { x = p.X, y = p.Y, z = p.Z })
@@ -448,8 +451,11 @@ local function tickChase(state: ZombieState, now: number, targets: { Target }, c
 		Logic.resetStuck(state.stuck, pos.X, pos.Z, now)
 		if fire then
 			local damage = Config.ZOMBIE_MELEE_DAMAGE
-			-- TODO(PlayerStateService): route through PlayerStateService.damage (interim: Humanoid:TakeDamage)
-			target.humanoid:TakeDamage(damage)
+			if damageHook then
+				damageHook(target.player, damage) -- PlayerStateService.damage: a fatal hit downs the player (D-024)
+			else
+				target.humanoid:TakeDamage(damage)
+			end
 			stats.meleeHits += 1
 			ZombieAIService.MeleeHit.fire(state.id, target.player, damage)
 		end
@@ -615,6 +621,11 @@ local function register(handle: NPCService.ZombieHandle, spawn: any)
 end
 
 -- Lifecycle ------------------------------------------------------------------------------------------------------------
+
+-- D-024: the server routes zombie melee damage through PlayerStateService (set by Main.server).
+function ZombieAIService.setDamageHook(fn: ((player: Player, amount: number) -> ())?)
+	damageHook = fn
+end
 
 function ZombieAIService.init()
 	if initialised then

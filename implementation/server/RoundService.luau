@@ -8,7 +8,7 @@
 --   "Starting"     START_DELAY before round 1
 --   "Active"       a round is running (SpawnService loop)
 --   "Intermission" BETWEEN_ROUND_TIME break after a cleared round
---   "GameOver"     every player is dead (interim rule until last stand / PlayerStateService); after GAME_OVER_TIME the
+--   "GameOver"     every player is Downed or Dead (PlayerStateService, D-024); after GAME_OVER_TIME the
 --                  zombies are cleared and a new game starts at round 1 if anyone is still in the server
 -- Other GameState attributes: Round (number, the HUD banner reads it), RoundStateEnd (server time the current timed state
 -- ends, 0 when untimed), ZombiesLeft (budget left + alive), GameOverRound (last round reached).
@@ -61,8 +61,11 @@ end
 local function allDown(): boolean
 	local alive: { boolean } = {}
 	for _, player in Players:GetPlayers() do
+		local life = player:GetAttribute("LifeState")
 		local character = player.Character
-		if character and character:FindFirstChildOfClass("Humanoid") then
+		if life == "Downed" or life == "Dead" then
+			table.insert(alive, false) -- counted even when the body is gone (D-024)
+		elseif character and character:FindFirstChildOfClass("Humanoid") then
 			table.insert(alive, playerAlive(player))
 		end
 	end

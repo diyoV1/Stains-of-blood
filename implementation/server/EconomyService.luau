@@ -6,7 +6,7 @@
 --     (base + location bonus), exactly like the stock zombie_damage / death split
 --   * points live on the server; the Player attribute "Points" is a read-only mirror for the HUD
 --   * PointsAwarded (S->C unreliable, to the earner only): (amount: number, headshot: boolean) for the +points popup
--- API: award(player, amount, reason?), trySpend(player, cost) -> boolean, getPoints(player), resetAll().
+-- API: award(player, amount, reason?), trySpend(player, cost) -> boolean, penalize(player, share), getPoints(player), resetAll().
 -- Only server code calls these; no client remote can add or spend points.
 
 local Players = game:GetService("Players")
@@ -59,6 +59,16 @@ function EconomyService.trySpend(player: Player, cost: number, reason: string?):
 	end
 	set(player, current - cost, -cost, reason or "spend")
 	return true
+end
+
+-- Takes `share` (0..1) of the player's points, rounded like player_reduce_points. Returns the amount lost.
+function EconomyService.penalize(player: Player, share: number, reason: string?): number
+	local current = EconomyService.getPoints(player)
+	local lost = logic.penalty(current, share)
+	if lost > 0 then
+		set(player, current - lost, -lost, reason or "penalty")
+	end
+	return lost
 end
 
 -- Every player back to START_POINTS (new game).
