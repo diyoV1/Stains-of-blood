@@ -50,7 +50,11 @@ local tracker = SpawnScheduler.newTracker()
 local function setZombieCollisionGroup(model: Model)
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") then
-			d.CollisionGroup = MapMarkers.COLLISION_GROUPS.Zombies
+			-- run item 2: heads and hitboxes never collide with players (nothing to stand on); see MapMarkers
+			local noStand = d.Name == "Head" or d:GetAttribute("Hitbox") == true
+			d.CollisionGroup = if noStand
+				then MapMarkers.COLLISION_GROUPS.ZombieHeads
+				else MapMarkers.COLLISION_GROUPS.Zombies
 		end
 	end
 end

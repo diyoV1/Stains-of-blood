@@ -67,6 +67,13 @@ local reactions: { [Model]: Reaction } = {}
 local reactionCount = 0
 local corpses: { Corpse } = {}
 local handled: { [Model]: boolean } = {} -- deaths already copied (until the model is reused)
+-- Invisible-zombie fix (run item 1): which life (ZombieId) a model was hidden for. A model is only ever hidden while it is
+-- that same, dead zombie; reconcileHidden() un-hides everything else 4x per second, so a missed event (pool reuse in one
+-- replication frame, streaming, ChildRemoved not firing) can no longer leave a living zombie invisible.
+local hiddenFor: { [Model]: any } = {}
+local zombiesFolder: Instance? = nil
+local RECONCILE_EVERY = 0.25
+local lastReconcile = 0
 local mistParts: { Part } = {}
 local mistNext = 1
 local random = Random.new()
@@ -106,11 +113,64 @@ end
 
 local function setHidden(model: Model, hidden: boolean)
 	local value = if hidden then 1 else 0
+	hiddenFor[model] = if hidden then (model:GetAttribute("ZombieId") or false) else nil
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") or d:IsA("Decal") then
 			(d :: any).LocalTransparencyModifier = value
 		end
 	end
+end
+
+-- Un-hides every model that is not the same dead zombie it was hidden for (see hiddenFor).
+local function reconcileHidden()
+	for model, id in hiddenFor do
+		local stillDead = model.Parent ~= nil
+			and model.Parent == zombiesFolder
+			and model:GetAttribute("Dead") == true
+			and (model:GetAttribute("ZombieId") or false) == id
+		if not stillDead then
+			setHidden(model, false)
+			if model.Parent == nil then
+				hiddenFor[model] = nil
+			end
+		end
+	end
+end
+
+-- Debug counter (run item 1): how many zombie models this client has, and how many of them it can actually draw.
+export type VisibilityCount = {
+	models: number,
+	living: number,
+	visible: number,
+	hiddenByFx: number,
+	missingParts: number,
+}
+function ZombieFxController.countVisible(): VisibilityCount
+	local out = { models = 0, living = 0, visible = 0, hiddenByFx = 0, missingParts = 0 }
+	local f = zombiesFolder
+	if f == nil then
+		return out
+	end
+	for _, m in f:GetChildren() do
+		if not m:IsA("Model") then
+			continue
+		end
+		out.models += 1
+		if m:GetAttribute("Dead") == true then
+			continue
+		end
+		out.living += 1
+		local torso = m:FindFirstChild("Torso") or m:FindFirstChild("UpperTorso")
+		local head = m:FindFirstChild("Head")
+		if torso == nil or head == nil or not torso:IsA("BasePart") or not head:IsA("BasePart") then
+			out.missingParts += 1
+		elseif (torso :: any).LocalTransparencyModifier >= 1 or (head :: any).LocalTransparencyModifier >= 1 then
+			out.hiddenByFx += 1
+		elseif torso.Transparency < 1 and head.Transparency < 1 then
+			out.visible += 1
+		end
+	end
+	return out
 end
 
 ---------------------------------------------------------------------------------------------------- reactions
@@ -324,7 +384,14 @@ local function onDeath(model: Model)
 	end
 	local c = copy :: Model
 	for _, d in c:GetDescendants() do
-		if d:IsA("Humanoid") or d:IsA("Script") or d:IsA("LocalScript") or d:IsA("ModuleScript") then
+		-- (hitboxes, run item 2, are invisible server hit parts: not part of the corpse)
+		if
+			d:IsA("Humanoid")
+			or d:IsA("Script")
+			or d:IsA("LocalScript")
+			or d:IsA("ModuleScript")
+			or d:GetAttribute("Hitbox") == true
+		then
 			d:Destroy()
 		end
 	end
@@ -446,14 +513,41 @@ local function unwatch(model: Model)
 end
 
 local function watch(model: Instance)
-	if not model:IsA("Model") or watched[model] then
+	if not model:IsA("Model") then
 		return
 	end
 	local m = model :: Model
+	if watched[m] then
+		-- re-added without a ChildRemoved we saw: still make sure a living zombie is drawn
+		if m:GetAttribute("Dead") ~= true then
+			setHidden(m, false)
+			handled[m] = nil
+		end
+		return
+	end
 	-- a pooled model coming back: undo our local hiding
 	setHidden(m, false)
 	handled[m] = nil
 	local conns: { RBXScriptConnection } = {}
+	table.insert(
+		conns,
+		m.DescendantAdded:Connect(function(d: Instance)
+			-- parts that stream in late follow the model's current hidden state
+			if hiddenFor[m] ~= nil and (d:IsA("BasePart") or d:IsA("Decal")) then
+				(d :: any).LocalTransparencyModifier = 1
+			end
+		end)
+	)
+	table.insert(
+		conns,
+		m:GetAttributeChangedSignal("ZombieId"):Connect(function()
+			-- a new life on a pooled model is always drawn
+			if m:GetAttribute("Dead") ~= true then
+				setHidden(m, false)
+				handled[m] = nil
+			end
+		end)
+	)
 	table.insert(
 		conns,
 		m:GetAttributeChangedSignal("HitCount"):Connect(function()
@@ -499,6 +593,7 @@ function ZombieFxController.start()
 		if zombies == nil then
 			return
 		end
+		zombiesFolder = zombies
 		for _, child in zombies:GetChildren() do
 			watch(child)
 		end
@@ -512,7 +607,12 @@ function ZombieFxController.start()
 	RunService.RenderStepped:Connect(function(dtRaw: number)
 		local dt = math.min(dtRaw, MAX_FRAME_DT)
 		stepReactions(dt)
-		stepCorpses(os.clock())
+		local now = os.clock()
+		stepCorpses(now)
+		if now - lastReconcile >= RECONCILE_EVERY then
+			lastReconcile = now
+			reconcileHidden()
+		end
 	end)
 end
 

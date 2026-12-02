@@ -40,6 +40,8 @@ require(script.Parent:WaitForChild("Hud"):WaitForChild("LastStandHud")).start() 
 require(script.Parent:WaitForChild("Hud"):WaitForChild("PerkHud")).start() -- perk badges + revive speed (D-028)
 -- Zombie hit reactions, ragdolls and headshot mist (D-020): presentation only, independent of the menu.
 require(script.Parent:WaitForChild("Zombies"):WaitForChild("ZombieFxController")).start()
+-- Run item 1: Studio-only zombie counter (F7 / "/zombies"): server alive vs client visible.
+require(script.Parent:WaitForChild("Debug"):WaitForChild("ZombieDebug")).start()
 if player:GetAttribute("MenuOpen") == false then
 	startMovement()
 else

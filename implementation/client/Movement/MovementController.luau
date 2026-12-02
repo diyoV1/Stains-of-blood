@@ -24,6 +24,8 @@ local Config = require(Shared:WaitForChild("MovementConfig"))
 local MovementMath = require(Shared:WaitForChild("MovementMath"))
 local MovementStateMachine = require(Shared:WaitForChild("MovementStateMachine"))
 local Signal = require(Shared:WaitForChild("Signal"))
+local ZombieBodyConfig = require(Shared:WaitForChild("ZombieBodyConfig"))
+local ZombieBodyLogic = require(Shared:WaitForChild("ZombieBodyLogic"))
 local CharacterAdapter = require(script.Parent:WaitForChild("CharacterAdapter"))
 local MenuState = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("MenuState"))
 
@@ -162,7 +164,15 @@ local function refreshRig(): CharacterAdapter.Rig?
 	end
 	local newRig: CharacterAdapter.Rig = { character = character, humanoid = humanoid, root = root }
 	CharacterAdapter.prepare(newRig)
-	rayParams.FilterDescendantsInstances = { character }
+	-- run item 2: movement probes (floor, mantle, headroom) ignore zombies, so a zombie is never a ledge to mantle onto
+	local ignore: { Instance } = { character }
+	for _, name in { "Zombies", "LocalZombieFx" } do
+		local f = Workspace:FindFirstChild(name)
+		if f then
+			table.insert(ignore, f)
+		end
+	end
+	rayParams.FilterDescendantsInstances = ignore
 	state = machine.initial()
 	bobPhase, landingDip, tiltDeg, lastAirFall = 0, 0, 0, 0
 	if jumpSignal then
@@ -300,6 +310,63 @@ local function handleEvents(r: CharacterAdapter.Rig, events: { string }, mag: nu
 	end
 end
 
+-- Run item 2: "no standing on zombies". If the ground right under the player is a living zombie (its hitboxes), slide the
+-- player off it (velocity away from the zombie + a small hop) and ignore jump / crouch presses for a moment, so players can
+-- neither camp on heads nor hop / crouch on them. Heads are already non-collidable with players (collision groups); this
+-- covers the shoulders. Client side because the player's own character is client-simulated. UNVERIFIED in Studio.
+local zombieParams = RaycastParams.new()
+zombieParams.FilterType = Enum.RaycastFilterType.Include
+local lastPush = 0
+local zombieJumpBlockUntil = 0
+
+local function zombieUnderFeet(r: CharacterAdapter.Rig): BasePart?
+	local zombies = Workspace:FindFirstChild("Zombies")
+	if zombies == nil then
+		return nil
+	end
+	zombieParams.FilterDescendantsInstances = { zombies }
+	local reach = r.humanoid.HipHeight + r.root.Size.Y / 2 + ZombieBodyConfig.PUSH_RAY_EXTRA
+	local hit = Workspace:Raycast(r.root.Position, Vector3.new(0, -reach, 0), zombieParams)
+	if hit == nil then
+		return nil
+	end
+	local model = hit.Instance:FindFirstAncestorOfClass("Model")
+	if model == nil or model:GetAttribute("Dead") == true then
+		return nil
+	end
+	local zroot = model:FindFirstChild("HumanoidRootPart")
+	return if zroot and zroot:IsA("BasePart") then zroot else nil
+end
+
+-- Returns true while jump / crouch input must be ignored (on a zombie, or just pushed off one).
+local function pushOffZombies(r: CharacterAdapter.Rig, flatLook: Vector3): boolean
+	local now = os.clock()
+	if now - lastPush < ZombieBodyConfig.PUSH_COOLDOWN then
+		return now < zombieJumpBlockUntil
+	end
+	local zroot = zombieUnderFeet(r)
+	if zroot == nil then
+		return now < zombieJumpBlockUntil
+	end
+	lastPush = now
+	zombieJumpBlockUntil = now + ZombieBodyConfig.PUSH_BLOCK_JUMP
+	local p, z = r.root.Position, zroot.Position
+	local vx, vy, vz = ZombieBodyLogic.pushVelocity(
+		p.X,
+		p.Z,
+		z.X,
+		z.Z,
+		ZombieBodyConfig.PUSH_SPEED,
+		ZombieBodyConfig.PUSH_UP,
+		flatLook.X,
+		flatLook.Z
+	)
+	local v = r.root.AssemblyLinearVelocity
+	r.root.AssemblyLinearVelocity = Vector3.new(vx, math.max(v.Y, vy), vz)
+	r.humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+	return true
+end
+
 local function onFrame(dtRaw: number)
 	local dt = math.min(dtRaw, MAX_FRAME_DT)
 	local r = refreshRig()
@@ -349,6 +416,12 @@ local function onFrame(dtRaw: number)
 		speedMult = numberAttribute("MoveSpeedMult", 1),
 		staminaMult = numberAttribute("MoveStaminaMult", 1),
 	}
+	if pushOffZombies(r, flatLook) then
+		inputs.jumpPressed = false
+		inputs.jumpHeld = false
+		inputs.crouchPressed = false
+		pressJump = false
+	end
 	local wantedLedge = pressJump or mm.bufferOpen(state.sincePress) or (state.mode == "Air" and jumpHeld)
 	pressSprint, pressCrouch, pressJump, pressTac = false, false, false, false
 

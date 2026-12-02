@@ -28,6 +28,7 @@ local MapMarkers = {}
 MapMarkers.COLLISION_GROUPS = table.freeze({
 	Players = "Players",
 	Zombies = "Zombies",
+	ZombieHeads = "ZombieHeads", -- run item 2: zombie heads + hitboxes; world yes, players no (ZombieBodyConfig.HEAD_GROUP)
 	PlayerBlocker = "PlayerBlocker",
 })
 
@@ -93,6 +94,10 @@ local function applyCollisionGroups(map: MarkerSchema.MapData)
 		MapMarkers.COLLISION_GROUPS.Zombies,
 		false
 	)
+	-- run item 2: a player can never rest on a zombie's head (the push-off in MovementController handles shoulders)
+	local heads = MapMarkers.COLLISION_GROUPS.ZombieHeads
+	PhysicsService:CollisionGroupSetCollidable(heads, MapMarkers.COLLISION_GROUPS.Players, false)
+	PhysicsService:CollisionGroupSetCollidable(heads, MapMarkers.COLLISION_GROUPS.PlayerBlocker, false)
 	-- Re-assign explicitly: the group name saved in the place file may not have been registered at load time.
 	for _, barricade in map.barricades do
 		local model = barricade.ref :: Model

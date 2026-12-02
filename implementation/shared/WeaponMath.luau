@@ -57,11 +57,15 @@ end
 ---------------------------------------------------------------------------------------------------- damage
 
 -- Hit-location name for an R6 part (architecture/weapons.md section 2). Unknown parts count as "other".
+-- Run item 2: zombies carry invisible hit parts (ZombieBodyConfig.HITBOXES); the visible parts are not queryable.
+-- "legs" (leg hitboxes) uses LIMB_MULT like "other" and lets the client play a limp.
 function WeaponMath.locationOf(partName: string): string
-	if partName == "Head" then
+	if partName == "Head" or partName == "Hitbox_Head" then
 		return "head"
-	elseif partName == "Torso" or partName == "HumanoidRootPart" then
+	elseif partName == "Torso" or partName == "HumanoidRootPart" or partName == "Hitbox_Torso" then
 		return "torso_upper"
+	elseif string.sub(partName, 1, 10) == "Hitbox_Leg" then
+		return "legs"
 	end
 	return "other"
 end
@@ -82,7 +86,7 @@ function WeaponMath.damageAt(def: Def, dist: number, location: string): number
 	local mult = 1
 	if location == "head" then
 		mult = def.HEADSHOT_MULT
-	elseif location == "other" then
+	elseif location == "other" or location == "legs" then
 		mult = def.LIMB_MULT
 	end
 	return math.max(1, math.floor(def.DAMAGE * mult * WeaponMath.falloff(def, math.max(0, dist)) + 0.5))

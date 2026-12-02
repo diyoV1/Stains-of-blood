@@ -131,6 +131,23 @@ return function(T: typeof(TestHarness))
 			end
 		end)
 
+		it("locationOf maps the zombie hitboxes (run item 2)", function()
+			expect(WeaponMath.locationOf("Hitbox_Head")).toBe("head")
+			expect(WeaponMath.locationOf("Hitbox_Torso")).toBe("torso_upper")
+			expect(WeaponMath.locationOf("Hitbox_LegL")).toBe("legs")
+			expect(WeaponMath.locationOf("Hitbox_LegR")).toBe("legs")
+			expect(WeaponMath.locationOf("Hitbox_ArmL")).toBe("other")
+			local def = {
+				DAMAGE = 100,
+				HEADSHOT_MULT = 2,
+				LIMB_MULT = 0.75,
+				FALLOFF_START = 10,
+				FALLOFF_END = 20,
+				FALLOFF_MIN_MULT = 0.5,
+			}
+			expect(WeaponMath.damageAt(def, 0, "legs")).toBe(75)
+		end)
+
 		it("hitKind combines location and kill", function()
 			expect(WeaponMath.hitKind("torso_upper", false)).toBe("hit")
 			expect(WeaponMath.hitKind("other", false)).toBe("hit")

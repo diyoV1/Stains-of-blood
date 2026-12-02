@@ -53,6 +53,7 @@ local RoundFormulas = require(Shared:WaitForChild("RoundFormulas"))
 local Signal = require(Shared:WaitForChild("Signal"))
 local Presentation = require(Shared:WaitForChild("ZombiePresentationLogic"))
 local ZombieHealth = require(Shared:WaitForChild("ZombieHealth"))
+local ZombieBodyConfig = require(Shared:WaitForChild("ZombieBodyConfig"))
 
 export type ZombieHandle = {
 	id: number,
@@ -80,6 +81,7 @@ type PooledModel = {
 	ragdolled: boolean, -- true once the body was turned into a ragdoll: never pooled
 	frozen: boolean, -- true while the body is frozen for the client ragdoll hand-off (D-020); undone on reuse
 	groups: { [BasePart]: string }, -- collision groups before the freeze
+	look: { [BasePart]: number }, -- template Transparency per part, restored on every spawn (invisible-zombie fix)
 }
 
 type ZombieRecord = {
@@ -150,6 +152,16 @@ local idByModel: { [Model]: number } = {}
 local pool: { PooledModel } = {}
 local alive = 0
 local nextId = 0
+local spawnedTotal = 0
+
+-- Debug counter (item 1, invisible zombies): the client overlay compares these with what it can see.
+local function publishCounts()
+	if folder then
+		folder:SetAttribute("Alive", alive)
+		folder:SetAttribute("SpawnedTotal", spawnedTotal)
+		folder:SetAttribute("Pooled", #pool)
+	end
+end
 
 -- Model construction ---------------------------------------------------------------------------------------
 
@@ -232,6 +244,40 @@ local function buildDescription(): HumanoidDescription
 	return description
 end
 
+-- Run item 2: invisible hit parts welded to the body (ZombieBodyConfig.HITBOXES). The visible parts stop answering
+-- raycasts (CanQuery = false) so DamageService only ever hits a hitbox and gets an exact location from its name.
+-- Hitboxes never collide (CanCollide/CanTouch false, Massless) and do not change the Humanoid's physics.
+local function addHitboxes(model: Model)
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.CanQuery = false
+		end
+	end
+	for _, spec in ZombieBodyConfig.HITBOXES do
+		local body = model:FindFirstChild(spec.attach)
+		if body == nil or not body:IsA("BasePart") then
+			warn("[NPCService] no body part for hitbox " .. spec.name)
+			continue
+		end
+		local box = Instance.new("Part")
+		box.Name = spec.name
+		box.Size = Vector3.new(spec.size[1], spec.size[2], spec.size[3])
+		box.CFrame = body.CFrame
+		box.Transparency = 1
+		box.CanCollide = false
+		box.CanTouch = false
+		box.CanQuery = true
+		box.Massless = true
+		box.CastShadow = false
+		box:SetAttribute("Hitbox", true)
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = body
+		weld.Part1 = box
+		weld.Parent = box
+		box.Parent = model
+	end
+end
+
 -- Builds the zombie template. Primary: Players:CreateHumanoidModelFromDescriptionAsync (the non-Async form is
 -- deprecated, see benchmarks/npc NpcFactory notes); fallback: in-code R6. Yields.
 local function buildTemplate(): (Model, string)
@@ -263,6 +309,11 @@ local function buildTemplate(): (Model, string)
 	end
 	model.PrimaryPart = root
 	model.Name = "Zombie"
+	-- Invisible-zombie fix: with StreamingEnabled a zombie must never arrive on a client part by part (or not at all).
+	-- Persistent = always replicated whole to every client ([ROBLOX] Model.ModelStreamingMode). At most ZOMBIE_AI_LIMIT.
+	pcall(function()
+		model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+	end)
 	humanoid.RigType = Enum.HumanoidRigType.R6
 	humanoid.BreakJointsOnDeath = false
 	humanoid.RequiresNeck = false
@@ -271,6 +322,16 @@ local function buildTemplate(): (Model, string)
 	humanoid.NameDisplayDistance = 0
 	if humanoid:FindFirstChildOfClass("Animator") == nil then
 		Instance.new("Animator").Parent = humanoid
+	end
+	addHitboxes(model)
+	-- Run item 2: bigger zombies. ScaleTo scales parts, joints, meshes and the hitboxes together ([ROBLOX] Model:ScaleTo).
+	if ZombieBodyConfig.SCALE ~= 1 then
+		local scaled, scaleErr = pcall(function()
+			model:ScaleTo(ZombieBodyConfig.SCALE)
+		end)
+		if not scaled then
+			warn("[NPCService] zombie ScaleTo failed, using scale 1: " .. tostring(scaleErr))
+		end
 	end
 	return model, source
 end
@@ -377,9 +438,11 @@ local function createPooledModel(): PooledModel
 	local root = model.PrimaryPart :: BasePart
 	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
 	local parts: { BasePart } = {}
+	local look: { [BasePart]: number } = {}
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") then
 			table.insert(parts, d)
+			look[d] = d.Transparency
 		end
 	end
 	local entry: PooledModel
@@ -396,6 +459,7 @@ local function createPooledModel(): PooledModel
 		ragdolled = false,
 		frozen = false,
 		groups = {},
+		look = look,
 		destroyingConn = root.Destroying:Connect(function()
 			entry.broken = true
 			local id = idByModel[model]
@@ -682,6 +746,11 @@ function NPCService.spawn(cframe: CFrame, round: number): ZombieHandle?
 	unfreezeBody(entry)
 	model:PivotTo(placementFor(cframe))
 	for _, part in entry.parts do
+		-- Invisible-zombie fix: every reuse restores the template look and physics flags, whatever touched the part.
+		part.Transparency = entry.look[part] or 0
+		if part ~= entry.root then
+			part.Anchored = false
+		end
 		part.AssemblyLinearVelocity = Vector3.zero
 		part.AssemblyAngularVelocity = Vector3.zero
 	end
@@ -706,6 +775,8 @@ function NPCService.spawn(cframe: CFrame, round: number): ZombieHandle?
 	}
 	idByModel[model] = id
 	alive += 1
+	spawnedTotal += 1
+	publishCounts()
 	return handle
 end
 
@@ -729,6 +800,7 @@ function NPCService.damage(id: number, amount: number, source: DamageSource?): b
 
 	record.alive = false
 	alive -= 1
+	publishCounts()
 	record.handle.model:SetAttribute("Dead", true)
 	local position = record.handle.root.Position
 	local delay = Config.ZOMBIE_CORPSE_DESPAWN_DELAY
@@ -764,6 +836,7 @@ despawnInternal = function(id: number): boolean
 		alive -= 1
 	end
 	releaseModel(record.pooled)
+	publishCounts()
 	NPCService.Despawned.fire(id)
 	return true
 end
