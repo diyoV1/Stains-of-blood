@@ -34,6 +34,7 @@ local zoomFov: number? = nil -- set by setZoom (weapon ADS); nil = no zoom
 local zoomAlpha = 0
 local fovSpring = Config.FOV_BASE -- movement FOV (spring position, degrees)
 local fovSpringVel = 0
+local fovOffset = 0 -- extra degrees from setFovOffset (Adrenaline Shot boost), springs in with the movement FOV
 
 -- Plays a sound slot if it has an id. Sounds are created lazily and reused.
 local function slotSound(slot: string): Sound?
@@ -101,7 +102,7 @@ local function onFrame(dtRaw: number)
 	fovSpring, fovSpringVel = mm.springStep(
 		fovSpring,
 		fovSpringVel,
-		mm.fovTarget(mode, feel.tacSprint),
+		mm.fovTarget(mode, feel.tacSprint) + fovOffset * Config.FEEL_SCALE,
 		Config.FOV_SPRING_FREQ,
 		Config.FOV_SPRING_DAMPING,
 		dt
@@ -155,6 +156,11 @@ end
 function CameraFeelController.setZoom(fov: number?, alpha: number)
 	zoomFov = fov
 	zoomAlpha = if fov == nil then 0 else math.clamp(alpha, 0, 1)
+end
+
+-- Extra FOV in degrees added to the movement FOV goal (0 = none). Used by the Adrenaline Shot boost (D-021).
+function CameraFeelController.setFovOffset(degrees: number)
+	fovOffset = if degrees == degrees then degrees else 0
 end
 
 -- Start after the main menu has closed (Main.client): it takes the camera FOV back from the menu scene.

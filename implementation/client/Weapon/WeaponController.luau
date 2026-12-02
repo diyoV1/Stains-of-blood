@@ -83,6 +83,8 @@ local slotAmmo: { [number]: SlotAmmo } = {}
 local switch: WeaponSwitch.State = switcher.initial(1)
 local pendingSlots: { number } = {}
 local lastSwitchSentAt = -10
+local holstered = false -- setHolstered (Adrenaline Shot inject, D-021): gun lowered, no fire / ADS / reload
+local holsterAlpha = 0
 
 -- input
 local fireHeld = false
@@ -444,7 +446,7 @@ local function onFrame(dtRaw: number)
 		sprintBlockSent = blockSprint
 		MovementController.setSprintBlocked(blockSprint)
 	end
-	local equipping = now < equipStart + d.EQUIP_TIME or not switcher.canFire(switch)
+	local equipping = now < equipStart + d.EQUIP_TIME or not switcher.canFire(switch) or holstered or holsterAlpha > 0.1
 	local canAct = alive and not menuOpen and not BLOCKED_STATES[moveState] and now >= sprintOutUntil and not equipping
 
 	-- reload
@@ -583,7 +585,8 @@ local function onView(dtRaw: number)
 	local slidePose = WeaponAnim.scaleMotion(WeaponAnim.fromKey(F.POSE_SLIDE :: any), slideAlpha)
 
 	-- switch: lowered amount h and the whip flick (WeaponSwitch)
-	local lowered = switch.h
+	holsterAlpha = WeaponMath.approachAlpha(holsterAlpha, holstered, dt, 0.12)
+	local lowered = math.max(switch.h, holsterAlpha * 0.9)
 	local whip = switch.whip
 	local switchCF = CFrame.new(F.SWITCH_SIDE * lowered, -F.SWITCH_DROP * lowered, 0)
 		* CFrame.Angles(
@@ -959,6 +962,11 @@ end
 -- Current spread half-angle in degrees (0 with no weapon).
 function WeaponController.getSpreadDeg(): number
 	return if active then spreadNow else 0
+end
+
+-- Lowers the gun and blocks firing / aiming / reloading while true (Adrenaline Shot inject, D-021).
+function WeaponController.setHolstered(on: boolean)
+	holstered = on
 end
 
 -- Equipped slot (the gun shown) and whether a switch is in progress.

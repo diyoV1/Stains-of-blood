@@ -15,6 +15,8 @@ local function startMovement()
 	require(movement:WaitForChild("CameraFeelController")).start()
 	-- The weapon system reads movement state and drives the camera zoom, so it starts after both (architecture/weapons.md).
 	require(script.Parent:WaitForChild("Weapon"):WaitForChild("WeaponController")).start()
+	-- Adrenaline Shot (D-021) drives the weapon holster, camera FOV and stamina, so it starts last.
+	require(script.Parent:WaitForChild("Adrenaline"):WaitForChild("AdrenalineController")).start()
 end
 
 MenuController.start() -- sets MenuOpen = true synchronously

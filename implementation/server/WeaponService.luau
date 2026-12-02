@@ -436,6 +436,10 @@ local function onFire(player: Player, ...: any)
 	if now < loadout.switchReadyAt then
 		return recordReject(player, "switching")
 	end
+	-- 6c. injecting an Adrenaline Shot (D-021; the attribute is server-written by AdrenalineService)
+	if player:GetAttribute("AdrenalinePhase") == "Inject" then
+		return recordReject(player, "injecting")
+	end
 	-- 7. not reloading
 	if state.reloading and now < state.reloadEndsAt - def.RELOAD_EARLY_TOLERANCE then
 		return recordReject(player, "reloading")

@@ -69,6 +69,7 @@ local pressSprint, pressCrouch, pressJump, pressTac = false, false, false, false
 local lastSprintPressAt = -10
 local sprintBlocked = false
 local sprintMode: string = Config.SPRINT_MODE
+local refillPending = false -- refillStamina(): applied next frame with the then-current MoveStaminaMult
 
 -- movement bookkeeping
 local lastDir = Vector3.new(0, 0, -1)
@@ -393,6 +394,12 @@ local function onFrame(dtRaw: number)
 	}
 
 	-- ---- state machine
+	if refillPending then
+		refillPending = false
+		local filled = table.clone(state)
+		filled.stamina = mm.newStamina(inputs.staminaMult)
+		state = filled
+	end
 	local previous = state
 	local ok, result = pcall(machine.step, state, inputs, sensors, dt)
 	if not ok then
@@ -636,6 +643,11 @@ end
 -- Current stamina and its maximum (seconds of sprint).
 function MovementController.getStamina(): (number, number)
 	return state.stamina.value, mm.staminaMax(numberAttribute("MoveStaminaMult", 1))
+end
+
+-- Refills stamina to the maximum on the next frame (Adrenaline Shot boost, D-021). Uses MoveStaminaMult as it is then.
+function MovementController.refillStamina()
+	refillPending = true
 end
 
 -- WeaponController hook: true while firing / aiming down sights (sprint is refused).

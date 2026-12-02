@@ -45,6 +45,11 @@ table.insert(SERVICES, { name = "MovementGuard", service = MovementGuard })
 -- Gun (D-015): DamageService needs only NPCService; WeaponService needs DamageService. No map needed.
 table.insert(SERVICES, { name = "DamageService", service = DamageService })
 table.insert(SERVICES, { name = "WeaponService", service = WeaponService })
+-- Adrenaline Shot (D-021): needs no other service; WeaponService reads its server-written AdrenalinePhase attribute.
+table.insert(
+	SERVICES,
+	{ name = "AdrenalineService", service = require(script.Parent:WaitForChild("AdrenalineService")) }
+)
 if hasMap then
 	SpawnService = require(script.Parent:WaitForChild("SpawnService"))
 	table.insert(SERVICES, { name = "SpawnService", service = SpawnService })
