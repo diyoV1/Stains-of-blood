@@ -15,7 +15,6 @@
 --     Temporary until RoundService (step 5).
 --   DEBUG_SHOW_MARKERS: keep the marker parts visible (Transparency 0.7) so you can see zones and spawns.
 
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -59,6 +58,8 @@ if hasMap then
 		SERVICES,
 		{ name = "PlayerPlacement", service = require(script.Parent:WaitForChild("PlayerPlacement")) }
 	)
+	-- Round loop (D-022): needs SpawnService + NPCService; starts last so everything it drives is ready.
+	table.insert(SERVICES, { name = "RoundService", service = require(script.Parent:WaitForChild("RoundService")) })
 end
 
 for _, entry in SERVICES do
@@ -83,17 +84,8 @@ end
 -- spawn (D-019).
 WeaponService.giveOnSpawn(WeaponConfig.DEFAULT_LOADOUT)
 
-if hasMap and Config.DEBUG_AUTOSTART_ROUND then
-	task.spawn(function()
-		if #Players:GetPlayers() == 0 then
-			Players.PlayerAdded:Wait()
-		end
-		task.wait(Config.DEBUG_AUTOSTART_DELAY)
-		local count = math.clamp(#Players:GetPlayers(), Config.MIN_PLAYERS, Config.MAX_PLAYERS)
-		print("[Main] DEBUG_AUTOSTART_ROUND: starting round 1")
-		SpawnService.startRound(1, count)
-	end)
-end
+-- Rounds (D-022): RoundService (registered above when a map exists) starts the game by itself when the first player joins
+-- (RoundConfig.AUTO_START). Config.DEBUG_AUTOSTART_ROUND / DEBUG_AUTOSTART_DELAY are no longer used.
 
 local DEBUG_SPACING = 4 -- studs between debug zombies — [ROBLOX] presentation only
 local DEBUG_ROW_Z = -12 -- studs; row in front of a default SpawnLocation at the origin — [ROBLOX]

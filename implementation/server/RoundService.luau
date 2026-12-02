@@ -1,0 +1,230 @@
+--!strict
+-- RoundService (server): the round loop (architecture/game-systems.md RoundService row, D-003; built D-022).
+-- Research: research/zombies/round-management.md [DECOMP] STRONGLY SUPPORTED: start round -> spawn -> wait until clear
+-- (polled every 1 s) -> 10 s break -> next round. Budget / health / delay come from RoundFormulas through SpawnService.
+--
+-- States (ReplicatedStorage.GameState attribute "RoundState"):
+--   "Waiting"      no game running (no players yet)
+--   "Starting"     START_DELAY before round 1
+--   "Active"       a round is running (SpawnService loop)
+--   "Intermission" BETWEEN_ROUND_TIME break after a cleared round
+--   "GameOver"     every player is dead (interim rule until last stand / PlayerStateService); after GAME_OVER_TIME the
+--                  zombies are cleared and a new game starts at round 1 if anyone is still in the server
+-- Other GameState attributes: Round (number, the HUD banner reads it), RoundStateEnd (server time the current timed state
+-- ends, 0 when untimed), ZombiesLeft (budget left + alive), GameOverRound (last round reached).
+-- Signals: RoundStarted(round), RoundEnded(round), GameOver(round). EconomyService and later systems hook in here.
+-- Dependencies: SpawnService, NPCService (map required).
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared:WaitForChild("Config"))
+local RoundConfig = require(Shared:WaitForChild("RoundConfig"))
+local RoundLogic = require(Shared:WaitForChild("RoundLogic"))
+local Signal = require(Shared:WaitForChild("Signal"))
+local NPCService = require(script.Parent:WaitForChild("NPCService"))
+local SpawnService = require(script.Parent:WaitForChild("SpawnService"))
+
+local RoundService = {}
+RoundService.RoundStarted = Signal.new() -- (round: number)
+RoundService.RoundEnded = Signal.new() -- (round: number)
+RoundService.GameOver = Signal.new() -- (round: number)
+
+local initialised = false
+local started = false
+local stateFolder: Instance
+local round = 0
+local state = "Waiting"
+local gameToken = 0 -- bumps on every new game / stop, ending the previous loop
+local connections: { RBXScriptConnection } = {}
+
+local function setState(newState: string, duration: number?)
+	state = newState
+	stateFolder:SetAttribute("RoundState", newState)
+	stateFolder:SetAttribute("RoundStateEnd", if duration then Workspace:GetServerTimeNow() + duration else 0)
+end
+
+local function playerAlive(player: Player): boolean
+	local life = player:GetAttribute("LifeState")
+	if life ~= nil and life ~= "Alive" then
+		return false
+	end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	return humanoid ~= nil and humanoid.Health > 0
+end
+
+-- Players still loading (no character / Humanoid yet) are not counted, so a fresh join never ends the game.
+local function allDown(): boolean
+	local alive: { boolean } = {}
+	for _, player in Players:GetPlayers() do
+		local character = player.Character
+		if character and character:FindFirstChildOfClass("Humanoid") then
+			table.insert(alive, playerAlive(player))
+		end
+	end
+	return RoundLogic.allDown(alive)
+end
+
+local function clearZombies()
+	for _, handle in NPCService.getAlive() do
+		NPCService.despawn(handle.id)
+	end
+end
+
+-- Waits `seconds` unless the game token changed. Returns false when the game was stopped meanwhile.
+local function waitFor(seconds: number, token: number): boolean
+	local untilT = os.clock() + seconds
+	while os.clock() < untilT do
+		task.wait(math.min(0.25, untilT - os.clock()))
+		if gameToken ~= token then
+			return false
+		end
+	end
+	return gameToken == token
+end
+
+-- One game: rounds until everyone is dead. Runs in its own task.
+local function runGame(token: number)
+	round = 0
+	stateFolder:SetAttribute("Round", nil)
+	setState("Starting", RoundConfig.START_DELAY)
+	if not waitFor(RoundConfig.START_DELAY, token) then
+		return
+	end
+	while gameToken == token do
+		round += 1
+		local players = RoundLogic.budgetPlayers(#Players:GetPlayers(), Config.MIN_PLAYERS, Config.MAX_PLAYERS)
+		stateFolder:SetAttribute("Round", round)
+		setState("Active")
+		SpawnService.startRound(round, players)
+		RoundService.RoundStarted.fire(round)
+		print(string.format("[RoundService] round %d started (%d players)", round, players))
+
+		-- wait until clear (polled like the stock round_wait) or game over
+		local over = false
+		while gameToken == token do
+			local remaining = SpawnService.getRemaining()
+			local aliveZombies = NPCService.aliveCount()
+			stateFolder:SetAttribute("ZombiesLeft", RoundLogic.zombiesLeft(remaining, aliveZombies))
+			if allDown() then
+				over = true
+				break
+			end
+			if RoundLogic.roundOver(remaining, aliveZombies) then
+				break
+			end
+			task.wait(RoundConfig.ROUND_END_POLL)
+		end
+		SpawnService.stopRound()
+		if gameToken ~= token then
+			return
+		end
+
+		if over then
+			stateFolder:SetAttribute("GameOverRound", round)
+			setState("GameOver", RoundConfig.GAME_OVER_TIME)
+			RoundService.GameOver.fire(round)
+			print(string.format("[RoundService] game over on round %d", round))
+			if not waitFor(RoundConfig.GAME_OVER_TIME, token) then
+				return
+			end
+			clearZombies()
+			if #Players:GetPlayers() > 0 then
+				RoundService.newGame()
+			else
+				setState("Waiting")
+			end
+			return
+		end
+
+		RoundService.RoundEnded.fire(round)
+		setState("Intermission", RoundConfig.BETWEEN_ROUND_TIME)
+		if not waitFor(RoundConfig.BETWEEN_ROUND_TIME, token) then
+			return
+		end
+	end
+end
+
+-- Starts a new game from round 1 (stops any running game first, clears zombies).
+function RoundService.newGame()
+	gameToken += 1
+	SpawnService.stopRound()
+	clearZombies()
+	local token = gameToken
+	task.spawn(runGame, token)
+end
+
+-- Stops the running game (zombies stay; teardown / tests).
+function RoundService.stopGame()
+	gameToken += 1
+	SpawnService.stopRound()
+	setState("Waiting")
+end
+
+-- Stops the game and disconnects every listener (teardown / tests).
+function RoundService.stop()
+	RoundService.stopGame()
+	for _, c in connections do
+		c:Disconnect()
+	end
+	table.clear(connections)
+	started = false
+end
+
+function RoundService.getRound(): number
+	return round
+end
+
+function RoundService.getState(): string
+	return state
+end
+
+function RoundService.init()
+	if initialised then
+		return
+	end
+	initialised = true
+	local existing = ReplicatedStorage:FindFirstChild(RoundConfig.STATE_FOLDER)
+	if existing == nil then
+		local folder = Instance.new("Folder")
+		folder.Name = RoundConfig.STATE_FOLDER
+		folder.Parent = ReplicatedStorage
+		existing = folder
+	end
+	stateFolder = existing :: Instance
+	setState("Waiting")
+end
+
+function RoundService.start()
+	assert(initialised, "[RoundService] start() called before init()")
+	if started then
+		return
+	end
+	started = true
+	if not RoundConfig.AUTO_START then
+		return
+	end
+	local function maybeStart()
+		if state == "Waiting" and #Players:GetPlayers() > 0 then
+			RoundService.newGame()
+		end
+	end
+	table.insert(connections, Players.PlayerAdded:Connect(maybeStart))
+	table.insert(
+		connections,
+		Players.PlayerRemoving:Connect(function()
+			task.defer(function()
+				if #Players:GetPlayers() == 0 and state ~= "Waiting" then
+					RoundService.stopGame()
+					clearZombies()
+				end
+			end)
+		end)
+	)
+	maybeStart()
+end
+
+return RoundService
