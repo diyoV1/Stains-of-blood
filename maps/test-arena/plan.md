@@ -186,8 +186,17 @@ Spaced 10–15 studs apart so 4 R6 characters never overlap. Nearest zombie spaw
 | WB-4 | `zone_yard` | `wallbuy` | 95, 15.5 (inside of yard north wall) | south | `gravel_12` (run item 4) | `WALLBUY_COST_TEST_WB4` (1250) |
 | WB-5 | `zone_yard` | `wallbuy` | 105, 15.5 (inside of yard north wall) | south | `bulwark_lmg` (run item 4) | `WALLBUY_COST_TEST_WB5` (2500) |
 | WB-6 | `zone_yard` | `wallbuy` | 115, 15.5 (inside of yard north wall) | south | `thresher_rx` (run item 4) | `WALLBUY_COST_TEST_WB6` (4000) |
+| WB-7 | `zone_yard` | `wallbuy` | 32.5, 15.5 (inside of yard north wall) | south | `wasp_mp` (D-039) | `WALLBUY_COST_RARITY (tier price)` |
+| WB-8 | `zone_yard` | `wallbuy` | 42.5, 15.5 (inside of yard north wall) | south | `ridgeback_ar` (D-039) | `WALLBUY_COST_RARITY (tier price)` |
+| WB-9 | `zone_yard` | `wallbuy` | 52.5, 15.5 (inside of yard north wall) | south | `hushline_pdw` (D-039) | `WALLBUY_COST_RARITY (tier price)` |
+| WB-10 | `zone_yard` | `wallbuy` | 62.5, 15.5 (inside of yard north wall) | south | `quartet_sg` (D-039) | `WALLBUY_COST_RARITY (tier price)` |
+| WB-11 | `zone_yard` | `wallbuy` | 72.5, 15.5 (inside of yard north wall) | south | `sunder_rl` (D-039) | `WALLBUY_COST_RARITY (tier price)` |
+| WB-12 | `zone_yard` | `wallbuy` | 127.5, 15.5 (inside of yard north wall) | south | `nightcleaver` (D-039) | `WALLBUY_COST_RARITY (tier price)` |
+| WB-13 | `zone_yard` | `wallbuy` | 137.5, 15.5 (inside of yard north wall) | south | `lumen_lance` (D-039) | `WALLBUY_COST_TEST_WB6 (4000, legendary debug slot)` |
+| BOX-T1 | `zone_yard` | `box` | 28.5, 47.5 (yard west side, floor) | — | Reliquary (D-041) | `BOX_COST_TEST` (950) |
+| FORGE-T1 | `zone_yard` | `upgrade` | 90, 77 (yard south side, floor) | — | Blood Forge (D-041, no power switch here: always on) | `UPGRADE_COST_TEST` (5000) |
 
-No perk, box, upgrade or power slots in this map (not needed for steps 3–8).
+Box and upgrade slots added 2026-12-02 (D-041); no power slot (the forge is always on here).
 
 ## 6. Corridor and opening widths (NPC size)
 

@@ -61,3 +61,14 @@ Its licence is **unknown** (I couldn't find its Sketchfab page). Paste me the li
 - `ridgeback_ar`, `wasp_mp`: Sketchfab Free Standard licence. You approved using them on 2026-12-02.
 - The "final round boss" model was **not used**: it's a monster from the commercial game MIR4 that someone re-uploaded
   (see `import\_REJECTED\`). The boss uses a built-in placeholder look until a legal model is found.
+
+## Sounds (next-10-steps item 2)
+
+`D:\Stains-of-blood-assets\import\sounds\` has one picked file for every game sound slot (45 files, 8 MB). Each file is
+named after the slot its id goes to: `WEAPON_SETS__rifle__FIRE.wav` goes in `SoundConfig.WEAPON_SETS.rifle.FIRE`.
+`MANIFEST.csv` lists each upload file, its slot and the source file (credits are in `content/asset-register.md`).
+
+1. Studio → **Asset Manager** → **Bulk Import** → select all 45 files. Uploads need your account; Roblox moderates
+   audio, so some files may take a while.
+2. In Asset Manager → Audio, right-click each one → **Copy Asset ID**. Or just send me the list of names and ids, and
+   I'll paste them all into `implementation/shared/SoundConfig.luau`.
