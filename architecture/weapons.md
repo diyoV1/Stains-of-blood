@@ -1,6 +1,6 @@
 # System spec: First gun and shooting (Phase 4 step 6)
 
-> Status: **PROPOSED** (D-015, PENDING owner) · Research: `research/weapons/README.md` (weapon stats UNKNOWN, UQ-009), `research/zombies/zombie-health.md`, `research/economy/points-economy.md` · Depends on: NPCService (built), MovementController/CameraFeelController (D-014), HudController (built)
+> Status: **APPROVED** by owner 2026-12-02 (D-015, all recommended defaults: instant client hit marker, measure-only lag comp, no +points popup until EconomyService, arm-welded third-person gun, ADS hold, no firing while sliding, placeholder stats) · Research: `research/weapons/README.md` (weapon stats UNKNOWN, UQ-009), `research/zombies/zombie-health.md`, `research/economy/points-economy.md` · Depends on: NPCService (built), MovementController/CameraFeelController (D-014), HudController (built)
 > Art: owner decision 2026-12-01 — **all art built in Studio** (in-house parts/MeshParts/materials, no Creator Store assets). Sounds = empty slots until licensed/original assets are approved (`content-pipeline` skill).
 
 ## Summary

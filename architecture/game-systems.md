@@ -15,10 +15,10 @@
 | `ZoneService` | Zone graph, flags, active spawn list (1 s) | — | spawning-and-zones.md |
 | `NPCService` | Create/pool/destroy zombie models, server health, network ownership | — | zombie-health.md |
 | `ZombieAIService` | Fixed-tick AI for all zombies (target, path, melee) | NPCService, PlayerStateService | zombie-ai.md |
-| `DamageService` | Validate hits, apply damage, hit-location multipliers | NPCService, EconomyService, WeaponService | zombie-health.md |
+| `DamageService` | Apply validated hits, hit-location multipliers, emit `ZombieDamaged` (D-015) | NPCService | zombie-health.md, weapons.md |
 | `EconomyService` | Points award/spend/penalties | — | points-economy.md |
 | `PlayerStateService` | Alive/Downed/Spectating, revive, respawn | EconomyService | last-stand.md |
-| `WeaponService` | Server weapon state (ammo, fire-rate checks) | — | weapons (TBD) |
+| `WeaponService` | Server weapon state, shot validation, server raycast (D-015) | DamageService, PlayerStateService | weapons.md |
 | `InteractionService` | Buy/repair/open/revive prompts, validation | EconomyService, ZoneService | TBD |
 | `BarricadeService` | Boards per window, zombie tearing, player repair + rewards (D-012) | MapMarkers, EconomyService, NPCService | barricades.md |
 | `MovementGuard` | Server sanity checks on player movement: speed/teleport/fly → pull back + log, never kick (D-014) | PlayerStateService | movement.md |
@@ -31,7 +31,7 @@
 `InputController`, `MovementController` + `CameraFeelController` (D-014; pure `MovementConfig`/`MovementStateMachine`/`MovementMath` in shared), `WeaponController` (viewmodel, recoil, local effects), `HudController` (round, points, prompts), `AudioController`.
 
 ## Prototype order (see roadmap Phase 3)
-RoundFormulas → Config → NPCService → ZoneService(1 zone) → SpawnService → ZombieAIService(basic chase/melee) → RoundService → DamageService + WeaponService(1 hitscan gun) → EconomyService → PlayerStateService(down/game over) → HUD.
+RoundFormulas → Config → NPCService → ZoneService(1 zone) → SpawnService → ZombieAIService(basic chase/melee) → DamageService + WeaponService(1 hitscan gun, moved before RoundService per D-015) → RoundService → EconomyService → PlayerStateService(down/game over) → HUD.
 
 ## Decisions requested from owner
 1. ~~Approve this service split~~ — APPROVED (D-003).
