@@ -1,0 +1,218 @@
+# Asset register: third-party sounds and models
+
+Last updated: 2026-12-02. Status: **candidate assets, not yet imported into Roblox.**
+
+## Rules (read first)
+
+- **Origin and licence are recorded for every asset.** CC0 is preferred. CC-BY is allowed, but its exact credit line must
+  go into the in-game credits (see [Credits](#credits)). **Not allowed:** CC-BY-NC, CC-BY-SA/GPL-only items (copyleft),
+  "free for personal use", unclear or conflicting licences, ripped game assets, and real gun brand names or logos.
+- The licence was checked **on each asset's own page** on 2026-12-02. A short note per pack (URL, licence, date) is in
+  `D:\Stains-of-blood-assets\licences\<folder-name>.txt`.
+- **Files live outside the repo** in `D:\Stains-of-blood-assets\` (`sounds/`, `models/characters/`, `models/weapons/`,
+  `licences/`; the original archives are kept in `_dl/` as provenance). Never commit them. The repo only stores this register
+  and the `rbxassetid://` ids.
+- All paths below are relative to `D:\Stains-of-blood-assets\`.
+- "Key" is the name used in the config files (`implementation/shared/SoundConfig.luau`, character and weapon configs). Several
+  rows can be candidates for the same key: pick one when you audition them in Studio.
+- Status: **DOWNLOADED** means the file is on disk. **TO DOWNLOAD BY OWNER** means it needs a login (Freesound) or was skipped
+  for size.
+- [ROBLOX] tag: facts about Roblox come from the Creator Hub pages cited in the import section.
+
+Short names used in the tables: OGA = opengameart.org/content/…; FS = freesound.org/people/….
+
+## 1. Sounds: weapons
+
+| Key | File | Source URL | Author | Licence | Credit text (CC-BY) | Status | Notes |
+|---|---|---|---|---|---|---|---|
+| pistol.fire_close | sounds/oga_qubodup_shots/shots/pistol.wav | https://opengameart.org/content/chaingun-pistol-rifle-shotgun-shots | Michel Baradari | CC-BY 3.0 | "Pistol/rifle/shotgun shots by Michel Baradari (apollo-music.de), CC BY 3.0" | DOWNLOADED | 1.0 s, clean, punchy game sound. Best pistol candidate. |
+| pistol.fire_close (alt) | sounds/oga_kurt_gunshots/22_Pistol.wav | https://opengameart.org/content/gunshots | kurt | CC0 | — | DOWNLOADED | 2.1 s real recording; has a natural tail. Rename the key, not the file. |
+| pistol.fire_close (alt) | sounds/oga_dklon_gunshots/gunshot_1..24.wav | https://opengameart.org/content/gunshots-0 | dklon | CC-BY 3.0 | "Gunshots by dklon, CC BY 3.0" | DOWNLOADED | 24 synthesised shots of 1.4–2.3 s. Good for variation pools (pistol/SMG/rifle). |
+| pistol.fire_close (alt) | sounds/oga_tabasco_gunshots/sounds/cz.wav | https://opengameart.org/content/gunshot-sounds | Vincent Sevedge (Tabasco) | **CC-BY 3.0 (see doubt)** | "Gunshot sounds by Vincent Sevedge (Tabasco), CC BY 3.0" | DOWNLOADED | 6.8 s; several shots, needs cutting. The recording clips. **Licence conflict**: page says CC0, but the file in the zip says CC-BY 3.0. Credit it to be safe. |
+| smg.fire_close | sounds/oga_dklon_gunshots/gunshot_16..24.wav | https://opengameart.org/content/gunshots-0 | dklon | CC-BY 3.0 | "Gunshots by dklon, CC BY 3.0" | DOWNLOADED | The shorter ones (1.4–1.6 s) suit fast fire. Trim the tail for the auto loop. |
+| rifle.fire_close | sounds/oga_qubodup_shots/shots/rifle.wav | https://opengameart.org/content/chaingun-pistol-rifle-shotgun-shots | Michel Baradari | CC-BY 3.0 | (same as pistol row) | DOWNLOADED | 1.9 s, includes a reload at the end: cut it. |
+| rifle.fire_close (alt) | sounds/oga_tabasco_gunshots/sounds/sks.wav | https://opengameart.org/content/gunshot-sounds | Vincent Sevedge (Tabasco) | CC-BY 3.0 (see doubt) | (same as Tabasco row) | DOWNLOADED | 15.5 s of several shots; cut single shots. The filename is a firearm model name; rename it on upload. |
+| shotgun.fire_close | sounds/oga_qubodup_shots/shots/shotgun.wav | https://opengameart.org/content/chaingun-pistol-rifle-shotgun-shots | Michel Baradari | CC-BY 3.0 | (same as pistol row) | DOWNLOADED | 1.2 s, includes a pump. |
+| shotgun.fire_close (alt) | sounds/oga_qubodup_shotgun/mike_koenig-shotgun/Shotgun-SoundBible.com-862990674.wav | https://opengameart.org/content/shotgun-shoot-reload | Mike Koenig | CC-BY 3.0 | "Shotgun sounds by Mike Koenig (soundbible.com), CC BY 3.0" | DOWNLOADED | 1.35 s. Also see "10 Guage Shotgun…wav" (1.3 s, heavier). |
+| shotgun.fire_close (alt) | sounds/oga_tabasco_gunshots/sounds/shotty.wav | https://opengameart.org/content/gunshot-sounds | Vincent Sevedge (Tabasco) | CC-BY 3.0 (see doubt) | (same as Tabasco row) | DOWNLOADED | 0.7 s real recording. |
+| lmg.fire_close | sounds/oga_kuraiwolf_lmg/lmg_fire01.mp3 | https://opengameart.org/content/light-machine-gun | KuraiWolf | CC-BY 4.0 | "Light Machine Gun by KuraiWolf, CC BY 4.0" | DOWNLOADED | 2.0 s, high quality single shot. |
+| lmg.fire_close (alt) | sounds/oga_qubodup_shots/shots/cg1.wav | https://opengameart.org/content/chaingun-pistol-rifle-shotgun-shots | Michel Baradari | CC-BY 3.0 | (same as pistol row) | DOWNLOADED | 0.6 s chaingun shot; good for a fast loop. |
+| sniper.fire_close | sounds/oga_tabasco_gunshots/sounds/mosin.wav | https://opengameart.org/content/gunshot-sounds | Vincent Sevedge (Tabasco) | CC-BY 3.0 (see doubt) | (same as Tabasco row) | DOWNLOADED | 14.7 s of bolt-action shots plus bolt work; cut a shot and a bolt cycle. Rename on upload (firearm model name). |
+| sniper.fire_close (alt) | sounds/oga_kurt_gunshots/Black_Powder.wav, Unkown.wav, 22_Magnum.wav | https://opengameart.org/content/gunshots | kurt | CC0 | — | DOWNLOADED | 2–5.7 s, long natural tails; layer or pitch down for the sniper. |
+| heavy.fire_close | sounds/oga_nenadsimic_distant-explosion/NenadSimic_-_Muffled_Distant_Explosion.wav; sounds/oga_rubberduck_100-sfx/explosion.ogg | https://opengameart.org/content/muffled-distant-explosion ; https://opengameart.org/content/100-cc0-sfx | NenadSimic; rubberduck | CC0 | — | DOWNLOADED | No CC0 launcher-fire sound found yet. Use a shotgun shot pitched down plus an explosion for the impact. |
+| *.fire_tail | sounds/oga_kurt_gunshots/*.wav (tail part) | https://opengameart.org/content/gunshots | kurt | CC0 | — | DOWNLOADED | Cut the tail after the transient. Better options are on Freesound (section 7). |
+| *.fire_tail (alt) | sounds/oga_tabasco_gunshots/sounds/*.wav (tail part) | https://opengameart.org/content/gunshot-sounds | Vincent Sevedge (Tabasco) | CC-BY 3.0 (see doubt) | (same as Tabasco row) | DOWNLOADED | Outdoor recording with a natural decay. |
+| reload.mag_out | sounds/oga_qubodup_shotgun/mike_koenig-shotgun/Ejecting Magazine-SoundBible.com-1801520333.wav | https://opengameart.org/content/shotgun-shoot-reload | Mike Koenig | CC-BY 3.0 | (Mike Koenig credit) | DOWNLOADED | 0.7 s. |
+| reload.mag_in | sounds/oga_qubodup_shotgun/mike_koenig-shotgun/Pop Clip In-SoundBible.com-583746573.wav | https://opengameart.org/content/shotgun-shoot-reload | Mike Koenig | CC-BY 3.0 | (Mike Koenig credit) | DOWNLOADED | 1.1 s. |
+| reload.mag_in (alt) | sounds/oga_bmaczero_gun-reload/clipload1.wav, clipload2.wav | https://opengameart.org/content/gun-reload-sound-effects | BMacZero | CC0 | — | DOWNLOADED | 0.2–0.3 s short clicks; CC0 alternative. |
+| reload.full (rifle/pistol) | sounds/oga_springyspringo_gun-reload/assaultriflereload1_0.wav, gunreload1.wav | https://opengameart.org/content/gun-reload-sounds | SpringySpringo | CC0 | — | DOWNLOADED | 1.6 s whole reloads (airsoft). Can be split into mag_out/mag_in. |
+| reload.full (alt) | sounds/oga_starninjas_reloads/gun_reload.1.ogg, gun_reload.2.ogg | https://opengameart.org/content/2-gun-reloads | StarNinjas | CC0 | — | DOWNLOADED | 1.0 / 1.4 s. |
+| reload.bolt | sounds/oga_qubodup_shotgun/mike_koenig-shotgun/Chambering A Round-SoundBible.com-854171848.wav | https://opengameart.org/content/shotgun-shoot-reload | Mike Koenig | CC-BY 3.0 | (Mike Koenig credit) | DOWNLOADED | 1.7 s slide/charging handle. |
+| reload.bolt (alt) | sounds/oga_qubodup_clicks/clicks/weapload.wav | https://opengameart.org/content/2-metal-weapon-clicks | Michel Baradari | CC-BY 3.0 | "Weapon clicks by Michel Baradari (apollo-music.de), CC BY 3.0" | DOWNLOADED | 0.2 s. |
+| reload.shotgun_shell_insert | sounds/oga_zer0sol_shotgun-reload/ShotgunSounds/Subsequent Shells.mp3, First Shell.mp3, Shell in Chamber.mp3 | https://opengameart.org/content/shotgun-reload-sound-effects | zer0_sol | CC0 | — | DOWNLOADED | 2–4 s; cut single inserts. |
+| reload.shotgun_shell_insert (alt) | sounds/oga_bmaczero_gun-reload/singlebullet1.wav | https://opengameart.org/content/gun-reload-sound-effects | BMacZero | CC0 | — | DOWNLOADED | 0.3 s single round. |
+| reload.shotgun_pump | sounds/oga_zer0sol_shotgun-reload/ShotgunSounds/Rack.mp3 | https://opengameart.org/content/shotgun-reload-sound-effects | zer0_sol | CC0 | — | DOWNLOADED | 1.2 s. |
+| reload.shotgun_pump (alt) | sounds/oga_springyspringo_gun-reload/shotguncock_0.wav; sounds/oga_qubodup_shotgun/mike_koenig-shotgun/Pump Shotgun-SoundBible.com-1653268682.wav | (see the rows above) | SpringySpringo (CC0); Mike Koenig (CC-BY 3.0) | mixed | Mike Koenig credit if used | DOWNLOADED | 0.5 s / 1.5 s. |
+| empty_click | sounds/oga_qubodup_clicks/clicks/outofammo.wav | https://opengameart.org/content/2-metal-weapon-clicks | Michel Baradari | CC-BY 3.0 | (weapon clicks credit) | DOWNLOADED | 0.2 s. |
+| empty_click (alt) | sounds/oga_qubodup_shotgun/mike_koenig-shotgun/Dry Fire Gun-SoundBible.com-2053652037.wav | https://opengameart.org/content/shotgun-shoot-reload | Mike Koenig | CC-BY 3.0 | (Mike Koenig credit) | DOWNLOADED | 0.9 s. |
+| weapon_raise / switch | sounds/oga_lfa_equipment-clicks/equipment_clicks3.wav; sounds/oga_lfa_equipment-click/equipmentclick.wav | https://opengameart.org/content/equipment-clicks-iii ; https://opengameart.org/content/equipment-click | LFA | CC0 | — | DOWNLOADED | 23 s / 3.8 s of metal gear clicks; cut short pieces. |
+| weapon_raise / switch (alt) | sounds/oga_qubodup_metal-interactions/metal_interactions/*.wav | https://opengameart.org/content/metal-interactions | qubodup | CC0 | — | DOWNLOADED | 0.5–0.9 s. A better "draw" sound is on Freesound (section 7). |
+| shell_brass / shell_shotgun | — | see section 7 | — | — | — | TO DOWNLOAD BY OWNER | No CC0 casing-drop sound with a direct download was found. Stopgap: Kenney impactMetal_light_*.ogg / impactPlate_light_*.ogg pitched up. |
+
+## 2. Sounds: impacts, kills, player
+
+| Key | File | Source URL | Author | Licence | Credit text | Status | Notes |
+|---|---|---|---|---|---|---|---|
+| impact_flesh | sounds/oga_qubodup_impact/qubodupImpact/qubodupImpactMeat01.ogg, Meat02.ogg | https://opengameart.org/content/impact | qubodup | CC0 | — | DOWNLOADED | 0.5 s. FLAC masters are in the same folder. |
+| impact_flesh (alt) | sounds/oga_ezduzziteh_squish/squish_0*.mp3, squishsplat_impact.mp3 | https://opengameart.org/content/squish-sounds-effects | EZduzziteh | CC0 | — | DOWNLOADED | 0.3–0.65 s, wet. |
+| impact_concrete | sounds/oga_qubodup_impact/qubodupImpact/qubodupImpactStone.ogg; sounds/kenney_impact-sounds/Audio/impactMining_00*.ogg | https://opengameart.org/content/impact ; https://kenney.nl/assets/impact-sounds | qubodup; Kenney | CC0 | — | DOWNLOADED | Kenney gives 5 variations. |
+| impact_metal | sounds/oga_qubodup_impact/qubodupImpact/qubodupImpactMetal.ogg; sounds/kenney_impact-sounds/Audio/impactMetal_light/medium/heavy_00*.ogg | (as above) | qubodup; Kenney | CC0 | — | DOWNLOADED | |
+| impact_wood | sounds/oga_qubodup_impact/qubodupImpact/qubodupImpactWood.ogg; sounds/kenney_impact-sounds/Audio/impactWood_*_00*.ogg, impactPlank_medium_00*.ogg | (as above) | qubodup; Kenney | CC0 | — | DOWNLOADED | Also good for barricade board hits. |
+| headshot_kill | sounds/oga_lrsf_horror-library/Horror Sound Library/Mp3/Bonecrack_00..03.mp3 | https://opengameart.org/content/horror-sound-effects-library | Little Robot Sound Factory | CC-BY 3.0 | "Horror Sound Effects Library by Little Robot Sound Factory (www.littlerobotsoundfactory.com), CC BY 3.0" | DOWNLOADED | Wet crack. Layer it with a squish (impact_flesh alt). |
+| headshot_kill (alt) | sounds/oga_qubodup_splatter/extreme_splatter/crack11.mp3.flac, crack12.mp3.flac | https://opengameart.org/content/2-wooden-squish-splatter-sequences | qubodup | CC0 | — | DOWNLOADED | 7–8 s sequences; cut single cracks. CC0. |
+| headshot_kill (alt) | sounds/oga_eldritchgrim_ripping-meat/rippingintomeat_0.mp3 | https://opengameart.org/content/ripping-into-meat | Eldritch Grim | CC0 | — | DOWNLOADED | 29 s; cut pieces. Also usable for gore. |
+| kill_thump | sounds/kenney_impact-sounds/Audio/impactSoft_heavy_00*.ogg, impactPunch_heavy_00*.ogg | https://kenney.nl/assets/impact-sounds | Kenney | CC0 | — | DOWNLOADED | Soft, low thump. Pitch down about 10–20 %. |
+| player_hurt | sounds/oga_baradari_human-pain/player/pain1..6.wav, painh.wav, paino.wav | https://opengameart.org/content/11-male-human-paindeath-sounds | Michel Baradari | CC-BY 3.0 | "Human pain/death sounds by Michel Baradari (apollo-music.de), CC BY 3.0" | DOWNLOADED | 0.5–0.7 s. die1/die2/deathh suit going down into last stand. |
+| player_hurt (alt) | sounds/oga_ezduzziteh_hurt/hurt_0*.mp3 | https://opengameart.org/content/hurt-sound-effects | EZduzziteh | CC0 | — | DOWNLOADED | 0.2–0.4 s, short. CC0. |
+| player_hurt (alt) | sounds/oga_bardofblasphemy_grunts/death_pain_grunts.wav | https://opengameart.org/content/grunts-male-death-and-pain | thebardofblasphemy | CC0 | — | DOWNLOADED | 50 s session; cut it into pieces. |
+
+## 3. Sounds: zombie
+
+| Key | File | Source URL | Author | Licence | Credit text | Status | Notes |
+|---|---|---|---|---|---|---|---|
+| zombie.idle_groan | sounds/oga_emopreben_zombie-moans/ZombieMoans - Track 5..7 *.wav | https://opengameart.org/content/zombie-moans-01-by-emopreben | EmoPreben | CC0 | — | DOWNLOADED | 1.5–2.1 s. Best "classic moan". Moans_preview.mp3 is only a preview. |
+| zombie.idle_groan (alt) | sounds/oga_ianzazz_zombie-noises/zombienoise1..3.ogg | https://opengameart.org/content/zombie-noises-and-moans | ianzazz | CC0 | — | DOWNLOADED | 0.7–2.1 s. |
+| zombie.idle_groan (alt) | sounds/oga_darsycho_zombie-moans/darsycho__zombie-moans_0.ogg | https://opengameart.org/content/zombie-moans | Darsycho | CC0 | — | DOWNLOADED | 15.8 s; cut into pieces. |
+| zombie.sprint_scream | sounds/oga_ianzazz_zombie-noises/fastzombie1.ogg; sounds/oga_chibibagu_zombie/Zombie Sounds/Roar1..3.wav | https://opengameart.org/content/zombie-noises-and-moans ; https://opengameart.org/content/6-zombie-sounds | ianzazz (CC0); ChibiBagu (CC-BY 3.0) | mixed | "Zombie sounds by ChibiBagu, CC BY 3.0" (only if a Roar is used) | DOWNLOADED | |
+| zombie.attack_swing | sounds/oga_starninjas_monster-growls/monster.1..16.ogg | https://opengameart.org/content/16-monster-growls | StarNinjas | CC0 | — | DOWNLOADED | 0.5–1.7 s aggressive growls. Layer with a whoosh. |
+| zombie.attack_swing (alt) | sounds/oga_qubodup_metal-interactions/metal_interactions/metal_swing1.wav | https://opengameart.org/content/metal-interactions | qubodup | CC0 | — | DOWNLOADED | Whoosh layer only. |
+| zombie.hit_grunt | sounds/oga_baradari_monster-pain/monster/grunt1..2.wav, pain*.wav | https://opengameart.org/content/15-monster-gruntpaindeath-sounds | Michel Baradari | CC-BY 3.0 | "Monster grunt/pain/death sounds by Michel Baradari (apollo-music.de), CC BY 3.0" | DOWNLOADED | 0.3–1.0 s. death*.wav are for zombie death. |
+| zombie.hit_grunt (alt) | sounds/oga_rubberduck_creature-sfx/grunt_01..05.ogg | https://opengameart.org/content/80-cc0-creature-sfx | rubberduck | CC0 | — | DOWNLOADED | CC0. The pack also has breath, cough and eat sounds (eat_* fits zombie feeding). |
+| zombie.death | sounds/oga_chibibagu_zombie/Zombie Sounds/Death*.wav | https://opengameart.org/content/6-zombie-sounds | ChibiBagu | CC-BY 3.0 | "Zombie sounds by ChibiBagu, CC BY 3.0" | DOWNLOADED | 1.2–1.8 s. |
+
+## 4. Sounds: UI and stings
+
+| Key | File | Source URL | Author | Licence | Credit text | Status | Notes |
+|---|---|---|---|---|---|---|---|
+| ui.click | sounds/kenney_ui-audio/Audio/click1..5.ogg; sounds/kenney_interface-sounds/Audio/click_00*.ogg | https://kenney.nl/assets/ui-audio ; https://kenney.nl/assets/interface-sounds | Kenney | CC0 | — | DOWNLOADED | |
+| ui.hover | sounds/kenney_ui-audio/Audio/rollover1..6.ogg; sounds/kenney_interface-sounds/Audio/tick_00*.ogg | (as above) | Kenney | CC0 | — | DOWNLOADED | |
+| ui.purchase / points | sounds/kenney_interface-sounds/Audio/confirmation_00*.ogg; sounds/kenney_digital-audio/Audio/powerUp*.ogg | https://kenney.nl/assets/interface-sounds ; https://kenney.nl/assets/digital-audio | Kenney | CC0 | — | DOWNLOADED | The digital-audio set is quite "arcade". Pitch down or pick the softest. |
+| ui.deny | sounds/kenney_interface-sounds/Audio/error_00*.ogg | https://kenney.nl/assets/interface-sounds | Kenney | CC0 | — | DOWNLOADED | For "not enough points". |
+| ui.round_start_sting | sounds/oga_copyc4t_day1-sting/Day_1_v2.ogg, Day_1_v3.ogg (Day_1_0.ogg is the 12.6 s long version) | https://opengameart.org/content/day-1-cinematic-transition-sound | copyc4t | CC-BY 3.0 | "Day 1 cinematic transition sound by copyc4t, CC BY 3.0" | DOWNLOADED | 3 s cinematic hit. Good fit. |
+| ui.round_start_sting (alt) | sounds/oga_lrsf_horror-library/Horror Sound Library/Mp3/* | https://opengameart.org/content/horror-sound-effects-library | Little Robot Sound Factory | CC-BY 3.0 | (LRSF credit, see above) | DOWNLOADED | Large library (ambiences, stingers, breaths, blood drips). Audition it for round end too. |
+| ui.game_over_sting | sounds/oga_lrsf_horror-library/Horror Sound Library/Mp3/Ambience_Hell_0*.mp3 (cut) or Day_1_0.ogg (long version) | (as above) | LRSF; copyc4t | CC-BY 3.0 | (matching credit) | DOWNLOADED | No dedicated CC0 game-over sting found. Owner should audition and cut one. |
+| ambience.* (optional) | sounds/oga_lrsf_horror-library/…/Ambience_*.mp3, Blood_Dripping_Loop_*.mp3, Breath_Scared_*.mp3 | (as above) | LRSF | CC-BY 3.0 | (LRSF credit) | DOWNLOADED | Map ambience and low-health breathing. |
+| footstep.* (optional) | sounds/kenney_impact-sounds/Audio/footstep_*_00*.ogg | https://kenney.nl/assets/impact-sounds | Kenney | CC0 | — | DOWNLOADED | concrete, wood, grass, carpet, snow. |
+
+## 5. Character models
+
+| Key | File | Source URL | Author | Licence | Credit text | Status | Notes |
+|---|---|---|---|---|---|---|---|
+| survivor (soldier) | models/characters/quaternius_ultimate-animated-characters/Ultimate Animated Character Pack - Nov 2019/FBX/Soldier_Male.fbx, Soldier_Female.fbx, BlueSoldier_Male/Female.fbx | https://opengameart.org/content/animated-characters-pack | Quaternius | CC0 | — | DOWNLOADED | Low-poly stylised, rigged, with built-in animations (FBX, about 1.5 MB each). **Best ready option.** Its own rig is not R15: import as Custom rig, or re-rig with Avatar Setup to get R15. |
+| survivor (civilian) | …/FBX/Worker_Male.fbx, Worker_Female.fbx, Casual_Male.fbx, Casual_Female.fbx, BaseCharacter.fbx | (same) | Quaternius | CC0 | — | DOWNLOADED | Same rig as above. |
+| zombie (stylised) | …/FBX/Zombie_Male.fbx, Zombie_Female.fbx | (same) | Quaternius | CC0 | — | DOWNLOADED | Could replace the placeholder zombie later. |
+| animations | models/characters/quaternius_universal-animation-library/Animation Library[Standard]/Unreal Engine/AL_Standard.fbx (+ Godot GLB) | https://opengameart.org/content/universal-animation-library | Quaternius | CC0 | — | DOWNLOADED | 120+ humanoid animations, including gun poses. Retarget them to R15 in Blender before uploading to Roblox. |
+| survivor (Kenney) | models/characters/kenney_animated-characters-survivors/Model/characterMedium.fbx + Skins/survivorMaleB.png, survivorFemaleA.png, zombieA.png, zombieC.png | https://kenney.nl/assets/animated-characters-2 | Kenney | CC0 | — | DOWNLOADED | Very simple, toy-like style. Has idle/run/jump. Fallback only. |
+| survivor (Kenney 2) | models/characters/kenney_animated-characters-retro/Model/characterMedium.fbx + Skins/humanMaleA.png, zombieMaleA.png … | https://kenney.nl/assets/animated-characters-3 | Kenney | CC0 | — | DOWNLOADED | Same rig as above. |
+| survivor (modern soldier) | models/characters/oga_erik90mx_modern-soldier-rigged/Low Poly Modern Soilder by erik90mx.blend | https://opengameart.org/content/low-poly-modern-soldier-rigged | erik90mx (via BlendSwap) | CC0 (as listed on OGA) | — | DOWNLOADED | **.blend only.** Export to FBX in Blender with Python script auto-run **off**. Most "realistic-ish" of the set. Re-hosted from BlendSwap; the original page was not checked. |
+| fp_arms | models/characters/oga_para_fps-arms-rigged/FPS ARMS RIG 1.fbx (+ .blend, new_diff.png) | https://opengameart.org/content/fps-arms-rigged-only | para | CC0 | — | DOWNLOADED | Rigged first-person arms (IK), no animations. Described by the author as "crude". |
+| fp_arms (alt) | models/weapons/oga_zisongbr_weapons-rigged-arms/Guns/weapons.blend | https://opengameart.org/content/low-poly-weapons-pack-with-rigged-arms | zisongbr | CC0 | — | DOWNLOADED | Rigged arms plus 1 rifle and 1 pistol with separate parts (mag, barrel…). .blend only. |
+| survivor (realistic) | — | Sketchfab, filtered to CC0/CC-BY downloadable (https://sketchfab.com/search?features=downloadable&licenses=7c23a1ba438d4306920229c12afcb5f9&licenses=322a749bcfa841b29dff1e8a1bb74b0b&type=models&q=soldier) | — | check each model | — | TO DOWNLOAD BY OWNER | Sketchfab needs a login. Reject NC/ND models. Also check Mixamo (Adobe account): its characters may be used in games but are **not** CC; record the licence if used. |
+
+Rejected on purpose: "Rigged lowpoly WW2 soldier" (OGA, CC0). Its texture shows a WW2 German uniform with red armband
+panels, so it was deleted.
+
+## 6. Weapon models
+
+The poly counts are OBJ face counts (quads/ngons count as 1; triangles in Roblox will be about 1.5–2×). All are far
+under the 20,000-triangle per-mesh limit.
+
+| Key | File | Source URL | Author | Licence | Credit text | Status | Notes |
+|---|---|---|---|---|---|---|---|
+| pistol | models/weapons/quaternius_ultimate-gun-pack/Ultimate Gun Pack - July 2019/FBX/Pistol_1..6.fbx, Revolver_1..5.fbx (OBJ copies alongside) | https://opengameart.org/content/low-poly-guns-pack | Quaternius | CC0 | — | DOWNLOADED | Pistol_1 about 490 faces. Flat-colour low-poly, generic (no brands). |
+| smg | …/FBX/SubmachineGun_1..5.fbx | (same) | Quaternius | CC0 | — | DOWNLOADED | About 480 faces. |
+| rifle | …/FBX/AssaultRifle_1..5.fbx, AssaultRifle2_1..4.fbx, Bullpup_1..3.fbx | (same) | Quaternius | CC0 | — | DOWNLOADED | About 560 faces (Bullpup about 1,160). |
+| shotgun | …/FBX/Shotgun_1..4.fbx, Shotgun_SawedOff.fbx, Shotgun_ShortStock.fbx | (same) | Quaternius | CC0 | — | DOWNLOADED | About 600 faces. |
+| sniper | …/FBX/SniperRifle_1..6.fbx | (same) | Quaternius | CC0 | — | DOWNLOADED | About 640 faces. |
+| lmg | …/FBX/AssaultRifle2_*.fbx + FBX/Accessories/Bipod.fbx | (same) | Quaternius | CC0 | — | DOWNLOADED | No dedicated LMG in the pack. Build one from a rifle, the bipod and a box magazine. Accessories also include scopes, silencers, grip, flashlight, bayonet, stock and tripod. |
+| lmg (alt) | models/weapons/oga_harrison1_machine-gun/MachineGun/MachineGun.fbx | https://opengameart.org/content/machine-gun | Harrison1 | CC0 | — | DOWNLOADED | Basic Maya model; the author warns of export errors. Check scale and normals. |
+| fp weapons (animated) | models/weapons/quaternius_fps-pack-animated/FPS Pack/FBX/Pistol, Revolver, Rifle, Shotgun, SniperRifle, SMG_Compact .fbx | https://opengameart.org/content/low-poly-animated-guns | Quaternius | CC0 | — | DOWNLOADED | Include fire/reload animations. **SMG_Compact was renamed by us** from its original real-gun-model filename. |
+| heavy | — | — | — | — | — | TO DOWNLOAD BY OWNER | No clean CC0/CC-BY launcher found. The OGA "Low poly rocket launcher" (khairul169) was rejected: the page says CC0 but the README says MIT (licence conflict), so it was deleted. Copyleft-only options (CC-BY-SA, GPL) were skipped. |
+
+## 7. TO DOWNLOAD BY OWNER (Freesound, login needed for originals)
+
+The licence on each page was checked on 2026-12-02 (also listed in `licences/freesound_TO_DOWNLOAD_BY_OWNER.txt`). Download
+the original, save it under `sounds/freesound_<user>_<id>/`, then change the Status here.
+
+| Key | Source URL | Author | Licence | Credit text | Status | Notes |
+|---|---|---|---|---|---|---|
+| shell_brass | https://freesound.org/people/GrayJoy/sounds/210102/ | GrayJoy | CC0 | — | TO DOWNLOAD BY OWNER | Brass casings on concrete, several takes (14 s); cut them. |
+| shell_shotgun | https://freesound.org/people/Metrolynn/sounds/620929/ | Metrolynn | CC0 | — | TO DOWNLOAD BY OWNER | 2 shotgun shells on wood, 2.3 s. |
+| shell_shotgun (alt) | https://freesound.org/people/JohnDelayniKIng/sounds/147261/ | JohnDelayniKIng | CC0 | — | TO DOWNLOAD BY OWNER | 32 s AIFF of many drops; cut. Convert AIFF to WAV/OGG first (Roblox does not take AIFF). |
+| weapon_raise | https://freesound.org/people/nioczkus/sounds/377145/ | nioczkus | CC0 | — | TO DOWNLOAD BY OWNER | Pistol draw/unholster. |
+| *.fire_tail | https://freesound.org/people/moosegravy/sounds/435407/ | moosegravy | CC0 | — | TO DOWNLOAD BY OWNER | Real distant shots with wind, 13 s. |
+| *.fire_tail (alt) | https://freesound.org/people/straget/sounds/404816/ | straget | CC0 | — | TO DOWNLOAD BY OWNER | Field recording, 2.8 s, natural reflections. |
+| *.fire_tail (alt) | https://freesound.org/people/adrilahan/sounds/337240/ | adrilahan | CC0 | — | TO DOWNLOAD BY OWNER | Synthesised distant report, 2 s. |
+| *.fire_tail (alt) | https://freesound.org/people/okieactor/sounds/415912/ | okieactor | CC0 | — | TO DOWNLOAD BY OWNER | Layered shot with a long tail (96 kHz: resample to 48 kHz or lower). |
+| lmg.fire_tail | https://freesound.org/people/SamsterBirdies/sounds/377245/ | SamsterBirdies | CC0 | — | TO DOWNLOAD BY OWNER | Distant automatic fire. |
+| *.fire_tail (CC-BY) | https://freesound.org/people/InspectorJ/sounds/417345/ | InspectorJ | CC-BY 4.0 | "Gunshot, Distant, A.wav by InspectorJ (www.jshaw.co.uk) of Freesound.org, CC BY 4.0" | TO DOWNLOAD BY OWNER | Best echo tail (4.8 s). Credit required. |
+| all classes (big library) | https://opengameart.org/content/the-free-firearm-sound-library | Still North Media (uploaded by bart) | CC0 | — | TO DOWNLOAD BY OWNER | 194 MB .7z, over the 150 MB limit. 22 real firearms, close and mid distance: the best realistic source. The filenames carry real gun names: rename them on upload. |
+
+## How to import into Roblox
+
+### Audio [ROBLOX]
+Source: Roblox Creator Hub, "Audio assets", https://create.roblox.com/docs/audio/assets (read 2026-12-02).
+1. **Prepare**: cut and trim in Audacity (or ffmpeg). Export **.ogg or .wav**, mono for 3D sounds, **≤ 48 kHz** sample rate.
+   Rename the file to its key (e.g. `rifle_fire_close.ogg`). No brand or gun-model names in the asset name.
+2. **Limits**: each file must be a single track in .mp3/.ogg/.wav/.flac, **under 20 MB and under 7 minutes**, sample rate
+   ≤ 48 kHz, mono or stereo (or 3.0 / 5.1). Monthly quota: **100 audio imports per 30 days for unverified accounts, 2,000 for
+   ID-verified accounts.** You must have the legal right to the audio. Every upload is moderated before it can be reused.
+3. **Upload**: Studio → View → **Asset Manager** → **Import** (several files can be selected at once). Alternatives are the
+   Creator Dashboard and the Open Cloud API. Wait for the green check.
+4. Imported audio is **private** by default. If the place belongs to a group, grant the experience permission to use it.
+5. Right-click the asset → **Copy Asset ID**, then paste `rbxassetid://<id>` under the **matching key** in
+   `implementation/shared/SoundConfig.luau`.
+
+### Models [ROBLOX]
+Sources: "3D Importer", https://create.roblox.com/docs/art/modeling/3d-importer ; "Mesh specifications",
+https://create.roblox.com/docs/art/modeling/specifications (read 2026-12-02).
+1. `.blend`-only assets: open them in Blender **with Python script auto-run turned off** (Preferences → Save & Load), then
+   File → Export → FBX (or glTF). Apply transforms first. Delete anything you do not need.
+2. Studio → **File → Import 3D** (accepts .fbx, .obj, .gltf/.glb). Settings to check:
+   - **Rig Type**: R15 for player characters (the Rig Scale option appears only for R15), Custom for a non-R15 rig, No Rig
+     for guns.
+   - **Scale Unit**: match the source (most of these packs are metres; Kenney/Quaternius often need scaling, so check the size).
+   - World Forward/Up if the model imports rotated. **Merge Meshes** for single-piece guns (keep separate parts when the
+     magazine or bolt must move).
+3. Limits: **one mesh can have at most 20,000 triangles; a vertex can be influenced by at most 4 bones.**
+4. Characters that are not R15 (Quaternius, Kenney): use **Avatar tab → Avatar Setup** (auto-setup) on the imported mesh to
+   get an R15 rig, or re-rig in Blender to the R15 bone names. Then follow `content/character-import.md` (part names, height
+   about 5.2 studs, `ServerStorage/SoBCharacters`).
+5. Remove any scripts that come with an imported model. Name the model after its key and paste its asset id into the
+   **matching key** in the character/weapon config files.
+
+## Credits
+
+Every CC-BY asset that ends up **in the game** must be credited in the in-game credits screen (and the game description is
+recommended). Remove lines for assets you do not use. CC0 assets need no credit. Kenney and Quaternius ask for optional
+thanks: "Kenney (www.kenney.nl)", "Quaternius (quaternius.com)".
+
+- "Pistol, rifle, shotgun and chaingun shots; weapon clicks; human and monster pain/death sounds" by Michel Baradari (apollo-music.de), licensed CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), via OpenGameArt.org (qubodup).
+- "Shotgun sounds" (shotgun, 10 gauge, chambering, dry fire, ejecting magazine, pop clip in, pump) by Mike Koenig (soundbible.com), licensed CC BY 3.0, via OpenGameArt.org (qubodup).
+- "Gunshots" by dklon, licensed CC BY 3.0, via OpenGameArt.org.
+- "Light Machine Gun" by KuraiWolf, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), via OpenGameArt.org.
+- "Gunshot Sounds" by Vincent Sevedge (Tabasco), licensed CC BY 3.0, via OpenGameArt.org.
+- "6 Zombie Sounds" by ChibiBagu, licensed CC BY 3.0, via OpenGameArt.org.
+- "Day 1 cinematic transition sound" by copyc4t, licensed CC BY 3.0, via OpenGameArt.org.
+- "Horror Sound Effects Library" by Little Robot Sound Factory (www.littlerobotsoundfactory.com), licensed CC BY 3.0, via OpenGameArt.org.
+- (only if downloaded and used) "Gunshot, Distant, A.wav" by InspectorJ (www.jshaw.co.uk) of Freesound.org, licensed CC BY 4.0.
+
+## Licence doubts (owner to decide)
+
+1. **Tabasco "Gunshot Sounds"**: the OGA page says CC0, but the `creativecommons.txt` inside the zip says CC-BY 3.0 (c) 2009 Vincent
+   Sevedge. Treated as CC-BY 3.0 and credited.
+2. **Mike Koenig shotgun set**: the OGA uploader says CC-BY 3.0 from soundbible.com. The soundbible pages themselves were not
+   re-checked. Some soundbible items use other licences, so verify one page if you keep these.
+3. **erik90mx modern soldier**: CC0 as listed on OGA, re-hosted from BlendSwap. The original BlendSwap licence was not checked.
+4. Several **source filenames** contain real firearm model names (sks, mosin, cz, 22 Magnum). Rename them on upload; no
+   names should appear in-game.
