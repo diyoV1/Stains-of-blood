@@ -1,6 +1,6 @@
 --!strict
--- Client bootstrap: shows the main menu on join (UI only; no server involvement), then starts player movement once the
--- menu has closed. Movement stays off while the menu is up: MenuController freezes the character and owns the camera, and
+-- Client bootstrap: shows the main menu on join (UI only; no server involvement), then starts player movement and the weapon once
+-- the menu has closed. Movement stays off while the menu is up: MenuController freezes the character and owns the camera, and
 -- sets the Player attribute "MenuOpen" (true while shown, false after teardown).
 
 local Players = game:GetService("Players")
@@ -13,6 +13,8 @@ local function startMovement()
 	local movement = script.Parent:WaitForChild("Movement")
 	require(movement:WaitForChild("MovementController")).start()
 	require(movement:WaitForChild("CameraFeelController")).start()
+	-- The weapon system reads movement state and drives the camera zoom, so it starts after both (architecture/weapons.md).
+	require(script.Parent:WaitForChild("Weapon"):WaitForChild("WeaponController")).start()
 end
 
 MenuController.start() -- sets MenuOpen = true synchronously

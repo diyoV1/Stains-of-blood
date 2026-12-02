@@ -24,6 +24,9 @@ local specs: { (typeof(T)) -> () } = {
 	require("./MovementStateMachine.spec"),
 	require("./ZombiePresentationLogic.spec"),
 	require("./HudMath.spec"),
+	require("./WeaponConfig.spec"),
+	require("./WeaponMath.spec"),
+	require("./WeaponAnim.spec"),
 }
 
 for _, register in specs do

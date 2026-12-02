@@ -1,5 +1,9 @@
 # Progress log
 
+## 2026-12-02 — First gun built (D-015, W-0..W-4)
+- Test Rifle (placeholder stats, UQ-009), built from Parts in code (D-016). Server: `WeaponService` (11-step shot validation, server raycast), `DamageService` (`ZombieDamaged` event), `ThirdPersonGun`. Client: `Weapon/` (viewmodel, recoil adapter, effects), `CameraFeelController.setZoom`. Pure `WeaponConfig`/`WeaponMath`/`WeaponAnim` with tests (TTK table vs RoundFormulas).
+- Checks: 270/271 unit tests (the 1 failure is the owner's local `DEBUG_MOVEMENT_HUD = true`), StyLua, Selene, both Rojo builds. Not run in Studio; owner W-0 checks pending (camera recoil, arm pose, ADS zoom/sensitivity, viewmodel alignment, ray collision group). QA (W-5) after owner pass.
+
 ## 2026-12-01 — First full playtest feedback; fall fix; game-feel skill
 - Owner Studio test: map ok, rig = description, round 1 started; **player fell out of the map** each life. Cause: no SpawnLocation → character loads at origin outside the floor, and server PivotTo doesn't stick on client-owned characters. Fix: invisible SpawnLocation in the Boiling House; MovementGuard teleport check ignores downward free-fall. (commit ee3b009)
 - Owner wants: massive map upgrade with a dark gothic ("Dark Souls"-like mood, original) theme, more animation, a realistic gun — planning next.

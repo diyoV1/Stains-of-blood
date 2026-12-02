@@ -30,6 +30,8 @@ local lastFootstep = 0
 local lastBreathAt = -100
 local sounds: { [string]: Sound } = {}
 local slideLoop: Sound? = nil
+local zoomFov: number? = nil -- set by setZoom (weapon ADS); nil = no zoom
+local zoomAlpha = 0
 
 -- Plays a sound slot if it has an id. Sounds are created lazily and reused.
 local function slotSound(slot: string): Sound?
@@ -91,8 +93,16 @@ local function onFrame(dtRaw: number)
 	local feel = MovementController.getFeel()
 	local mode = feel.state
 
-	-- FOV kick (sprint, slide)
-	camera.FieldOfView += (mm.fovTarget(mode) - camera.FieldOfView) * mm.lerpFactor(dt, Config.FOV_LERP_TAU)
+	-- FOV: sprint / slide kick, blended toward the weapon zoom (setZoom) so the kick is suppressed while aiming. This is the only
+	-- place that writes Camera.FieldOfView.
+	local fovGoal = mm.fovTarget(mode)
+	local zoom = zoomFov
+	local tau = Config.FOV_LERP_TAU
+	if zoom ~= nil and zoomAlpha > 0 then
+		fovGoal += (zoom - fovGoal) * zoomAlpha
+		tau *= 1 - 0.7 * zoomAlpha -- the zoom already eases over ADS_TIME; follow it closely
+	end
+	camera.FieldOfView += (fovGoal - camera.FieldOfView) * mm.lerpFactor(dt, tau)
 
 	-- bob: amplitude follows speed on the ground only, faded so it never pops
 	local ampTarget = if BOB_MODES[mode] then feel.speed01 else 0
@@ -129,6 +139,13 @@ local function onFrame(dtRaw: number)
 			playSlot("SOUND_BREATH_LOW_STAMINA")
 		end
 	end
+end
+
+-- Weapon zoom (ADS): the FOV goal becomes lerp(normal goal, fov, alpha). fov = nil or alpha = 0 releases the zoom. alpha is the
+-- weapon's own eased ADS progress (0..1). Call every frame while a weapon is equipped; the single FOV writer stays this module.
+function CameraFeelController.setZoom(fov: number?, alpha: number)
+	zoomFov = fov
+	zoomAlpha = if fov == nil then 0 else math.clamp(alpha, 0, 1)
 end
 
 -- Start after the main menu has closed (Main.client): it takes the camera FOV back from the menu scene.

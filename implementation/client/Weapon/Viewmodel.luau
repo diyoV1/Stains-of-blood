@@ -1,0 +1,181 @@
+--!strict
+-- Viewmodel (client): the first-person gun and two simple arm parts, parented to the Camera (architecture/weapons.md section 6).
+-- A clone of the in-house rifle (WeaponModels) with every part anchored and all collision / query / shadow flags off; ~12 parts.
+-- Presentation only. WeaponController decides the gun's camera-relative CFrame and the animation pose each frame; this module
+-- places the parts, moves the magazine / bolt from the pose, keeps the arms reaching the grips and drives the muzzle flash.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local WeaponAnim = require(Shared:WaitForChild("WeaponAnim"))
+local WeaponModels = require(Shared:WaitForChild("WeaponModels"))
+
+export type VM = {
+	model: Model,
+	handle: BasePart,
+	magazine: BasePart,
+	bolt: BasePart,
+	restMag: CFrame,
+	restBolt: CFrame,
+	muzzle: Attachment,
+	ejection: Attachment,
+	aimLocal: Vector3, -- AimPoint position in handle space
+	gripR: Attachment,
+	gripL: Attachment,
+	armR: Part,
+	armL: Part,
+	flash: Part,
+	light: PointLight,
+	smoke: ParticleEmitter,
+	flashUntil: number,
+	visible: boolean,
+}
+
+local Viewmodel = {}
+
+local SLEEVE = Color3.fromRGB(58, 62, 56)
+local ARM_THICKNESS = 0.32
+-- Where the arms start, in camera space (below and behind the screen edge) — [ROBLOX] presentation
+local ARM_ANCHOR_R = Vector3.new(1.3, -1.7, 0.8)
+local ARM_ANCHOR_L = Vector3.new(-1.1, -1.7, 0.8)
+local FLASH_SECONDS = 0.04
+
+local function setupPart(part: BasePart)
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.CastShadow = false
+end
+
+local function newArm(name: string, parent: Instance): Part
+	local arm = Instance.new("Part")
+	arm.Name = name
+	arm.Size = Vector3.new(ARM_THICKNESS, ARM_THICKNESS, 1)
+	arm.Color = SLEEVE
+	arm.Material = Enum.Material.Fabric
+	arm.TopSurface = Enum.SurfaceType.Smooth
+	arm.BottomSurface = Enum.SurfaceType.Smooth
+	setupPart(arm)
+	arm.Parent = parent
+	return arm
+end
+
+-- Builds the viewmodel under `parent` (the Camera). Hidden (parts exist, transparency from the caller's flow) until update().
+function Viewmodel.create(parent: Instance): VM
+	local model = WeaponModels.buildTestRifle()
+	model.Name = "Viewmodel"
+	for _, d in model:GetDescendants() do
+		if d:IsA("Weld") then
+			d:Destroy() -- parts are positioned by CFrame every frame
+		elseif d:IsA("BasePart") then
+			setupPart(d)
+		end
+	end
+	local handle = model.PrimaryPart :: BasePart
+	local magazine = model:FindFirstChild("Magazine") :: BasePart
+	local bolt = model:FindFirstChild("Bolt") :: BasePart
+	local muzzle = handle:FindFirstChild("Muzzle") :: Attachment
+	local aim = handle:FindFirstChild("AimPoint") :: Attachment
+
+	local flash = Instance.new("Part")
+	flash.Name = "MuzzleFlash"
+	flash.Shape = Enum.PartType.Ball
+	flash.Size = Vector3.new(0.45, 0.45, 0.45)
+	flash.Color = Color3.fromRGB(255, 200, 90)
+	flash.Material = Enum.Material.Neon
+	flash.Transparency = 1
+	setupPart(flash)
+	flash.Parent = model
+
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromRGB(255, 170, 70)
+	light.Range = 9
+	light.Brightness = 3
+	light.Enabled = false
+	light.Parent = flash
+
+	local smoke = Instance.new("ParticleEmitter")
+	smoke.Name = "Smoke"
+	smoke.Enabled = false
+	smoke.Rate = 0
+	smoke.Lifetime = NumberRange.new(0.35, 0.7)
+	smoke.Speed = NumberRange.new(1, 3)
+	smoke.SpreadAngle = Vector2.new(25, 25)
+	smoke.Color = ColorSequence.new(Color3.fromRGB(170, 170, 170))
+	smoke.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 0.45) })
+	smoke.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(1, 1) })
+	smoke.LightEmission = 0.1
+	smoke.Parent = muzzle
+
+	local armR = newArm("ArmR", model)
+	local armL = newArm("ArmL", model)
+	model.Parent = parent
+
+	return {
+		model = model,
+		handle = handle,
+		magazine = magazine,
+		bolt = bolt,
+		restMag = handle.CFrame:ToObjectSpace(magazine.CFrame),
+		restBolt = handle.CFrame:ToObjectSpace(bolt.CFrame),
+		muzzle = muzzle,
+		ejection = handle:FindFirstChild("Ejection") :: Attachment,
+		aimLocal = aim.Position,
+		gripR = handle:FindFirstChild("GripR") :: Attachment,
+		gripL = handle:FindFirstChild("GripL") :: Attachment,
+		armR = armR,
+		armL = armL,
+		flash = flash,
+		light = light,
+		smoke = smoke,
+		flashUntil = 0,
+		visible = true,
+	}
+end
+
+-- Starts a muzzle flash (1-2 frames), light pulse and a puff of smoke.
+function Viewmodel.fireEffects(vm: VM, now: number, rollRad: number)
+	vm.flashUntil = now + FLASH_SECONDS
+	vm.flash.Transparency = 0.1
+	vm.flash.Size = Vector3.one * (0.35 + 0.2 * (rollRad % 1))
+	vm.light.Enabled = true
+	vm.smoke:Emit(3)
+end
+
+local function reach(arm: Part, from: Vector3, to: Vector3)
+	local delta = to - from
+	local length = delta.Magnitude
+	if length < 0.05 then
+		return
+	end
+	arm.Size = Vector3.new(ARM_THICKNESS, ARM_THICKNESS, length + 0.25)
+	arm.CFrame = CFrame.lookAt(from + delta / 2, to)
+end
+
+-- Places everything. gunCF = the handle's world CFrame (camera x local pose); pose = animation pose (magazine / bolt channels).
+function Viewmodel.update(vm: VM, cameraCF: CFrame, gunCF: CFrame, pose: WeaponAnim.Pose, now: number)
+	vm.model:PivotTo(gunCF)
+	vm.magazine.CFrame = gunCF * vm.restMag * CFrame.new(0, pose.magY, 0)
+	vm.magazine.Transparency = if pose.magVis < 0.5 then 1 else 0
+	vm.bolt.CFrame = gunCF * vm.restBolt * CFrame.new(0, 0, pose.boltZ)
+
+	reach(vm.armR, cameraCF:PointToWorldSpace(ARM_ANCHOR_R), vm.gripR.WorldPosition)
+	reach(vm.armL, cameraCF:PointToWorldSpace(ARM_ANCHOR_L), vm.gripL.WorldPosition)
+
+	if vm.flashUntil > 0 then
+		if now >= vm.flashUntil then
+			vm.flashUntil = 0
+			vm.flash.Transparency = 1
+			vm.light.Enabled = false
+		else
+			vm.flash.CFrame = vm.muzzle.WorldCFrame * CFrame.Angles(0, 0, now * 40)
+		end
+	end
+end
+
+function Viewmodel.destroy(vm: VM)
+	vm.model:Destroy()
+end
+
+return Viewmodel
