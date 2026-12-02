@@ -254,6 +254,48 @@ function SceneBuilder.build(): Scene
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.FieldOfView = MenuConfig.CAMERA_FOV
 
+	-- Run item 5: radiation accent — a cracked, leaking cask in the back left with a pulsing cyan-green glow and slow
+	-- rising motes, so the menu shows both of the game's colours (fire red/orange + radiation cyan-green).
+	local caskCf = CFrame.new(origin + Vector3.new(-9, 1.6, -10))
+	local cask = part(
+		folder,
+		"RadCask",
+		Vector3.new(3.2, 2.4, 2.4),
+		caskCf * CFrame.Angles(0, 0, math.rad(90)) * CFrame.Angles(math.rad(12), 0, 0),
+		Color3.fromRGB(70, 74, 58),
+		Enum.Material.CorrodedMetal
+	)
+	cask.Shape = Enum.PartType.Cylinder
+	local ooze = part(
+		folder,
+		"RadOoze",
+		Vector3.new(0.2, 4.5, 3.2),
+		CFrame.new(origin + Vector3.new(-7.6, 0.08, -9.2)) * CFrame.Angles(0, 0, math.rad(90)),
+		Color3.fromRGB(70, 235, 175),
+		Enum.Material.Neon
+	)
+	ooze.Shape = Enum.PartType.Cylinder
+	ooze.Transparency = 0.25
+	local radLight = Instance.new("PointLight")
+	radLight.Color = Color3.fromRGB(70, 235, 175)
+	radLight.Range = 14
+	radLight.Brightness = 1.6
+	radLight.Shadows = false
+	radLight.Parent = ooze
+	local motes = Instance.new("ParticleEmitter")
+	motes.Name = "RadMotes"
+	motes.Color = ColorSequence.new(Color3.fromRGB(110, 255, 200))
+	motes.LightEmission = 1
+	motes.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.12), NumberSequenceKeypoint.new(1, 0) })
+	motes.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
+	motes.Lifetime = NumberRange.new(2.5, 4)
+	motes.Speed = NumberRange.new(0.6, 1.4)
+	motes.SpreadAngle = Vector2.new(25, 25)
+	motes.Rate = 6
+	motes.Acceleration = Vector3.new(0, 0.4, 0)
+	motes.EmissionDirection = Enum.NormalId.Right
+	motes.Parent = ooze
+
 	local density = 1
 	local scene = {} :: Scene
 	local destroyed = false
@@ -266,6 +308,7 @@ function SceneBuilder.build(): Scene
 			b.fire.Size = MenuConfig.FIRE_SIZE * (0.6 + 0.4 * density)
 		end
 		air.Rate = MenuConfig.AIR_EMBER_RATE * density
+		motes.Rate = 6 * density
 	end
 
 	function scene.update(_dt: number, t: number)
@@ -276,6 +319,7 @@ function SceneBuilder.build(): Scene
 			local n = math.noise(t * 5 + b.seed, b.seed * 0.37) -- -0.5..0.5-ish
 			b.light.Brightness = math.max(0.4, MenuConfig.LIGHT_BASE_BRIGHTNESS + n * 2 * MenuConfig.LIGHT_FLICKER)
 		end
+		radLight.Brightness = 1.2 + 0.6 * (0.5 + 0.5 * math.sin(t * 1.7))
 		local s = t * MenuConfig.CAMERA_DRIFT_SPEED
 		local pos = origin
 			+ Vector3.new(math.sin(s * 0.12) * 7, 5.5 + math.sin(s * 0.09) * 0.8, 26 + math.cos(s * 0.1) * 2)

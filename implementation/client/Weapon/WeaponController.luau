@@ -32,6 +32,8 @@ local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
 local WeaponFeelConfig = require(Shared:WaitForChild("WeaponFeelConfig"))
 local WeaponMath = require(Shared:WaitForChild("WeaponMath"))
 local SoundConfig = require(Shared:WaitForChild("SoundConfig"))
+-- run item 5: look sensitivity setting (multiplies the engine's mouse delta; ADS scaling stays on top)
+local MenuState = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("MenuState"))
 local WeaponSwitch = require(Shared:WaitForChild("WeaponSwitch"))
 local ClientRoot = script.Parent.Parent
 local CameraFeelController = require(ClientRoot:WaitForChild("Movement"):WaitForChild("CameraFeelController"))
@@ -125,7 +127,10 @@ local recoil = WeaponMath.newRecoil()
 local pendingPitch, pendingYaw = 0, 0
 local predicted: { [number]: boolean } = {}
 local predictedCount = 0
-local baseSensitivity = 1
+local baseSensitivity = MenuState.get().sensitivity
+MenuState.changed.connect(function()
+	baseSensitivity = MenuState.get().sensitivity
+end)
 
 -- viewmodel springs
 local swayYaw, swayYawVel = 0, 0
@@ -777,7 +782,7 @@ local function equipLoadout(ids: { string }, slot: number)
 	nextFireAt, lastShotAt, sprintOutUntil = 0, -10, 0
 	equipStart = now
 	needReconcile = false
-	baseSensitivity = UserInputService.MouseDeltaSensitivity
+	baseSensitivity = MenuState.get().sensitivity
 end
 
 local function onLoadoutAttribute()

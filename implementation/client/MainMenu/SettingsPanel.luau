@@ -61,11 +61,13 @@ local function row(parent: Instance, order: number, height: number): Frame
 	return f
 end
 
+local ROW_HEIGHT = 0.068 -- run item 5: ten rows (was 0.14 for five)
+
 function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> ()): Panel
 	local panel = Instance.new("Frame")
 	panel.Name = "SettingsPanel"
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
-	panel.Size = UDim2.fromScale(0.52, 0.76)
+	panel.Size = UDim2.fromScale(0.56, 0.9)
 	panel.Position = HIDDEN
 	panel.BackgroundColor3 = Color3.fromRGB(14, 10, 10)
 	panel.BackgroundTransparency = 0.08
@@ -88,7 +90,7 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 	pad.PaddingRight = UDim.new(0.04, 0)
 	pad.Parent = panel
 	local list = Instance.new("UIListLayout")
-	list.Padding = UDim.new(0.02, 0)
+	list.Padding = UDim.new(0.008, 0)
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.Parent = panel
 
@@ -98,13 +100,13 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 	end
 
 	-- title
-	local titleRow = row(panel, 1, 0.12)
+	local titleRow = row(panel, 1, 0.08)
 	local title =
 		textLabel(titleRow, "SETTINGS", UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), Enum.TextXAlignment.Center)
 	title.TextColor3 = MenuConfig.COLOR_EMBER
 
 	-- volume
-	local volRow = row(panel, 2, 0.14)
+	local volRow = row(panel, 2, 0.09)
 	local volLabel = textLabel(volRow, "", UDim2.fromScale(0.3, 0.6), UDim2.fromScale(0, 0.2), Enum.TextXAlignment.Left)
 	local minus = ButtonFx.create(volRow, "-", UDim2.fromScale(0.1, 0.9), 1, deps)
 	minus.AnchorPoint = Vector2.new(0, 0.5)
@@ -148,6 +150,10 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 	local effectButtons: { [string]: { button: TextButton, mark: Frame } } = {}
 	local sizeButtons: { [string]: { button: TextButton, mark: Frame } } = {}
 	local sprintButtons: { [string]: { button: TextButton, mark: Frame } } = {}
+	local sensButtons: { [string]: { button: TextButton, mark: Frame } } = {}
+	local fovButtons: { [string]: { button: TextButton, mark: Frame } } = {}
+	local bloodButtons: { [string]: { button: TextButton, mark: Frame } } = {}
+	local hitStopButtons: { [string]: { button: TextButton, mark: Frame } } = {}
 
 	local function optionRow(
 		order: number,
@@ -156,7 +162,7 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 		store: { [string]: { button: TextButton, mark: Frame } },
 		onPick: (string) -> ()
 	)
-		local r = row(panel, order, 0.14)
+		local r = row(panel, order, ROW_HEIGHT)
 		textLabel(r, labelText, UDim2.fromScale(0.3, 0.6), UDim2.fromScale(0, 0.2), Enum.TextXAlignment.Left)
 		local holder = Instance.new("Frame")
 		holder.BackgroundTransparency = 1
@@ -187,12 +193,17 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 			end))
 		end
 	end
-	optionRow(3, "EFFECTS", MenuSettings.EFFECTS_OPTIONS :: { string }, effectButtons, MenuState.setEffects)
-	optionRow(4, "UI SIZE", MenuSettings.UI_SIZE_OPTIONS :: { string }, sizeButtons, MenuState.setUiSize)
-	optionRow(5, "SPRINT", MenuSettings.SPRINT_MODE_OPTIONS :: { string }, sprintButtons, MenuState.setSprintMode)
+	-- run item 5: graphics quality, look sensitivity, field of view; run item 8: Blood & effects, kill hit-stop
+	optionRow(3, "GRAPHICS", MenuSettings.EFFECTS_OPTIONS :: { string }, effectButtons, MenuState.setEffects)
+	optionRow(4, "BLOOD & FX", MenuSettings.BLOOD_OPTIONS :: { string }, bloodButtons, MenuState.setBlood)
+	optionRow(5, "SENSITIVITY", MenuSettings.SENSITIVITY_OPTIONS, sensButtons, MenuState.setSensitivity)
+	optionRow(6, "FIELD OF VIEW", MenuSettings.FOV_OPTIONS, fovButtons, MenuState.setFov)
+	optionRow(7, "SPRINT", MenuSettings.SPRINT_MODE_OPTIONS :: { string }, sprintButtons, MenuState.setSprintMode)
+	optionRow(8, "KILL HIT-STOP", MenuSettings.ON_OFF_OPTIONS :: { string }, hitStopButtons, MenuState.setHitStop)
+	optionRow(9, "UI SIZE", MenuSettings.UI_SIZE_OPTIONS :: { string }, sizeButtons, MenuState.setUiSize)
 
 	-- back
-	local backRow = row(panel, 6, 0.14)
+	local backRow = row(panel, 10, ROW_HEIGHT)
 	local back = ButtonFx.create(backRow, "BACK", UDim2.fromScale(0.5, 0.9), 1, deps)
 	back.AnchorPoint = Vector2.new(0.5, 0.5)
 	back.Position = UDim2.fromScale(0.5, 0.5)
@@ -210,6 +221,18 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 		end
 		for name, e in sprintButtons do
 			e.mark.Visible = name == s.sprintMode
+		end
+		for name, e in sensButtons do
+			e.mark.Visible = name == MenuSettings.numberLabel(s.sensitivity)
+		end
+		for name, e in fovButtons do
+			e.mark.Visible = name == MenuSettings.numberLabel(s.fov)
+		end
+		for name, e in bloodButtons do
+			e.mark.Visible = name == s.blood
+		end
+		for name, e in hitStopButtons do
+			e.mark.Visible = name == s.hitStop
 		end
 	end
 	local changedConn = MenuState.changed.connect(refresh)

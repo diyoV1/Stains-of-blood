@@ -25,6 +25,10 @@ HudConfig.COLOR_BONE = Color3.fromRGB(232, 222, 205)
 HudConfig.COLOR_ASH = Color3.fromRGB(150, 138, 128)
 HudConfig.COLOR_PANEL = Color3.fromRGB(14, 8, 8)
 HudConfig.COLOR_GOLD = Color3.fromRGB(240, 190, 80)
+-- Run item 5: radiation accent (cyan-green) for adrenaline, hazards and "power" cues; hot orange for fire
+HudConfig.COLOR_RAD = Color3.fromRGB(70, 235, 175)
+HudConfig.COLOR_RAD_DIM = Color3.fromRGB(28, 92, 70)
+HudConfig.COLOR_FIRE = Color3.fromRGB(255, 96, 24)
 
 -- Safe-area padding (fraction of the screen) and touch scaling
 HudConfig.MARGIN = 0.012

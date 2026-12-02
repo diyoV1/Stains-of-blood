@@ -2,23 +2,46 @@
 -- MenuSettings: pure value rules for the main-menu settings (no Roblox APIs, runs under Lune).
 -- Presentation-only tunables, [ROBLOX] design choices, not BO3 research values.
 
-export type EffectsQuality = "Low" | "High"
+export type EffectsQuality = "Low" | "Medium" | "High"
 export type UiSize = "Small" | "Normal" | "Large"
 export type SprintMode = "Hold" | "Toggle" | "Auto"
-export type Settings = { volume: number, effects: EffectsQuality, uiSize: UiSize, sprintMode: SprintMode }
+export type Blood = "Off" | "Reduced" | "Full"
+export type OnOff = "On" | "Off"
+-- Run item 5: sensitivity (mouse multiplier), fov (degrees, base camera), blood (Blood & effects, item 8), hitStop (kill
+-- camera kick / hit-stop, item 8). Graphics quality = `effects` (Low / Medium / High).
+export type Settings = {
+	volume: number,
+	effects: EffectsQuality,
+	uiSize: UiSize,
+	sprintMode: SprintMode,
+	sensitivity: number,
+	fov: number,
+	blood: Blood,
+	hitStop: OnOff,
+}
 
 local MenuSettings = {}
 
 MenuSettings.DEFAULT_VOLUME = 0.8 -- fraction 0..1 — [ROBLOX] presentation
 MenuSettings.VOLUME_STEP = 0.1 -- step of the +/- buttons — [ROBLOX] presentation
-MenuSettings.EFFECTS_OPTIONS = { "Low", "High" } :: { EffectsQuality }
+MenuSettings.EFFECTS_OPTIONS = { "Low", "Medium", "High" } :: { EffectsQuality }
+-- Presets are buttons (gamepad and touch friendly), stored as numbers.
+MenuSettings.SENSITIVITY_OPTIONS = { "0.5", "0.75", "1", "1.25", "1.5", "2" }
+MenuSettings.FOV_OPTIONS = { "70", "80", "90", "100" }
+MenuSettings.BLOOD_OPTIONS = { "Off", "Reduced", "Full" } :: { Blood }
+MenuSettings.ON_OFF_OPTIONS = { "On", "Off" } :: { OnOff }
+MenuSettings.DEFAULT_SENSITIVITY = 1
+MenuSettings.DEFAULT_FOV = 70 -- must equal MovementConfig.FOV_BASE (camera base); higher values widen the view
+MenuSettings.DEFAULT_BLOOD = "Reduced" :: Blood -- FxSettings.DEFAULT_BLOOD (content-rating choice, run item 8)
+MenuSettings.SENSITIVITY_RANGE = { 0.2, 3 }
+MenuSettings.FOV_RANGE = { 60, 110 }
 MenuSettings.UI_SIZE_OPTIONS = { "Small", "Normal", "Large" } :: { UiSize }
 MenuSettings.SPRINT_MODE_OPTIONS = { "Hold", "Toggle", "Auto" } :: { SprintMode }
 -- "Toggle" — must equal MovementConfig.SPRINT_MODE (checked by tests/unit/MenuSettings.spec.luau) — [ROBLOX] owner choice
 MenuSettings.DEFAULT_SPRINT_MODE = "Toggle" :: SprintMode
 
 local UI_SCALES: { [string]: number } = { Small = 0.85, Normal = 1, Large = 1.2 } -- [ROBLOX] presentation
-local EFFECT_DENSITY: { [string]: number } = { Low = 0.35, High = 1 } -- particle/ember multiplier — [ROBLOX]
+local EFFECT_DENSITY: { [string]: number } = { Low = 0.35, Medium = 0.65, High = 1 } -- particle/ember multiplier — [ROBLOX]
 local LOW_GRAPHICS_LEVEL_MAX = 3 -- SavedQualityLevel 1..3 counts as low graphics — [ROBLOX]
 local LOW_GRAPHICS_MULTIPLIER = 0.5 -- extra multiplier on low graphics — [ROBLOX]
 
@@ -40,10 +63,45 @@ function MenuSettings.volumeFromFraction(fraction: number): number
 end
 
 function MenuSettings.normalizeEffects(value: any): EffectsQuality
-	if value == "Low" then
-		return "Low"
+	if value == "Low" or value == "Medium" then
+		return value
 	end
 	return "High"
+end
+
+local function clampNumber(value: any, range: { number }, default: number): number
+	local n = if type(value) == "string" then tonumber(value) else value
+	if type(n) ~= "number" or n ~= n then
+		return default
+	end
+	return math.clamp(n, range[1], range[2])
+end
+
+function MenuSettings.normalizeSensitivity(value: any): number
+	return clampNumber(value, MenuSettings.SENSITIVITY_RANGE, MenuSettings.DEFAULT_SENSITIVITY)
+end
+
+function MenuSettings.normalizeFov(value: any): number
+	return math.round(clampNumber(value, MenuSettings.FOV_RANGE, MenuSettings.DEFAULT_FOV))
+end
+
+function MenuSettings.normalizeBlood(value: any): Blood
+	if value == "Off" or value == "Reduced" or value == "Full" then
+		return value
+	end
+	return MenuSettings.DEFAULT_BLOOD
+end
+
+function MenuSettings.normalizeOnOff(value: any): OnOff
+	return if value == "Off" then "Off" else "On"
+end
+
+-- Option label for a stored number (matches the preset strings: 1 -> "1", 0.75 -> "0.75").
+function MenuSettings.numberLabel(n: number): string
+	if n == math.floor(n) then
+		return tostring(math.floor(n))
+	end
+	return tostring(n)
 end
 
 function MenuSettings.normalizeUiSize(value: any): UiSize
@@ -79,6 +137,10 @@ function MenuSettings.defaults(): Settings
 		effects = "High",
 		uiSize = "Normal",
 		sprintMode = MenuSettings.DEFAULT_SPRINT_MODE,
+		sensitivity = MenuSettings.DEFAULT_SENSITIVITY,
+		fov = MenuSettings.DEFAULT_FOV,
+		blood = MenuSettings.DEFAULT_BLOOD,
+		hitStop = "On",
 	}
 end
 

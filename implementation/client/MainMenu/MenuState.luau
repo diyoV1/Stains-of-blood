@@ -7,9 +7,24 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local MenuSettings = require(Shared:WaitForChild("MenuSettings"))
 local Signal = require(Shared:WaitForChild("Signal"))
+local FxSettings = require(Shared:WaitForChild("FxSettings"))
 
 local current: MenuSettings.Settings = MenuSettings.defaults()
 local changed = Signal.new()
+
+-- Run item 5/8: every change is mirrored into FxSettings (blood, effect density, hit-stop) for weapons / zombies / HUD.
+local function graphicsLevel(): number?
+	local level: number? = nil
+	pcall(function()
+		level = (UserSettings():GetService("UserGameSettings") :: any).SavedQualityLevel.Value
+	end)
+	return level
+end
+local function push()
+	FxSettings.set(current.blood, MenuSettings.effectDensity(current.effects, graphicsLevel()), current.hitStop == "On")
+end
+push()
+changed.connect(push)
 
 local MenuState = {}
 MenuState.changed = changed
@@ -20,7 +35,31 @@ function MenuState.get(): MenuSettings.Settings
 		effects = current.effects,
 		uiSize = current.uiSize,
 		sprintMode = current.sprintMode,
+		sensitivity = current.sensitivity,
+		fov = current.fov,
+		blood = current.blood,
+		hitStop = current.hitStop,
 	}
+end
+
+function MenuState.setSensitivity(value: any)
+	current.sensitivity = MenuSettings.normalizeSensitivity(value)
+	changed.fire()
+end
+
+function MenuState.setFov(value: any)
+	current.fov = MenuSettings.normalizeFov(value)
+	changed.fire()
+end
+
+function MenuState.setBlood(value: any)
+	current.blood = MenuSettings.normalizeBlood(value)
+	changed.fire()
+end
+
+function MenuState.setHitStop(value: any)
+	current.hitStop = MenuSettings.normalizeOnOff(value)
+	changed.fire()
 end
 
 function MenuState.setVolume(value: number)
@@ -45,11 +84,7 @@ end
 
 -- Particle/ember multiplier from the Effects setting and the player's saved graphics quality.
 function MenuState.effectDensity(): number
-	local level: number? = nil
-	pcall(function()
-		level = (UserSettings():GetService("UserGameSettings") :: any).SavedQualityLevel.Value
-	end)
-	return MenuSettings.effectDensity(current.effects, level)
+	return MenuSettings.effectDensity(current.effects, graphicsLevel())
 end
 
 return MenuState

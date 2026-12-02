@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local HudMath = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HudMath"))
+local WeaponConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("WeaponConfig"))
 local HudConfig = require(script.Parent:WaitForChild("HudConfig"))
 local HudUi = require(script.Parent:WaitForChild("HudUi"))
 
@@ -159,6 +160,13 @@ function GunPanel.new(root: Frame, ctx: HudUi.Ctx): Instance_
 		local weaponKey = if type(weapon) == "string" then weapon else ""
 
 		nameLabel.Text = if type(weapon) == "string" and weapon ~= "" then weapon else HudConfig.MISSING_TEXT
+		-- run item 5: original maker under the gun's name ("HARROW SMG | ASHGROVE ARMS")
+		local id = player:GetAttribute("WeaponId")
+		local def = if type(id) == "string" then WeaponConfig.get(id) else nil
+		local maker = def and (WeaponConfig.MAKERS :: any)[def.MAKER]
+		if maker and nameLabel.Text ~= HudConfig.MISSING_TEXT then
+			nameLabel.Text = string.upper(nameLabel.Text) .. "  |  " .. string.upper(maker.name)
+		end
 		magLabel.Text = if mag then tostring(mag) else HudConfig.MISSING_TEXT
 		reserveLabel.Text = "/ " .. (if reserve then tostring(reserve) else HudConfig.MISSING_TEXT)
 

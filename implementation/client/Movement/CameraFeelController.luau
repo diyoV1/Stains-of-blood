@@ -14,6 +14,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("MovementConfig"))
 local MovementMath = require(Shared:WaitForChild("MovementMath"))
 local MovementController = require(script.Parent:WaitForChild("MovementController"))
+-- run item 5: the player's field-of-view setting shifts the base camera FOV (kicks and ADS zoom stay on top of it)
+local MenuState = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("MenuState"))
 
 local mm = MovementMath.new(Config)
 local RENDER_STEP_NAME = "SoB_CameraFeel"
@@ -102,7 +104,7 @@ local function onFrame(dtRaw: number)
 	fovSpring, fovSpringVel = mm.springStep(
 		fovSpring,
 		fovSpringVel,
-		mm.fovTarget(mode, feel.tacSprint) + fovOffset * Config.FEEL_SCALE,
+		mm.fovTarget(mode, feel.tacSprint) + fovOffset * Config.FEEL_SCALE + (MenuState.get().fov - Config.FOV_BASE),
 		Config.FOV_SPRING_FREQ,
 		Config.FOV_SPRING_DAMPING,
 		dt
