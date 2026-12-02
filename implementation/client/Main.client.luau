@@ -21,7 +21,20 @@ end
 
 MenuController.start() -- sets MenuOpen = true synchronously
 -- HUD hides itself while MenuOpen is true, so it can start right away.
-require(script.Parent:WaitForChild("Hud"):WaitForChild("HudController")).start()
+local HudController = require(script.Parent:WaitForChild("Hud"):WaitForChild("HudController"))
+HudController.start()
+-- "+points" popup (D-023): the server tells only the earner; the amount is display only (the total is the Points attribute).
+task.spawn(function()
+	local remotes = game:GetService("ReplicatedStorage"):WaitForChild("EconomyRemotes", 30)
+	local awarded = remotes and remotes:WaitForChild("PointsAwarded", 30)
+	if awarded and awarded:IsA("UnreliableRemoteEvent") then
+		awarded.OnClientEvent:Connect(function(amount: any, headshot: any)
+			if type(amount) == "number" and player:GetAttribute("MenuOpen") ~= true then
+				HudController.showPoints(amount, headshot == true)
+			end
+		end)
+	end
+end)
 require(script.Parent:WaitForChild("Hud"):WaitForChild("RoundStatus")).start() -- round state line (D-022)
 -- Zombie hit reactions, ragdolls and headshot mist (D-020): presentation only, independent of the menu.
 require(script.Parent:WaitForChild("Zombies"):WaitForChild("ZombieFxController")).start()

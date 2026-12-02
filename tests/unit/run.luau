@@ -30,6 +30,7 @@ local specs: { (typeof(T)) -> () } = {
 	require("./WeaponSwitch.spec"),
 	require("./AdrenalineLogic.spec"),
 	require("./RoundLogic.spec"),
+	require("./EconomyLogic.spec"),
 }
 
 for _, register in specs do

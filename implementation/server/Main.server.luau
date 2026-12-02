@@ -2,7 +2,8 @@
 -- Server bootstrap: calls every service's init() in order, then every start() in the same order
 -- (architecture/game-systems.md, D-003). Add services as they are implemented, dependencies first.
 --
--- Order: MapMarkers -> ZoneService -> NPCService -> MovementGuard -> DamageService -> WeaponService -> SpawnService -> ZombieAIService (+ PlayerPlacement, interim).
+-- Order: MapMarkers -> ZoneService -> NPCService -> MovementGuard -> DamageService -> WeaponService -> EconomyService -> AdrenalineService -> SpawnService -> ZombieAIService
+-- (+ PlayerPlacement, interim) -> InteractionService -> RoundService.
 -- MapMarkers errors (stopping start-up) when Workspace.Map exists but is invalid (D-011). When there is no
 -- Workspace.Map (e.g. a place built from default.project.json alone, menu only) it prints a warning and
 -- ZoneService / SpawnService / ZombieAIService / PlayerPlacement are not started; NPCService still is.
@@ -33,7 +34,7 @@ MapMarkers.init()
 local hasMap = MapMarkers.hasMap()
 
 local SERVICES: { { name: string, service: Service } } = { { name = "MapMarkers", service = MapMarkers } }
-local ZoneService, SpawnService, ZombieAIService
+local ZoneService, SpawnService, ZombieAIService, InteractionService, RoundService
 if hasMap then
 	ZoneService = require(script.Parent:WaitForChild("ZoneService"))
 	table.insert(SERVICES, { name = "ZoneService", service = ZoneService })
@@ -44,6 +45,9 @@ table.insert(SERVICES, { name = "MovementGuard", service = MovementGuard })
 -- Gun (D-015): DamageService needs only NPCService; WeaponService needs DamageService. No map needed.
 table.insert(SERVICES, { name = "DamageService", service = DamageService })
 table.insert(SERVICES, { name = "WeaponService", service = WeaponService })
+-- Points (D-023): needs DamageService (ZombieDamaged). No map needed.
+local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
+table.insert(SERVICES, { name = "EconomyService", service = EconomyService })
 -- Adrenaline Shot (D-021): needs no other service; WeaponService reads its server-written AdrenalinePhase attribute.
 table.insert(
 	SERVICES,
@@ -58,8 +62,12 @@ if hasMap then
 		SERVICES,
 		{ name = "PlayerPlacement", service = require(script.Parent:WaitForChild("PlayerPlacement")) }
 	)
+	-- Buyable doors (D-023): needs MapMarkers, ZoneService, EconomyService.
+	InteractionService = require(script.Parent:WaitForChild("InteractionService"))
+	table.insert(SERVICES, { name = "InteractionService", service = InteractionService })
 	-- Round loop (D-022): needs SpawnService + NPCService; starts last so everything it drives is ready.
-	table.insert(SERVICES, { name = "RoundService", service = require(script.Parent:WaitForChild("RoundService")) })
+	RoundService = require(script.Parent:WaitForChild("RoundService"))
+	table.insert(SERVICES, { name = "RoundService", service = RoundService })
 end
 
 for _, entry in SERVICES do
@@ -69,6 +77,17 @@ for _, entry in SERVICES do
 	entry.service.start()
 end
 print("[Main] services started; NPC rig source: " .. NPCService.getTemplateSource())
+
+-- D-023: every new game resets points to the start value and closes the doors.
+if RoundService then
+	local interaction = InteractionService
+	RoundService.GameStarted.connect(function()
+		EconomyService.resetAll()
+		if interaction then
+			interaction.resetDoors()
+		end
+	end)
+end
 
 -- D-020: a non-lethal headshot briefly slows the zombie (ZombieAIService only exists when a map is loaded).
 if ZombieAIService then

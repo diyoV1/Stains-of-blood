@@ -12,7 +12,7 @@
 --                  zombies are cleared and a new game starts at round 1 if anyone is still in the server
 -- Other GameState attributes: Round (number, the HUD banner reads it), RoundStateEnd (server time the current timed state
 -- ends, 0 when untimed), ZombiesLeft (budget left + alive), GameOverRound (last round reached).
--- Signals: RoundStarted(round), RoundEnded(round), GameOver(round). EconomyService and later systems hook in here.
+-- Signals: GameStarted(), RoundStarted(round), RoundEnded(round), GameOver(round). EconomyService and later systems hook in here.
 -- Dependencies: SpawnService, NPCService (map required).
 
 local Players = game:GetService("Players")
@@ -31,6 +31,7 @@ local RoundService = {}
 RoundService.RoundStarted = Signal.new() -- (round: number)
 RoundService.RoundEnded = Signal.new() -- (round: number)
 RoundService.GameOver = Signal.new() -- (round: number)
+RoundService.GameStarted = Signal.new() -- () a new game begins (before "Starting"): reset points, close doors (D-023)
 
 local initialised = false
 local started = false
@@ -90,6 +91,7 @@ end
 local function runGame(token: number)
 	round = 0
 	stateFolder:SetAttribute("Round", nil)
+	RoundService.GameStarted.fire()
 	setState("Starting", RoundConfig.START_DELAY)
 	if not waitFor(RoundConfig.START_DELAY, token) then
 		return
