@@ -137,7 +137,37 @@ under the 20,000-triangle per-mesh limit.
 | lmg | …/FBX/AssaultRifle2_*.fbx + FBX/Accessories/Bipod.fbx | (same) | Quaternius | CC0 | — | DOWNLOADED | No dedicated LMG in the pack. Build one from a rifle, the bipod and a box magazine. Accessories also include scopes, silencers, grip, flashlight, bayonet, stock and tripod. |
 | lmg (alt) | models/weapons/oga_harrison1_machine-gun/MachineGun/MachineGun.fbx | https://opengameart.org/content/machine-gun | Harrison1 | CC0 | — | DOWNLOADED | Basic Maya model; the author warns of export errors. Check scale and normals. |
 | fp weapons (animated) | models/weapons/quaternius_fps-pack-animated/FPS Pack/FBX/Pistol, Revolver, Rifle, Shotgun, SniperRifle, SMG_Compact .fbx | https://opengameart.org/content/low-poly-animated-guns | Quaternius | CC0 | — | DOWNLOADED | Include fire/reload animations. **SMG_Compact was renamed by us** from its original real-gun-model filename. |
-| heavy | — | — | — | — | — | TO DOWNLOAD BY OWNER | No clean CC0/CC-BY launcher found. The OGA "Low poly rocket launcher" (khairul169) was rejected: the page says CC0 but the README says MIT (licence conflict), so it was deleted. Copyleft-only options (CC-BY-SA, GPL) were skipped. |
+| heavy | models/weapons/polypizza_austincford_rpg-launcher/launcher.glb (+ preview.jpg) | https://poly.pizza/m/2qqg9SbrsZ | austincford | CC-BY 3.0 | "RPG Launcher by austincford, CC BY 3.0, via Poly Pizza" | DOWNLOADED | 2,457 tris, GLB, generic shoulder launcher. No CC0 launcher was found. The OGA "Low poly rocket launcher" (khairul169) was rejected because its page says CC0 but its README says MIT. |
+
+### 6b. Sketchfab picks from the owner's collection (TO DOWNLOAD BY OWNER)
+
+Source collection: https://sketchfab.com/Emerald_Eel/collections/free-game-guns-8527f213e48947d8b19d4d0005b03e2e
+(133 models; licences read from the Sketchfab API on 2026-12-02: 114 CC Attribution, 14 "Free Standard", 2 CC-BY-SA,
+2 unknown, 1 "Standard"). Sketchfab's "CC Attribution" label means CC BY 4.0. Downloads need a Sketchfab login (the API
+returned HTTP 401), so none of these are on disk yet.
+
+Selection rules: CC Attribution only (Free Standard / Standard are Sketchfab's own licences, not CC, so they were skipped,
+and so was CC-BY-SA). Generic or fictional names only. Most of the collection is named after real firearms (brand and model
+names), so those were skipped. Every pick is under the 20,000-triangle mesh limit (face counts are triangles as reported by
+Sketchfab). After download, open each model and check it for engraved logos or brand text; if any is found, remove it or
+drop the model.
+
+| Key | Source URL | Author | Licence | Credit text | Status | Notes |
+|---|---|---|---|---|---|---|
+| pistol | https://sketchfab.com/3d-models/pistol-9mm-4477cfe3f4b342f4b5ebd3090b6b902f | bumstrum | CC BY 4.0 | "pistol 9mm" by bumstrum, licensed under CC BY 4.0 | TO DOWNLOAD BY OWNER | 8,824 tris, mid-poly, realistic-ish. |
+| pistol (alt) | https://sketchfab.com/3d-models/c7-prototype-pistol-d020873f0a784f3cb2e117b65d18d28a | bumstrum | CC BY 4.0 | "C7 prototype Pistol" by bumstrum, licensed under CC BY 4.0 | TO DOWNLOAD BY OWNER | 2,251 tris, fictional design. |
+| smg | https://sketchfab.com/3d-models/low-poly-smg-06ac39f083f94d5e8cd67d591eb9c66e | Alessio_Gaming | CC BY 4.0 | "Low Poly SMG" by Alessio_Gaming, licensed under CC BY 4.0 | TO DOWNLOAD BY OWNER | 503 tris, low-poly. |
+| rifle | https://sketchfab.com/3d-models/kruger-mk1-f641919f2bc34ddbac1b07b6984aaf0e | bumstrum | CC BY 4.0 | "Kruger MK1" by bumstrum, licensed under CC BY 4.0 | TO DOWNLOAD BY OWNER | 10,256 tris. Appears fictional; matches the bumstrum style of the other picks. |
+| rifle (alt) | https://sketchfab.com/3d-models/fuzil-am-686651dbb1004a45af9ac0210fb0c3ab | Leandro.Gomes | CC BY 4.0 | "Fuzil AM" by Leandro.Gomes, licensed under CC BY 4.0 | TO DOWNLOAD BY OWNER | 9,913 tris. "Fuzil" is Portuguese for rifle. |
+| lmg / rifle | https://sketchfab.com/3d-models/gavil-model-3861n-shettier-90cc9d3485fd43d7a25ece7caf2c929e | omgitstallin | CC BY 4.0 | "Gavil Model 3861N Shettier" by omgitstallin, licensed under CC BY 4.0 | TO DOWNLOAD BY OWNER | 5,442 tris, fictional name. Check whether it reads as an LMG. |
+| shotgun | https://sketchfab.com/3d-models/shotgun-2f5b48d9904145a39c1c2fcc6e5579b7 | bumstrum | CC BY 4.0 | "Shotgun" by bumstrum, licensed under CC BY 4.0 | TO DOWNLOAD BY OWNER | 16,260 tris. Fairly heavy; fine as a single mesh, but consider decimating for first person. |
+| shotgun (alt) | https://sketchfab.com/3d-models/shotgun-low-poly-rigg-52c0593f63314bfe9a5027511ffb84fc | IsaqueCarvalho | CC BY 4.0 | "Shotgun Low Poly Rigg" by IsaqueCarvalho, licensed under CC BY 4.0 | TO DOWNLOAD BY OWNER | 582 tris, rigged (moving parts). |
+| sniper | https://sketchfab.com/3d-models/sniper-cdefd833b4b5407ba32c53c9e7f50cae | bumstrum | CC BY 4.0 | "Sniper" by bumstrum, licensed under CC BY 4.0 | TO DOWNLOAD BY OWNER | 13,087 tris. bumstrum's "sniper animated" (20,747 tris) is over the per-mesh limit unless it is split. |
+| heavy / special | https://sketchfab.com/3d-models/railgun-e13351c9143349108294c75f75cee08d | ilyasosnovskiy | CC BY 4.0 | "Railgun" by ilyasosnovskiy, licensed under CC BY 4.0 | TO DOWNLOAD BY OWNER | 2,804 tris, sci-fi. Fits a "wonder weapon" slot. |
+
+How to download: log in to Sketchfab → open the model → Download 3D Model → choose **glTF (.glb)** or FBX → save under
+`models/weapons/sketchfab_<author>_<name>/`. Copy the licence text shown in the download dialog into
+`licences/sketchfab_<author>_<name>.txt`, then change the Status here to DOWNLOADED.
 
 ## 7. TO DOWNLOAD BY OWNER (Freesound, login needed for originals)
 
@@ -205,6 +235,8 @@ thanks: "Kenney (www.kenney.nl)", "Quaternius (quaternius.com)".
 - "6 Zombie Sounds" by ChibiBagu, licensed CC BY 3.0, via OpenGameArt.org.
 - "Day 1 cinematic transition sound" by copyc4t, licensed CC BY 3.0, via OpenGameArt.org.
 - "Horror Sound Effects Library" by Little Robot Sound Factory (www.littlerobotsoundfactory.com), licensed CC BY 3.0, via OpenGameArt.org.
+- "RPG Launcher" by austincford, licensed CC BY 3.0, via Poly Pizza (https://poly.pizza/m/2qqg9SbrsZ).
+- (Sketchfab picks, only those downloaded and used) use the exact credit lines in section 6b: "<title>" by <author>, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), with the model URL.
 - (only if downloaded and used) "Gunshot, Distant, A.wav" by InspectorJ (www.jshaw.co.uk) of Freesound.org, licensed CC BY 4.0.
 
 ## Licence doubts (owner to decide)

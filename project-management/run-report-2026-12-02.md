@@ -36,8 +36,8 @@ Commits: d37f882 · ff0c4e7 · 836fe8a · 4659d47 · c92e2d6 · d2f4015 · f8f42
 - **Settings are not saved** between sessions.
 - **Mistake caught and fixed:** a commit briefly included your local `DEBUG_AUTOSTART_ROUND = true`. It was amended
   back to `false` in history; your working copy still has `true`. Your two local debug edits are still uncommitted.
-- The assets helper was resumed from its transcript after it reported; if it changed `content/asset-register.md`
-  afterwards, those changes are not in commit d2f4015 — check `git status`.
+- Assets follow-up: a CC-BY heavy launcher (Poly Pizza) was downloaded, and 10 CC-BY 4.0 guns were picked from your
+  Sketchfab collection. They are **not downloaded** because Sketchfab needs a login. Steps are in `content/asset-register.md` §6b.
 
 ## Every AUTO-DECIDED choice (owner to review) — details in `project-management/decisions.md`
 
