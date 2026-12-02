@@ -507,7 +507,22 @@ local function releaseModel(entry: PooledModel)
 		return
 	end
 	entry.model.Parent = nil
-	for _, name in { "ZombieId", "Health", "MaxHealth", "Dead", "HitDir", "HitHead", "HitDist", "HitCount" } do
+	for _, name in
+		{
+			"ZombieId",
+			"Health",
+			"MaxHealth",
+			"Dead",
+			"HitDir",
+			"HitHead",
+			"HitDist",
+			"HitCount",
+			"HitLoc",
+			"HitClass",
+			"HitPos",
+			"HitPart",
+		}
+	do
 		entry.model:SetAttribute(name, nil)
 	end
 	entry.model.Name = "Zombie"

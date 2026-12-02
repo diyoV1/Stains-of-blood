@@ -32,6 +32,7 @@ local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
 local WeaponFeelConfig = require(Shared:WaitForChild("WeaponFeelConfig"))
 local WeaponMath = require(Shared:WaitForChild("WeaponMath"))
 local SoundConfig = require(Shared:WaitForChild("SoundConfig"))
+local FxSettings = require(Shared:WaitForChild("FxSettings"))
 -- run item 5: look sensitivity setting (multiplies the engine's mouse delta; ADS scaling stays on top)
 local MenuState = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("MenuState"))
 local WeaponSwitch = require(Shared:WaitForChild("WeaponSwitch"))
@@ -65,6 +66,9 @@ local TRACER_FAR = 300 -- studs: tracer length when the local ray hits nothing
 local BLOCKED_STATES: { [string]: boolean } = { Sprint = true, Slide = true, Mantle = true, Locked = true }
 local BOB_STATES: { [string]: boolean } = { Walk = true, Sprint = true, Crouch = true }
 local BLOOD = Color3.fromRGB(110, 14, 14)
+local KILL_HITSTOP = 0.045 -- s the viewmodel freezes on a headshot kill (Settings > Kill hit-stop) — [ROBLOX] HYPOTHESIS
+local KILL_KICK_DEG = 0.6 -- deg camera kick on a headshot kill — [ROBLOX] HYPOTHESIS
+local hitStopUntil = 0
 local PELLET_TRACERS = 4 -- shotgun: tracers drawn per shot (run item 4)
 local SPIN_RELEASE_GRACE = 0.3 -- s the rotary keeps spinning after the trigger is released
 local INDOOR_CHECK_EVERY = 0.5 -- s between "is there a roof above me" checks (fire tail choice, run item 8)
@@ -692,7 +696,9 @@ local function onView(dtRaw: number)
 		* poseCFrame(action)
 		* CFrame.new(0, 0, punchZ)
 
-	Viewmodel.update(currentVm, camera.CFrame, camera.CFrame * gunLocal, action, now)
+	if now >= hitStopUntil then -- run item 8: the gun holds still for a few frames on a headshot kill
+		Viewmodel.update(currentVm, camera.CFrame, camera.CFrame * gunLocal, action, now)
+	end
 end
 
 ---------------------------------------------------------------------------------------------------- equip / unequip
@@ -947,7 +953,15 @@ local function connectRemotes()
 				predictedCount -= 1
 			end
 			if kind == "kill" or kind == "headkill" then
+				-- run item 8: soft thump on every kill; a distinct wet crack + tiny hit-stop / camera kick on headshot kills
 				Fx.playSlot("KILL")
+				if kind == "headkill" then
+					Fx.playSlot("HEADSHOT_KILL")
+					if FxSettings.hitStop() then
+						hitStopUntil = os.clock() + KILL_HITSTOP
+						pendingPitch += KILL_KICK_DEG
+					end
+				end
 				HudController.showHitMarker(kind == "headkill")
 			elseif not wasPredicted and (kind == "hit" or kind == "head") then
 				showHitFeedback(kind == "head")

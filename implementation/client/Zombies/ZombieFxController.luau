@@ -21,6 +21,9 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local C = require(Shared:WaitForChild("ZombieFxConfig"))
 local Presentation = require(Shared:WaitForChild("ZombiePresentationLogic"))
 local MenuState = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("MenuState"))
+local HitReactionLogic = require(Shared:WaitForChild("HitReactionLogic"))
+local FxSettings = require(Shared:WaitForChild("FxSettings"))
+local BloodFx = require(script.Parent:WaitForChild("BloodFx"))
 
 local CORPSE_GROUP = "ZombieCorpses" -- registered by the server (NPCService)
 local MAX_FRAME_DT = 0.1
@@ -49,7 +52,11 @@ type Reaction = {
 	tRoll: Spring,
 	nPitch: Spring,
 	nRoll: Spring,
+	knock: Spring, -- run item 8: visual knockback (studs) along knockDir
+	knockDir: Vector3, -- in HumanoidRootPart space
 }
+-- run item 8: a leg hit makes that leg limp for a while (hip C0 swing, restored exactly at the end)
+type Limp = { motor: Motor6D, baseC0: CFrame, start: number, duration: number }
 type Corpse = {
 	model: Model,
 	parts: { BasePart },
@@ -65,6 +72,7 @@ local folder: Folder? = nil -- local (never replicated) parent for corpse copies
 local watched: { [Model]: { RBXScriptConnection } } = {}
 local reactions: { [Model]: Reaction } = {}
 local reactionCount = 0
+local limps: { [Model]: Limp } = {}
 local corpses: { Corpse } = {}
 local handled: { [Model]: boolean } = {} -- deaths already copied (until the model is reused)
 -- Invisible-zombie fix (run item 1): which life (ZombieId) a model was hidden for. A model is only ever hidden while it is
@@ -175,6 +183,16 @@ end
 
 ---------------------------------------------------------------------------------------------------- reactions
 
+local function endLimp(model: Model)
+	local l = limps[model]
+	if l then
+		if l.motor.Parent then
+			l.motor.C0 = l.baseC0
+		end
+		limps[model] = nil
+	end
+end
+
 local function endReaction(r: Reaction)
 	if r.root and r.root.Parent then
 		r.root.C0 = r.rootC0
@@ -216,6 +234,8 @@ local function react(model: Model)
 			tRoll = { x = 0, v = 0 },
 			nPitch = { x = 0, v = 0 },
 			nRoll = { x = 0, v = 0 },
+			knock = { x = 0, v = 0 },
+			knockDir = Vector3.zero,
 		}
 		reactions[model] = created
 		reactionCount += 1
@@ -223,14 +243,53 @@ local function react(model: Model)
 	end
 	local rr = r :: Reaction
 	local look = rootPart.CFrame.LookVector
-	local torsoSize = if head then C.STAGGER_TORSO_DEG else C.FLINCH_TORSO_DEG
-	local neckSize = if head then C.STAGGER_NECK_DEG else C.FLINCH_NECK_DEG
+	-- run item 8: size of the reaction from the hit location and the gun class (HitReactionLogic)
+	local loc = model:GetAttribute("HitLoc")
+	local class = model:GetAttribute("HitClass")
+	local dist = model:GetAttribute("HitDist")
+	local reaction = HitReactionLogic.reactionFor(
+		if type(loc) == "string" then loc elseif head then "head" else nil,
+		if type(class) == "string" then class else nil,
+		if type(dist) == "number" then dist else nil
+	)
+	local torsoSize = reaction.torsoDeg
+	local neckSize = reaction.neckDeg
+	if reaction.knock > 0 then
+		local flat = Vector3.new(dir.X, 0, dir.Z)
+		if flat.Magnitude > 1e-3 then
+			rr.knockDir = rootPart.CFrame:VectorToObjectSpace(flat.Unit)
+			rr.knock.x = math.max(rr.knock.x, reaction.knock)
+		end
+	end
+	if reaction.limp > 0 then
+		local part = model:GetAttribute("HitPart")
+		local torso = model:FindFirstChild("Torso")
+		local hipName = if part == "Hitbox_LegL" then "Left Hip" else "Right Hip"
+		local hip = torso and torso:FindFirstChild(hipName)
+		local existing = limps[model]
+		if existing then
+			existing.start = os.clock() -- a new leg hit refreshes the limp
+		elseif hip and hip:IsA("Motor6D") then
+			limps[model] = { motor = hip, baseC0 = hip.C0, start = os.clock(), duration = reaction.limp }
+		end
+	end
 	local tp, tr = Presentation.reactionKick(dir.X, dir.Z, look.X, look.Z, torsoSize)
 	local np, nr = Presentation.reactionKick(dir.X, dir.Z, look.X, look.Z, neckSize)
 	kick(rr.tPitch, tp)
 	kick(rr.tRoll, tr)
 	kick(rr.nPitch, np)
 	kick(rr.nRoll, nr)
+end
+
+local function stepLimps(now: number)
+	for model, l in limps do
+		local age = now - l.start
+		if model.Parent == nil or model:GetAttribute("Dead") == true or age >= l.duration or l.motor.Parent == nil then
+			endLimp(model)
+		else
+			l.motor.C0 = l.baseC0 * CFrame.Angles(math.rad(HitReactionLogic.limpAngle(age, l.duration)), 0, 0)
+		end
+	end
 end
 
 local function stepReactions(dt: number)
@@ -243,12 +302,19 @@ local function stepReactions(dt: number)
 		step(r.tRoll, dt)
 		step(r.nPitch, dt)
 		step(r.nRoll, dt)
-		if settled(r.tPitch) and settled(r.tRoll) and settled(r.nPitch) and settled(r.nRoll) then
+		step(r.knock, dt)
+		if
+			settled(r.tPitch)
+			and settled(r.tRoll)
+			and settled(r.nPitch)
+			and settled(r.nRoll)
+			and math.abs(r.knock.x) < 0.01
+		then
 			endReaction(r)
 			continue
 		end
 		if r.root then
-			r.root.C0 = offsetC0(r.rootC0, r.tPitch.x, r.tRoll.x)
+			r.root.C0 = CFrame.new(r.knockDir * r.knock.x) * offsetC0(r.rootC0, r.tPitch.x, r.tRoll.x)
 		end
 		if r.neck then
 			r.neck.C0 = offsetC0(r.neckC0, r.nPitch.x, r.nRoll.x)
@@ -370,6 +436,11 @@ local function onDeath(model: Model)
 	local r = reactions[model]
 	if r then
 		endReaction(r) -- copy the un-flinched pose
+	end
+	endLimp(model)
+	local rootForPool = model:FindFirstChild("HumanoidRootPart")
+	if rootForPool and rootForPool:IsA("BasePart") then
+		BloodFx.corpse(rootForPool.Position) -- heavy-blood only (FxSettings.bloodPools)
 	end
 	-- (the headshot mist already played from the HitCount change, which arrives before Dead)
 
@@ -509,6 +580,7 @@ local function unwatch(model: Model)
 	if r then
 		endReaction(r)
 	end
+	endLimp(model)
 	handled[model] = nil
 end
 
@@ -551,8 +623,14 @@ local function watch(model: Instance)
 	table.insert(
 		conns,
 		m:GetAttributeChangedSignal("HitCount"):Connect(function()
-			if m:GetAttribute("HitHead") == true and m:GetAttribute("Dead") ~= true then
+			local headHit = m:GetAttribute("HitHead") == true
+			if headHit and m:GetAttribute("Dead") ~= true and FxSettings.blood() ~= "Off" then
 				mist(m)
+			end
+			-- run item 8: blood spray at the exact hit point along the bullet + a splat behind / below
+			local pos, dir = m:GetAttribute("HitPos"), m:GetAttribute("HitDir")
+			if typeof(pos) == "Vector3" and typeof(dir) == "Vector3" then
+				BloodFx.hit(pos, dir, headHit)
 			end
 			if m:GetAttribute("Dead") ~= true then
 				react(m)
@@ -588,6 +666,7 @@ function ZombieFxController.start()
 	f.Parent = Workspace
 	folder = f
 	buildMist(f)
+	BloodFx.start(f)
 	task.spawn(function()
 		local zombies = Workspace:WaitForChild("Zombies", 30)
 		if zombies == nil then
@@ -608,6 +687,8 @@ function ZombieFxController.start()
 		local dt = math.min(dtRaw, MAX_FRAME_DT)
 		stepReactions(dt)
 		local now = os.clock()
+		stepLimps(now)
+		BloodFx.step(now)
 		stepCorpses(now)
 		if now - lastReconcile >= RECONCILE_EVERY then
 			lastReconcile = now

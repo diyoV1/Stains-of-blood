@@ -8,7 +8,13 @@ local TweenService = game:GetService("TweenService")
 local HudMath = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HudMath"))
 local HudConfig = require(script.Parent:WaitForChild("HudConfig"))
 local HudUi = require(script.Parent:WaitForChild("HudUi"))
+local FxSettings = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FxSettings"))
 
+-- Run item 8: a light screen-edge blood splatter when a zombie hits the player (a few irregular dark-red blobs near the
+-- edges, faded out). Off with "Blood & effects" = Off; fewer / smaller on Reduced. Pooled frames, no textures.
+local SPLAT_POOL = 8
+local SPLAT_FADE = 1.6
+local random = Random.new()
 local DamageVignette = {}
 
 export type Instance_ = {
@@ -42,6 +48,56 @@ function DamageVignette.new(overlay: Frame): Instance_
 	edge("Bottom", UDim2.fromScale(1, 0.34), UDim2.fromScale(0, 1), Vector2.new(0, 1), 270)
 
 	local tweens: { Tween } = {}
+	local splats: { Frame } = {}
+	for i = 1, SPLAT_POOL do
+		local f = HudUi.frame({
+			name = "Splat" .. i,
+			parent = overlay,
+			size = UDim2.fromScale(0.08, 0.08),
+			position = UDim2.fromScale(0, 0),
+			anchor = Vector2.new(0.5, 0.5),
+			color = Color3.fromRGB(110, 6, 6),
+			transparency = 1,
+			zindex = 21,
+		})
+		local c = Instance.new("UICorner")
+		c.CornerRadius = UDim.new(0.5, 0)
+		c.Parent = f
+		local ratio = Instance.new("UIAspectRatioConstraint")
+		ratio.AspectRatio = 1.4
+		ratio.Parent = f
+		table.insert(splats, f)
+	end
+	local nextSplat = 1
+	local function splatter(intensity: number)
+		local blood = FxSettings.blood()
+		if blood == "Off" then
+			return
+		end
+		local count = math.clamp(math.round((if blood == "Full" then 4 else 2) * (0.5 + intensity)), 1, SPLAT_POOL)
+		for _ = 1, count do
+			local f = splats[nextSplat]
+			nextSplat = nextSplat % SPLAT_POOL + 1
+			-- somewhere along an edge band (never the centre of the screen)
+			local side = random:NextInteger(1, 4)
+			local along = random:NextNumber(0.1, 0.9)
+			local depth = random:NextNumber(0.02, 0.12)
+			local x = if side == 1 then depth elseif side == 2 then 1 - depth else along
+			local y = if side == 3 then depth elseif side == 4 then 1 - depth else along
+			f.Position = UDim2.fromScale(x, y)
+			local size = random:NextNumber(0.05, 0.12) * (if blood == "Full" then 1.2 else 0.8)
+			f.Size = UDim2.fromScale(size, size)
+			f.Rotation = random:NextNumber(0, 360)
+			f.BackgroundTransparency = 0.25
+			local t = TweenService:Create(
+				f,
+				TweenInfo.new(SPLAT_FADE, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+				{ BackgroundTransparency = 1 }
+			)
+			-- (not added to `tweens`: a new hit must not freeze an old blob half-faded)
+			t:Play()
+		end
+	end
 
 	local function hit(damage: number, maxHealth: number)
 		local intensity = HudMath.damageIntensity(
@@ -63,6 +119,7 @@ function DamageVignette.new(overlay: Frame): Instance_
 			Enum.EasingStyle.Quad,
 			Enum.EasingDirection.Out
 		)
+		splatter(intensity)
 		for _, f in edges do
 			f.BackgroundTransparency = startTransparency
 			local t = TweenService:Create(f, info, { BackgroundTransparency = 1 })

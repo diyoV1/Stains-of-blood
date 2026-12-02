@@ -182,6 +182,8 @@ local function resolveRay(
 		model:SetAttribute("HitDir", dir)
 		model:SetAttribute("HitHead", location == "head")
 		model:SetAttribute("HitLoc", location) -- run item 8: "legs" -> limp; class -> stagger / knockback
+		model:SetAttribute("HitPos", result.Position) -- run item 8: exact blood spray point
+		model:SetAttribute("HitPart", result.Instance.Name) -- which hitbox (limp picks the leg)
 		model:SetAttribute("HitClass", def.CLASS or "rifle")
 		model:SetAttribute("HitDist", result.Distance)
 		model:SetAttribute("HitCount", ((model:GetAttribute("HitCount") :: number?) or 0) + 1)
