@@ -1,0 +1,119 @@
+{
+  "className": "Folder",
+  "children": [
+    {
+      "name": "HZ-R1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          16,
+          8,
+          16
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              233,
+              4,
+              198
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.27,
+          1.0,
+          0.7
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Hazard"
+        ]
+      },
+      "attributes": {
+        "HazardId": "HZ-R1",
+        "Kind": "radiation",
+        "ZoneId": "zone_street"
+      }
+    },
+    {
+      "name": "HZ-F1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          20,
+          8,
+          18
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              72,
+              4,
+              211
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.47,
+          0.12
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Hazard"
+        ]
+      },
+      "attributes": {
+        "HazardId": "HZ-F1",
+        "Kind": "fire",
+        "ZoneId": "zone_admin"
+      }
+    }
+  ]
+}

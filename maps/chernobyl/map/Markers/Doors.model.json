@@ -1,0 +1,173 @@
+{
+  "className": "Folder",
+  "children": [
+    {
+      "name": "D1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          12,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              210,
+              6,
+              340
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3765,
+          0.3294,
+          0.2824
+        ],
+        "Material": "Slate",
+        "Tags": [
+          "Door"
+        ]
+      },
+      "attributes": {
+        "DoorId": "D1",
+        "Kind": "debris",
+        "ZoneA": "zone_checkpoint",
+        "ZoneB": "zone_street",
+        "Flag": "chb_d1_open",
+        "OneWay": false,
+        "CostKey": "DOOR_COST_CHB_D1"
+      }
+    },
+    {
+      "name": "D2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          12,
+          4.5
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              120,
+              6,
+              340
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3137,
+          0.3373,
+          0.3608
+        ],
+        "Material": "DiamondPlate",
+        "Tags": [
+          "Door"
+        ]
+      },
+      "attributes": {
+        "DoorId": "D2",
+        "Kind": "door",
+        "ZoneA": "zone_checkpoint",
+        "ZoneB": "zone_admin",
+        "Flag": "chb_d2_open",
+        "OneWay": false,
+        "CostKey": "DOOR_COST_CHB_D2"
+      }
+    },
+    {
+      "name": "D3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4.5,
+          12,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              160,
+              6,
+              255
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3137,
+          0.3373,
+          0.3608
+        ],
+        "Material": "DiamondPlate",
+        "Tags": [
+          "Door"
+        ]
+      },
+      "attributes": {
+        "DoorId": "D3",
+        "Kind": "door",
+        "ZoneA": "zone_street",
+        "ZoneB": "zone_admin",
+        "Flag": "chb_d3_open",
+        "OneWay": false,
+        "CostKey": "DOOR_COST_CHB_D3"
+      }
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "className": "Folder",
+  "children": [
+    {
+      "name": "zone_checkpoint_V1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          160,
+          20,
+          60
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              180,
+              10,
+              370
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.0,
+          0.4,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Zone"
+        ]
+      },
+      "attributes": {
+        "ZoneId": "zone_checkpoint",
+        "IsStartZone": true,
+        "EnableFlag": ""
+      }
+    },
+    {
+      "name": "zone_street_V1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          100,
+          30,
+          160
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              210,
+              15,
+              260
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.0,
+          0.4,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Zone"
+        ]
+      },
+      "attributes": {
+        "ZoneId": "zone_street",
+        "IsStartZone": false,
+        "EnableFlag": "chb_d1_open,chb_d3_open"
+      }
+    },
+    {
+      "name": "zone_admin_V1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          100,
+          18,
+          140
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              110,
+              9,
+              270
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.0,
+          0.4,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Zone"
+        ]
+      },
+      "attributes": {
+        "ZoneId": "zone_admin",
+        "IsStartZone": false,
+        "EnableFlag": "chb_d2_open,chb_d3_open"
+      }
+    }
+  ]
+}

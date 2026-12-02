@@ -100,6 +100,13 @@ export type Config = {
 	PERK_COST_RELOAD: number,
 	PERK_COST_FIRERATE: number,
 	POWER_COST: number,
+	DOOR_COST_CHB_D1: number,
+	DOOR_COST_CHB_D2: number,
+	DOOR_COST_CHB_D3: number,
+	WALLBUY_COST_CHB_G1: number,
+	WALLBUY_COST_CHB_S1: number,
+	WALLBUY_COST_CHB_A1: number,
+	BOX_COST_CHB: number,
 	BARRICADE_ATTACK_SPOTS: number,
 	BARRICADE_BOARD_COUNT: number,
 
@@ -308,6 +315,16 @@ local Config: Config = {
 	PERK_COST_FIRERATE = 2000,
 	-- 0 — the power switch is free (InteractSlot Kind power needs a CostKey, D-027) — [ROBLOX]
 	POWER_COST = 0,
+	-- Zone-7 (maps/chernobyl) prototype slice, plan section 6.4 / 6.6 (owner accepted the placeholders, D-017) —
+	-- [HYPOTHESIS] our own numbers, not BO3 values.
+	DOOR_COST_CHB_D1 = 750,
+	DOOR_COST_CHB_D2 = 750,
+	DOOR_COST_CHB_D3 = 1000,
+	WALLBUY_COST_CHB_G1 = 500,
+	WALLBUY_COST_CHB_S1 = 1200,
+	WALLBUY_COST_CHB_A1 = 1500,
+	-- 950 — Reliquary (random weapon box) placeholder; no box service yet — [HYPOTHESIS], BO3 price not researched
+	BOX_COST_CHB = 950,
 	-- 3 — architecture/map-markers.md §9.5 (D-013) — test placeholder, not research; stock count UNKNOWN (UQ-020)
 	BARRICADE_ATTACK_SPOTS = 3,
 	-- 6 — research/zombies/barricades.md §3.1 — [COMMUNITY] HYPOTHESIS (UQ-020)

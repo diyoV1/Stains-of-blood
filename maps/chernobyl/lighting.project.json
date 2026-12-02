@@ -1,0 +1,45 @@
+{
+  "name": "zone-7-lighting",
+  "tree": {
+    "$className": "Lighting",
+    "$properties": {
+      "Technology": "Future",
+      "ClockTime": 0.5,
+      "Brightness": 1,
+      "Ambient": [0.1176, 0.149, 0.2039],
+      "OutdoorAmbient": [0.2157, 0.2549, 0.3333],
+      "EnvironmentDiffuseScale": 0.3,
+      "EnvironmentSpecularScale": 0.6,
+      "GlobalShadows": true,
+      "ExposureCompensation": 0.2
+    },
+    "Atmosphere": {
+      "$className": "Atmosphere",
+      "$properties": {
+        "Density": 0.38,
+        "Offset": 0.15,
+        "Color": [0.4314, 0.4902, 0.5686],
+        "Decay": [0.2157, 0.2549, 0.3333],
+        "Glare": 0,
+        "Haze": 2.2
+      }
+    },
+    "Bloom": {
+      "$className": "BloomEffect",
+      "$properties": {
+        "Intensity": 0.7,
+        "Size": 24,
+        "Threshold": 1.5
+      }
+    },
+    "ColorCorrection": {
+      "$className": "ColorCorrectionEffect",
+      "$properties": {
+        "Saturation": -0.25,
+        "Contrast": 0.12,
+        "Brightness": 0,
+        "TintColor": [0.8431, 0.8824, 0.9412]
+      }
+    }
+  }
+}

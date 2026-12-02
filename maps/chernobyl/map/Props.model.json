@@ -1,0 +1,3165 @@
+{
+  "className": "Folder",
+  "children": [
+    {
+      "name": "MedianCar_0_Body",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          6,
+          2.4,
+          12
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              210,
+              1.6,
+              228
+            ],
+            "orientation": [
+              [
+                0.994522,
+                0,
+                -0.104528
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0.104528,
+                0,
+                0.994522
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3765,
+          0.2745,
+          0.2196
+        ],
+        "Material": "CorrodedMetal"
+      }
+    },
+    {
+      "name": "MedianCar_0_Cabin",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5.4,
+          1.8,
+          6
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              209.843,
+              3.6,
+              229.492
+            ],
+            "orientation": [
+              [
+                0.994522,
+                0,
+                -0.104528
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0.104528,
+                0,
+                0.994522
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1569,
+          0.1725,
+          0.1882
+        ],
+        "Material": "CorrodedMetal",
+        "Transparency": 0
+      }
+    },
+    {
+      "name": "MedianCarTop_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5.5,
+          1.6,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              209,
+              6.2,
+              230
+            ],
+            "orientation": [
+              [
+                0.965926,
+                0,
+                -0.258819
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0.258819,
+                0,
+                0.965926
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3059,
+          0.2824,
+          0.2588
+        ],
+        "Material": "CorrodedMetal"
+      }
+    },
+    {
+      "name": "MedianCar_1_Body",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          6,
+          2.4,
+          12
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              210,
+              1.6,
+              242
+            ],
+            "orientation": [
+              [
+                0.990268,
+                0,
+                0.139173
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -0.139173,
+                0,
+                0.990268
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.3294,
+          0.3608
+        ],
+        "Material": "CorrodedMetal"
+      }
+    },
+    {
+      "name": "MedianCar_1_Cabin",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5.4,
+          1.8,
+          6
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              210.209,
+              3.6,
+              243.485
+            ],
+            "orientation": [
+              [
+                0.990268,
+                0,
+                0.139173
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -0.139173,
+                0,
+                0.990268
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1569,
+          0.1725,
+          0.1882
+        ],
+        "Material": "CorrodedMetal",
+        "Transparency": 0
+      }
+    },
+    {
+      "name": "MedianCarTop_1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5.5,
+          1.6,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              211,
+              6.2,
+              244
+            ],
+            "orientation": [
+              [
+                0.939693,
+                0,
+                0.34202
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -0.34202,
+                0,
+                0.939693
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3059,
+          0.2824,
+          0.2588
+        ],
+        "Material": "CorrodedMetal"
+      }
+    },
+    {
+      "name": "MedianCar_2_Body",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          6,
+          2.4,
+          12
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              210,
+              1.6,
+              256
+            ],
+            "orientation": [
+              [
+                0.994522,
+                0,
+                -0.104528
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0.104528,
+                0,
+                0.994522
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3451,
+          0.3608,
+          0.2745
+        ],
+        "Material": "CorrodedMetal"
+      }
+    },
+    {
+      "name": "MedianCar_2_Cabin",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5.4,
+          1.8,
+          6
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              209.843,
+              3.6,
+              257.492
+            ],
+            "orientation": [
+              [
+                0.994522,
+                0,
+                -0.104528
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0.104528,
+                0,
+                0.994522
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1569,
+          0.1725,
+          0.1882
+        ],
+        "Material": "CorrodedMetal",
+        "Transparency": 0
+      }
+    },
+    {
+      "name": "MedianCarTop_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5.5,
+          1.6,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              209,
+              6.2,
+              258
+            ],
+            "orientation": [
+              [
+                0.965926,
+                0,
+                -0.258819
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0.258819,
+                0,
+                0.965926
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3059,
+          0.2824,
+          0.2588
+        ],
+        "Material": "CorrodedMetal"
+      }
+    },
+    {
+      "name": "MedianCar_3_Body",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          6,
+          2.4,
+          12
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              210,
+              1.6,
+              270
+            ],
+            "orientation": [
+              [
+                0.990268,
+                0,
+                0.139173
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -0.139173,
+                0,
+                0.990268
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3765,
+          0.2745,
+          0.2196
+        ],
+        "Material": "CorrodedMetal"
+      }
+    },
+    {
+      "name": "MedianCar_3_Cabin",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5.4,
+          1.8,
+          6
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              210.209,
+              3.6,
+              271.485
+            ],
+            "orientation": [
+              [
+                0.990268,
+                0,
+                0.139173
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -0.139173,
+                0,
+                0.990268
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1569,
+          0.1725,
+          0.1882
+        ],
+        "Material": "CorrodedMetal",
+        "Transparency": 0
+      }
+    },
+    {
+      "name": "MedianCarTop_3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5.5,
+          1.6,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              211,
+              6.2,
+              272
+            ],
+            "orientation": [
+              [
+                0.939693,
+                0,
+                0.34202
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -0.34202,
+                0,
+                0.939693
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3059,
+          0.2824,
+          0.2588
+        ],
+        "Material": "CorrodedMetal"
+      }
+    },
+    {
+      "name": "MedianCar_4_Body",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          6,
+          2.4,
+          12
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              210,
+              1.6,
+              284
+            ],
+            "orientation": [
+              [
+                0.994522,
+                0,
+                -0.104528
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0.104528,
+                0,
+                0.994522
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.3294,
+          0.3608
+        ],
+        "Material": "CorrodedMetal"
+      }
+    },
+    {
+      "name": "MedianCar_4_Cabin",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5.4,
+          1.8,
+          6
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              209.843,
+              3.6,
+              285.492
+            ],
+            "orientation": [
+              [
+                0.994522,
+                0,
+                -0.104528
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0.104528,
+                0,
+                0.994522
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1569,
+          0.1725,
+          0.1882
+        ],
+        "Material": "CorrodedMetal",
+        "Transparency": 0
+      }
+    },
+    {
+      "name": "MedianCarTop_4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5.5,
+          1.6,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              209,
+              6.2,
+              286
+            ],
+            "orientation": [
+              [
+                0.965926,
+                0,
+                -0.258819
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0.258819,
+                0,
+                0.965926
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3059,
+          0.2824,
+          0.2588
+        ],
+        "Material": "CorrodedMetal"
+      }
+    },
+    {
+      "name": "ArmyTruck_Bed",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          8,
+          6,
+          16
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              231,
+              3,
+              190
+            ],
+            "orientation": [
+              [
+                0.906308,
+                0,
+                0.422618
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -0.422618,
+                0,
+                0.906308
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.3216,
+          0.2275
+        ],
+        "Material": "CorrodedMetal"
+      }
+    },
+    {
+      "name": "ArmyTruck_Cab",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          7,
+          7,
+          6
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              235,
+              3.5,
+              181
+            ],
+            "orientation": [
+              [
+                0.906308,
+                0,
+                0.422618
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -0.422618,
+                0,
+                0.906308
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2588,
+          0.3059,
+          0.2118
+        ],
+        "Material": "CorrodedMetal"
+      }
+    },
+    {
+      "name": "Cask_Leaking",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.4,
+          2.4,
+          2.4
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              233,
+              1.2,
+              198
+            ],
+            "orientation": [
+              [
+                0,
+                -1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.7843,
+          0.7451,
+          0.2353
+        ],
+        "Material": "Metal",
+        "Shape": "Cylinder"
+      },
+      "children": [
+        {
+          "name": "Leak",
+          "className": "ParticleEmitter",
+          "properties": {
+            "Rate": 6,
+            "Color": {
+              "ColorSequence": {
+                "keypoints": [
+                  {
+                    "time": 0,
+                    "color": [
+                      0.2745,
+                      1.0,
+                      0.7059
+                    ]
+                  },
+                  {
+                    "time": 1,
+                    "color": [
+                      0.2745,
+                      1.0,
+                      0.7059
+                    ]
+                  }
+                ]
+              }
+            },
+            "LightEmission": 0.6,
+            "Speed": {
+              "NumberRange": [
+                0.5,
+                1.5
+              ]
+            },
+            "Lifetime": {
+              "NumberRange": [
+                2,
+                4
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "BusShelter_Roof",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          12,
+          0.4,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              170.0,
+              8.2,
+              301.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.3843,
+          0.4078
+        ],
+        "Material": "CorrodedMetal"
+      }
+    },
+    {
+      "name": "BusShelter_Back",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          1,
+          8,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              162.5,
+              4.0,
+              301.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.3843,
+          0.4078
+        ],
+        "Material": "CorrodedMetal"
+      }
+    },
+    {
+      "name": "DeadTree_0_Trunk",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          1.2,
+          10,
+          1.2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              180,
+              5,
+              200
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2353,
+          0.1882,
+          0.1569
+        ],
+        "Material": "Wood",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "DeadTree_0_Branch",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4,
+          0.6,
+          0.6
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              181.5,
+              8.5,
+              200
+            ],
+            "orientation": [
+              [
+                1.0,
+                0,
+                0.0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -0.0,
+                0,
+                1.0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2353,
+          0.1882,
+          0.1569
+        ],
+        "Material": "Wood",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "DeadTree_1_Trunk",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          1.2,
+          10,
+          1.2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              244,
+              5,
+              236
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2353,
+          0.1882,
+          0.1569
+        ],
+        "Material": "Wood",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "DeadTree_1_Branch",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4,
+          0.6,
+          0.6
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              245.5,
+              8.5,
+              236
+            ],
+            "orientation": [
+              [
+                0.866025,
+                0,
+                0.5
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -0.5,
+                0,
+                0.866025
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2353,
+          0.1882,
+          0.1569
+        ],
+        "Material": "Wood",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "DeadTree_2_Trunk",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          1.2,
+          10,
+          1.2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              180,
+              5,
+              322
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2353,
+          0.1882,
+          0.1569
+        ],
+        "Material": "Wood",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "DeadTree_2_Branch",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4,
+          0.6,
+          0.6
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              181.5,
+              8.5,
+              322
+            ],
+            "orientation": [
+              [
+                0.5,
+                0,
+                0.866025
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -0.866025,
+                0,
+                0.5
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2353,
+          0.1882,
+          0.1569
+        ],
+        "Material": "Wood",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "Shopfront_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          0.3,
+          6,
+          14
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              257.85,
+              4.0,
+              207.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1098,
+          0.1255,
+          0.1412
+        ],
+        "Material": "Glass",
+        "Transparency": 0.3,
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "Shopfront_1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          0.3,
+          6,
+          14
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              257.85,
+              4.0,
+              247.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1098,
+          0.1255,
+          0.1412
+        ],
+        "Material": "Glass",
+        "Transparency": 0.3,
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "Shopfront_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          0.3,
+          6,
+          14
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              257.85,
+              4.0,
+              287.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1098,
+          0.1255,
+          0.1412
+        ],
+        "Material": "Glass",
+        "Transparency": 0.3,
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "Boom_Post_D1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          1,
+          3.5,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              199.5,
+              1.75,
+              343.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.7843,
+          0.7843,
+          0.7843
+        ],
+        "Material": "Metal"
+      }
+    },
+    {
+      "name": "Boom_Arm_D1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          12,
+          0.4,
+          0.4
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              204,
+              3.2,
+              344.5
+            ],
+            "orientation": [
+              [
+                0.990268,
+                0,
+                -0.139173
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0.139173,
+                0,
+                0.990268
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.902,
+          0.2353,
+          0.1961
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false
+      }
+    },
+    {
+      "name": "Sandbags_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          8,
+          1.4,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              140.0,
+              0.7,
+              352.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.5882,
+          0.5333,
+          0.4078
+        ],
+        "Material": "Fabric"
+      }
+    },
+    {
+      "name": "Sandbags_1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          8,
+          1.4,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              152.0,
+              0.7,
+              352.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.5882,
+          0.5333,
+          0.4078
+        ],
+        "Material": "Fabric"
+      }
+    },
+    {
+      "name": "Sandbags_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          8,
+          1.4,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              196.0,
+              0.7,
+              360.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.5882,
+          0.5333,
+          0.4078
+        ],
+        "Material": "Fabric"
+      }
+    },
+    {
+      "name": "Sandbags_3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          8,
+          1.4,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              228.0,
+              0.7,
+              366.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.5882,
+          0.5333,
+          0.4078
+        ],
+        "Material": "Fabric"
+      }
+    },
+    {
+      "name": "Sandbags_4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          8,
+          1.4,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              240.0,
+              0.7,
+              366.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.5882,
+          0.5333,
+          0.4078
+        ],
+        "Material": "Fabric"
+      }
+    },
+    {
+      "name": "DeadBus_Body",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          32,
+          8.5,
+          7
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              134.0,
+              4.75,
+              394.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.5882,
+          0.4706,
+          0.2353
+        ],
+        "Material": "CorrodedMetal"
+      }
+    },
+    {
+      "name": "DeadBus_Windows",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          28,
+          3,
+          0.2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              134.0,
+              6.5,
+              391.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1176,
+          0.1333,
+          0.149
+        ],
+        "Material": "Glass",
+        "Transparency": 0.3,
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "Sign_Restricted",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          20,
+          3.5,
+          0.4
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              210.0,
+              9.75,
+              341.4
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.8627,
+          0.7843,
+          0.2353
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false
+      },
+      "children": [
+        {
+          "name": "Text",
+          "className": "SurfaceGui",
+          "properties": {
+            "Face": "Back"
+          },
+          "children": [
+            {
+              "name": "Label",
+              "className": "TextLabel",
+              "properties": {
+                "Size": {
+                  "UDim2": [
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ]
+                  ]
+                },
+                "BackgroundTransparency": 1,
+                "Text": "RESTRICTED ZONE-7",
+                "TextScaled": true,
+                "Font": "GothamBlack",
+                "TextColor3": [
+                  0.1,
+                  0.08,
+                  0.06
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Desk_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          6,
+          1.4,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              70,
+              0.7,
+              290
+            ],
+            "orientation": [
+              [
+                1.0,
+                0,
+                0.0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -0.0,
+                0,
+                1.0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.549,
+          0.451,
+          0.3529
+        ],
+        "Material": "Wood",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "Desk_1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          6,
+          1.4,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              84,
+              0.7,
+              290
+            ],
+            "orientation": [
+              [
+                0.0,
+                0,
+                1.0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -1.0,
+                0,
+                0.0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.549,
+          0.451,
+          0.3529
+        ],
+        "Material": "Wood",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "Desk_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          6,
+          1.4,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              146,
+              0.7,
+              236
+            ],
+            "orientation": [
+              [
+                0.965926,
+                0,
+                0.258819
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -0.258819,
+                0,
+                0.965926
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.549,
+          0.451,
+          0.3529
+        ],
+        "Material": "Wood",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "Desk_3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          6,
+          1.4,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              150,
+              0.7,
+              312
+            ],
+            "orientation": [
+              [
+                1.0,
+                0,
+                0.0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -0.0,
+                0,
+                1.0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.549,
+          0.451,
+          0.3529
+        ],
+        "Material": "Wood",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "Desk_4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          6,
+          1.4,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              72,
+              0.7,
+              330
+            ],
+            "orientation": [
+              [
+                1.0,
+                0,
+                0.0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -0.0,
+                0,
+                1.0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.549,
+          0.451,
+          0.3529
+        ],
+        "Material": "Wood",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "Desk_5",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          6,
+          1.4,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              142,
+              0.7,
+              326
+            ],
+            "orientation": [
+              [
+                0.939693,
+                0,
+                -0.34202
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0.34202,
+                0,
+                0.939693
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.549,
+          0.451,
+          0.3529
+        ],
+        "Material": "Wood",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "Cabinet_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          6,
+          3.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              62.0,
+              3.0,
+              270.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.3843,
+          0.4078
+        ],
+        "Material": "Metal",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "Cabinet_1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          6,
+          3.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              62.0,
+              3.0,
+              280.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.3843,
+          0.4078
+        ],
+        "Material": "Metal",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "Cabinet_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          6,
+          3.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              158.0,
+              3.0,
+              300.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.3843,
+          0.4078
+        ],
+        "Material": "Metal",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "Cabinet_3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          6,
+          3.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              158.0,
+              3.0,
+              310.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.3843,
+          0.4078
+        ],
+        "Material": "Metal",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "RecordsShelf_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          7,
+          6
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              64.0,
+              3.5,
+              205.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3529,
+          0.2745,
+          0.1961
+        ],
+        "Material": "Wood",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "RecordsShelf_1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          7,
+          6
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              70.0,
+              3.5,
+              205.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3529,
+          0.2745,
+          0.1961
+        ],
+        "Material": "Wood",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "RecordsShelf_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          7,
+          6
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              76.0,
+              3.5,
+              205.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3529,
+          0.2745,
+          0.1961
+        ],
+        "Material": "Wood",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "Fire_HZF1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          1,
+          8
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              72,
+              0.5,
+              212
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1569,
+          0.1176,
+          0.0941
+        ],
+        "Material": "Slate",
+        "CanCollide": false
+      },
+      "children": [
+        {
+          "name": "Fire",
+          "className": "Fire",
+          "properties": {
+            "Size": 9,
+            "Heat": 12,
+            "Color": [
+              1.0,
+              0.4706,
+              0.1176
+            ],
+            "SecondaryColor": [
+              1.0,
+              0.2353,
+              0.0784
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Drum_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          3.2,
+          1.4,
+          1.4
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              108,
+              0.7,
+              356
+            ],
+            "orientation": [
+              [
+                1.0,
+                0,
+                0.0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -0.0,
+                0,
+                1.0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4706,
+          0.3059,
+          0.2118
+        ],
+        "Material": "Metal",
+        "Shape": "Cylinder",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "Drum_1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          3.2,
+          1.4,
+          1.4
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              252,
+              0.7,
+              346
+            ],
+            "orientation": [
+              [
+                0.819152,
+                0,
+                0.573576
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -0.573576,
+                0,
+                0.819152
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4706,
+          0.3059,
+          0.2118
+        ],
+        "Material": "Metal",
+        "Shape": "Cylinder",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "Drum_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          3.2,
+          1.4,
+          1.4
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              168,
+              0.7,
+              186
+            ],
+            "orientation": [
+              [
+                0.34202,
+                0,
+                0.939693
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -0.939693,
+                0,
+                0.34202
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.7843,
+          0.7451,
+          0.2353
+        ],
+        "Material": "Metal",
+        "Shape": "Cylinder",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "Drum_3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          3.2,
+          1.4,
+          1.4
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              226,
+              0.7,
+              202
+            ],
+            "orientation": [
+              [
+                -0.258819,
+                0,
+                0.965926
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -0.965926,
+                0,
+                -0.258819
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.7843,
+          0.7451,
+          0.2353
+        ],
+        "Material": "Metal",
+        "Shape": "Cylinder",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "Drum_4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          3.2,
+          1.4,
+          1.4
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              150,
+              0.7,
+              290
+            ],
+            "orientation": [
+              [
+                -0.766044,
+                0,
+                0.642788
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -0.642788,
+                0,
+                -0.766044
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4706,
+          0.3059,
+          0.2118
+        ],
+        "Material": "Metal",
+        "Shape": "Cylinder",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "Drum_5",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          3.2,
+          1.4,
+          1.4
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              66,
+              0.7,
+              230
+            ],
+            "orientation": [
+              [
+                -0.996195,
+                0,
+                0.087156
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -0.087156,
+                0,
+                -0.996195
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4706,
+          0.3059,
+          0.2118
+        ],
+        "Material": "Metal",
+        "Shape": "Cylinder",
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "PowerPole_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          1,
+          22,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              256.5,
+              11.0,
+              190.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3137,
+          0.251,
+          0.1961
+        ],
+        "Material": "Wood"
+      }
+    },
+    {
+      "name": "PowerPole_1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          1,
+          22,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              256.5,
+              11.0,
+              250.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3137,
+          0.251,
+          0.1961
+        ],
+        "Material": "Wood"
+      }
+    },
+    {
+      "name": "PowerPole_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          1,
+          22,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              256.5,
+              11.0,
+              310.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3137,
+          0.251,
+          0.1961
+        ],
+        "Material": "Wood"
+      }
+    },
+    {
+      "name": "CoolingTower_Ring_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          12,
+          42,
+          42
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              330,
+              6,
+              150
+            ],
+            "orientation": [
+              [
+                0,
+                -1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.5882,
+          0.5882,
+          0.5725
+        ],
+        "Material": "Concrete",
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "CoolingTower_Ring_1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          12,
+          48,
+          48
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              330,
+              18,
+              150
+            ],
+            "orientation": [
+              [
+                0,
+                -1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.5882,
+          0.5882,
+          0.5725
+        ],
+        "Material": "Concrete",
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "CoolingTower_Ring_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          12,
+          54,
+          54
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              330,
+              30,
+              150
+            ],
+            "orientation": [
+              [
+                0,
+                -1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.5882,
+          0.5882,
+          0.5725
+        ],
+        "Material": "Concrete",
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "CoolingTower_Ring_3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          12,
+          60,
+          60
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              330,
+              42,
+              150
+            ],
+            "orientation": [
+              [
+                0,
+                -1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.5882,
+          0.5882,
+          0.5725
+        ],
+        "Material": "Concrete",
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "CoolingTower_Ring_4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          12,
+          54,
+          54
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              330,
+              54,
+              150
+            ],
+            "orientation": [
+              [
+                0,
+                -1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.5882,
+          0.5882,
+          0.5725
+        ],
+        "Material": "Concrete",
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CastShadow": false
+      }
+    },
+    {
+      "name": "CoolingTower_Ring_5",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          12,
+          48,
+          48
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              330,
+              66,
+              150
+            ],
+            "orientation": [
+              [
+                0,
+                -1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.5882,
+          0.5882,
+          0.5725
+        ],
+        "Material": "Concrete",
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CastShadow": false
+      }
+    }
+  ]
+}

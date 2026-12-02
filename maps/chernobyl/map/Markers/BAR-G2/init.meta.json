@@ -1,0 +1,13 @@
+{
+  "className": "Model",
+  "properties": {
+    "Tags": [
+      "Barricade"
+    ]
+  },
+  "attributes": {
+    "BarricadeId": "BAR-G2",
+    "ZoneId": "zone_checkpoint",
+    "Rojo_Target_PrimaryPart": "bar_g2_frame"
+  }
+}

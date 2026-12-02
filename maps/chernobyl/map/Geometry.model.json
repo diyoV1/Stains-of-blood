@@ -1,0 +1,2734 @@
+{
+  "className": "Folder",
+  "children": [
+    {
+      "name": "Ground",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          280,
+          1.0,
+          260
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              160.0,
+              -0.55,
+              290.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2275,
+          0.2353,
+          0.2196
+        ],
+        "Material": "Ground"
+      }
+    },
+    {
+      "name": "Floor_Checkpoint",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          160,
+          0.2,
+          60
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              180.0,
+              -0.1,
+              370.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4706,
+          0.4863,
+          0.502
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Floor_Street",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          100,
+          0.2,
+          160
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              210.0,
+              -0.1,
+              260.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2039,
+          0.2118,
+          0.2275
+        ],
+        "Material": "Asphalt"
+      }
+    },
+    {
+      "name": "Floor_Admin",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          100,
+          0.2,
+          140
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              110.0,
+              -0.1,
+              270.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3765,
+          0.3608,
+          0.3451
+        ],
+        "Material": "Slate"
+      }
+    },
+    {
+      "name": "Fence_Checkpoint_S_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          160,
+          12,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              180.0,
+              6.0,
+              400.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3922,
+          0.4078,
+          0.3922
+        ],
+        "Material": "DiamondPlate"
+      }
+    },
+    {
+      "name": "Fence_Checkpoint_W_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          12,
+          20
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              100.0,
+              6.0,
+              350.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3922,
+          0.4078,
+          0.3922
+        ],
+        "Material": "DiamondPlate"
+      }
+    },
+    {
+      "name": "Fence_Checkpoint_W_H1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          4,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              100.0,
+              10.0,
+              365.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3922,
+          0.4078,
+          0.3922
+        ],
+        "Material": "DiamondPlate"
+      }
+    },
+    {
+      "name": "Fence_Checkpoint_W_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          12,
+          30
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              100.0,
+              6.0,
+              385.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3922,
+          0.4078,
+          0.3922
+        ],
+        "Material": "DiamondPlate"
+      }
+    },
+    {
+      "name": "Booth_Checkpoint_E_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          12,
+          25
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              260.0,
+              6.0,
+              352.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3922,
+          0.4078,
+          0.3922
+        ],
+        "Material": "DiamondPlate"
+      }
+    },
+    {
+      "name": "Booth_Checkpoint_E_H1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          4,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              260.0,
+              10.0,
+              370.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3922,
+          0.4078,
+          0.3922
+        ],
+        "Material": "DiamondPlate"
+      }
+    },
+    {
+      "name": "Booth_Checkpoint_E_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          12,
+          25
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              260.0,
+              6.0,
+              387.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3922,
+          0.4078,
+          0.3922
+        ],
+        "Material": "DiamondPlate"
+      }
+    },
+    {
+      "name": "Fence_Street_S_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          45,
+          12,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              182.5,
+              6.0,
+              340.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3922,
+          0.4078,
+          0.3922
+        ],
+        "Material": "DiamondPlate"
+      }
+    },
+    {
+      "name": "Fence_Street_S_1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          45,
+          12,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              237.5,
+              6.0,
+              340.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3922,
+          0.4078,
+          0.3922
+        ],
+        "Material": "DiamondPlate"
+      }
+    },
+    {
+      "name": "GuardHut",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          20,
+          12,
+          14
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              170.0,
+              6.0,
+              370.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.5176,
+          0.4706,
+          0.3843
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "GuardHut_Roof",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          24,
+          1,
+          18
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              170.0,
+              12.5,
+              370.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4706,
+          0.3059,
+          0.2118
+        ],
+        "Material": "CorrodedMetal"
+      }
+    },
+    {
+      "name": "Facade_Street_E_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4.0,
+          24,
+          135
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              260.0,
+              12.0,
+              247.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4314,
+          0.3608,
+          0.3294
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Facade_Street_E_H1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4.0,
+          16,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              260.0,
+              16.0,
+              320.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4314,
+          0.3608,
+          0.3294
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Facade_Street_E_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4.0,
+          24,
+          15
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              260.0,
+              12.0,
+              332.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4314,
+          0.3608,
+          0.3294
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Facade_Street_N_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          100,
+          24,
+          4.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              210.0,
+              12.0,
+              180.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4314,
+          0.3608,
+          0.3294
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Facade_Street_W_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4.0,
+          24,
+          20
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              160.0,
+              12.0,
+              190.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4314,
+          0.3608,
+          0.3294
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Sealed_D4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          0.3,
+          12,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              258.05,
+              6.0,
+              230.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2353,
+          0.1961,
+          0.1804
+        ],
+        "Material": "CorrodedMetal"
+      }
+    },
+    {
+      "name": "Median_Core",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          14,
+          7,
+          76
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              210.0,
+              3.5,
+              260.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.2588,
+          0.2353
+        ],
+        "Material": "CorrodedMetal",
+        "Transparency": 1
+      }
+    },
+    {
+      "name": "Median_Rubble",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          12,
+          1.2,
+          74
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              210.0,
+              0.6,
+              260.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3059,
+          0.2902,
+          0.2588
+        ],
+        "Material": "Slate"
+      }
+    },
+    {
+      "name": "Admin_W_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4.0,
+          18,
+          45
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              60.0,
+              9.0,
+              222.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3294,
+          0.3451,
+          0.3686
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Admin_W_H1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4.0,
+          10,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              60.0,
+              13.0,
+              250.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3294,
+          0.3451,
+          0.3686
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Admin_W_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4.0,
+          18,
+          50
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              60.0,
+              9.0,
+              280.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3294,
+          0.3451,
+          0.3686
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Admin_W_H3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4.0,
+          10,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              60.0,
+              13.0,
+              310.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3294,
+          0.3451,
+          0.3686
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Admin_W_4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4.0,
+          18,
+          25
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              60.0,
+              9.0,
+              327.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3294,
+          0.3451,
+          0.3686
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Admin_N_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          100,
+          18,
+          4.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              110.0,
+              9.0,
+              200.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3294,
+          0.3451,
+          0.3686
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Sealed_D5",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          20,
+          12,
+          0.3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              110.0,
+              6.0,
+              202.05
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2353,
+          0.1961,
+          0.1804
+        ],
+        "Material": "CorrodedMetal"
+      }
+    },
+    {
+      "name": "Admin_E_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4.0,
+          18,
+          50
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              160.0,
+              9.0,
+              225.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3294,
+          0.3451,
+          0.3686
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Admin_E_H1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4.0,
+          6,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              160.0,
+              15.0,
+              255.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3294,
+          0.3451,
+          0.3686
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Admin_E_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4.0,
+          18,
+          80
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              160.0,
+              9.0,
+              300.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3294,
+          0.3451,
+          0.3686
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Admin_S_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          55,
+          18,
+          4.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              87.5,
+              9.0,
+              340.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3294,
+          0.3451,
+          0.3686
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Admin_S_H1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          6,
+          4.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              120.0,
+              15.0,
+              340.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3294,
+          0.3451,
+          0.3686
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Admin_S_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          35,
+          18,
+          4.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              142.5,
+              9.0,
+              340.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3294,
+          0.3451,
+          0.3686
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Admin_Roof",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          104,
+          1,
+          144
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              110.0,
+              18.5,
+              270.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3294,
+          0.3451,
+          0.3686
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Admin_Core",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          40,
+          18,
+          60
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              116.0,
+              9.0,
+              270.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4078,
+          0.3922,
+          0.3765
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Records_S_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          18,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              65.0,
+              9.0,
+              222.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3294,
+          0.3451,
+          0.3686
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Records_S_H1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          8,
+          8,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              74.0,
+              14.0,
+              222.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3294,
+          0.3451,
+          0.3686
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Records_S_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          6,
+          18,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              81.0,
+              9.0,
+              222.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3294,
+          0.3451,
+          0.3686
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Records_E_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          18,
+          22
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              84.0,
+              9.0,
+              211.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3294,
+          0.3451,
+          0.3686
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Pocket_G1_W",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          1,
+          12,
+          28
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              81.5,
+              6.0,
+              366.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.2824,
+          0.2745
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Pocket_G1_N",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          19,
+          12,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              90.5,
+              6.0,
+              351.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.2824,
+          0.2745
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Pocket_G1_S",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          19,
+          12,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              90.5,
+              6.0,
+              380.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.2824,
+          0.2745
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Pocket_G1_Roof",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          19,
+          1,
+          30
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              90.5,
+              12.5,
+              366.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.2824,
+          0.2745
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Pocket_G2_E",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          1,
+          12,
+          26
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              280.5,
+              6.0,
+              371.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.2824,
+          0.2745
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Pocket_G2_N",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          21,
+          12,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              270.5,
+              6.0,
+              357.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.2824,
+          0.2745
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Pocket_G2_S",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          21,
+          12,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              270.5,
+              6.0,
+              384.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.2824,
+          0.2745
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Pocket_G2_Roof",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          21,
+          1,
+          28
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              270.5,
+              12.5,
+              371.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.2824,
+          0.2745
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Pocket_S1_E",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          1,
+          12,
+          32
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              282.5,
+              6.0,
+              320.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.2824,
+          0.2745
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Pocket_S1_N",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          22,
+          12,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              272.0,
+              6.0,
+              303.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.2824,
+          0.2745
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Pocket_S1_S",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          22,
+          12,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              272.0,
+              6.0,
+              336.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.2824,
+          0.2745
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Pocket_S1_Roof",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          22,
+          1,
+          34
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              272.0,
+              12.5,
+              320.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.2824,
+          0.2745
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Pocket_A1_W",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          1,
+          12,
+          28
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              39.5,
+              6.0,
+              252.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.2824,
+          0.2745
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Pocket_A1_N",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          20,
+          12,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              49.0,
+              6.0,
+              237.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.2824,
+          0.2745
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Pocket_A1_S",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          20,
+          12,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              49.0,
+              6.0,
+              266.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.2824,
+          0.2745
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Pocket_A1_Roof",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          20,
+          1,
+          30
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              49.0,
+              12.5,
+              252.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.2824,
+          0.2745
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Pocket_A2_W",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          1,
+          12,
+          26
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              39.5,
+              6.0,
+              309.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.2824,
+          0.2745
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Pocket_A2_N",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          20,
+          12,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              49.0,
+              6.0,
+              295.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.2824,
+          0.2745
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Pocket_A2_S",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          20,
+          12,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              49.0,
+              6.0,
+              322.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.2824,
+          0.2745
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Pocket_A2_Roof",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          20,
+          1,
+          28
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              49.0,
+              12.5,
+              309.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.2824,
+          0.2745
+        ],
+        "Material": "Concrete"
+      }
+    }
+  ]
+}
