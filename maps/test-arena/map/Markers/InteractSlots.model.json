@@ -590,6 +590,535 @@
         "ItemId": "perk_firerate",
         "CostKey": "PERK_COST_FIRERATE"
       }
+    },
+    {
+      "name": "WB-7",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5,
+          4,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              32.5,
+              4.0,
+              15.5
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "WB-7",
+        "ZoneId": "zone_yard",
+        "Kind": "wallbuy",
+        "ItemId": "wasp_mp",
+        "CostKey": "WALLBUY_COST_RARITY"
+      }
+    },
+    {
+      "name": "WB-8",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5,
+          4,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              42.5,
+              4.0,
+              15.5
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "WB-8",
+        "ZoneId": "zone_yard",
+        "Kind": "wallbuy",
+        "ItemId": "ridgeback_ar",
+        "CostKey": "WALLBUY_COST_RARITY"
+      }
+    },
+    {
+      "name": "WB-9",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5,
+          4,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              52.5,
+              4.0,
+              15.5
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "WB-9",
+        "ZoneId": "zone_yard",
+        "Kind": "wallbuy",
+        "ItemId": "hushline_pdw",
+        "CostKey": "WALLBUY_COST_RARITY"
+      }
+    },
+    {
+      "name": "WB-10",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5,
+          4,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              62.5,
+              4.0,
+              15.5
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "WB-10",
+        "ZoneId": "zone_yard",
+        "Kind": "wallbuy",
+        "ItemId": "quartet_sg",
+        "CostKey": "WALLBUY_COST_RARITY"
+      }
+    },
+    {
+      "name": "WB-11",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5,
+          4,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              72.5,
+              4.0,
+              15.5
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "WB-11",
+        "ZoneId": "zone_yard",
+        "Kind": "wallbuy",
+        "ItemId": "sunder_rl",
+        "CostKey": "WALLBUY_COST_RARITY"
+      }
+    },
+    {
+      "name": "WB-12",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5,
+          4,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              127.5,
+              4.0,
+              15.5
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "WB-12",
+        "ZoneId": "zone_yard",
+        "Kind": "wallbuy",
+        "ItemId": "nightcleaver",
+        "CostKey": "WALLBUY_COST_RARITY"
+      }
+    },
+    {
+      "name": "WB-13",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5,
+          4,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              137.5,
+              4.0,
+              15.5
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "WB-13",
+        "ZoneId": "zone_yard",
+        "Kind": "wallbuy",
+        "ItemId": "lumen_lance",
+        "CostKey": "WALLBUY_COST_TEST_WB6"
+      }
+    },
+    {
+      "name": "BOX-T1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          3,
+          3,
+          6
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              28.5,
+              1.5,
+              47.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "BOX-T1",
+        "ZoneId": "zone_yard",
+        "Kind": "box",
+        "CostKey": "BOX_COST_TEST"
+      }
+    },
+    {
+      "name": "FORGE-T1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          6,
+          5,
+          4
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              90.0,
+              2.5,
+              77.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "FORGE-T1",
+        "ZoneId": "zone_yard",
+        "Kind": "upgrade",
+        "CostKey": "UPGRADE_COST_TEST"
+      }
     }
   ]
 }

@@ -36,6 +36,19 @@ export type WeaponDef = {
 	PELLETS: number, -- rays per shot (1 = bullet; shotgun > 1, fixed pattern from WeaponMath.pelletDirs)
 	PELLET_SPREAD: number, -- deg, outer ring radius of the pellet pattern
 	SPINUP_TIME: number, -- s the trigger must be held before the first shot (rotary heavy gun; 0 = none)
+	-- Asset drop 2026-12-02 (D-039): rarity sets the wall price; ATTACK picks how a shot is resolved.
+	RARITY: string, -- key into WeaponConfig.RARITY ("common" .. "legendary"); legendary = Reliquary box only
+	ATTACK: string, -- "bullet" (hitscan) | "beam" (hitscan that pierces PIERCE zombies) | "explosive" (rocket) | "melee"
+	INFINITE_AMMO: boolean, -- melee: never spends or reloads
+	PIERCE: number, -- beam: zombies one shot can pass through (1 = stops at the first)
+	EXPLOSION_RADIUS: number, -- explosive: studs
+	EXPLOSION_DAMAGE: number, -- explosive: damage at the centre
+	EXPLOSION_MIN_MULT: number, -- explosive: multiplier at the edge of the radius (linear in between)
+	PROJECTILE_SPEED: number, -- explosive: studs/s (the explosion is delayed by distance / speed)
+	MELEE_RANGE: number, -- melee: studs from the eye
+	MELEE_ARC_DEG: number, -- melee: full width of the swing cone
+	MELEE_MAX_TARGETS: number, -- melee: zombies one swing can cut
+	TRACER_COLOR: { number }, -- { r, g, b } 0-255; empty = default brass streak
 	RPM: number,
 	MAG_SIZE: number,
 	RESERVE_MAX: number,
@@ -124,6 +137,18 @@ local TEST_RIFLE: WeaponDef = {
 	PELLETS = 1,
 	PELLET_SPREAD = 0,
 	SPINUP_TIME = 0,
+	RARITY = "common",
+	ATTACK = "bullet",
+	INFINITE_AMMO = false,
+	PIERCE = 1,
+	EXPLOSION_RADIUS = 0,
+	EXPLOSION_DAMAGE = 0,
+	EXPLOSION_MIN_MULT = 1,
+	PROJECTILE_SPEED = 0,
+	MELEE_RANGE = 0,
+	MELEE_ARC_DEG = 0,
+	MELEE_MAX_TARGETS = 0,
+	TRACER_COLOR = {},
 	-- Gun stats: UNKNOWN in research/weapons/README.md (UQ-009) -> placeholders, TTK table in weapons.md section 9.
 	RPM = 600, -- 600 rounds/min — research/weapons/README.md UQ-009 — UNKNOWN (placeholder)
 	MAG_SIZE = 30, -- 30 rounds — UQ-009 — UNKNOWN (placeholder)
@@ -256,6 +281,18 @@ local TEST_PISTOL: WeaponDef = {
 	PELLETS = 1,
 	PELLET_SPREAD = 0,
 	SPINUP_TIME = 0,
+	RARITY = "common",
+	ATTACK = "bullet",
+	INFINITE_AMMO = false,
+	PIERCE = 1,
+	EXPLOSION_RADIUS = 0,
+	EXPLOSION_DAMAGE = 0,
+	EXPLOSION_MIN_MULT = 1,
+	PROJECTILE_SPEED = 0,
+	MELEE_RANGE = 0,
+	MELEE_ARC_DEG = 0,
+	MELEE_MAX_TARGETS = 0,
+	TRACER_COLOR = {},
 	RPM = 420, -- semi-auto cap — UQ-009 — UNKNOWN (placeholder)
 	MAG_SIZE = 12, -- UQ-009 — UNKNOWN (placeholder)
 	RESERVE_MAX = 72, -- UQ-009 — UNKNOWN (placeholder)
@@ -391,6 +428,17 @@ WeaponConfig.MAKERS = {
 	redvane = { name = "Red Vane Heavy Industries", tagline = "When enough is not enough", LOGO = "" },
 }
 
+-- Rarity tiers (asset drop 2026-12-02, D-039; owner: "price based on rarity of the gun"). The wall price of every gun comes
+-- from its tier, so moving a gun up or down a tier is the only price knob. Legendary guns are not sold on walls: they come
+-- from the Reliquary box (BoxConfig weights by tier). [ROBLOX] HYPOTHESIS balance; colours are the HUD / box glow.
+WeaponConfig.RARITY = {
+	common = { order = 1, price = 500, label = "Common", color = { 190, 186, 176 } },
+	uncommon = { order = 2, price = 1000, label = "Uncommon", color = { 110, 176, 92 } },
+	rare = { order = 3, price = 1500, label = "Rare", color = { 78, 142, 214 } },
+	epic = { order = 4, price = 2500, label = "Epic", color = { 168, 92, 206 } },
+	legendary = { order = 5, price = 0, label = "Legendary", color = { 236, 156, 40 } },
+}
+
 -- Roster (run item 4). Balance target (architecture/weapons-roster.md): against zombie health 150 (R1) / 550 (R5) /
 -- 1045 (R10) / 1679 (R15) — research/zombies/zombie-health.md — starter and SMG fall off after ~R6-8, rifles/LMG carry to
 -- ~R12-15, the heavy wildcard to ~R20; beyond that the Blood Forge upgrade (not built) is meant to take over.
@@ -398,6 +446,7 @@ WeaponConfig.MAKERS = {
 -- PISTOL. Starter sidearm: everyone spawns with it. R1: 5 body / 3 head shots.
 local CINDER_P9 = variant(TEST_PISTOL, {
 	id = "cinder_p9",
+	RARITY = "common",
 	displayName = "Cinder P9",
 	MAKER = "ashgrove",
 	WALL_PRICE = 500,
@@ -409,6 +458,7 @@ local CINDER_P9 = variant(TEST_PISTOL, {
 -- SMG. Close-range wall gun: fast, light, weak at range.
 local HARROW_SMG = variant(TEST_RIFLE, {
 	id = "harrow_smg",
+	RARITY = "uncommon",
 	displayName = "Harrow SMG",
 	CLASS = "smg",
 	MAKER = "ashgrove",
@@ -449,6 +499,7 @@ local HARROW_SMG = variant(TEST_RIFLE, {
 -- ASSAULT RIFLE. All-round wall gun: harder hitting, slower, steady vertical climb.
 local BASTION_AR = variant(TEST_RIFLE, {
 	id = "bastion_ar",
+	RARITY = "rare",
 	displayName = "Bastion AR",
 	CLASS = "rifle",
 	MAKER = "kestrel",
@@ -473,6 +524,7 @@ local BASTION_AR = variant(TEST_RIFLE, {
 -- SHOTGUN. Pump action, 8 pellets in a fixed pattern; one-shots R1-3 up close, useless past ~30 studs.
 local GRAVEL_12 = variant(TEST_RIFLE, {
 	id = "gravel_12",
+	RARITY = "uncommon",
 	displayName = "Gravel 12",
 	CLASS = "shotgun",
 	MAKER = "ironmoor",
@@ -520,6 +572,7 @@ local GRAVEL_12 = variant(TEST_RIFLE, {
 -- LMG. Big belt box, slow to handle, strong and steady once it is firing.
 local BULWARK_LMG = variant(TEST_RIFLE, {
 	id = "bulwark_lmg",
+	RARITY = "epic",
 	displayName = "Bulwark LMG",
 	CLASS = "lmg",
 	MAKER = "kestrel",
@@ -561,6 +614,7 @@ local BULWARK_LMG = variant(TEST_RIFLE, {
 -- MARKSMAN. Heavy semi-auto: few big shots, rewards headshots.
 local WARDEN_DMR = variant(TEST_RIFLE, {
 	id = "warden_dmr",
+	RARITY = "rare",
 	displayName = "Warden DMR",
 	CLASS = "marksman",
 	MAKER = "ironmoor",
@@ -601,6 +655,7 @@ local WARDEN_DMR = variant(TEST_RIFLE, {
 -- once it exists. Test arena has a debug wall slot for it.
 local THRESHER_RX = variant(TEST_RIFLE, {
 	id = "thresher_rx",
+	RARITY = "legendary",
 	displayName = "Thresher RX",
 	CLASS = "heavy",
 	MAKER = "redvane",
@@ -643,13 +698,297 @@ local THRESHER_RX = variant(TEST_RIFLE, {
 	VM_HIP_OFFSET = { x = 1.0, y = -1.05, z = -1.7 },
 })
 
+-- Asset drop 2026-12-02 (D-039). Seven more weapons built for the models the owner supplied
+-- (D:/Stains-of-blood-assets/import/weapons). Original names; the models' real-world names never appear in game.
+-- Every number is a [ROBLOX] HYPOTHESIS balance placeholder (BO3 stats UNKNOWN, UQ-009).
+
+-- MACHINE PISTOL (common). Secondary-slot bullet hose: huge rate, weak, short range.
+local WASP_MP = variant(TEST_PISTOL, {
+	id = "wasp_mp",
+	RARITY = "common",
+	displayName = "Wasp MP",
+	CLASS = "smg",
+	MAKER = "ashgrove",
+	SOUND_SET = "smg",
+	FIRE_MODE = "auto",
+	RPM = 1000,
+	MAG_SIZE = 30,
+	RESERVE_MAX = 150,
+	RELOAD_TIME = 1.7,
+	RELOAD_EMPTY_TIME = 2.0,
+	DAMAGE = 22,
+	FALLOFF_START = 15,
+	FALLOFF_END = 50,
+	FALLOFF_MIN_MULT = 0.45,
+	MAX_RANGE = 200,
+	SPREAD_HIP = 2.6,
+	SPREAD_ADS = 0.9,
+	SPREAD_BLOOM_PER_SHOT = 0.25,
+	RECOIL_PATTERN = {
+		{ 0.5, 0.3 },
+		{ 0.55, -0.35 },
+		{ 0.5, 0.4 },
+		{ 0.6, -0.4 },
+		{ 0.55, 0.35 },
+		{ 0.6, -0.3 },
+		{ 0.5, 0.4 },
+		{ 0.55, -0.4 },
+		{ 0.6, 0.3 },
+		{ 0.55, -0.35 },
+	},
+})
+
+-- BATTLE RIFLE (uncommon). Cheaper, kickier cousin of the Bastion.
+local RIDGEBACK_AR = variant(TEST_RIFLE, {
+	id = "ridgeback_ar",
+	RARITY = "uncommon",
+	displayName = "Ridgeback AR",
+	CLASS = "rifle",
+	MAKER = "redvane",
+	SOUND_SET = "rifle",
+	RPM = 600,
+	MAG_SIZE = 30,
+	RESERVE_MAX = 150,
+	RELOAD_TIME = 2.3,
+	RELOAD_EMPTY_TIME = 2.8,
+	DAMAGE = 34,
+	FALLOFF_START = 40,
+	FALLOFF_END = 130,
+	FALLOFF_MIN_MULT = 0.65,
+	RECOIL_PATTERN = {
+		{ 0.9, 0.1 },
+		{ 1.0, 0.25 },
+		{ 1.1, -0.15 },
+		{ 1.1, 0.35 },
+		{ 1.15, -0.3 },
+		{ 1.2, 0.2 },
+		{ 1.2, -0.35 },
+		{ 1.1, 0.35 },
+		{ 1.1, -0.25 },
+		{ 1.05, 0.3 },
+	},
+})
+
+-- SUPPRESSED CARBINE (rare). Quiet, accurate, no tracers.
+local HUSHLINE_PDW = variant(TEST_RIFLE, {
+	id = "hushline_pdw",
+	RARITY = "rare",
+	displayName = "Hushline PDW",
+	CLASS = "rifle",
+	MAKER = "kestrel",
+	SOUND_SET = "suppressed",
+	RPM = 720,
+	MAG_SIZE = 30,
+	RESERVE_MAX = 180,
+	RELOAD_TIME = 1.9,
+	RELOAD_EMPTY_TIME = 2.4,
+	DAMAGE = 36,
+	HEADSHOT_MULT = 2.2,
+	FALLOFF_START = 30,
+	FALLOFF_END = 110,
+	FALLOFF_MIN_MULT = 0.65,
+	SPREAD_HIP = 2.0,
+	SPREAD_ADS = 0.3,
+	RECOIL_ADS_MULT = 0.6,
+	ADS_TIME = 0.18,
+	TRACER_EVERY = 0,
+	VM_HIP_OFFSET = { x = 0.85, y = -0.85, z = -1.5 },
+})
+
+-- FOUR-BARREL SHOTGUN (epic). Two quick double-taps, then a long reload; 12 pellets a barrel.
+local QUARTET_SG = variant(GRAVEL_12, {
+	id = "quartet_sg",
+	RARITY = "epic",
+	displayName = "Quartet",
+	MAKER = "redvane",
+	RPM = 160,
+	MAG_SIZE = 4,
+	RESERVE_MAX = 40,
+	RELOAD_TIME = 3.0,
+	RELOAD_EMPTY_TIME = 3.0,
+	DAMAGE = 30, -- per pellet: 12 x 30 = 360 point blank
+	PELLETS = 12,
+	PELLET_SPREAD = 6,
+	FALLOFF_START = 10,
+	FALLOFF_END = 32,
+	RECOIL_PATTERN = {
+		{ 5.5, 0.6 },
+		{ 5.8, -0.7 },
+		{ 5.5, 0.7 },
+		{ 5.8, -0.6 },
+		{ 5.5, 0.6 },
+		{ 5.8, -0.7 },
+		{ 5.5, 0.7 },
+		{ 5.8, -0.6 },
+		{ 5.5, 0.6 },
+		{ 5.8, -0.7 },
+	},
+	EQUIP_TIME = 0.6,
+})
+
+-- ROCKET LAUNCHER (epic). One rocket, big blast. No friendly fire and no self-damage (D-039 HYPOTHESIS: keep the
+-- co-op loop forgiving; BO3's own launcher self-damage rules are not researched).
+local SUNDER_RL = variant(TEST_RIFLE, {
+	id = "sunder_rl",
+	RARITY = "epic",
+	displayName = "Sunder RL",
+	CLASS = "launcher",
+	ATTACK = "explosive",
+	MAKER = "redvane",
+	SOUND_SET = "launcher",
+	FIRE_MODE = "semi",
+	RPM = 50,
+	MAG_SIZE = 1,
+	RESERVE_MAX = 10,
+	RELOAD_TIME = 2.8,
+	RELOAD_EMPTY_TIME = 2.8,
+	DAMAGE = 0, -- the rocket itself does nothing; the explosion does the work
+	EXPLOSION_RADIUS = 16,
+	EXPLOSION_DAMAGE = 1400, -- one-shots up to ~R12 in the core (zombie-health.md R10 1045, R15 1679)
+	EXPLOSION_MIN_MULT = 0.25,
+	PROJECTILE_SPEED = 160,
+	MAX_RANGE = 400,
+	SPREAD_HIP = 1.0,
+	SPREAD_ADS = 0.2,
+	SPREAD_BLOOM_PER_SHOT = 0,
+	TRACER_EVERY = 0,
+	RECOIL_PATTERN = {
+		{ 6, 0.5 },
+		{ 6, -0.5 },
+		{ 6, 0.5 },
+		{ 6, -0.5 },
+		{ 6, 0.5 },
+		{ 6, -0.5 },
+		{ 6, 0.5 },
+		{ 6, -0.5 },
+		{ 6, 0.5 },
+		{ 6, -0.5 },
+	},
+	ADS_TIME = 0.35,
+	ADS_FOV = 50,
+	SPRINT_OUT_TIME = 0.35,
+	EQUIP_TIME = 0.8,
+	VM_HIP_OFFSET = { x = 0.9, y = -0.7, z = -1.4 },
+})
+
+-- KATANA (rare). Melee weapon in a gun slot: hold to keep swinging, cuts up to 3 zombies in a 100 deg arc, never reloads.
+local NIGHTCLEAVER = variant(TEST_RIFLE, {
+	id = "nightcleaver",
+	RARITY = "rare",
+	displayName = "Nightcleaver",
+	CLASS = "melee",
+	ATTACK = "melee",
+	INFINITE_AMMO = true,
+	MAKER = "ironmoor",
+	SOUND_SET = "melee",
+	FIRE_MODE = "auto",
+	RPM = 100, -- 0.6 s a swing
+	MAG_SIZE = 1,
+	RESERVE_MAX = 0,
+	DAMAGE = 600, -- one swing to R5 (550), two to ~R11
+	HEADSHOT_MULT = 1,
+	LIMB_MULT = 1,
+	FALLOFF_START = 100,
+	FALLOFF_END = 200,
+	FALLOFF_MIN_MULT = 1,
+	MAX_RANGE = 12,
+	MELEE_RANGE = 9,
+	MELEE_ARC_DEG = 100,
+	MELEE_MAX_TARGETS = 3,
+	SPREAD_HIP = 0,
+	SPREAD_ADS = 0,
+	SPREAD_BLOOM_PER_SHOT = 0,
+	SPREAD_MOVE = 0,
+	SPREAD_AIR = 0,
+	TRACER_EVERY = 0,
+	RECOIL_PATTERN = {
+		{ 0, 0 },
+		{ 0, 0 },
+		{ 0, 0 },
+		{ 0, 0 },
+		{ 0, 0 },
+		{ 0, 0 },
+		{ 0, 0 },
+		{ 0, 0 },
+		{ 0, 0 },
+		{ 0, 0 },
+	},
+	RECOIL_JITTER = 0,
+	ADS_FOV = 70,
+	EQUIP_TIME = 0.35,
+	VM_HIP_OFFSET = { x = 0.8, y = -0.9, z = -1.4 },
+})
+
+-- LASER RIFLE (legendary, box only). Green radiation beam that pierces 5 zombies; no falloff.
+local LUMEN_LANCE = variant(TEST_RIFLE, {
+	id = "lumen_lance",
+	RARITY = "legendary",
+	displayName = "Lumen Lance",
+	CLASS = "energy",
+	ATTACK = "beam",
+	MAKER = "redvane",
+	SOUND_SET = "energy",
+	FIRE_MODE = "auto",
+	RPM = 300,
+	MAG_SIZE = 20,
+	RESERVE_MAX = 160,
+	RELOAD_TIME = 2.5,
+	RELOAD_EMPTY_TIME = 2.5,
+	DAMAGE = 900,
+	HEADSHOT_MULT = 1.2,
+	LIMB_MULT = 1,
+	PIERCE = 5,
+	FALLOFF_START = 400,
+	FALLOFF_END = 500,
+	FALLOFF_MIN_MULT = 1,
+	MAX_RANGE = 400,
+	SPREAD_HIP = 0.8,
+	SPREAD_ADS = 0.1,
+	TRACER_EVERY = 1,
+	TRACER_COLOR = { 90, 255, 170 },
+	RECOIL_PATTERN = {
+		{ 0.6, 0.05 },
+		{ 0.6, -0.05 },
+		{ 0.6, 0.05 },
+		{ 0.6, -0.05 },
+		{ 0.6, 0.05 },
+		{ 0.6, -0.05 },
+		{ 0.6, 0.05 },
+		{ 0.6, -0.05 },
+		{ 0.6, 0.05 },
+		{ 0.6, -0.05 },
+	},
+})
+
 local DEFS: { [string]: WeaponDef } = {}
 for _, def in
-	{ TEST_RIFLE, TEST_PISTOL, CINDER_P9, HARROW_SMG, BASTION_AR, GRAVEL_12, BULWARK_LMG, WARDEN_DMR, THRESHER_RX }
+	{
+		TEST_RIFLE,
+		TEST_PISTOL,
+		CINDER_P9,
+		HARROW_SMG,
+		BASTION_AR,
+		GRAVEL_12,
+		BULWARK_LMG,
+		WARDEN_DMR,
+		THRESHER_RX,
+		WASP_MP,
+		RIDGEBACK_AR,
+		HUSHLINE_PDW,
+		QUARTET_SG,
+		SUNDER_RL,
+		NIGHTCLEAVER,
+		LUMEN_LANCE,
+	}
 do
+	-- D-039: the wall price comes from the rarity tier (test guns stay 0: never on a wall)
+	if string.sub(def.id, 1, 5) ~= "test_" then
+		(def :: any).WALL_PRICE = (WeaponConfig.RARITY :: any)[def.RARITY].price
+	end
 	DEFS[def.id] = def
 end
 deepFreeze(DEFS)
+deepFreeze(WeaponConfig.RARITY)
 deepFreeze(WeaponConfig.MAKERS)
 deepFreeze(WeaponConfig.DEFAULT_LOADOUT)
 deepFreeze(WeaponConfig.START_LOADOUT)
@@ -657,6 +996,12 @@ deepFreeze(WeaponConfig.START_LOADOUT)
 -- Weapon definition for an id, or nil for an unknown id.
 function WeaponConfig.get(id: string): WeaponDef?
 	return DEFS[id]
+end
+
+-- D-039: price of a weapon from its rarity tier (0 = not sold on walls / unknown id).
+function WeaponConfig.priceOf(id: string): number
+	local def = DEFS[id]
+	return if def then def.WALL_PRICE else 0
 end
 
 -- Every weapon id (diagnostics / tests).

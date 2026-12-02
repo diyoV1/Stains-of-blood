@@ -281,6 +281,19 @@ local function fire(d: WeaponDef, camera: Camera, now: number, moveState: string
 		table.insert(filter, player.Character)
 	end
 	rayParams.FilterDescendantsInstances = filter
+	local attack = d.ATTACK
+	-- D-039 melee: no rays at all; the server finds the zombies in the swing cone and confirms the hits.
+	if attack == "melee" then
+		lastShotAt = now
+		if fireRemote then
+			fireRemote:FireServer(origin, look, shotId, nil)
+		end
+		Fx.playFire(false) -- melee set: FIRE = blade swing
+		punchZ = F.KICK_BACK_MAX
+		punchPitch = F.KICK_PITCH_MAX
+		pendingYaw += (if shotsFired % 2 == 0 then 1 else -1) * 1.5 -- alternate the swing side a little
+		return
+	end
 	-- run item 4: one ray per pellet (shotguns), same deterministic pattern the server uses
 	local dirs = WeaponMath.pelletDirs({ x = dir.X, y = dir.Y, z = dir.Z }, d, shotId)
 	local results: { RaycastResult? } = {}
@@ -302,7 +315,9 @@ local function fire(d: WeaponDef, camera: Camera, now: number, moveState: string
 		end
 	end
 
-	mag -= 1
+	if not d.INFINITE_AMMO then
+		mag -= 1
+	end
 	lastShotAt = now
 	if fireRemote then
 		fireRemote:FireServer(origin, dir, shotId, claim)
@@ -326,23 +341,32 @@ local function fire(d: WeaponDef, camera: Camera, now: number, moveState: string
 		indoor = Workspace:Raycast(origin, Vector3.new(0, SoundConfig.INDOOR_ROOF_CHECK, 0), rayParams) ~= nil
 	end
 	Fx.playFire(indoor)
-	Fx.playSlot("SHELL") -- casing hitting the floor (delayed by its mix)
+	if attack == "bullet" then
+		Fx.playSlot("SHELL") -- casing hitting the floor (delayed by its mix)
+		local handleCF = currentVm.handle.CFrame
+		local r0 = rng()
+		Fx.shell(
+			currentVm.ejection.WorldCFrame,
+			handleCF:VectorToWorldSpace(Vector3.new(6 + r0 * 3, 3 + rng() * 2, (rng() - 0.5) * 3)),
+			Vector3.new(rng() * 30 - 15, rng() * 30 - 15, rng() * 30 - 15),
+			now
+		)
+	end
 	if d.CLASS == "shotgun" then
 		task.delay(0.35, Fx.playSlot, "BOLT") -- pump
 	end
-	local handleCF = currentVm.handle.CFrame
-	local r0 = rng()
-	Fx.shell(
-		currentVm.ejection.WorldCFrame,
-		handleCF:VectorToWorldSpace(Vector3.new(6 + r0 * 3, 3 + rng() * 2, (rng() - 0.5) * 3)),
-		Vector3.new(rng() * 30 - 15, rng() * 30 - 15, rng() * 30 - 15),
-		now
-	)
+	-- D-039: rockets are drawn when the server's ExplosionFx arrives (everyone sees the same flight); beams are tinted
+	local tint = if #d.TRACER_COLOR == 3
+		then Color3.fromRGB(d.TRACER_COLOR[1], d.TRACER_COLOR[2], d.TRACER_COLOR[3])
+		else nil
 	for i, pd in dirs do
 		local result = results[i]
+		if attack == "explosive" then
+			break
+		end
 		if i <= PELLET_TRACERS and d.TRACER_EVERY > 0 and shotsFired % d.TRACER_EVERY == 0 then
 			local hitPos = if result then result.Position else origin + Vector3.new(pd.x, pd.y, pd.z) * TRACER_FAR
-			Fx.tracer(currentVm.muzzle.WorldPosition, hitPos, now)
+			Fx.tracer(currentVm.muzzle.WorldPosition, hitPos, now, tint, attack == "beam")
 		end
 		if result then
 			if zombieIdOf(result.Instance) then
@@ -968,6 +992,43 @@ local function connectRemotes()
 			end
 		end)
 	end
+
+	-- D-039 rockets: every client draws the flight and the blast (the shooter too, from its own muzzle)
+	local explosion = folder:WaitForChild("ExplosionFx", 5)
+	if explosion and explosion:IsA("RemoteEvent") then
+		explosion.OnClientEvent:Connect(function(shooter: any, origin: any, impact: any, flight: any, radius: any)
+			if typeof(origin) ~= "Vector3" or typeof(impact) ~= "Vector3" then
+				return
+			end
+			if type(flight) ~= "number" or type(radius) ~= "number" or flight ~= flight or radius ~= radius then
+				return
+			end
+			local from = origin
+			if shooter == player and vm then
+				from = (vm :: any).muzzle.WorldPosition
+			elseif typeof(shooter) == "Instance" and shooter:IsA("Player") then
+				local gun = shooter.Character and shooter.Character:FindFirstChild(GUN_MODEL_TP)
+				local muzzle = gun and gun:FindFirstChild("Muzzle", true)
+				if muzzle and muzzle:IsA("Attachment") then
+					from = muzzle.WorldPosition
+				end
+			end
+			Fx.rocket(from, impact, math.clamp(flight, 0, 5), math.clamp(radius, 0, 60), os.clock())
+		end)
+	end
+	-- camera shake from nearby blasts (any source: rockets, the boss slam)
+	Fx.setBlastHook(function(pos: Vector3, radius: number)
+		local camera = Workspace.CurrentCamera
+		if camera == nil then
+			return
+		end
+		local dist = (camera.CFrame.Position - pos).Magnitude
+		local strength = math.clamp(1 - dist / math.max(1, radius * 4), 0, 1)
+		if strength > 0 then
+			pendingPitch += strength * 2.5
+			pendingYaw += (rng() - 0.5) * strength * 3
+		end
+	end)
 
 	if fx and fx:IsA("UnreliableRemoteEvent") then
 		local maxDist = (WeaponConfig.get(WeaponConfig.DEFAULT_WEAPON_ID) :: WeaponDef).FX_MAX_DIST

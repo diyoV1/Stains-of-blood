@@ -171,7 +171,12 @@ local function initWallBuys()
 		local anchor = slot.ref :: Instance?
 		local weaponId = slot.itemId
 		local def = if weaponId then WeaponConfig.get(weaponId) else nil
-		local cost = (Config :: any)[slot.costKey]
+		-- D-039: the price comes from the gun's rarity tier (WeaponConfig.RARITY). The map's cost key is only used for guns
+		-- with no wall price (legendary = box only), e.g. the test arena's debug slots.
+		local cost = if weaponId then WeaponConfig.priceOf(weaponId) else 0
+		if cost <= 0 then
+			cost = (Config :: any)[slot.costKey]
+		end
 		if anchor == nil or not anchor:IsA("BasePart") or def == nil or type(cost) ~= "number" or cost < 0 then
 			warn(
 				string.format(

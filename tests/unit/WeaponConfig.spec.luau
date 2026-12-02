@@ -115,6 +115,63 @@ return function(T: typeof(TestHarness))
 			expect((WeaponConfig.get("thresher_rx") :: any).WALL_PRICE).toBe(0)
 		end)
 
+		it("D-039: wall price comes from the rarity tier; legendary is box only", function()
+			local tiers: { [string]: string } = {
+				cinder_p9 = "common",
+				wasp_mp = "common",
+				harrow_smg = "uncommon",
+				ridgeback_ar = "uncommon",
+				gravel_12 = "uncommon",
+				bastion_ar = "rare",
+				warden_dmr = "rare",
+				hushline_pdw = "rare",
+				nightcleaver = "rare",
+				bulwark_lmg = "epic",
+				quartet_sg = "epic",
+				sunder_rl = "epic",
+				thresher_rx = "legendary",
+				lumen_lance = "legendary",
+			}
+			local lastOrder = 0
+			for _, key in { "common", "uncommon", "rare", "epic", "legendary" } do
+				local tier = (WeaponConfig.RARITY :: any)[key]
+				expect(tier.order > lastOrder).toBeTruthy()
+				lastOrder = tier.order
+			end
+			for id, tier in tiers do
+				local d = WeaponConfig.get(id) :: any
+				expect(d ~= nil).toBeTruthy()
+				expect(d.RARITY).toBe(tier)
+				expect(d.WALL_PRICE).toBe((WeaponConfig.RARITY :: any)[tier].price)
+				expect(WeaponConfig.priceOf(id)).toBe(d.WALL_PRICE)
+				expect((WeaponConfig.MAKERS :: any)[d.MAKER] ~= nil).toBeTruthy()
+				expect((SoundConfig.WEAPON_SETS :: any)[d.SOUND_SET] ~= nil).toBeTruthy()
+			end
+			expect(WeaponConfig.priceOf("lumen_lance")).toBe(0)
+			expect(WeaponConfig.priceOf("nope")).toBe(0)
+			expect((WeaponConfig.get("test_rifle") :: any).WALL_PRICE).toBe(0)
+		end)
+
+		it("D-039: attack types carry the numbers they need", function()
+			local rl = WeaponConfig.get("sunder_rl") :: any
+			expect(rl.ATTACK).toBe("explosive")
+			expect(rl.EXPLOSION_RADIUS > 0 and rl.EXPLOSION_DAMAGE > 0 and rl.PROJECTILE_SPEED > 0).toBeTruthy()
+			local blade = WeaponConfig.get("nightcleaver") :: any
+			expect(blade.ATTACK).toBe("melee")
+			expect(blade.INFINITE_AMMO).toBe(true)
+			expect(blade.MELEE_RANGE > 0 and blade.MELEE_ARC_DEG > 0 and blade.MELEE_MAX_TARGETS >= 1).toBeTruthy()
+			local lance = WeaponConfig.get("lumen_lance") :: any
+			expect(lance.ATTACK).toBe("beam")
+			expect(lance.PIERCE > 1).toBeTruthy()
+			expect(#lance.TRACER_COLOR).toBe(3)
+			for _, id in WeaponConfig.ids() do
+				local d = WeaponConfig.get(id) :: any
+				expect(table.find({ "bullet", "beam", "explosive", "melee" }, d.ATTACK) ~= nil).toBeTruthy()
+				expect(#d.RECOIL_PATTERN >= 4).toBeTruthy()
+			end
+			expect((WeaponConfig.get("quartet_sg") :: any).PELLETS).toBe(12)
+		end)
+
 		it("run item 4: balance - R1 zombie (150) dies to 1-6 body shots from every gun at close range", function()
 			for _, id in
 				{ "cinder_p9", "harrow_smg", "bastion_ar", "gravel_12", "bulwark_lmg", "warden_dmr", "thresher_rx" }

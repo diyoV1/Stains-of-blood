@@ -67,6 +67,22 @@ local holeBorn: { [number]: number } = {}
 local impactSounds: { Sound } = {}
 local nextImpactSound = 1
 local IMPACT_SOUND_POOL = 6
+local TRACER_DEFAULT = Color3.fromRGB(255, 225, 150)
+-- D-039 rockets: flying projectile + blast. A handful at once is plenty (one launcher, slow fire).
+type Rocket = {
+	part: Part,
+	from: Vector3,
+	to: Vector3,
+	startedAt: number,
+	flight: number,
+	radius: number,
+	active: boolean,
+}
+local ROCKET_POOL = 6
+local rockets: { Rocket } = {}
+local nextRocket = 1
+local onBlast: ((pos: Vector3, radius: number) -> ())? = nil
+local playAt: (id: string, pos: Vector3, mix: SoundConfig.Mix) -> () -- defined below (forward declaration)
 
 local function baseFx(part: Part)
 	part.Anchored = true
@@ -94,13 +110,49 @@ function WeaponFxClient.start(shellMax: number, holeMax: number, soundMap: { [st
 		local part = Instance.new("Part")
 		part.Name = "Tracer"
 		part.Size = Vector3.new(TRACER_THICKNESS, TRACER_THICKNESS, 1)
-		part.Color = Color3.fromRGB(255, 225, 150)
+		part.Color = TRACER_DEFAULT
 		part.Material = Enum.Material.Neon
 		part.Transparency = 1
 		baseFx(part)
 		part.CFrame = HIDDEN
 		part.Parent = root
 		table.insert(tracers, { part = part, from = Vector3.zero, to = Vector3.zero, startedAt = 0, active = false })
+	end
+	for _ = 1, ROCKET_POOL do
+		local part = Instance.new("Part")
+		part.Name = "Rocket"
+		part.Shape = Enum.PartType.Block
+		part.Size = Vector3.new(0.35, 0.35, 1.6)
+		part.Color = Color3.fromRGB(70, 74, 60)
+		part.Material = Enum.Material.Metal
+		part.Transparency = 1
+		baseFx(part)
+		part.CFrame = HIDDEN
+		local back = Instance.new("Attachment")
+		back.Position = Vector3.new(0, 0, 0.8)
+		back.Parent = part
+		local trail = Instance.new("ParticleEmitter")
+		trail.Enabled = false
+		trail.Rate = 90
+		trail.Lifetime = NumberRange.new(0.3, 0.6)
+		trail.Speed = NumberRange.new(0.5, 1.5)
+		trail.SpreadAngle = Vector2.new(10, 10)
+		trail.Color = ColorSequence.new(Color3.fromRGB(255, 190, 110), Color3.fromRGB(90, 86, 80))
+		trail.LightEmission = 0.6
+		trail.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 1.2) })
+		trail.Transparency =
+			NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
+		trail.Parent = back
+		part.Parent = root
+		table.insert(rockets, {
+			part = part,
+			from = Vector3.zero,
+			to = Vector3.zero,
+			startedAt = 0,
+			flight = 0,
+			radius = 0,
+			active = false,
+		})
 	end
 	for _ = 1, shellMax do
 		local part = Instance.new("Part")
@@ -185,6 +237,7 @@ function WeaponFxClient.stop()
 	impactSounds = {}
 	nextImpactSound = 1
 	holeBorn = {}
+	rockets, nextRocket = {}, 1
 end
 
 -- Swaps the active gun's sound map (SoundConfig.weaponSounds(def.SOUND_SET)); pools are rebuilt lazily.
@@ -199,8 +252,8 @@ function WeaponFxClient.setSounds(soundMap: { [string]: string })
 	soundIds = table.clone(soundMap)
 end
 
--- Streak from `from` to `to`, travelling in TRACER_SECONDS.
-function WeaponFxClient.tracer(from: Vector3, to: Vector3, now: number)
+-- Streak from `from` to `to`, travelling in TRACER_SECONDS. D-039: `color` tints it (laser beam); `thick` widens it.
+function WeaponFxClient.tracer(from: Vector3, to: Vector3, now: number, color: Color3?, thick: boolean?)
 	if not started or (to - from).Magnitude < 0.5 then
 		return
 	end
@@ -208,6 +261,71 @@ function WeaponFxClient.tracer(from: Vector3, to: Vector3, now: number)
 	nextTracer = nextTracer % #tracers + 1
 	t.from, t.to, t.startedAt, t.active = from, to, now, true
 	t.part.Transparency = 0.15
+	t.part.Color = color or TRACER_DEFAULT
+	t.part:SetAttribute("Thick", thick == true)
+end
+
+-- D-039: rocket from `from` to `to` in `flight` seconds, then a blast of `radius` studs (visual + sound only; the server
+-- already decided the damage). Blast hook (camera shake) is set by WeaponController.
+function WeaponFxClient.rocket(from: Vector3, to: Vector3, flight: number, radius: number, now: number)
+	if not started or #rockets == 0 then
+		return
+	end
+	local r = rockets[nextRocket]
+	nextRocket = nextRocket % #rockets + 1
+	if r.active then
+		WeaponFxClient.blast(r.to, r.radius) -- pool wrapped: finish the old one now
+	end
+	r.from, r.to, r.startedAt, r.flight, r.radius, r.active = from, to, now, math.max(flight, 0.01), radius, true
+	r.part.CFrame = CFrame.lookAt(from, to)
+	r.part.Transparency = 0
+	local back = r.part:FindFirstChildOfClass("Attachment")
+	local trail = back and back:FindFirstChildOfClass("ParticleEmitter")
+	if trail then
+		trail.Enabled = FxSettings.particles(1, false) > 0
+	end
+end
+
+function WeaponFxClient.setBlastHook(hook: ((pos: Vector3, radius: number) -> ())?)
+	onBlast = hook
+end
+
+-- The blast itself: a visual-only Explosion (no pressure, breaks no joints), a light flash and the explosion sound.
+function WeaponFxClient.blast(pos: Vector3, radius: number)
+	if not started or folder == nil then
+		return
+	end
+	local e = Instance.new("Explosion")
+	e.BlastPressure = 0
+	e.DestroyJointRadiusPercent = 0
+	e.BlastRadius = math.max(4, radius * 0.5)
+	e.ExplosionType = Enum.ExplosionType.NoCraters
+	e.Position = pos
+	e.Visible = FxSettings.particles(1, false) > 0
+	e.Parent = Workspace
+	local flash = Instance.new("Part")
+	flash.Name = "BlastLight"
+	baseFx(flash)
+	flash.Transparency = 1
+	flash.Size = Vector3.one * 0.2
+	flash.CFrame = CFrame.new(pos)
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromRGB(255, 160, 70)
+	light.Range = math.min(60, radius * 2.5)
+	light.Brightness = 6
+	light.Parent = flash
+	flash.Parent = folder
+	task.delay(0.12, function()
+		light.Brightness = 2
+	end)
+	task.delay(0.35, function()
+		flash:Destroy()
+	end)
+	playAt(SoundConfig.MISC.EXPLOSION, pos, SoundConfig.mixFor("FIRE"))
+	local hook = onBlast
+	if hook then
+		hook(pos, radius)
+	end
 end
 
 -- Ejects a casing at `cf` with velocity `velocity` (world).
@@ -228,7 +346,7 @@ function WeaponFxClient.shell(cf: CFrame, velocity: Vector3, spin: Vector3, now:
 end
 
 -- Positional one-shot from a small pool (impacts). Empty id = silent.
-local function playAt(id: string, pos: Vector3, mix: SoundConfig.Mix)
+function playAt(id: string, pos: Vector3, mix: SoundConfig.Mix)
 	if id == "" or folder == nil then
 		return
 	end
@@ -394,8 +512,28 @@ function WeaponFxClient.step(now: number)
 				local tail = math.max(0, s - trail)
 				local dir = delta / dist
 				local length = math.max(0.05, head - tail)
-				t.part.Size = Vector3.new(TRACER_THICKNESS, TRACER_THICKNESS, length)
+				local w = if t.part:GetAttribute("Thick") == true then TRACER_THICKNESS * 3 else TRACER_THICKNESS
+				t.part.Size = Vector3.new(w, w, length)
 				t.part.CFrame = CFrame.lookAt(t.from + dir * (tail + length / 2), t.from + dir * head)
+			end
+		end
+	end
+	for _, r in rockets do
+		if r.active then
+			local a = (now - r.startedAt) / r.flight
+			if a >= 1 then
+				r.active = false
+				r.part.Transparency = 1
+				r.part.CFrame = HIDDEN
+				local trail = r.part:FindFirstChildOfClass("Attachment")
+				local emitter = trail and trail:FindFirstChildOfClass("ParticleEmitter")
+				if emitter then
+					emitter.Enabled = false
+				end
+				WeaponFxClient.blast(r.to, r.radius)
+			else
+				local pos = r.from:Lerp(r.to, a)
+				r.part.CFrame = CFrame.lookAt(pos, r.to)
 			end
 		end
 	end

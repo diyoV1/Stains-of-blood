@@ -24,11 +24,11 @@ HitReactionLogic.CONFIG = table.freeze({
 	HEAD_TORSO = 22,
 	HEAD_NECK = 40,
 	STAGGER_MULT = 1.8, -- torso kick multiplier for heavy classes
-	HEAVY = table.freeze({ shotgun = true, lmg = true, marksman = true, heavy = true }),
+	HEAVY = table.freeze({ shotgun = true, lmg = true, marksman = true, heavy = true, explosive = true, melee = true }),
 	LIMP_TIME = 2.5,
 	LIMP_DEG = 16,
 	LIMP_FREQ = 2.2, -- Hz of the hip swing
-	KNOCK_CLASSES = table.freeze({ shotgun = true, heavy = true, marksman = true }),
+	KNOCK_CLASSES = table.freeze({ shotgun = true, heavy = true, marksman = true, explosive = true, melee = true }), -- D-039
 	KNOCK_RANGE = 8, -- studs
 	KNOCK_STUDS = 1.2, -- at 0 studs; fades to 0 at KNOCK_RANGE
 })

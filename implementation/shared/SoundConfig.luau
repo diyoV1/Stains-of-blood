@@ -62,6 +62,11 @@ SoundConfig.WEAPON_SETS = {
 	lmg = { FIRE = "", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "" },
 	sniper = { FIRE = "", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "", BOLT = "" },
 	heavy = { FIRE = "", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "", RAISE = "" }, -- RAISE = motor spin-up
+	-- D-039 asset drop
+	suppressed = { FIRE = "", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "" }, -- quiet thump, short tail
+	launcher = { FIRE = "", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "", MAG_IN = "" }, -- rocket whoosh; MAG_IN = rocket loaded
+	melee = { FIRE = "", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "", RAISE = "", HIT = "" }, -- FIRE = blade swing; RAISE = unsheathe
+	energy = { FIRE = "", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "", MAG_IN = "" }, -- laser zap; MAG_IN = cell click
 }
 
 -- Bullet impacts by surface (WeaponFxClient picks the surface from the hit material).
@@ -84,6 +89,16 @@ SoundConfig.MISC = {
 	UI_PURCHASE = "",
 	ROUND_START = "",
 	GAME_OVER = "",
+	-- D-039 asset drop
+	EXPLOSION = "", -- explosion_close: rocket blast (3D at the blast)
+	EXPLOSION_FAR = "", -- explosion_far: distant boom tail
+	BOSS_ROAR = "", -- boss_roar: boss spawn / phase change
+	BOSS_SLAM = "", -- boss_slam: ground slam impact
+	VICTORY = "", -- victory_sting: boss killed, game won
+	BOX_OPEN = "", -- box_open: Reliquary lid + cycling
+	BOX_JINGLE = "", -- box_jingle: weapon cycling loop
+	BOX_MOVE = "", -- box_move: box leaves
+	FORGE_RUN = "", -- forge_run: Blood Forge machine running
 }
 
 -- Mix per slot. pitchVar / volumeVar are +- fractions picked at random every play so no two shots sound the same.

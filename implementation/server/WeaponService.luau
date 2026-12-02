@@ -530,9 +530,11 @@ local function onFire(player: Player, ...: any)
 		return recordReject(player, "rate")
 	end
 
-	-- accepted: the round is spent from here on
-	state.mag -= 1
-	player:SetAttribute("AmmoMag", state.mag)
+	-- accepted: the round is spent from here on (D-039: melee weapons never spend)
+	if not def.INFINITE_AMMO then
+		state.mag -= 1
+		player:SetAttribute("AmmoMag", state.mag)
+	end
 
 	-- 10. origin close to the server head (movement is client-authoritative, so allow for ping x speed)
 	local character = player.Character :: Model
@@ -653,7 +655,8 @@ function WeaponService.init()
 	switchRemote = makeRemote(f, "RemoteEvent", "SwitchWeapon") :: RemoteEvent
 	local confirm = makeRemote(f, "RemoteEvent", "HitConfirm") :: RemoteEvent
 	local fx = makeRemote(f, "UnreliableRemoteEvent", "WeaponFx") :: UnreliableRemoteEvent
-	DamageService.bindRemotes(confirm, fx)
+	local explosion = makeRemote(f, "RemoteEvent", "ExplosionFx") :: RemoteEvent -- D-039 rockets
+	DamageService.bindRemotes(confirm, fx, explosion)
 end
 
 -- Disconnects every listener (teardown / tests). Loadouts already given stay until take().

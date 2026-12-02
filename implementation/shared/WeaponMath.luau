@@ -139,6 +139,44 @@ function WeaponMath.bestHitKind(kinds: { string }): string?
 	return best
 end
 
+-- D-039 explosive: damage at `dist` studs from the blast centre. Full EXPLOSION_DAMAGE at 0, linear down to
+-- EXPLOSION_MIN_MULT x at the radius, 0 outside it. Whole numbers, at least 1 inside the radius.
+function WeaponMath.explosionDamage(def: Def, dist: number): number
+	local radius = def.EXPLOSION_RADIUS or 0
+	if radius <= 0 or dist > radius or dist ~= dist then
+		return 0
+	end
+	local t = math.clamp(dist / radius, 0, 1)
+	local mult = lerp(1, def.EXPLOSION_MIN_MULT or 1, t)
+	return math.max(1, math.floor(def.EXPLOSION_DAMAGE * mult + 0.5))
+end
+
+-- D-039 explosive: seconds the rocket flies before it bursts (0 = instant).
+function WeaponMath.rocketFlightTime(def: Def, dist: number): number
+	local speed = def.PROJECTILE_SPEED or 0
+	if speed <= 0 then
+		return 0
+	end
+	return math.max(0, dist) / speed
+end
+
+-- D-039 melee: is `target` inside the swing (within MELEE_RANGE of `eye` and within half of MELEE_ARC_DEG of `look`,
+-- measured flat on the ground plane so a zombie a little below the eye still counts)? `look` must be a unit vector.
+function WeaponMath.inMeleeArc(def: Def, eye: Vec, look: Vec, target: Vec): boolean
+	local dx, dy, dz = target.x - eye.x, target.y - eye.y, target.z - eye.z
+	local dist = math.sqrt(dx * dx + dy * dy + dz * dz)
+	if dist > (def.MELEE_RANGE or 0) then
+		return false
+	end
+	local flat = math.sqrt(dx * dx + dz * dz)
+	local lflat = math.sqrt(look.x * look.x + look.z * look.z)
+	if flat < 1.5 or lflat < 1e-3 then
+		return true -- right on top of the player: always hit
+	end
+	local cos = (dx * look.x + dz * look.z) / (flat * lflat)
+	return cos >= math.cos(math.rad((def.MELEE_ARC_DEG or 0) / 2))
+end
+
 -- HitConfirm kind for a hit: "hit" | "head" | "kill" | "headkill".
 function WeaponMath.hitKind(location: string, killed: boolean): string
 	if location == "head" then

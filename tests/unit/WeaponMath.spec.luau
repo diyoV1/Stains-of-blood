@@ -436,5 +436,29 @@ return function(T: typeof(TestHarness))
 			local p2 = WeaponMath.springStep(0, 0, 1, def.VM_SWAY_FREQ, def.VM_SWAY_DAMP, 0.1)
 			expect(p2 > 0 and p2 < 2).toBeTruthy()
 		end)
+
+		it("D-039: explosion damage falls off linearly to the edge and is 0 outside", function()
+			local def = { EXPLOSION_RADIUS = 16, EXPLOSION_DAMAGE = 1400, EXPLOSION_MIN_MULT = 0.25 }
+			expect(WeaponMath.explosionDamage(def, 0)).toBe(1400)
+			expect(WeaponMath.explosionDamage(def, 8)).toBe(875) -- 1400 * (1 + (0.25 - 1) * 0.5)
+			expect(WeaponMath.explosionDamage(def, 16)).toBe(350)
+			expect(WeaponMath.explosionDamage(def, 16.01)).toBe(0)
+			expect(WeaponMath.explosionDamage({ EXPLOSION_RADIUS = 0, EXPLOSION_DAMAGE = 5 }, 0)).toBe(0)
+			expect(WeaponMath.explosionDamage(def, 0 / 0)).toBe(0)
+			expect(WeaponMath.rocketFlightTime({ PROJECTILE_SPEED = 160 }, 80)).toBeCloseTo(0.5, 1e-9)
+			expect(WeaponMath.rocketFlightTime({ PROJECTILE_SPEED = 0 }, 80)).toBe(0)
+		end)
+
+		it("D-039: melee arc - range, cone width, point blank always hits", function()
+			local def = { MELEE_RANGE = 9, MELEE_ARC_DEG = 100 }
+			local eye = { x = 0, y = 5, z = 0 }
+			local look = { x = 0, y = 0, z = -1 }
+			expect(WeaponMath.inMeleeArc(def, eye, look, { x = 0, y = 3, z = -6 })).toBe(true)
+			expect(WeaponMath.inMeleeArc(def, eye, look, { x = 4, y = 3, z = -4 })).toBe(true) -- 45 deg
+			expect(WeaponMath.inMeleeArc(def, eye, look, { x = 6, y = 3, z = -3 })).toBe(false) -- 63 deg
+			expect(WeaponMath.inMeleeArc(def, eye, look, { x = 0, y = 3, z = 6 })).toBe(false) -- behind
+			expect(WeaponMath.inMeleeArc(def, eye, look, { x = 0, y = 3, z = -10 })).toBe(false) -- too far
+			expect(WeaponMath.inMeleeArc(def, eye, look, { x = 0.5, y = 3, z = 0.5 })).toBe(true) -- on top
+		end)
 	end)
 end

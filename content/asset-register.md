@@ -169,6 +169,29 @@ How to download: log in to Sketchfab → open the model → Download 3D Model �
 `models/weapons/sketchfab_<author>_<name>/`. Copy the licence text shown in the download dialog into
 `licences/sketchfab_<author>_<name>.txt`, then change the Status here to DOWNLOADED.
 
+### 6c. Owner asset drop 2026-12-02 (D-039)
+
+The owner dropped 12 zips into the repo; they were moved out to `D:\Stains-of-blood-assets\inbox\` (originals in
+`inbox\_original\`), unpacked, checked in Blender 4.5 (background mode, file scripts disabled), converted where
+needed and sorted into `D:\Stains-of-blood-assets\import\` (one folder per game item, each with a `LICENCE.txt`).
+Sources were found on the Sketchfab search API by title and triangle count; owner approved non-CC "Free Standard"
+models on 2026-12-02. Import steps: `content/weapon-import.md`.
+
+| Key | Source title (real name, never shown in game) | Source URL | Author | Licence | Credit text | Status | Notes |
+|---|---|---|---|---|---|---|---|
+| harrow_smg | [Retro] MP5SD | https://sketchfab.com/3d-models/eaf0a97afd4e45c599d769a816490b30 | Firewarden | CC BY 4.0 | "[Retro] MP5SD" by Firewarden, CC BY 4.0 | READY TO IMPORT | 433 tris |
+| bastion_ar | Low Poly Colt M4A1 | https://sketchfab.com/3d-models/de142447b4d047bbb0311c2974520f1e | PureSaltt | CC BY 4.0 | "Low Poly Colt M4A1" by PureSaltt, CC BY 4.0 | READY TO IMPORT | 7,807 tris, no textures; matched by triangle count |
+| gravel_12 | [Retro] Model 12 Trench | https://sketchfab.com/3d-models/cd8aa62aebb449dcbd6e9da38fb2a46c | Firewarden | CC BY 4.0 | "[Retro] Model 12 Trench" by Firewarden, CC BY 4.0 | READY TO IMPORT | 1,361 tris; keep the w_* parts |
+| hushline_pdw | low-poly Q Honey Badger | https://sketchfab.com/3d-models/72e54e4bdf894b87bfa7297761902296 | DU1701 | CC BY 4.0 | "low-poly Q Honey Badger" by DU1701, CC BY 4.0 | READY TO IMPORT | 22,324 tris in 18 parts (each < 20k); .blend → .fbx |
+| ridgeback_ar | PSX AK-74 | https://sketchfab.com/3d-models/6ca9d1b92b024b6a930137f85c5e100c | charlesmoch | Sketchfab Free Standard | "PSX AK-74" by charlesmoch (Sketchfab) | READY TO IMPORT | 522 tris; texture checked, no logos |
+| wasp_mp | PSX Old MAC-10 | https://sketchfab.com/3d-models/1828855ed1744c909d6503bd71a00a6b | charlesmoch | Sketchfab Free Standard | "PSX Old MAC-10" by charlesmoch (Sketchfab) | READY TO IMPORT | 304 tris; texture checked, no logos |
+| quartet_sg | Ps1 - Nockgun | https://sketchfab.com/3d-models/75a9f78feb434b14a083a1d4330c40c8 | Swordmanck | CC BY 4.0 | "Ps1 - Nockgun" by Swordmanck, CC BY 4.0 | READY TO IMPORT | 180 tris |
+| sunder_rl | Ps1 - rocket launcher | https://sketchfab.com/3d-models/210af08ef29e447cbb3f69e6a3893fbc | Swordmanck | CC BY 4.0 | "Ps1 - rocket launcher" by Swordmanck, CC BY 4.0 | READY TO IMPORT | 120 tris; includes a rocket part |
+| nightcleaver | Katana (HYPOTHESIS match) | https://sketchfab.com/3d-models/bee6931856084cd4886b2901226bca6a | joanlahots | CC BY 4.0 | "Katana" by joanlahots, CC BY 4.0 | OWNER TO CONFIRM SOURCE | 2,402 tris; matched by triangle count only |
+| lumen_lance | laser gun (unknown title) | UNKNOWN | UNKNOWN | UNKNOWN | — | OWNER TO CONFIRM SOURCE | decimated 54,606 → 18,000 tris; do not publish until the licence is known |
+| zombie_walker | dead man (animated) | UNKNOWN | UNKNOWN | UNKNOWN | — | OWNER TO CONFIRM SOURCE | Mixamo rig, 1 walk animation, body 96,195 → 17,998 tris |
+| (boss) | Humanity Reconstructed (Mir4) | https://sketchfab.com/3d-models/372b74b55c384aa682552ab556ace091 | doctorA (uploader) | — | — | **REJECTED** | Ripped monster from the commercial game MIR4 (files `Mon_BlackDragon31`, `T_Mon_*`); the uploader's CC-BY label is not valid. Not used (CLAUDE.md rule 5). |
+
 ## 7. TO DOWNLOAD BY OWNER (Freesound, login needed for originals)
 
 The licence on each page was checked on 2026-12-02 (also listed in `licences/freesound_TO_DOWNLOAD_BY_OWNER.txt`). Download
@@ -238,6 +261,8 @@ thanks: "Kenney (www.kenney.nl)", "Quaternius (quaternius.com)".
 - "RPG Launcher" by austincford, licensed CC BY 3.0, via Poly Pizza (https://poly.pizza/m/2qqg9SbrsZ).
 - (Sketchfab picks, only those downloaded and used) use the exact credit lines in section 6b: "<title>" by <author>, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), with the model URL.
 - (only if downloaded and used) "Gunshot, Distant, A.wav" by InspectorJ (www.jshaw.co.uk) of Freesound.org, licensed CC BY 4.0.
+
+- (asset drop, once imported) "[Retro] MP5SD" and "[Retro] Model 12 Trench" by Firewarden; "Low Poly Colt M4A1" by PureSaltt; "low-poly Q Honey Badger" by DU1701; "Ps1 - Nockgun" and "Ps1 - rocket launcher" by Swordmanck; "Katana" by joanlahots: all CC BY 4.0, via Sketchfab, with the URLs in section 6c. "PSX AK-74" and "PSX Old MAC-10" by charlesmoch (Sketchfab Free Standard; credit as courtesy).
 
 ## Licence doubts (owner to decide)
 
