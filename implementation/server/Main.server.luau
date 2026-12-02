@@ -61,6 +61,8 @@ if hasMap then
 	-- Perks (D-028): needs MapMarkers, ZoneService, EconomyService, PlayerStateService.
 	PerkService = require(script.Parent:WaitForChild("PerkService"))
 	table.insert(SERVICES, { name = "PerkService", service = PerkService })
+	-- Radiation / fire areas (D-029): needs MapMarkers only.
+	table.insert(SERVICES, { name = "HazardService", service = require(script.Parent:WaitForChild("HazardService")) })
 	-- Window boards + repair (D-026): needs MapMarkers, EconomyService; ZombieAIService reads it through hooks.
 	BarricadeService = require(script.Parent:WaitForChild("BarricadeService"))
 	table.insert(SERVICES, { name = "BarricadeService", service = BarricadeService })
