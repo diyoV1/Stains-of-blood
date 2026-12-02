@@ -20,6 +20,8 @@ end
 MenuController.start() -- sets MenuOpen = true synchronously
 -- HUD hides itself while MenuOpen is true, so it can start right away.
 require(script.Parent:WaitForChild("Hud"):WaitForChild("HudController")).start()
+-- Zombie hit reactions, ragdolls and headshot mist (D-020): presentation only, independent of the menu.
+require(script.Parent:WaitForChild("Zombies"):WaitForChild("ZombieFxController")).start()
 if player:GetAttribute("MenuOpen") == false then
 	startMovement()
 else

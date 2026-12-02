@@ -97,6 +97,13 @@ end
 
 function DamageService.start() end
 
+-- Headshot stagger hook (set by Main: ZombieAIService.stagger with the ZombieFxConfig values). Kept as a hook so
+-- DamageService does not depend on ZombieAIService.
+local staggerHook: ((zombieId: number) -> ())? = nil
+function DamageService.setStaggerHook(hook: ((zombieId: number) -> ())?)
+	staggerHook = hook
+end
+
 -- Called by WeaponService.init once it has created the remotes.
 function DamageService.bindRemotes(confirm: RemoteEvent, fx: UnreliableRemoteEvent)
 	hitConfirm = confirm
@@ -160,9 +167,22 @@ function DamageService.resolveShot(
 
 	local location = WeaponMath.locationOf(result.Instance.Name)
 	local damage = WeaponMath.damageAt(def, result.Distance, location)
+
+	-- D-020: the last hit's direction / distance / headshot flag for the clients' flinch, stagger and death ragdoll. Written
+	-- BEFORE the damage so a kill's Dead attribute arrives after them. Cosmetic only: the kill is decided below.
+	local model = result.Instance:FindFirstAncestorOfClass("Model")
+	if model then
+		model:SetAttribute("HitDir", dir)
+		model:SetAttribute("HitHead", location == "head")
+		model:SetAttribute("HitDist", result.Distance)
+		model:SetAttribute("HitCount", ((model:GetAttribute("HitCount") :: number?) or 0) + 1)
+	end
 	local healthBefore = NPCService.getHealth(zombieId)
 	local applied = if healthBefore then math.min(damage, healthBefore) else damage
 	local killed = NPCService.damage(zombieId, damage, player)
+	if not killed and location == "head" and staggerHook then
+		staggerHook(zombieId)
+	end
 
 	local confirm = hitConfirm
 	if confirm then

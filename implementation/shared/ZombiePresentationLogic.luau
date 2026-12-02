@@ -66,4 +66,52 @@ function ZombiePresentationLogic.impulseDirection(
 	return hx / length, upward / length, hz / length
 end
 
+-- Ragdoll push speed (studs/s) for a kill at `distance` studs (D-020): base x headshot mult x close-range mult. The close-range
+-- multiplier falls linearly from cfg.RAGDOLL_CLOSE_MULT at 0 studs to 1 at cfg.RAGDOLL_CLOSE_RANGE. Bad distances count as far.
+function ZombiePresentationLogic.deathPushSpeed(cfg: any, distance: number, headshot: boolean): number
+	local speed = cfg.RAGDOLL_BASE_SPEED
+	if headshot then
+		speed *= cfg.RAGDOLL_HEADSHOT_MULT
+	end
+	if
+		distance == distance
+		and distance >= 0
+		and distance < cfg.RAGDOLL_CLOSE_RANGE
+		and cfg.RAGDOLL_CLOSE_RANGE > 0
+	then
+		local closeness = 1 - distance / cfg.RAGDOLL_CLOSE_RANGE
+		speed *= 1 + (cfg.RAGDOLL_CLOSE_MULT - 1) * closeness
+	end
+	return speed
+end
+
+-- Hit reaction kick (degrees) for a hit coming along flat direction (dirX, dirZ) on a zombie facing (lookX, lookZ) (D-020).
+-- Returns (pitch, roll): pitch > 0 = bent backward (hit from the front), roll = sideways lean away from the hit. The torso
+-- and neck use the same shape with their own size (cfg FLINCH_* for body hits, STAGGER_* for headshots).
+function ZombiePresentationLogic.reactionKick(
+	dirX: number,
+	dirZ: number,
+	lookX: number,
+	lookZ: number,
+	size: number
+): (number, number)
+	local flat = math.sqrt(dirX * dirX + dirZ * dirZ)
+	local lookLen = math.sqrt(lookX * lookX + lookZ * lookZ)
+	if flat ~= flat or flat < 1e-4 or lookLen ~= lookLen or lookLen < 1e-4 then
+		return size, 0
+	end
+	local hx, hz = dirX / flat, dirZ / flat
+	local lx, lz = lookX / lookLen, lookZ / lookLen
+	-- a shot travelling against the zombie's facing (from the front) pushes it backward
+	local back = -(hx * lx + hz * lz)
+	-- right of the zombie = (-lz, lx) rotated: Roblox look (lx, lz) -> right (-lz, lx)
+	local side = hx * -lz + hz * lx
+	return size * back, size * side
+end
+
+-- True when the saved graphics level counts as low (no ragdolls). 0 / nil = automatic = not low.
+function ZombiePresentationLogic.isLowGraphics(level: number?, maxLow: number): boolean
+	return level ~= nil and level >= 1 and level <= maxLow
+end
+
 return ZombiePresentationLogic

@@ -720,6 +720,21 @@ function ZombieAIService.getSpeed(id: number): (string?, number?)
 	return Logic.effectiveTier(state.rolledTier, state.forcedSprint), state.speed
 end
 
+-- Headshot stagger (D-020): the zombie moves at speed x mult for `seconds`, then its normal speed returns (unless its speed
+-- tier changed meanwhile, which re-applies the speed anyway). No-op for ids not under AI control.
+function ZombieAIService.stagger(id: number, seconds: number, mult: number)
+	local state = states[id]
+	if state == nil or seconds <= 0 then
+		return
+	end
+	state.handle.humanoid.WalkSpeed = state.speed * mult
+	task.delay(seconds, function()
+		if states[id] == state and state.handle.humanoid.Parent then
+			state.handle.humanoid.WalkSpeed = state.speed
+		end
+	end)
+end
+
 function ZombieAIService.getStats(): Stats
 	return table.clone(stats)
 end

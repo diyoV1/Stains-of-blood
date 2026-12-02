@@ -4,6 +4,7 @@
 -- selene: allow(unused_variable) -- used only in typeof() annotations
 local TestHarness = require("../TestHarness")
 local Logic = require("../../implementation/shared/ZombiePresentationLogic")
+local Fx = require("../../implementation/shared/ZombieFxConfig")
 
 return function(T: typeof(TestHarness))
 	local describe, it, expect = T.describe, T.it, T.expect
@@ -51,6 +52,49 @@ return function(T: typeof(TestHarness))
 			for _, name in { "idle", "walk", "run", "attack" } do
 				expect(type((Logic.ANIMATION_IDS :: any)[name])).toBe("string")
 			end
+		end)
+
+		it("death push: headshots and close kills push harder; bad distances count as far (D-020)", function()
+			local far = Logic.deathPushSpeed(Fx, 100, false)
+			expect(far).toBe(Fx.RAGDOLL_BASE_SPEED)
+			expect(Logic.deathPushSpeed(Fx, 100, true)).toBeCloseTo(far * Fx.RAGDOLL_HEADSHOT_MULT)
+			expect(Logic.deathPushSpeed(Fx, 0, false)).toBeCloseTo(far * Fx.RAGDOLL_CLOSE_MULT)
+			local mid = Logic.deathPushSpeed(Fx, Fx.RAGDOLL_CLOSE_RANGE / 2, false)
+			expect(mid > far and mid < far * Fx.RAGDOLL_CLOSE_MULT).toBeTruthy()
+			expect(Logic.deathPushSpeed(Fx, 0 / 0, false)).toBe(far)
+			expect(Logic.deathPushSpeed(Fx, -5, false)).toBe(far)
+		end)
+
+		it("reaction kick: front hit bends back, side hit leans away, degenerate input bends back", function()
+			-- zombie faces -Z (Roblox default look); a shot travelling +Z hits it from the front
+			local p, r = Logic.reactionKick(0, 1, 0, -1, 10)
+			expect(p).toBeCloseTo(10)
+			expect(r).toBeCloseTo(0)
+			-- shot from behind pushes forward
+			local pb = Logic.reactionKick(0, -1, 0, -1, 10)
+			expect(pb).toBeCloseTo(-10)
+			-- shot travelling toward the zombie's right (+X when facing -Z) leans it right (positive roll)
+			local ps, rs = Logic.reactionKick(1, 0, 0, -1, 10)
+			expect(ps).toBeCloseTo(0)
+			expect(rs).toBeCloseTo(10)
+			local pd, rd = Logic.reactionKick(0, 0, 0, -1, 10)
+			expect(pd).toBe(10)
+			expect(rd).toBe(0)
+		end)
+
+		it("low graphics: levels 1..max are low, 0 / nil (automatic) are not", function()
+			expect(Logic.isLowGraphics(2, 3)).toBeTruthy()
+			expect(Logic.isLowGraphics(4, 3)).toBeFalsy()
+			expect(Logic.isLowGraphics(0, 3)).toBeFalsy()
+			expect(Logic.isLowGraphics(nil, 3)).toBeFalsy()
+		end)
+
+		it("ZombieFxConfig is frozen and sane", function()
+			expect(table.isfrozen(Fx)).toBeTruthy()
+			expect(Fx.CLIENT_RAGDOLL).toBe(true)
+			expect(Fx.RAGDOLL_MAX >= 1).toBeTruthy()
+			expect(Fx.DEATH_HANDOFF_TIME > 0 and Fx.DEATH_HANDOFF_TIME < 2).toBeTruthy()
+			expect(Fx.SOUND_HEADSHOT).toBe("")
 		end)
 	end)
 end

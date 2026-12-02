@@ -36,6 +36,10 @@
 --     compared with the pool-saving cases (stuck/explicit despawns still pool).
 --   * Corpses use collision group "ZombieCorpses": collide with the world (Default) only, not with Players/Zombies/
 --     each other (Config.ZOMBIE_CORPSE_COLLIDES_WITH_PLAYERS = false).
+--   * D-020 (ZombieFxConfig.CLIENT_RAGDOLL = true, the default): the server does NOT ragdoll. On the killing hit the body is
+--     frozen in place (root anchored, animations stopped, parts moved to "ZombieCorpses" so shots pass through) and pooled
+--     after ZombieFxConfig.DEATH_HANDOFF_TIME; every client copies it into its own ragdoll (ZombieFxController). Frozen
+--     models ARE pooled: spawn() undoes the freeze. The server ragdoll above stays as the fallback (flag false).
 
 local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
@@ -44,6 +48,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local ZombieFxConfig = require(Shared:WaitForChild("ZombieFxConfig"))
 local RoundFormulas = require(Shared:WaitForChild("RoundFormulas"))
 local Signal = require(Shared:WaitForChild("Signal"))
 local Presentation = require(Shared:WaitForChild("ZombiePresentationLogic"))
@@ -73,6 +78,8 @@ type PooledModel = {
 	locomotion: Presentation.Locomotion?,
 	animating: boolean, -- true while the zombie is alive in play (gates Humanoid.Running handling)
 	ragdolled: boolean, -- true once the body was turned into a ragdoll: never pooled
+	frozen: boolean, -- true while the body is frozen for the client ragdoll hand-off (D-020); undone on reuse
+	groups: { [BasePart]: string }, -- collision groups before the freeze
 }
 
 type ZombieRecord = {
@@ -387,6 +394,8 @@ local function createPooledModel(): PooledModel
 		locomotion = nil,
 		animating = false,
 		ragdolled = false,
+		frozen = false,
+		groups = {},
 		destroyingConn = root.Destroying:Connect(function()
 			entry.broken = true
 			local id = idByModel[model]
@@ -434,7 +443,7 @@ local function releaseModel(entry: PooledModel)
 		return
 	end
 	entry.model.Parent = nil
-	for _, name in { "ZombieId", "Health", "MaxHealth", "Dead" } do
+	for _, name in { "ZombieId", "Health", "MaxHealth", "Dead", "HitDir", "HitHead", "HitDist", "HitCount" } do
 		entry.model:SetAttribute(name, nil)
 	end
 	entry.model.Name = "Zombie"
@@ -575,6 +584,38 @@ local function ragdollBody(entry: PooledModel, from: Vector3?)
 	setServerOwnership(entry)
 end
 
+-- D-020: freeze the body where it died so every client can copy its pose into a local ragdoll. Shots and players pass
+-- through it (corpse group). Undone by unfreezeBody when the pooled model is reused.
+local function freezeBody(entry: PooledModel)
+	entry.frozen = true
+	stopAnimations(entry)
+	entry.animating = false
+	local humanoid = entry.humanoid
+	humanoid.WalkSpeed = 0
+	humanoid.AutoRotate = false
+	humanoid:Move(Vector3.zero)
+	table.clear(entry.groups)
+	for _, part in entry.parts do
+		entry.groups[part] = part.CollisionGroup
+		part.CollisionGroup = CORPSE_GROUP
+		part.AssemblyLinearVelocity = Vector3.zero
+	end
+	entry.root.Anchored = true
+end
+
+local function unfreezeBody(entry: PooledModel)
+	if not entry.frozen then
+		return
+	end
+	entry.frozen = false
+	entry.root.Anchored = false
+	for part, group in entry.groups do
+		part.CollisionGroup = group
+	end
+	table.clear(entry.groups)
+	entry.humanoid.AutoRotate = true
+end
+
 -- Lifecycle ---------------------------------------------------------------------------------------------------
 
 -- Sets up state. Does not yield.
@@ -638,6 +679,7 @@ function NPCService.spawn(cframe: CFrame, round: number): ZombieHandle?
 	model:SetAttribute("MaxHealth", maxHealth)
 	model:SetAttribute("Health", maxHealth)
 	model:SetAttribute("Dead", false)
+	unfreezeBody(entry)
 	model:PivotTo(placementFor(cframe))
 	for _, part in entry.parts do
 		part.AssemblyLinearVelocity = Vector3.zero
@@ -669,7 +711,8 @@ end
 
 -- Applies damage to a live zombie. Invalid amounts (NaN, inf, negative, non-number), unknown ids and dead zombies
 -- are ignored. Returns true only on the killing hit. On death: fires Died(id, source, position) and despawns the
--- model after Config.ZOMBIE_CORPSE_DESPAWN_DELAY seconds.
+-- model after ZombieFxConfig.DEATH_HANDOFF_TIME (client ragdolls, D-020) or Config.ZOMBIE_CORPSE_DESPAWN_DELAY (server
+-- ragdoll fallback).
 function NPCService.damage(id: number, amount: number, source: DamageSource?): boolean
 	local record = records[id]
 	if record == nil or not record.alive then
@@ -688,11 +731,20 @@ function NPCService.damage(id: number, amount: number, source: DamageSource?): b
 	alive -= 1
 	record.handle.model:SetAttribute("Dead", true)
 	local position = record.handle.root.Position
-	local ragdolled, ragdollErr = pcall(ragdollBody, record.pooled, sourcePosition(source))
-	if not ragdolled then
-		warn("[NPCService] ragdoll failed: " .. tostring(ragdollErr))
+	local delay = Config.ZOMBIE_CORPSE_DESPAWN_DELAY
+	if ZombieFxConfig.CLIENT_RAGDOLL then
+		delay = ZombieFxConfig.DEATH_HANDOFF_TIME
+		local ok, err = pcall(freezeBody, record.pooled)
+		if not ok then
+			warn("[NPCService] freeze failed: " .. tostring(err))
+		end
+	else
+		local ragdolled, ragdollErr = pcall(ragdollBody, record.pooled, sourcePosition(source))
+		if not ragdolled then
+			warn("[NPCService] ragdoll failed: " .. tostring(ragdollErr))
+		end
 	end
-	task.delay(Config.ZOMBIE_CORPSE_DESPAWN_DELAY, function()
+	task.delay(delay, function()
 		if records[id] == record then
 			despawnInternal(id)
 		end

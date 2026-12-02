@@ -1,0 +1,519 @@
+--!strict
+-- ZombieFxController (client): zombie hit reactions, death ragdolls and headshot mist (D-020). Presentation only: the server
+-- decides damage and kills and writes, on the zombie model, HitDir (Vector3 shot direction), HitHead (bool), HitDist (studs)
+-- and HitCount (increments per hit), then Dead = true on the killing hit. Nothing here is sent back to the server.
+--
+--   Hit (HitCount changed, alive): short flinch (body) or stronger stagger (head) - the torso (RootJoint) and head (Neck)
+--     joints get a spring-driven C0 offset that is restored exactly when it settles. Local C0 edits are not replicated.
+--   Death (Dead = true): the server freezes the body for ZombieFxConfig.DEATH_HANDOFF_TIME. This client clones it into a
+--     local ragdoll (BallSocketConstraints, pushed along the bullet, harder for headshots and close kills), hides the original
+--     with LocalTransparencyModifier, fades the copy after RAGDOLL_LIFETIME and destroys it. At most RAGDOLL_MAX copies; the
+--     oldest goes first. Low graphics (SavedQualityLevel 1..3 or Effects = Low): no physics, the copy sinks and fades.
+--   Headshot: a small red mist burst (pooled emitters) and the SOUND_HEADSHOT slot (empty until audio is approved).
+-- UNVERIFIED in Studio: R6 joint names / axes ("RootJoint" in HumanoidRootPart, "Neck" in Torso) and local physics of the
+-- cloned ragdoll. All numbers: implementation/shared/ZombieFxConfig.luau.
+
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local C = require(Shared:WaitForChild("ZombieFxConfig"))
+local Presentation = require(Shared:WaitForChild("ZombiePresentationLogic"))
+local MenuState = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("MenuState"))
+
+local CORPSE_GROUP = "ZombieCorpses" -- registered by the server (NPCService)
+local MAX_FRAME_DT = 0.1
+local SETTLE = 0.05 -- deg / deg-per-s below which a reaction is finished
+
+-- joint limits { cone, twist } in degrees (same shape as the server fallback ragdoll)
+local LIMITS: { [string]: { number } } = {
+	Neck = { 40, 30 },
+	["Left Shoulder"] = { 90, 45 },
+	["Right Shoulder"] = { 90, 45 },
+	["Left Hip"] = { 60, 20 },
+	["Right Hip"] = { 60, 20 },
+}
+local DEFAULT_LIMIT = { 60, 30 }
+
+local ZombieFxController = {}
+
+type Spring = { x: number, v: number }
+type Reaction = {
+	model: Model,
+	root: Motor6D?,
+	neck: Motor6D?,
+	rootC0: CFrame,
+	neckC0: CFrame,
+	tPitch: Spring,
+	tRoll: Spring,
+	nPitch: Spring,
+	nRoll: Spring,
+}
+type Corpse = {
+	model: Model,
+	parts: { BasePart },
+	base: { number }, -- original transparency per part
+	decals: { Decal },
+	born: number,
+	sink: boolean,
+	sinkFrom: { CFrame },
+}
+
+local started = false
+local folder: Folder? = nil -- local (never replicated) parent for corpse copies and mist emitters
+local watched: { [Model]: { RBXScriptConnection } } = {}
+local reactions: { [Model]: Reaction } = {}
+local reactionCount = 0
+local corpses: { Corpse } = {}
+local handled: { [Model]: boolean } = {} -- deaths already copied (until the model is reused)
+local mistParts: { Part } = {}
+local mistNext = 1
+local random = Random.new()
+
+---------------------------------------------------------------------------------------------------- helpers
+
+local function step(s: Spring, dt: number)
+	local omega = 2 * math.pi * C.REACT_FREQ
+	local n = math.max(1, math.ceil(dt * 240))
+	local h = dt / n
+	for _ = 1, n do
+		s.v += (-omega * omega * s.x - 2 * C.REACT_DAMPING * omega * s.v) * h
+		s.x += s.v * h
+	end
+end
+
+local function kick(s: Spring, deg: number)
+	s.x = math.clamp(s.x + deg, -C.REACT_MAX_DEG, C.REACT_MAX_DEG)
+end
+
+local function settled(s: Spring): boolean
+	return math.abs(s.x) < SETTLE and math.abs(s.v) < SETTLE * 10
+end
+
+-- Rotates a joint's C0 about its own pivot: pitch about X (positive = top goes backward), roll about Z.
+local function offsetC0(c0: CFrame, pitch: number, roll: number): CFrame
+	return CFrame.new(c0.Position) * CFrame.Angles(math.rad(pitch), 0, math.rad(-roll)) * c0.Rotation
+end
+
+local function isLowGraphics(): boolean
+	local level: number? = nil
+	pcall(function()
+		level = (UserSettings():GetService("UserGameSettings") :: any).SavedQualityLevel.Value
+	end)
+	return Presentation.isLowGraphics(level, C.LOW_GRAPHICS_LEVEL_MAX) or MenuState.get().effects == "Low"
+end
+
+local function setHidden(model: Model, hidden: boolean)
+	local value = if hidden then 1 else 0
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") or d:IsA("Decal") then
+			(d :: any).LocalTransparencyModifier = value
+		end
+	end
+end
+
+---------------------------------------------------------------------------------------------------- reactions
+
+local function endReaction(r: Reaction)
+	if r.root and r.root.Parent then
+		r.root.C0 = r.rootC0
+	end
+	if r.neck and r.neck.Parent then
+		r.neck.C0 = r.neckC0
+	end
+	reactions[r.model] = nil
+	reactionCount -= 1
+end
+
+local function react(model: Model)
+	local dir = model:GetAttribute("HitDir")
+	local head = model:GetAttribute("HitHead") == true
+	local rootPart = model:FindFirstChild("HumanoidRootPart")
+	if typeof(dir) ~= "Vector3" or rootPart == nil or not rootPart:IsA("BasePart") then
+		return
+	end
+	local r = reactions[model]
+	if r == nil then
+		if reactionCount >= C.REACT_MAX_ACTIVE then
+			return
+		end
+		local torso = model:FindFirstChild("Torso")
+		local rootJoint = rootPart:FindFirstChild("RootJoint")
+		local neck = torso and torso:FindFirstChild("Neck")
+		local rj = if rootJoint and rootJoint:IsA("Motor6D") then rootJoint else nil
+		local nk = if neck and neck:IsA("Motor6D") then neck else nil
+		if rj == nil and nk == nil then
+			return
+		end
+		local created: Reaction = {
+			model = model,
+			root = rj,
+			neck = nk,
+			rootC0 = if rj then rj.C0 else CFrame.identity,
+			neckC0 = if nk then nk.C0 else CFrame.identity,
+			tPitch = { x = 0, v = 0 },
+			tRoll = { x = 0, v = 0 },
+			nPitch = { x = 0, v = 0 },
+			nRoll = { x = 0, v = 0 },
+		}
+		reactions[model] = created
+		reactionCount += 1
+		r = created
+	end
+	local rr = r :: Reaction
+	local look = rootPart.CFrame.LookVector
+	local torsoSize = if head then C.STAGGER_TORSO_DEG else C.FLINCH_TORSO_DEG
+	local neckSize = if head then C.STAGGER_NECK_DEG else C.FLINCH_NECK_DEG
+	local tp, tr = Presentation.reactionKick(dir.X, dir.Z, look.X, look.Z, torsoSize)
+	local np, nr = Presentation.reactionKick(dir.X, dir.Z, look.X, look.Z, neckSize)
+	kick(rr.tPitch, tp)
+	kick(rr.tRoll, tr)
+	kick(rr.nPitch, np)
+	kick(rr.nRoll, nr)
+end
+
+local function stepReactions(dt: number)
+	for model, r in reactions do
+		if model.Parent == nil or model:GetAttribute("Dead") == true then
+			endReaction(r)
+			continue
+		end
+		step(r.tPitch, dt)
+		step(r.tRoll, dt)
+		step(r.nPitch, dt)
+		step(r.nRoll, dt)
+		if settled(r.tPitch) and settled(r.tRoll) and settled(r.nPitch) and settled(r.nRoll) then
+			endReaction(r)
+			continue
+		end
+		if r.root then
+			r.root.C0 = offsetC0(r.rootC0, r.tPitch.x, r.tRoll.x)
+		end
+		if r.neck then
+			r.neck.C0 = offsetC0(r.neckC0, r.nPitch.x, r.nRoll.x)
+		end
+	end
+end
+
+---------------------------------------------------------------------------------------------------- headshot mist
+
+local function buildMist(parent: Instance)
+	local col = Color3.fromRGB(C.MIST_COLOR[1], C.MIST_COLOR[2], C.MIST_COLOR[3])
+	for i = 1, C.MIST_POOL do
+		local p = Instance.new("Part")
+		p.Name = "Mist" .. i
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.Transparency = 1
+		p.Size = Vector3.one * 0.2
+		p.Parent = parent
+		local e = Instance.new("ParticleEmitter")
+		e.Enabled = false
+		e.Rate = 0
+		e.Color = ColorSequence.new(col)
+		e.LightEmission = 0
+		e.Lifetime = NumberRange.new(C.MIST_LIFETIME * 0.6, C.MIST_LIFETIME)
+		e.Speed = NumberRange.new(C.MIST_SPEED * 0.4, C.MIST_SPEED)
+		e.SpreadAngle = Vector2.new(180, 180)
+		e.Drag = 4
+		e.Acceleration = Vector3.new(0, -6, 0)
+		e.Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, C.MIST_SIZE * 0.3),
+			NumberSequenceKeypoint.new(1, C.MIST_SIZE),
+		})
+		e.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.2),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		e.Parent = p
+		table.insert(mistParts, p)
+	end
+end
+
+local function playHeadshotSound(position: Vector3)
+	if C.SOUND_HEADSHOT == "" or folder == nil then
+		return
+	end
+	local holder = Instance.new("Attachment")
+	holder.WorldPosition = position
+	holder.Parent = Workspace.Terrain
+	local sound = Instance.new("Sound")
+	sound.SoundId = C.SOUND_HEADSHOT
+	sound.Volume = C.SOUND_HEADSHOT_VOLUME
+	sound.Parent = holder
+	sound:Play()
+	task.delay(3, function()
+		holder:Destroy()
+	end)
+end
+
+local function mist(model: Model)
+	local head = model:FindFirstChild("Head")
+	if head == nil or not head:IsA("BasePart") or #mistParts == 0 then
+		return
+	end
+	local p = mistParts[mistNext]
+	mistNext = mistNext % #mistParts + 1
+	p.CFrame = CFrame.new(head.Position)
+	local emitter = p:FindFirstChildOfClass("ParticleEmitter")
+	if emitter then
+		emitter:Emit(math.max(1, math.round(C.MIST_PARTICLES * MenuState.effectDensity())))
+	end
+	playHeadshotSound(head.Position)
+end
+
+---------------------------------------------------------------------------------------------------- death
+
+local function removeCorpse(index: number)
+	local corpse = table.remove(corpses, index) :: Corpse
+	corpse.model:Destroy()
+end
+
+-- Turns the copy's Motor6Ds into limited ball sockets (the root part was removed, so the torso is free).
+local function ragdollCopy(copy: Model)
+	for _, d in copy:GetDescendants() do
+		if d:IsA("Motor6D") and d.Part0 and d.Part1 then
+			local part0, part1 = d.Part0 :: BasePart, d.Part1 :: BasePart
+			local a0 = Instance.new("Attachment")
+			a0.CFrame = d.C0
+			a0.Parent = part0
+			local a1 = Instance.new("Attachment")
+			a1.CFrame = d.C1
+			a1.Parent = part1
+			local limit = LIMITS[d.Name] or DEFAULT_LIMIT
+			local socket = Instance.new("BallSocketConstraint")
+			socket.Attachment0 = a0
+			socket.Attachment1 = a1
+			socket.LimitsEnabled = true
+			socket.UpperAngle = limit[1]
+			socket.TwistLimitsEnabled = true
+			socket.TwistLowerAngle = -limit[2]
+			socket.TwistUpperAngle = limit[2]
+			socket.Parent = part0
+			local noCollide = Instance.new("NoCollisionConstraint")
+			noCollide.Part0 = part0
+			noCollide.Part1 = part1
+			noCollide.Parent = part0
+			d:Destroy()
+		end
+	end
+end
+
+local function onDeath(model: Model)
+	if handled[model] or folder == nil then
+		return
+	end
+	handled[model] = true
+	local r = reactions[model]
+	if r then
+		endReaction(r) -- copy the un-flinched pose
+	end
+	-- (the headshot mist already played from the HitCount change, which arrives before Dead)
+
+	local wasArchivable = model.Archivable
+	model.Archivable = true
+	local ok, copy = pcall(function()
+		return model:Clone()
+	end)
+	model.Archivable = wasArchivable
+	if not ok or copy == nil then
+		return
+	end
+	local c = copy :: Model
+	for _, d in c:GetDescendants() do
+		if d:IsA("Humanoid") or d:IsA("Script") or d:IsA("LocalScript") or d:IsA("ModuleScript") then
+			d:Destroy()
+		end
+	end
+	local copyRoot = c:FindFirstChild("HumanoidRootPart")
+	if copyRoot then
+		copyRoot:Destroy()
+	end
+
+	while #corpses >= C.RAGDOLL_MAX do
+		removeCorpse(1)
+	end
+
+	local low = isLowGraphics()
+	local parts: { BasePart } = {}
+	local base: { number } = {}
+	local decals: { Decal } = {}
+	local sinkFrom: { CFrame } = {}
+	for _, d in c:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = low
+			d.CanCollide = not low
+			d.CanQuery = false
+			d.CanTouch = false
+			d.CollisionGroup = CORPSE_GROUP
+			d.LocalTransparencyModifier = 0
+			table.insert(parts, d)
+			table.insert(base, d.Transparency)
+			table.insert(sinkFrom, d.CFrame)
+		elseif d:IsA("Decal") then
+			d.LocalTransparencyModifier = 0
+			table.insert(decals, d)
+		end
+	end
+	if not low then
+		ragdollCopy(c)
+	end
+	c.Name = "Corpse"
+	c.Parent = folder
+	setHidden(model, true)
+
+	if not low then
+		local dir = model:GetAttribute("HitDir")
+		local distance = model:GetAttribute("HitDist")
+		local head = model:GetAttribute("HitHead") == true
+		local torso = c:FindFirstChild("Torso")
+		local center = if torso and torso:IsA("BasePart") then torso.Position else c:GetPivot().Position
+		local flat = if typeof(dir) == "Vector3" then dir else Vector3.new(0, 0, 0)
+		local dx, dy, dz =
+			Presentation.impulseDirection(center.X - flat.X, center.Z - flat.Z, center.X, center.Z, C.RAGDOLL_UPWARD)
+		local speed = Presentation.deathPushSpeed(C, if type(distance) == "number" then distance else math.huge, head)
+		local push = Vector3.new(dx, dy, dz) * speed
+		for _, part in parts do
+			part.AssemblyLinearVelocity = push
+		end
+		if torso and torso:IsA("BasePart") then
+			torso.AssemblyAngularVelocity = Vector3.new(
+				random:NextNumber(-1, 1),
+				random:NextNumber(-1, 1),
+				random:NextNumber(-1, 1)
+			) * C.RAGDOLL_SPIN
+		end
+		local headPart = c:FindFirstChild("Head")
+		if head and headPart and headPart:IsA("BasePart") then
+			headPart.AssemblyLinearVelocity = push + Vector3.new(dx, 0.2, dz).Unit * C.RAGDOLL_HEAD_SNAP_SPEED
+		end
+	end
+
+	table.insert(corpses, {
+		model = c,
+		parts = parts,
+		base = base,
+		decals = decals,
+		born = os.clock(),
+		sink = low,
+		sinkFrom = sinkFrom,
+	})
+end
+
+local function stepCorpses(now: number)
+	for i = #corpses, 1, -1 do
+		local corpse = corpses[i]
+		local age = now - corpse.born
+		local fadeStart = if corpse.sink then 0 else C.RAGDOLL_LIFETIME
+		local fadeTime = if corpse.sink then C.RAGDOLL_FADE_TIME * 1.5 else C.RAGDOLL_FADE_TIME
+		if age >= fadeStart then
+			local alpha = math.clamp((age - fadeStart) / math.max(fadeTime, 0.01), 0, 1)
+			if alpha >= 1 or corpse.model.Parent == nil then
+				removeCorpse(i)
+				continue
+			end
+			for j, part in corpse.parts do
+				part.Transparency = corpse.base[j] + (1 - corpse.base[j]) * alpha
+				if corpse.sink then
+					part.CFrame = corpse.sinkFrom[j] - Vector3.new(0, C.SINK_DEPTH * alpha, 0)
+				end
+			end
+			for _, decal in corpse.decals do
+				decal.Transparency = alpha
+			end
+		end
+	end
+end
+
+---------------------------------------------------------------------------------------------------- watching
+
+local function unwatch(model: Model)
+	local conns = watched[model]
+	if conns then
+		for _, c in conns do
+			c:Disconnect()
+		end
+		watched[model] = nil
+	end
+	local r = reactions[model]
+	if r then
+		endReaction(r)
+	end
+	handled[model] = nil
+end
+
+local function watch(model: Instance)
+	if not model:IsA("Model") or watched[model] then
+		return
+	end
+	local m = model :: Model
+	-- a pooled model coming back: undo our local hiding
+	setHidden(m, false)
+	handled[m] = nil
+	local conns: { RBXScriptConnection } = {}
+	table.insert(
+		conns,
+		m:GetAttributeChangedSignal("HitCount"):Connect(function()
+			if m:GetAttribute("HitHead") == true and m:GetAttribute("Dead") ~= true then
+				mist(m)
+			end
+			if m:GetAttribute("Dead") ~= true then
+				react(m)
+			end
+		end)
+	)
+	table.insert(
+		conns,
+		m:GetAttributeChangedSignal("Dead"):Connect(function()
+			if m:GetAttribute("Dead") == true then
+				onDeath(m)
+			else
+				setHidden(m, false)
+				handled[m] = nil
+			end
+		end)
+	)
+	watched[m] = conns
+	if m:GetAttribute("Dead") == true then
+		onDeath(m)
+	end
+end
+
+---------------------------------------------------------------------------------------------------- public
+
+function ZombieFxController.start()
+	if started then
+		return
+	end
+	started = true
+	local f = Instance.new("Folder")
+	f.Name = "LocalZombieFx"
+	f.Parent = Workspace
+	folder = f
+	buildMist(f)
+	task.spawn(function()
+		local zombies = Workspace:WaitForChild("Zombies", 30)
+		if zombies == nil then
+			return
+		end
+		for _, child in zombies:GetChildren() do
+			watch(child)
+		end
+		zombies.ChildAdded:Connect(watch)
+		zombies.ChildRemoved:Connect(function(child: Instance)
+			if child:IsA("Model") then
+				unwatch(child)
+			end
+		end)
+	end)
+	RunService.RenderStepped:Connect(function(dtRaw: number)
+		local dt = math.min(dtRaw, MAX_FRAME_DT)
+		stepReactions(dt)
+		stepCorpses(os.clock())
+	end)
+end
+
+return ZombieFxController

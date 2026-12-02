@@ -64,6 +64,16 @@ for _, entry in SERVICES do
 end
 print("[Main] services started; NPC rig source: " .. NPCService.getTemplateSource())
 
+-- D-020: a non-lethal headshot briefly slows the zombie (ZombieAIService only exists when a map is loaded).
+if ZombieAIService then
+	local ZombieFxConfig =
+		require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("ZombieFxConfig"))
+	local ai = ZombieAIService
+	DamageService.setStaggerHook(function(zombieId: number)
+		ai.stagger(zombieId, ZombieFxConfig.HEADSHOT_STAGGER_TIME, ZombieFxConfig.HEADSHOT_STAGGER_SPEED_MULT)
+	end)
+end
+
 -- TEMPORARY (until wall-buys / EconomyService): every player gets the test rifle (slot 1) and test pistol (slot 2) on every
 -- spawn (D-019).
 WeaponService.giveOnSpawn(WeaponConfig.DEFAULT_LOADOUT)
