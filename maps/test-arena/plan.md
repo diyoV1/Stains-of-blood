@@ -180,7 +180,9 @@ Spaced 10–15 studs apart so 4 R6 characters never overlap. Nearest zombie spaw
 
 | SlotId | ZoneId | Kind | Position X, Z | Faces | Item | CostKey |
 |---|---|---|---|---|---|---|
-| WB-1 | `zone_start` | `wallbuy` | 42.5, 134 (inside of south wall) | north | `weapon_hitscan_test` (neutral id, D-004) | `WALLBUY_COST_TEST_WB1` |
+| WB-1 | `zone_start` | `wallbuy` | 42.5, 134 (inside of south wall) | north | `harrow_smg` (D-025; was `weapon_hitscan_test`) | `WALLBUY_COST_TEST_WB1` |
+| WB-2 | `zone_yard` | `wallbuy` | 82.5, 15.5 (inside of yard north wall) | south | `bastion_ar` (D-025) | `WALLBUY_COST_TEST_WB2` (1200) |
+| WB-3 | `zone_yard` | `wallbuy` | 110, 79.5 (inside of yard south-east wall) | north | `warden_dmr` (D-025) | `WALLBUY_COST_TEST_WB3` (1500) |
 
 No perk, box, upgrade or power slots in this map (not needed for steps 3–8).
 

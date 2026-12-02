@@ -98,8 +98,13 @@ local WeaponConfig = {}
 WeaponConfig.REMOTES_FOLDER = "WeaponRemotes" -- [ROBLOX] naming
 -- Weapon id given on every spawn until wall-buys exist (architecture/weapons.md section 7).
 WeaponConfig.DEFAULT_WEAPON_ID = "test_rifle" -- [ROBLOX] temporary
--- Loadout given on every spawn until wall-buys exist: slot 1 primary, slot 2 secondary (D-019) — [ROBLOX] temporary
+-- Two-gun test loadout (D-019) — [ROBLOX] kept for tests / debugging
 WeaponConfig.DEFAULT_LOADOUT = { "test_rifle", "test_pistol" }
+-- What every player spawns with since wall guns exist (D-025): the starter sidearm only; slot 2 fills from a wall gun.
+-- [HYPOTHESIS] mirrors the "start with a pistol, buy the rest" loop; BO3 starting loadout not yet researched.
+WeaponConfig.START_LOADOUT = { "cinder_p9" }
+-- Ammo refill price at a wall gun you already own = this share of the gun's price, rounded up to 10 — [HYPOTHESIS]
+WeaponConfig.AMMO_COST_SHARE = 0.5
 
 local TEST_RIFLE: WeaponDef = {
 	id = "test_rifle",
@@ -375,9 +380,125 @@ local function deepFreeze<T>(value: T): T
 	return value
 end
 
-local DEFS: { [string]: WeaponDef } = { [TEST_RIFLE.id] = TEST_RIFLE, [TEST_PISTOL.id] = TEST_PISTOL }
+-- Real guns (D-025). Original names and in-house blocky models (D-004, D-016). Every stat below is a [ROBLOX] HYPOTHESIS
+-- balance placeholder: BO3 gun stats are not researched (UQ-009 UNKNOWN). A variant copies a test gun (feel, animations,
+-- validation numbers) and overrides only what makes it different. Each gun gets its own empty sound slots to fill later.
+local function emptySounds(): { [string]: string }
+	return {
+		FIRE = "",
+		FIRE_TAIL = "",
+		DRY = "",
+		MAG_OUT = "",
+		MAG_IN = "",
+		BOLT = "",
+		ADS_IN = "",
+		ADS_OUT = "",
+		HIT = "",
+		HEADSHOT = "",
+		KILL = "",
+		SHELL = "",
+	}
+end
+
+local function variant(base: WeaponDef, overrides: { [string]: any }): WeaponDef
+	local def = table.clone(base) :: any
+	for k, v in overrides do
+		def[k] = v
+	end
+	def.SOUNDS = emptySounds()
+	return def :: WeaponDef
+end
+
+-- Starter sidearm: everyone spawns with it.
+local CINDER_P9 = variant(TEST_PISTOL, {
+	id = "cinder_p9",
+	displayName = "Cinder P9",
+	DAMAGE = 35, -- [ROBLOX] HYPOTHESIS: ~5 body shots on a round-1 zombie (150 hp)
+	MAG_SIZE = 10,
+	RESERVE_MAX = 60,
+})
+
+-- Close-range wall gun: fast, light, weak at range.
+local HARROW_SMG = variant(TEST_RIFLE, {
+	id = "harrow_smg",
+	displayName = "Harrow SMG",
+	RPM = 780,
+	MAG_SIZE = 32,
+	RESERVE_MAX = 192,
+	RELOAD_TIME = 1.8,
+	RELOAD_EMPTY_TIME = 2.2,
+	DAMAGE = 24,
+	FALLOFF_START = 20,
+	FALLOFF_END = 70,
+	FALLOFF_MIN_MULT = 0.5,
+	SPREAD_HIP = 2.0,
+	SPREAD_ADS = 0.6,
+	RECOIL_ADS_MULT = 0.6,
+	ADS_TIME = 0.16,
+	ADS_FOV = 60,
+	SPRINT_OUT_TIME = 0.15,
+	VM_HIP_OFFSET = { x = 0.85, y = -0.85, z = -1.45 },
+})
+
+-- All-round wall gun: harder hitting, slower.
+local BASTION_AR = variant(TEST_RIFLE, {
+	id = "bastion_ar",
+	displayName = "Bastion AR",
+	RPM = 560,
+	MAG_SIZE = 30,
+	RESERVE_MAX = 180,
+	DAMAGE = 38,
+	FALLOFF_START = 50,
+	FALLOFF_END = 150,
+	FALLOFF_MIN_MULT = 0.7,
+	SPREAD_ADS = 0.25,
+	ADS_TIME = 0.24,
+	ADS_FOV = 50,
+	SPRINT_OUT_TIME = 0.24,
+})
+
+-- Heavy semi-auto wall gun: few big shots, rewards headshots.
+local WARDEN_DMR = variant(TEST_RIFLE, {
+	id = "warden_dmr",
+	displayName = "Warden DMR",
+	FIRE_MODE = "semi",
+	RPM = 260,
+	MAG_SIZE = 10,
+	RESERVE_MAX = 70,
+	RELOAD_TIME = 2.4,
+	RELOAD_EMPTY_TIME = 2.9,
+	DAMAGE = 95,
+	HEADSHOT_MULT = 2.5,
+	FALLOFF_START = 90,
+	FALLOFF_END = 250,
+	FALLOFF_MIN_MULT = 0.8,
+	SPREAD_HIP = 3.5,
+	SPREAD_ADS = 0.1,
+	SPREAD_BLOOM_PER_SHOT = 1.2,
+	RECOIL_PATTERN = {
+		{ 2.2, 0.2 },
+		{ 2.3, -0.3 },
+		{ 2.2, 0.3 },
+		{ 2.4, -0.2 },
+		{ 2.3, 0.25 },
+		{ 2.2, -0.25 },
+		{ 2.4, 0.2 },
+		{ 2.3, -0.3 },
+		{ 2.2, 0.3 },
+		{ 2.4, -0.2 },
+	},
+	ADS_TIME = 0.3,
+	ADS_FOV = 40,
+	SPRINT_OUT_TIME = 0.3,
+})
+
+local DEFS: { [string]: WeaponDef } = {}
+for _, def in { TEST_RIFLE, TEST_PISTOL, CINDER_P9, HARROW_SMG, BASTION_AR, WARDEN_DMR } do
+	DEFS[def.id] = def
+end
 deepFreeze(DEFS)
 deepFreeze(WeaponConfig.DEFAULT_LOADOUT)
+deepFreeze(WeaponConfig.START_LOADOUT)
 
 -- Weapon definition for an id, or nil for an unknown id.
 function WeaponConfig.get(id: string): WeaponDef?

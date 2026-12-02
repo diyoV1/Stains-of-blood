@@ -93,6 +93,8 @@ export type Config = {
 	-- Test-map placeholders (D-013) and barricade layout
 	DOOR_COST_TEST_D1: number,
 	WALLBUY_COST_TEST_WB1: number,
+	WALLBUY_COST_TEST_WB2: number,
+	WALLBUY_COST_TEST_WB3: number,
 	BARRICADE_ATTACK_SPOTS: number,
 	BARRICADE_BOARD_COUNT: number,
 
@@ -290,6 +292,9 @@ local Config: Config = {
 	DOOR_COST_TEST_D1 = 750,
 	-- 500 — architecture/map-markers.md §9.5 — [ROBLOX] HYPOTHESIS, TEST PLACEHOLDER, not a BO3 value (weapon costs UNKNOWN)
 	WALLBUY_COST_TEST_WB1 = 500,
+	-- 1200 / 1500 — D-025 wall guns in the yard — [ROBLOX] HYPOTHESIS, TEST PLACEHOLDER (BO3 weapon costs UNKNOWN)
+	WALLBUY_COST_TEST_WB2 = 1200,
+	WALLBUY_COST_TEST_WB3 = 1500,
 	-- 3 — architecture/map-markers.md §9.5 (D-013) — test placeholder, not research; stock count UNKNOWN (UQ-020)
 	BARRICADE_ATTACK_SPOTS = 3,
 	-- 6 — research/zombies/barricades.md §3.1 — [COMMUNITY] HYPOTHESIS (UQ-020)

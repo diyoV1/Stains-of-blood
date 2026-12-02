@@ -1,18 +1,26 @@
 --!strict
--- InteractionService (server): buyable doors (architecture/game-systems.md InteractionService row, D-003; doors only, D-023).
+-- InteractionService (server): buyable doors (D-023) and wall guns (D-025) (architecture/game-systems.md row, D-003).
 -- Every Door marker (MapMarkers.getDoors) gets a server-created ProximityPrompt showing its price (Config[CostKey]).
 -- On trigger the server re-checks everything (the prompt is only a hint):
 --   alive character, distance to the door (+ slack), door still closed, rate limit, EconomyService.trySpend(cost).
 -- Then: ZoneService.setFlag(flag, true) (zones behind it start spawning) and the door is hidden (no collision / query).
 -- resetDoors() closes every door and clears its flag (RoundService.GameStarted, wired in Main.server).
--- Wall-buys, traps and the rest come later.
+-- Wall guns (D-025): every InteractSlot with Kind "wallbuy" gets a gun model on the wall and a prompt
+--   "<gun>  <price> Blood  (ammo <ammo price>)". Not owned -> pay the price, WeaponService.giveWeapon (empty slot, else
+--   replaces the equipped gun). Owned -> pay the ammo price (WeaponConfig.AMMO_COST_SHARE), refill; nothing is charged
+--   when the ammo is already full. Same server checks as doors (alive, distance, rate limit).
+-- Traps, perks and the rest are added by their own steps.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local EconomyConfig = require(Shared:WaitForChild("EconomyConfig"))
+local EconomyLogic = require(Shared:WaitForChild("EconomyLogic"))
+local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
+local WeaponModels = require(Shared:WaitForChild("WeaponModels"))
 local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
+local WeaponService = require(script.Parent:WaitForChild("WeaponService"))
 local MapMarkers = require(script.Parent:WaitForChild("MapMarkers"))
 local ZoneService = require(script.Parent:WaitForChild("ZoneService"))
 
@@ -28,7 +36,20 @@ type DoorState = {
 	open: boolean,
 }
 
+type WallBuy = {
+	id: string,
+	weaponId: string,
+	cost: number,
+	ammoCost: number,
+	anchor: BasePart,
+	reach: number,
+	prompt: ProximityPrompt,
+}
+
+local economyLogic = EconomyLogic.new(EconomyConfig)
+
 local InteractionService = {}
+local wallBuys: { WallBuy } = {}
 local initialised = false
 local started = false
 local doors: { DoorState } = {}
@@ -76,17 +97,19 @@ local function alive(player: Player): BasePart?
 	return root
 end
 
-local function onTriggered(door: DoorState, player: Player)
-	if door.open then
-		return
-	end
+-- Rate limit + alive + distance, shared by every purchase. Returns true when the player may buy now.
+local function mayBuy(player: Player, anchor: BasePart, reach: number): boolean
 	local now = os.clock()
 	if now - (lastPurchase[player] or -math.huge) < EconomyConfig.PURCHASE_MIN_INTERVAL then
-		return
+		return false
 	end
 	lastPurchase[player] = now
 	local root = alive(player)
-	if root == nil or (root.Position - door.anchor.Position).Magnitude > door.reach then
+	return root ~= nil and (root.Position - anchor.Position).Magnitude <= reach
+end
+
+local function onTriggered(door: DoorState, player: Player)
+	if door.open or not mayBuy(player, door.anchor, door.reach) then
 		return
 	end
 	if not EconomyService.trySpend(player, door.cost, "door:" .. door.id) then
@@ -94,6 +117,91 @@ local function onTriggered(door: DoorState, player: Player)
 	end
 	setOpen(door, true)
 	print(string.format("[InteractionService] %s opened %s for %d", player.Name, door.id, door.cost))
+end
+
+local function onWallBuy(wall: WallBuy, player: Player)
+	if not mayBuy(player, wall.anchor, wall.reach) or not WeaponService.hasWeapon(player) then
+		return
+	end
+	if WeaponService.slotOf(player, wall.weaponId) ~= nil then
+		if WeaponService.isAmmoFull(player, wall.weaponId) then
+			return -- nothing to buy
+		end
+		if EconomyService.trySpend(player, wall.ammoCost, "ammo:" .. wall.weaponId) then
+			WeaponService.refillAmmo(player, wall.weaponId)
+		end
+		return
+	end
+	if EconomyService.trySpend(player, wall.cost, "weapon:" .. wall.weaponId) then
+		if not WeaponService.giveWeapon(player, wall.weaponId) then
+			EconomyService.award(player, wall.cost, "refund") -- should not happen; never keep points for nothing
+		end
+	end
+end
+
+-- Gun model shown on the wall in front of the slot (presentation only).
+local function mountDisplay(anchor: BasePart, weaponId: string)
+	local model = WeaponModels.build(weaponId)
+	model.Name = "WallGun"
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanQuery = false
+			d.CanTouch = false
+		end
+	end
+	-- side-on, a little in front of the slot face (front face = LookVector)
+	model:PivotTo(anchor.CFrame * CFrame.new(0, 0, -anchor.Size.Z / 2 - 0.3) * CFrame.Angles(0, math.rad(90), 0))
+	model.Parent = anchor
+end
+
+local function initWallBuys()
+	for _, slot in MapMarkers.getInteractSlots() do
+		if slot.kind ~= "wallbuy" then
+			continue
+		end
+		local anchor = slot.ref :: Instance?
+		local weaponId = slot.itemId
+		local def = if weaponId then WeaponConfig.get(weaponId) else nil
+		local cost = (Config :: any)[slot.costKey]
+		if anchor == nil or not anchor:IsA("BasePart") or def == nil or type(cost) ~= "number" or cost < 0 then
+			warn(
+				string.format(
+					"[InteractionService] wall gun %s skipped (bad part, item %s or cost)",
+					slot.slotId,
+					tostring(weaponId)
+				)
+			)
+			continue
+		end
+		local a = anchor :: BasePart
+		local d = def :: WeaponConfig.WeaponDef
+		local ammoCost = economyLogic.roundUpScore(cost * WeaponConfig.AMMO_COST_SHARE, 10)
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = "BuyPrompt"
+		prompt.ActionText = "Buy"
+		prompt.ObjectText =
+			string.format("%s  %d %s  (ammo %d)", d.displayName, cost, EconomyConfig.CURRENCY_NAME, ammoCost)
+		prompt.KeyboardKeyCode = Enum.KeyCode.F
+		prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+		prompt.HoldDuration = 0
+		prompt.RequiresLineOfSight = false
+		prompt.MaxActivationDistance = EconomyConfig.PROMPT_DISTANCE
+		prompt.Parent = a
+		mountDisplay(a, d.id)
+		table.insert(wallBuys, {
+			id = slot.slotId,
+			weaponId = d.id,
+			cost = cost,
+			ammoCost = ammoCost,
+			anchor = a,
+			reach = EconomyConfig.PROMPT_DISTANCE
+				+ math.max(a.Size.X, a.Size.Y) / 2
+				+ EconomyConfig.PURCHASE_DISTANCE_SLACK,
+			prompt = prompt,
+		})
+	end
 end
 
 -- Closes every door and clears its flag (new game).
@@ -110,6 +218,7 @@ function InteractionService.init()
 		return
 	end
 	initialised = true
+	initWallBuys()
 	for _, record in MapMarkers.getDoors() do
 		local ref = record.ref :: Instance?
 		local cost = (Config :: any)[record.costKey]
@@ -156,6 +265,10 @@ function InteractionService.init()
 	end
 end
 
+function InteractionService.getWallBuyCount(): number
+	return #wallBuys
+end
+
 function InteractionService.start()
 	assert(initialised, "[InteractionService] start() called before init()")
 	if started then
@@ -170,13 +283,21 @@ function InteractionService.start()
 			end)
 		)
 	end
+	for _, wall in wallBuys do
+		table.insert(
+			connections,
+			wall.prompt.Triggered:Connect(function(player: Player)
+				onWallBuy(wall, player)
+			end)
+		)
+	end
 	table.insert(
 		connections,
 		game:GetService("Players").PlayerRemoving:Connect(function(player: Player)
 			lastPurchase[player] = nil
 		end)
 	)
-	print(string.format("[InteractionService] %d buyable door(s)", #doors))
+	print(string.format("[InteractionService] %d buyable door(s), %d wall gun(s)", #doors, #wallBuys))
 end
 
 -- Disconnects every listener (teardown / tests). Doors keep their current state.

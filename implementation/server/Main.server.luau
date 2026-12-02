@@ -116,9 +116,9 @@ if ZombieAIService then
 	end)
 end
 
--- TEMPORARY (until wall-buys / EconomyService): every player gets the test rifle (slot 1) and test pistol (slot 2) on every
--- spawn (D-019).
-WeaponService.giveOnSpawn(WeaponConfig.DEFAULT_LOADOUT)
+-- Every spawn starts with the starter sidearm only; slot 2 comes from a wall gun (D-025). Places without a map (no wall
+-- guns) keep the two test guns so the weapon can still be tried there.
+WeaponService.giveOnSpawn(if hasMap then WeaponConfig.START_LOADOUT else WeaponConfig.DEFAULT_LOADOUT)
 
 -- Rounds (D-022): RoundService (registered above when a map exists) starts the game by itself when the first player joins
 -- (RoundConfig.AUTO_START). Config.DEBUG_AUTOSTART_ROUND / DEBUG_AUTOSTART_DELAY are no longer used.

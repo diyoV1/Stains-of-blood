@@ -57,6 +57,28 @@ return function(T: typeof(TestHarness))
 			expect(table.isfrozen(ids)).toBeTruthy()
 		end)
 
+		it("D-025: start loadout is the starter sidearm, wall guns exist, ammo costs half", function()
+			expect(#WeaponConfig.START_LOADOUT).toBe(1)
+			expect(WeaponConfig.get(WeaponConfig.START_LOADOUT[1]) ~= nil).toBeTruthy()
+			for _, id in { "cinder_p9", "harrow_smg", "bastion_ar", "warden_dmr" } do
+				local d = WeaponConfig.get(id) :: any
+				expect(d ~= nil).toBeTruthy()
+				expect(d.id).toBe(id)
+				expect(d.DAMAGE > 0 and d.MAG_SIZE > 0 and d.RPM > 0).toBeTruthy()
+			end
+			expect((WeaponConfig.get("warden_dmr") :: any).FIRE_MODE).toBe("semi")
+			expect(WeaponConfig.AMMO_COST_SHARE).toBe(0.5)
+		end)
+
+		it("every gun has its own empty sound slots", function()
+			local a = WeaponConfig.get("harrow_smg") :: any
+			local b = WeaponConfig.get("bastion_ar") :: any
+			expect(a.SOUNDS ~= b.SOUNDS).toBeTruthy()
+			for _, v in a.SOUNDS do
+				expect(v).toBe("")
+			end
+		end)
+
 		it("every weapon has every field the rifle has", function()
 			local rifle = WeaponConfig.get("test_rifle") :: any
 			for _, id in WeaponConfig.ids() do

@@ -143,11 +143,12 @@ local function publish(player: Player, loadout: Loadout?)
 		end
 		return
 	end
+	-- WeaponSlot first: the client rebuilds its loadout when a Slot*Id changes and reads WeaponSlot right then (D-025).
+	player:SetAttribute("WeaponSlot", loadout.equipped)
 	for i, name in SLOT_ATTRS do
 		local slotState = loadout.slots[i]
 		player:SetAttribute(name, if slotState then slotState.def.id else nil)
 	end
-	player:SetAttribute("WeaponSlot", loadout.equipped)
 	player:SetAttribute("WeaponId", state.def.id)
 	player:SetAttribute("WeaponName", state.def.displayName)
 	player:SetAttribute("AmmoMagMax", state.def.MAG_SIZE)
@@ -278,6 +279,76 @@ end
 -- Gives a single gun in slot 1 (compatibility with the one-gun API).
 function WeaponService.give(player: Player, weaponId: string): boolean
 	return WeaponService.giveLoadout(player, { weaponId })
+end
+
+-- Wall guns (D-025) ---------------------------------------------------------------------------------------------
+
+-- Slot index holding `weaponId`, or nil.
+function WeaponService.slotOf(player: Player, weaponId: string): number?
+	local loadout = loadouts[player]
+	if loadout == nil then
+		return nil
+	end
+	for i, state in loadout.slots do
+		if state.def.id == weaponId then
+			return i
+		end
+	end
+	return nil
+end
+
+-- True when the gun is owned and its mag + reserve are already full (an ammo purchase would be wasted).
+function WeaponService.isAmmoFull(player: Player, weaponId: string): boolean
+	local loadout = loadouts[player]
+	local i = WeaponService.slotOf(player, weaponId)
+	if loadout == nil or i == nil then
+		return false
+	end
+	local state = loadout.slots[i :: number]
+	return state.mag >= state.def.MAG_SIZE and state.reserve >= state.def.RESERVE_MAX
+end
+
+-- Refills the owned gun's reserve (and mag, unless it is reloading). Returns false when not owned.
+function WeaponService.refillAmmo(player: Player, weaponId: string): boolean
+	local loadout = loadouts[player]
+	local i = WeaponService.slotOf(player, weaponId)
+	if loadout == nil or i == nil then
+		return false
+	end
+	local state = loadout.slots[i :: number]
+	state.reserve = state.def.RESERVE_MAX
+	if not state.reloading then
+		state.mag = state.def.MAG_SIZE
+	end
+	publish(player, loadout)
+	return true
+end
+
+-- Puts a new gun in the first empty slot, otherwise in place of the EQUIPPED gun, and equips it (full ammo).
+-- Returns false for an unknown id, a gun already owned or a player without a loadout.
+function WeaponService.giveWeapon(player: Player, weaponId: string): boolean
+	local def = WeaponConfig.get(weaponId)
+	local loadout = loadouts[player]
+	if def == nil or loadout == nil or WeaponService.slotOf(player, weaponId) ~= nil then
+		return false
+	end
+	local slot = loadout.equipped
+	for i = 1, WeaponFeelConfig.SLOT_COUNT do
+		if loadout.slots[i] == nil then
+			slot = i
+			break
+		end
+	end
+	local old = loadout.slots[slot]
+	if old then
+		old.reloadToken += 1 -- cancels its pending reload
+	end
+	loadout.slots[slot] = newSlotState(def :: WeaponDef, os.clock())
+	loadout.equipped = slot
+	publish(player, loadout)
+	refreshThirdPerson(player, loadout)
+	WeaponService.Given.fire(player, weaponId)
+	return true
 end
 
 function WeaponService.hasWeapon(player: Player): boolean

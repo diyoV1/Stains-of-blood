@@ -6,28 +6,176 @@
       "className": "Part",
       "properties": {
         "Anchored": true,
-        "Size": [5, 4, 1],
+        "Size": [
+          5,
+          4,
+          1
+        ],
         "CFrame": {
           "CFrame": {
-            "position": [42.5, 4.0, 134.5],
-            "orientation": [[1.0, 0, 0.0], [0, 1, 0], [0.0, 0, 1.0]]
+            "position": [
+              42.5,
+              4.0,
+              134.5
+            ],
+            "orientation": [
+              [
+                1.0,
+                0,
+                0.0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0.0,
+                0,
+                1.0
+              ]
+            ]
           }
         },
-        "Color": [1.0, 0.85, 0.0],
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
         "Material": "SmoothPlastic",
         "CanCollide": false,
         "CanTouch": false,
         "CanQuery": false,
         "CastShadow": false,
         "Transparency": 0.7,
-        "Tags": ["InteractSlot"]
+        "Tags": [
+          "InteractSlot"
+        ]
       },
       "attributes": {
         "SlotId": "WB-1",
         "ZoneId": "zone_start",
         "Kind": "wallbuy",
-        "ItemId": "weapon_hitscan_test",
+        "ItemId": "harrow_smg",
         "CostKey": "WALLBUY_COST_TEST_WB1"
+      }
+    },
+    {
+      "name": "WB-2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5,
+          4,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              82.5,
+              4.0,
+              15.5
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "WB-2",
+        "ZoneId": "zone_yard",
+        "Kind": "wallbuy",
+        "ItemId": "bastion_ar",
+        "CostKey": "WALLBUY_COST_TEST_WB2"
+      }
+    },
+    {
+      "name": "WB-3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5,
+          4,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              110.0,
+              4.0,
+              79.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "WB-3",
+        "ZoneId": "zone_yard",
+        "Kind": "wallbuy",
+        "ItemId": "warden_dmr",
+        "CostKey": "WALLBUY_COST_TEST_WB3"
       }
     }
   ]

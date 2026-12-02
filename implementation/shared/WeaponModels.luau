@@ -226,9 +226,31 @@ function WeaponModels.buildTestPistol(): Model
 	return WeaponModels._weld(model, handle)
 end
 
+-- D-025: the real guns are re-proportioned, re-coloured copies of the two blocky test models (in-house, D-016).
+-- Polymer (SmoothPlastic) parts take the accent colour so each gun reads differently on the wall and in hand.
+local function variantOf(base: () -> Model, name: string, scale: number, accent: Color3): () -> Model
+	return function(): Model
+		local model = base()
+		model.Name = name
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") and d.Material == Enum.Material.SmoothPlastic then
+				d.Color = accent
+			end
+		end
+		if scale ~= 1 then
+			model:ScaleTo(scale)
+		end
+		return model
+	end
+end
+
 local BUILDERS: { [string]: () -> Model } = {
 	test_rifle = WeaponModels.buildTestRifle,
 	test_pistol = WeaponModels.buildTestPistol,
+	cinder_p9 = variantOf(WeaponModels.buildTestPistol, "CinderP9", 1, Color3.fromRGB(70, 40, 32)),
+	harrow_smg = variantOf(WeaponModels.buildTestRifle, "HarrowSMG", 0.8, Color3.fromRGB(45, 52, 40)),
+	bastion_ar = variantOf(WeaponModels.buildTestRifle, "BastionAR", 1, Color3.fromRGB(88, 74, 52)),
+	warden_dmr = variantOf(WeaponModels.buildTestRifle, "WardenDMR", 1.15, Color3.fromRGB(30, 30, 34)),
 }
 
 -- Builds the model for a weapon id (WeaponConfig ids). Unknown ids get the rifle so nothing ever breaks visually.
