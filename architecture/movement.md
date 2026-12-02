@@ -205,3 +205,7 @@ Build order (after approval): **M-1** pure modules + Lune tests, then a Studio s
 3. Sprint default on KBM: hold (proposed) or toggle.
 4. Accept zombie speed ratios in §8 as targets for the ZombieAIService spec.
 5. Optional: ask `bo3-researcher` for a player-movement research doc if BO3 parity (not just feel) is wanted.
+
+## Revisions
+
+- 2026-12-02 (D-018, owner request): slide eligibility by speed / 0.25 s sprint grace instead of the sprint state; slide cancel on crouch; tactical sprint; Hold/Toggle/Auto sprint setting (default Toggle, replaces keyboard hold-only and `AUTO_SPRINT`); overspeed decel for momentum; stamina +60 % and faster regen; spring FOV. New values live in `implementation/shared/MovementConfig.luau`. §8 balance now nets about −3.5 studs per plain sprint cycle (was −10); a tactical sprint burst makes it positive.

@@ -33,21 +33,28 @@ return function(T: typeof(TestHarness))
 			expect(MovementConfig.JUMP_HEIGHT).toBe(5)
 			expect(MovementConfig.COYOTE_TIME).toBe(0.12)
 			expect(MovementConfig.JUMP_BUFFER).toBe(0.15)
-			expect(MovementConfig.STAMINA_MAX).toBe(4)
+			expect(MovementConfig.STAMINA_MAX).toBe(6.4) -- owner tuning 2026-12-02 (+60 %)
 			expect(MovementConfig.MANTLE_MIN_HEIGHT).toBe(2)
 			expect(MovementConfig.MANTLE_MAX_HEIGHT).toBe(4.5)
 			expect(MovementConfig.GUARD_SAMPLE_HZ).toBe(10)
 		end)
 
-		it("keeps debug off, sound slots empty and sprint = hold on keyboard bindings", function()
+		it("keeps debug off, sound slots empty, Toggle sprint by default and Shift bound", function()
 			expect(MovementConfig.DEBUG_MOVEMENT_HUD).toBe(false)
-			expect(MovementConfig.AUTO_SPRINT).toBe(false)
+			expect(MovementConfig.SPRINT_MODE).toBe("Toggle")
 			for key, value in MovementConfig :: any do
 				if string.sub(key, 1, 6) == "SOUND_" then
 					expect(value).toBe("")
 				end
 			end
 			expect(MovementConfig.BINDINGS.SPRINT_KEYS[1]).toBe("LeftShift")
+		end)
+
+		it("tactical sprint stays under the guard's speed limit and above sprint", function()
+			expect(MovementConfig.TAC_SPRINT_SPEED > MovementConfig.SPRINT_SPEED).toBeTruthy()
+			expect(MovementConfig.TAC_SPRINT_SPEED <= MovementConfig.SLIDE_SPEED_CAP).toBeTruthy()
+			expect(MovementConfig.SLIDE_SPRINT_GRACE).toBe(0.25)
+			expect(MovementConfig.OVERSPEED_DECEL).toBe(40) -- sprint -> walk in 0.2 s
 		end)
 
 		it("is frozen", function()

@@ -15,7 +15,12 @@ local MenuState = {}
 MenuState.changed = changed
 
 function MenuState.get(): MenuSettings.Settings
-	return { volume = current.volume, effects = current.effects, uiSize = current.uiSize }
+	return {
+		volume = current.volume,
+		effects = current.effects,
+		uiSize = current.uiSize,
+		sprintMode = current.sprintMode,
+	}
 end
 
 function MenuState.setVolume(value: number)
@@ -30,6 +35,11 @@ end
 
 function MenuState.setUiSize(value: string)
 	current.uiSize = MenuSettings.normalizeUiSize(value)
+	changed.fire()
+end
+
+function MenuState.setSprintMode(value: string)
+	current.sprintMode = MenuSettings.normalizeSprintMode(value)
 	changed.fire()
 end
 

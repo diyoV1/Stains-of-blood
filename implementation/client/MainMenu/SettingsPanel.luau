@@ -1,5 +1,5 @@
 --!strict
--- SettingsPanel: slide-in panel with Volume (slider plus +/- buttons for gamepad), Effects quality (Low/High),
+-- SettingsPanel: slide-in panel with Volume (slider plus +/- buttons for gamepad), Effects quality (Low/High), Sprint mode (Hold/Toggle/Auto),
 -- UI size (Small/Normal/Large) and Back. Local only: values live in MenuState and are not saved between sessions.
 
 local GuiService = game:GetService("GuiService")
@@ -104,7 +104,7 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 	title.TextColor3 = MenuConfig.COLOR_EMBER
 
 	-- volume
-	local volRow = row(panel, 2, 0.17)
+	local volRow = row(panel, 2, 0.14)
 	local volLabel = textLabel(volRow, "", UDim2.fromScale(0.3, 0.6), UDim2.fromScale(0, 0.2), Enum.TextXAlignment.Left)
 	local minus = ButtonFx.create(volRow, "-", UDim2.fromScale(0.1, 0.9), 1, deps)
 	minus.AnchorPoint = Vector2.new(0, 0.5)
@@ -147,6 +147,7 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 	-- option rows
 	local effectButtons: { [string]: { button: TextButton, mark: Frame } } = {}
 	local sizeButtons: { [string]: { button: TextButton, mark: Frame } } = {}
+	local sprintButtons: { [string]: { button: TextButton, mark: Frame } } = {}
 
 	local function optionRow(
 		order: number,
@@ -155,7 +156,7 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 		store: { [string]: { button: TextButton, mark: Frame } },
 		onPick: (string) -> ()
 	)
-		local r = row(panel, order, 0.17)
+		local r = row(panel, order, 0.14)
 		textLabel(r, labelText, UDim2.fromScale(0.3, 0.6), UDim2.fromScale(0, 0.2), Enum.TextXAlignment.Left)
 		local holder = Instance.new("Frame")
 		holder.BackgroundTransparency = 1
@@ -188,9 +189,10 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 	end
 	optionRow(3, "EFFECTS", MenuSettings.EFFECTS_OPTIONS :: { string }, effectButtons, MenuState.setEffects)
 	optionRow(4, "UI SIZE", MenuSettings.UI_SIZE_OPTIONS :: { string }, sizeButtons, MenuState.setUiSize)
+	optionRow(5, "SPRINT", MenuSettings.SPRINT_MODE_OPTIONS :: { string }, sprintButtons, MenuState.setSprintMode)
 
 	-- back
-	local backRow = row(panel, 5, 0.17)
+	local backRow = row(panel, 6, 0.14)
 	local back = ButtonFx.create(backRow, "BACK", UDim2.fromScale(0.5, 0.9), 1, deps)
 	back.AnchorPoint = Vector2.new(0.5, 0.5)
 	back.Position = UDim2.fromScale(0.5, 0.5)
@@ -205,6 +207,9 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 		end
 		for name, e in sizeButtons do
 			e.mark.Visible = name == s.uiSize
+		end
+		for name, e in sprintButtons do
+			e.mark.Visible = name == s.sprintMode
 		end
 	end
 	local changedConn = MenuState.changed.connect(refresh)

@@ -149,21 +149,21 @@ return function(T: typeof(TestHarness))
 			expect(out.stamina.value).toBeCloseTo(0, 1e-6)
 		end)
 
-		it("sprinting drains 4 s of stamina (about 4 s of sprint from full)", function()
+		it("sprinting drains STAMINA_MAX s of stamina (about STAMINA_MAX s of sprint from full)", function()
 			local s = sm.initial()
 			local frames = 0
 			repeat
 				s = sm.step(s, inputs(RUN), sensors(), DT)
 				frames += 1
-			until s.mode ~= "Sprint" and frames > 1 or frames > 600
-			expect(math.abs(frames * DT - 4) <= 0.1).toBeTruthy()
+			until s.mode ~= "Sprint" and frames > 1 or frames > 900
+			expect(math.abs(frames * DT - C.STAMINA_MAX) <= 0.1).toBeTruthy()
 		end)
 
 		it("stamina refills after the regen delay while walking", function()
-			local s = run(sm.initial(), 5 * 60, inputs(RUN), sensors())
+			local s = run(sm.initial(), 8 * 60, inputs(RUN), sensors())
 			expect(s.stamina.value).toBeCloseTo(0, 1e-6)
 			s = run(s, 3 * 60 + 5, inputs({ moveMag = 1 }), sensors())
-			expect(s.stamina.value).toBeCloseTo(4, 1e-6)
+			expect(s.stamina.value).toBeCloseTo(C.STAMINA_MAX, 1e-6)
 		end)
 
 		it("MoveStaminaMult lengthens the sprint", function()
@@ -173,8 +173,8 @@ return function(T: typeof(TestHarness))
 			repeat
 				s = sm.step(s, inputs({ moveMag = 1, sprintWanted = true, staminaMult = 2 }), sensors(), DT)
 				frames += 1
-			until s.mode ~= "Sprint" and frames > 1 or frames > 900
-			expect(math.abs(frames * DT - 8) <= 0.1).toBeTruthy()
+			until s.mode ~= "Sprint" and frames > 1 or frames > 1200
+			expect(math.abs(frames * DT - 2 * C.STAMINA_MAX) <= 0.1).toBeTruthy()
 		end)
 
 		it("MoveSpeedMult scales walk speed", function()
@@ -445,7 +445,8 @@ return function(T: typeof(TestHarness))
 			local s =
 				sm.step(sprinting(), inputs({ moveMag = 1, sprintWanted = true, crouchPressed = true }), sensors(), DT)
 			s = cycle(s, 1, 18)
-			expect(s.mode).toBe("Crouch")
+			expect(s.mode ~= "Slide").toBeTruthy() -- lands back into sprint (momentum kept), no new slide
+			expect(s.mode).toBe("Sprint")
 		end)
 
 		it(
@@ -457,8 +458,9 @@ return function(T: typeof(TestHarness))
 					sensors(),
 					DT
 				)
+				-- faster regen (delay 0.6 s < one 0.7 s cycle) refunds part of each slide, so the chain is long but finite
 				local slides = 1
-				while slides < 30 do
+				while slides < 200 do
 					s = cycle(s, 12, 30)
 					if s.mode ~= "Slide" then
 						break
@@ -466,11 +468,154 @@ return function(T: typeof(TestHarness))
 					slides += 1
 				end
 				expect(slides >= 3).toBeTruthy()
-				expect(slides < 30).toBeTruthy()
+				expect(slides < 200).toBeTruthy()
 				expect(s.stamina.value < C.SLIDE_STAMINA_COST + 0.5).toBeTruthy()
 			end
 		)
 	end)
+
+	describe(
+		"MovementStateMachine 2026-12-02 fixes (slide eligibility, slide cancel, tactical sprint, momentum)",
+		function()
+			local SPR = { moveMag = 1, sprintWanted = true }
+
+			it(
+				"BUG FIX: crouch right after sprint ended (Shift released) still slides, inside the grace window",
+				function()
+					local s = sprinting()
+					s = sm.step(s, inputs({ moveMag = 1 }), sensors(), DT) -- sprint released: Walk, speed starts bleeding
+					expect(s.mode).toBe("Walk")
+					s = run(s, 8, inputs({ moveMag = 1 }), sensors()) -- ~0.15 s later
+					s = sm.step(s, inputs({ moveMag = 1, crouchPressed = true }), sensors(), DT)
+					expect(s.mode).toBe("Slide")
+				end
+			)
+
+			it("BUG FIX: a crouch after the grace window slides only if still fast enough", function()
+				local s = sprinting()
+				s = run(s, 30, inputs({ moveMag = 1 }), sensors()) -- 0.5 s after release: walking at 16
+				local slow = sm.step(s, inputs({ moveMag = 1, crouchPressed = true }), sensors(), DT)
+				expect(slow.mode).toBe("Crouch")
+				local fast =
+					sm.step(s, inputs({ moveMag = 1, crouchPressed = true }), sensors({ horizontalSpeed = 22 }), DT)
+				expect(fast.mode).toBe("Slide")
+			end)
+
+			it("BUG FIX: sprint lost to the forward check (sharp turn) still slides on the next crouch", function()
+				local s = sprinting()
+				s = sm.step(s, inputs({ moveMag = 1, sprintWanted = true, forwardDot = 0 }), sensors(), DT)
+				expect(s.mode).toBe("Walk")
+				s = sm.step(s, inputs({ moveMag = 1, sprintWanted = true, crouchPressed = true }), sensors(), DT)
+				expect(s.mode).toBe("Slide")
+			end)
+
+			it("releasing sprint bleeds speed over about 0.2 s instead of dropping at once", function()
+				local s = sprinting()
+				s = sm.step(s, inputs({ moveMag = 1 }), sensors(), DT)
+				expect(s.speed > C.WALK_SPEED + 5).toBeTruthy()
+				s = run(s, 12, inputs({ moveMag = 1 }), sensors())
+				expect(s.speed).toBeCloseTo(C.WALK_SPEED, 1e-6)
+			end)
+
+			it("slide cancel: crouch during a slide stands up at once into sprint, keeping speed", function()
+				local s = sm.step(
+					sprinting(),
+					inputs({ moveMag = 1, sprintWanted = true, crouchPressed = true }),
+					sensors(),
+					DT
+				)
+				s = run(s, 8, inputs(SPR), sensors()) -- 0.13 s > SLIDE_CANCEL_MIN_TIME
+				local before = s.speed
+				s = sm.step(s, inputs({ moveMag = 1, sprintWanted = true, crouchPressed = true }), sensors(), DT)
+				expect(s.mode).toBe("Sprint")
+				expect(hasEvent(s, "SlideCancel")).toBeTruthy()
+				expect(s.speed > C.SPRINT_SPEED and s.speed <= before).toBeTruthy()
+				local walk = sm.step(
+					run(
+						sm.step(
+							sprinting(),
+							inputs({ moveMag = 1, sprintWanted = true, crouchPressed = true }),
+							sensors(),
+							DT
+						),
+						8,
+						inputs({ moveMag = 1 }),
+						sensors()
+					),
+					inputs({ moveMag = 1, crouchPressed = true }),
+					sensors(),
+					DT
+				)
+				expect(walk.mode).toBe("Walk")
+			end)
+
+			it("slide cancel needs headroom and is ignored in the first SLIDE_CANCEL_MIN_TIME", function()
+				local s = sm.step(
+					sprinting(),
+					inputs({ moveMag = 1, sprintWanted = true, crouchPressed = true }),
+					sensors(),
+					DT
+				)
+				local early =
+					sm.step(s, inputs({ moveMag = 1, sprintWanted = true, crouchPressed = true }), sensors(), DT)
+				expect(early.mode).toBe("Slide")
+				s = run(s, 8, inputs(SPR), sensors())
+				local blocked = sm.step(
+					s,
+					inputs({ moveMag = 1, sprintWanted = true, crouchPressed = true }),
+					sensors({ headroomClear = false }),
+					DT
+				)
+				expect(blocked.mode).toBe("Slide")
+			end)
+
+			it(
+				"tactical sprint: burst at TAC_SPRINT_SPEED for TAC_SPRINT_TIME, then sprint, then a recharge",
+				function()
+					local s = sm.step(
+						sprinting(),
+						inputs({ moveMag = 1, sprintWanted = true, tacPressed = true }),
+						sensors(),
+						DT
+					)
+					expect(hasEvent(s, "TacStart")).toBeTruthy()
+					s = run(s, 30, inputs(SPR), sensors())
+					expect(s.speed).toBeCloseTo(C.TAC_SPRINT_SPEED, 1e-6)
+					s = run(s, math.ceil(C.TAC_SPRINT_TIME * 60), inputs(SPR), sensors())
+					expect(s.tacTime).toBe(0)
+					expect(s.tacCooldown > 0).toBeTruthy()
+					expect(s.speed).toBeCloseTo(C.SPRINT_SPEED, 1e-6)
+					local again =
+						sm.step(s, inputs({ moveMag = 1, sprintWanted = true, tacPressed = true }), sensors(), DT)
+					expect(hasEvent(again, "TacStart")).toBeFalsy()
+				end
+			)
+
+			it("tactical sprint ends when sprint ends and is not available from Walk", function()
+				local w = sm.step(sm.initial(), inputs({ moveMag = 1, tacPressed = true }), sensors(), DT)
+				expect(w.tacTime).toBe(0)
+				local s =
+					sm.step(sprinting(), inputs({ moveMag = 1, sprintWanted = true, tacPressed = true }), sensors(), DT)
+				s = sm.step(s, inputs({ moveMag = 1 }), sensors(), DT)
+				expect(s.tacTime).toBe(0)
+			end)
+
+			it("momentum: slide-jump lands into sprint and keeps speed above sprint for a moment", function()
+				local s = sm.step(
+					sprinting(),
+					inputs({ moveMag = 1, sprintWanted = true, crouchPressed = true }),
+					sensors(),
+					DT
+				)
+				s = run(s, 3, inputs(SPR), sensors())
+				s = sm.step(s, inputs({ moveMag = 1, sprintWanted = true, jumpPressed = true }), sensors(), DT)
+				s = run(s, 24, inputs(SPR), sensors({ grounded = false }))
+				s = sm.step(s, inputs(SPR), sensors({ fallSpeed = 30 }), DT)
+				expect(s.mode).toBe("Sprint")
+				expect(s.speed > C.SPRINT_SPEED + 3).toBeTruthy()
+			end)
+		end
+	)
 
 	describe("MovementStateMachine mantle", function()
 		it("jump at a ledge between 2 and 4.5 studs with clearance mantles instead of jumping", function()
@@ -574,11 +719,11 @@ return function(T: typeof(TestHarness))
 			expect(sm.canTransition("Slide", "Air")).toBeTruthy()
 			expect(sm.canTransition("Air", "Mantle")).toBeTruthy()
 			expect(sm.canTransition("Mantle", "Walk")).toBeTruthy()
-			expect(sm.canTransition("Walk", "Slide")).toBeFalsy()
-			expect(sm.canTransition("Idle", "Slide")).toBeFalsy()
+			expect(sm.canTransition("Walk", "Slide")).toBeTruthy() -- 2026-12-02: slide by speed / grace, not the sprint flag
+			expect(sm.canTransition("Idle", "Slide")).toBeTruthy()
 			expect(sm.canTransition("Crouch", "Slide")).toBeFalsy()
 			expect(sm.canTransition("Crouch", "Sprint")).toBeFalsy()
-			expect(sm.canTransition("Slide", "Walk")).toBeFalsy()
+			expect(sm.canTransition("Slide", "Walk")).toBeTruthy() -- slide cancel without sprint wanted
 			expect(sm.canTransition("Slide", "Mantle")).toBeFalsy()
 			expect(sm.canTransition("Mantle", "Air")).toBeFalsy()
 			expect(sm.canTransition("Locked", "Walk")).toBeFalsy()

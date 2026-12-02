@@ -4,7 +4,9 @@
 -- Client-authoritative by design (zero input lag); the server's MovementGuard only corrects impossible movement.
 --
 -- Public API (spec section 3): start(), getState(), isSprinting(), getFeel(), StateChanged.
--- Extras: Landed signal, getStamina(), setSprintBlocked() (WeaponController fire/ADS hook), setAutoSprint().
+-- Extras: Landed signal, getStamina(), setSprintBlocked() (WeaponController fire/ADS hook), setSprintMode().
+-- Sprint mode ("Hold" | "Toggle" | "Auto", default MovementConfig.SPRINT_MODE) follows the Settings panel (MenuState).
+-- Tactical sprint: double-tap sprint, or (Toggle / Auto) one press while already sprinting.
 -- Server-written Player attributes read here: MoveSpeedMult, MoveStaminaMult (default 1), LifeState (nil = alive).
 --
 -- Frame order: BindToRenderStep at Input + 1, i.e. after the default ControlModule has written Humanoid:Move, so ours wins
@@ -23,6 +25,7 @@ local MovementMath = require(Shared:WaitForChild("MovementMath"))
 local MovementStateMachine = require(Shared:WaitForChild("MovementStateMachine"))
 local Signal = require(Shared:WaitForChild("Signal"))
 local CharacterAdapter = require(script.Parent:WaitForChild("CharacterAdapter"))
+local MenuState = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("MenuState"))
 
 export type FeelState = {
 	state: string,
@@ -31,6 +34,9 @@ export type FeelState = {
 	tiltDeg: number,
 	landingImpulse: number,
 	lookDelta: Vector2,
+	tacSprint: boolean,
+	speed: number, -- horizontal speed the machine is driving (studs/s)
+	strafe: number, -- -1..1 sideways move input (viewmodel tilt)
 }
 
 local mm = MovementMath.new(Config)
@@ -59,9 +65,10 @@ local sprintHeld = false
 local sprintToggled = false
 local jumpKeyHeld = false
 local touchJumpUntil = 0
-local pressSprint, pressCrouch, pressJump = false, false, false
+local pressSprint, pressCrouch, pressJump, pressTac = false, false, false, false
+local lastSprintPressAt = -10
 local sprintBlocked = false
-local autoSprint = Config.AUTO_SPRINT
+local sprintMode: string = Config.SPRINT_MODE
 
 -- movement bookkeeping
 local lastDir = Vector3.new(0, 0, -1)
@@ -87,6 +94,9 @@ local feel: FeelState = {
 	tiltDeg = 0,
 	landingImpulse = 0,
 	lookDelta = Vector2.zero,
+	tacSprint = false,
+	speed = 0,
+	strafe = 0,
 }
 
 -- debug HUD (Config.DEBUG_MOVEMENT_HUD)
@@ -220,7 +230,7 @@ local function buildHud()
 	label.BackgroundColor3 = Color3.new(0, 0, 0)
 	label.BackgroundTransparency = 0.4
 	label.Position = UDim2.fromOffset(8, 8)
-	label.Size = UDim2.fromOffset(330, 170)
+	label.Size = UDim2.fromOffset(360, 190)
 	label.TextColor3 = Color3.new(1, 1, 1)
 	label.Font = Enum.Font.Code
 	label.TextSize = 14
@@ -240,7 +250,7 @@ local function updateHud(r: CharacterAdapter.Rig, grounded: boolean)
 	local v = r.root.AssemblyLinearVelocity
 	local recent = if os.clock() - lastEventAt < 2 then lastEventText else "-"
 	label.Text = string.format(
-		"state   %s (%.2fs)\nspeed   target %.1f | actual %.1f\nvert    vy %.1f  floor %s\ngrounded %s  stamina %.2f / %.2f\nsprint  held %s toggled %s\nevent   %s\nledge   %s",
+		"state   %s (%.2fs)\nspeed   target %.1f | actual %.1f\nvert    vy %.1f  floor %s\ngrounded %s  stamina %.2f / %.2f\nsprint  %s held %s toggled %s\ntac     %.2fs  recharge %.2fs\nevent   %s\nledge   %s",
 		state.mode,
 		state.modeTime,
 		state.speed,
@@ -250,8 +260,11 @@ local function updateHud(r: CharacterAdapter.Rig, grounded: boolean)
 		tostring(grounded),
 		state.stamina.value,
 		mm.staminaMax(numberAttribute("MoveStaminaMult", 1)),
+		sprintMode,
 		tostring(sprintHeld),
 		tostring(sprintToggled),
+		state.tacTime,
+		state.tacCooldown,
 		recent,
 		lastLedgeText
 	)
@@ -291,7 +304,7 @@ local function onFrame(dtRaw: number)
 	local r = refreshRig()
 	local camera = Workspace.CurrentCamera
 	if r == nil or camera == nil then
-		pressSprint, pressCrouch, pressJump = false, false, false
+		pressSprint, pressCrouch, pressJump, pressTac = false, false, false, false
 		return
 	end
 
@@ -306,17 +319,27 @@ local function onFrame(dtRaw: number)
 	local world = flatRight * mv.X + flatLook * -mv.Z
 	local mag = math.min(1, Vector3.new(mv.X, 0, mv.Z).Magnitude)
 	local dir = if mag > 0.01 and world.Magnitude > 1e-3 then world.Unit else ZERO
-	local forwardDot = if dir ~= ZERO then dir:Dot(flatLook) else 0
+	-- Sprint cone: measured against the character's facing as well as the camera, whichever is closer, so a fast mouse turn
+	-- (camera snaps, body follows a frame later) never pushes the move direction out of the cone.
+	local facing = flatten(r.root.CFrame.LookVector)
+	local forwardDot = 0
+	if dir ~= ZERO then
+		forwardDot = dir:Dot(flatLook)
+		if facing ~= ZERO then
+			forwardDot = math.max(forwardDot, dir:Dot(facing))
+		end
+	end
 
-	if sprintToggled and mag <= 0.01 and state.mode ~= "Slide" then
-		sprintToggled = false -- a toggled sprint ends when the player stops
+	if sprintToggled and state.mode ~= "Slide" and state.mode ~= "Air" and (mag <= 0.01 or sprintBlocked) then
+		sprintToggled = false -- a toggled sprint ends when the player stops, aims or fires
 	end
 	local jumpHeld = jumpKeyHeld or os.clock() < touchJumpUntil
 	local inputs: MovementStateMachine.Inputs = {
 		moveMag = mag,
 		forwardDot = forwardDot,
-		sprintWanted = autoSprint or sprintHeld or sprintToggled,
+		sprintWanted = sprintMode == "Auto" or sprintHeld or sprintToggled,
 		sprintPressed = pressSprint,
+		tacPressed = pressTac,
 		crouchPressed = pressCrouch,
 		jumpPressed = pressJump,
 		jumpHeld = jumpHeld,
@@ -326,7 +349,7 @@ local function onFrame(dtRaw: number)
 		staminaMult = numberAttribute("MoveStaminaMult", 1),
 	}
 	local wantedLedge = pressJump or mm.bufferOpen(state.sincePress) or (state.mode == "Air" and jumpHeld)
-	pressSprint, pressCrouch, pressJump = false, false, false
+	pressSprint, pressCrouch, pressJump, pressTac = false, false, false, false
 
 	-- ---- sensors
 	local grounded = r.humanoid.FloorMaterial ~= Enum.Material.Air
@@ -366,6 +389,7 @@ local function onFrame(dtRaw: number)
 		ledgeHeight = ledgeHeight,
 		ledgeClear = ledgeClear,
 		fallSpeed = lastAirFall,
+		horizontalSpeed = Vector3.new(r.root.AssemblyLinearVelocity.X, 0, r.root.AssemblyLinearVelocity.Z).Magnitude,
 	}
 
 	-- ---- state machine
@@ -424,7 +448,8 @@ local function onFrame(dtRaw: number)
 	local velocity = r.root.AssemblyLinearVelocity
 	local horizontal = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
 	if BOB_MODES[mode] and grounded then
-		bobPhase += math.min(state.speed, horizontal) * dt / Config.BOB_STRIDE
+		-- driven by the machine's smooth speed; the measured velocity only limits it (walking into a wall), never adds noise
+		bobPhase += math.min(state.speed, horizontal + 2) * dt / Config.BOB_STRIDE
 	end
 	landingDip = mm.recoverDip(landingDip, dt)
 	local tiltTarget = if mode == "Slide" then Config.SLIDE_TILT_DEG * Config.FEEL_SCALE else 0
@@ -441,6 +466,9 @@ local function onFrame(dtRaw: number)
 	feel.tiltDeg = tiltDeg
 	feel.landingImpulse = landingDip
 	feel.lookDelta = Vector2.new(dYaw, dPitch) -- radians moved this frame (viewmodel sway)
+	feel.tacSprint = state.tacTime > 0
+	feel.speed = state.speed
+	feel.strafe = math.clamp(mv.X, -1, 1)
 
 	if hudLabel then
 		updateHud(r, grounded)
@@ -477,17 +505,22 @@ local function onSprintAction(
 	input: InputObject
 ): Enum.ContextActionResult
 	local isKeyboard = input.UserInputType == Enum.UserInputType.Keyboard
+	local hold = isKeyboard and sprintMode == "Hold"
 	if inputState == Enum.UserInputState.Begin then
 		pressSprint = true
-		if isKeyboard then
-			sprintHeld = true -- keyboard: hold (D-014)
+		local now = os.clock()
+		-- tactical sprint: a double tap in any mode; in Toggle / Auto (and gamepad / touch) one press while already sprinting
+		if now - lastSprintPressAt <= Config.TAC_DOUBLE_TAP_WINDOW or (not hold and state.mode == "Sprint") then
+			pressTac = true
+		end
+		lastSprintPressAt = now
+		if hold then
+			sprintHeld = true
 		else
-			sprintToggled = not sprintToggled -- gamepad L3 / mobile button: toggle (spec section 7)
+			sprintToggled = true -- Toggle: a press starts sprint; it ends when you stop moving, aim or fire
 		end
 	elseif inputState == Enum.UserInputState.End or inputState == Enum.UserInputState.Cancel then
-		if isKeyboard then
-			sprintHeld = false
-		end
+		sprintHeld = false
 	end
 	return Enum.ContextActionResult.Sink
 end
@@ -574,6 +607,13 @@ function MovementController.start()
 		end
 	end)
 	bindInputs()
+	MovementController.setSprintMode(MenuState.get().sprintMode)
+	MenuState.changed.connect(function()
+		local wanted = MenuState.get().sprintMode
+		if wanted ~= sprintMode then
+			MovementController.setSprintMode(wanted)
+		end
+	end)
 	if Config.DEBUG_MOVEMENT_HUD then
 		buildHud()
 	end
@@ -603,9 +643,13 @@ function MovementController.setSprintBlocked(blocked: boolean)
 	sprintBlocked = blocked
 end
 
--- "Auto-sprint" option (spec section 7); no settings UI yet.
-function MovementController.setAutoSprint(enabled: boolean)
-	autoSprint = enabled
+-- Sprint mode: "Hold" | "Toggle" | "Auto" (anything else = MovementConfig.SPRINT_MODE). Normally set from Settings.
+function MovementController.setSprintMode(mode: string)
+	if mode ~= "Hold" and mode ~= "Toggle" and mode ~= "Auto" then
+		mode = Config.SPRINT_MODE
+	end
+	sprintMode = mode
+	sprintHeld, sprintToggled = false, false
 end
 
 return MovementController

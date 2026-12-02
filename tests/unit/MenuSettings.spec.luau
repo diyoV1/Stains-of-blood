@@ -4,6 +4,7 @@
 -- selene: allow(unused_variable) -- used only in typeof() annotations
 local TestHarness = require("../TestHarness")
 local MenuSettings = require("../../implementation/shared/MenuSettings")
+local MovementConfig = require("../../implementation/shared/MovementConfig")
 
 return function(T: typeof(TestHarness))
 	local describe, it, expect = T.describe, T.it, T.expect
@@ -65,6 +66,13 @@ return function(T: typeof(TestHarness))
 			expect(d.volume).toBe(0.8)
 			expect(d.effects).toBe("High")
 			expect(d.uiSize).toBe("Normal")
+		end)
+
+		it("sprint mode: Hold / Toggle / Auto, default matches MovementConfig.SPRINT_MODE", function()
+			expect(MenuSettings.normalizeSprintMode("Hold")).toBe("Hold")
+			expect(MenuSettings.normalizeSprintMode("Auto")).toBe("Auto")
+			expect(MenuSettings.normalizeSprintMode("bogus")).toBe(MovementConfig.SPRINT_MODE)
+			expect(MenuSettings.defaults().sprintMode).toBe(MovementConfig.SPRINT_MODE)
 		end)
 	end)
 end

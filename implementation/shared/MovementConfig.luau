@@ -27,6 +27,7 @@ export type MovementConfig = {
 	GROUND_ACCEL: number,
 	GROUND_DECEL: number,
 	AIR_ACCEL: number,
+	OVERSPEED_DECEL: number,
 
 	-- Jump
 	JUMP_HEIGHT: number,
@@ -43,6 +44,13 @@ export type MovementConfig = {
 	SPRINT_MIN_START: number,
 	SPRINT_FORWARD_DOT: number,
 
+	-- Tactical sprint
+	TAC_SPRINT_SPEED: number,
+	TAC_SPRINT_TIME: number,
+	TAC_SPRINT_RECHARGE: number,
+	TAC_SPRINT_DRAIN_MULT: number,
+	TAC_DOUBLE_TAP_WINDOW: number,
+
 	-- Slide
 	SLIDE_MIN_ENTRY_SPEED: number,
 	SLIDE_START_BOOST: number,
@@ -55,6 +63,8 @@ export type MovementConfig = {
 	SLIDE_COOLDOWN: number,
 	SLIDE_MIN_TIME: number,
 	SLIDE_MAX_TIME: number,
+	SLIDE_SPRINT_GRACE: number,
+	SLIDE_CANCEL_MIN_TIME: number,
 
 	-- Mantle
 	MANTLE_MIN_HEIGHT: number,
@@ -74,6 +84,9 @@ export type MovementConfig = {
 	FOV_SPRINT_KICK: number,
 	FOV_SLIDE_KICK: number,
 	FOV_LERP_TAU: number,
+	FOV_TAC_SPRINT_KICK: number,
+	FOV_SPRING_FREQ: number,
+	FOV_SPRING_DAMPING: number,
 	BOB_AMP_Y: number,
 	BOB_AMP_X: number,
 	BOB_STRIDE: number,
@@ -113,7 +126,7 @@ export type MovementConfig = {
 	GUARD_GROUNDED_HEIGHT: number,
 
 	-- Input
-	AUTO_SPRINT: boolean,
+	SPRINT_MODE: string,
 	BINDINGS: Bindings,
 
 	-- Debug (development only; keep false)
@@ -134,6 +147,11 @@ local MovementConfig: MovementConfig = {
 	GROUND_DECEL = 160,
 	-- 20 studs/s^2 — architecture/movement.md §9 — [ROBLOX] HYPOTHESIS (air control; cannot exceed takeoff speed)
 	AIR_ACCEL = 20,
+	-- 40 studs/s^2 — [ROBLOX] HYPOTHESIS (owner tuning 2026-12-02, "Warzone feel"): when the player is still moving but the
+	-- target speed drops (Shift released, landing from a fast jump, slide cancel), extra speed bleeds off at this rate instead
+	-- of GROUND_DECEL. Sprint 24 -> walk 16 takes 0.2 s; momentum from a slide-jump survives the landing. Stopping (no move
+	-- input) still uses GROUND_DECEL.
+	OVERSPEED_DECEL = 40,
 
 	-- Jump --------------------------------------------------------------------------
 	-- 5 studs — architecture/movement.md §9 — [ROBLOX] HYPOTHESIS (Roblox default is 7.2)
@@ -149,18 +167,34 @@ local MovementConfig: MovementConfig = {
 	LAND_IGNORE_TIME = 0.1,
 
 	-- Stamina -------------------------------------------------------------------------
-	-- 4.0 s of sprint — architecture/movement.md §10 — [ROBLOX] HYPOTHESIS (scaled by Player attribute MoveStaminaMult)
-	STAMINA_MAX = 4.0,
+	-- 6.4 s of sprint — architecture/movement.md §10 was 4.0; owner tuning 2026-12-02 (+60 %) — [ROBLOX] HYPOTHESIS
+	-- (scaled by Player attribute MoveStaminaMult)
+	STAMINA_MAX = 6.4,
 	-- 1 s per s — [ROBLOX] HYPOTHESIS: sprinting drains stamina 1:1 with time (STAMINA_MAX is "seconds of sprint")
 	STAMINA_DRAIN_RATE = 1,
-	-- 1.0 s — architecture/movement.md §10 — [ROBLOX] HYPOTHESIS: delay after stamina use before regeneration starts
-	STAMINA_REGEN_DELAY = 1.0,
-	-- 2.0 s per s — architecture/movement.md §10 — [ROBLOX] HYPOTHESIS
-	STAMINA_REGEN_RATE = 2.0,
+	-- 0.6 s — architecture/movement.md §10 was 1.0; owner tuning 2026-12-02 (faster regen) — [ROBLOX] HYPOTHESIS: delay after
+	-- stamina use before regeneration starts
+	STAMINA_REGEN_DELAY = 0.6,
+	-- 3.2 s per s — architecture/movement.md §10 was 2.0; owner tuning 2026-12-02 (empty -> full in 2 s) — [ROBLOX] HYPOTHESIS
+	STAMINA_REGEN_RATE = 3.2,
 	-- 0.5 s of stamina — architecture/movement.md §10 — [ROBLOX] HYPOTHESIS: minimum stamina to start a sprint
 	SPRINT_MIN_START = 0.5,
-	-- 0.5 — architecture/movement.md §4 — [ROBLOX] HYPOTHESIS: move direction dot look direction needed to sprint
+	-- 0.5 (= cos 60 deg) — architecture/movement.md §4 — [ROBLOX] HYPOTHESIS: move direction must stay inside a +-60 deg cone
+	-- around the character's facing OR the camera look (whichever is closer), so fast mouse turns do not cancel sprint
 	SPRINT_FORWARD_DOT = 0.5,
+
+	-- Tactical sprint (owner request 2026-12-02: short burst on double-tap Shift) ------------------
+	-- 30 studs/s — [ROBLOX] HYPOTHESIS: tactical sprint speed (1.25 x sprint; below SLIDE_SPEED_CAP so the guard allows it)
+	TAC_SPRINT_SPEED = 30,
+	-- 1.6 s — [ROBLOX] HYPOTHESIS: length of one tactical sprint burst, then it drops to normal sprint
+	TAC_SPRINT_TIME = 1.6,
+	-- 4 s — [ROBLOX] HYPOTHESIS: time after a burst ends before the next one is available
+	TAC_SPRINT_RECHARGE = 4,
+	-- 1.5 x — [ROBLOX] HYPOTHESIS: stamina drains this much faster during a burst
+	TAC_SPRINT_DRAIN_MULT = 1.5,
+	-- 0.3 s — [ROBLOX] HYPOTHESIS: two sprint presses within this window = tactical sprint (in Toggle / Auto mode a
+	-- single press while already sprinting also triggers it)
+	TAC_DOUBLE_TAP_WINDOW = 0.3,
 
 	-- Slide -------------------------------------------------------------------------------
 	-- 20 studs/s — architecture/movement.md §9 — [ROBLOX] HYPOTHESIS
@@ -185,6 +219,13 @@ local MovementConfig: MovementConfig = {
 	SLIDE_MIN_TIME = 0.25,
 	-- 1.2 s — architecture/movement.md §10 — [ROBLOX] HYPOTHESIS
 	SLIDE_MAX_TIME = 1.2,
+	-- 0.25 s — [ROBLOX] HYPOTHESIS (owner bug fix 2026-12-02): a crouch up to this long after sprint ended still slides,
+	-- even if speed already dropped below SLIDE_MIN_ENTRY_SPEED. Slides are otherwise allowed from any standing ground state
+	-- whenever speed >= SLIDE_MIN_ENTRY_SPEED (not only from Sprint).
+	SLIDE_SPRINT_GRACE = 0.25,
+	-- 0.1 s — [ROBLOX] HYPOTHESIS (owner request 2026-12-02): crouch pressed during a slide after this long = slide cancel
+	-- (stand up instantly into sprint / walk, keeping speed). Jump during a slide is the slide-jump.
+	SLIDE_CANCEL_MIN_TIME = 0.1,
 
 	-- Mantle -------------------------------------------------------------------------------
 	-- 2 studs above feet — architecture/movement.md §9 — [ROBLOX] HYPOTHESIS (R6 rig PROVISIONAL, D-005)
@@ -215,18 +256,25 @@ local MovementConfig: MovementConfig = {
 	FOV_SPRINT_KICK = 8,
 	-- 12 deg — architecture/movement.md §10 — [ROBLOX] HYPOTHESIS
 	FOV_SLIDE_KICK = 12,
-	-- 0.12 s — architecture/movement.md §10 — [ROBLOX] HYPOTHESIS
+	-- 0.12 s — architecture/movement.md §10 — [ROBLOX] HYPOTHESIS. UNUSED since 2026-12-02 (movement FOV is now the FOV_SPRING_*
+	-- spring); kept so the spec value stays on record
 	FOV_LERP_TAU = 0.12,
-	-- 0.08 studs — architecture/movement.md §10 — [ROBLOX] HYPOTHESIS
-	BOB_AMP_Y = 0.08,
-	-- 0.04 studs — architecture/movement.md §10 — [ROBLOX] HYPOTHESIS
-	BOB_AMP_X = 0.04,
+	-- 12 deg — [ROBLOX] HYPOTHESIS (owner request 2026-12-02): FOV kick during a tactical sprint burst
+	FOV_TAC_SPRINT_KICK = 12,
+	-- 4.5 Hz — [ROBLOX] HYPOTHESIS: natural frequency of the FOV spring (higher = snappier kick)
+	FOV_SPRING_FREQ = 4.5,
+	-- 0.75 — [ROBLOX] HYPOTHESIS: FOV spring damping ratio (< 1 gives a small overshoot "punch", 1 = no overshoot)
+	FOV_SPRING_DAMPING = 0.75,
+	-- 0.05 studs — architecture/movement.md §10 was 0.08; owner tuning 2026-12-02 ("subtle bob") — [ROBLOX] HYPOTHESIS
+	BOB_AMP_Y = 0.05,
+	-- 0.025 studs — architecture/movement.md §10 was 0.04; owner tuning 2026-12-02 — [ROBLOX] HYPOTHESIS
+	BOB_AMP_X = 0.025,
 	-- 5 studs per cycle — architecture/movement.md §10 — [ROBLOX] HYPOTHESIS
 	BOB_STRIDE = 5,
 	-- 0.1 s — [ROBLOX] HYPOTHESIS (our addition): bob amplitude fade in/out so it never pops
 	BOB_FADE_TAU = 0.1,
-	-- 6 deg — architecture/movement.md §10 — [ROBLOX] HYPOTHESIS
-	SLIDE_TILT_DEG = 6,
+	-- 4 deg — architecture/movement.md §10 was 6; owner tuning 2026-12-02 ("slight tilt") — [ROBLOX] HYPOTHESIS
+	SLIDE_TILT_DEG = 4,
 	-- 0.1 s — architecture/movement.md §10 — [ROBLOX] HYPOTHESIS
 	TILT_TAU = 0.1,
 	-- 0.01 studs per stud/s — architecture/movement.md §10 — [ROBLOX] HYPOTHESIS
@@ -281,9 +329,11 @@ local MovementConfig: MovementConfig = {
 	GUARD_GROUNDED_HEIGHT = 1.5,
 
 	-- Input ------------------------------------------------------------------------------------------
-	-- false — architecture/movement.md §7 — [ROBLOX] option "auto-sprint" (no settings UI yet; MovementController.setAutoSprint)
-	AUTO_SPRINT = false,
-	-- architecture/movement.md §7 (D-014: sprint = hold on keyboard). Names are Enum.KeyCode member names.
+	-- "Toggle" — owner request 2026-12-02 (was hold-only on keyboard, D-014) — [ROBLOX]: default sprint mode, one of
+	-- "Hold" | "Toggle" | "Auto". The player changes it in Settings (MenuSettings.SPRINT_MODE_OPTIONS); gamepad / touch
+	-- always toggle.
+	SPRINT_MODE = "Toggle",
+	-- architecture/movement.md §7. Names are Enum.KeyCode member names.
 	BINDINGS = {
 		SPRINT_KEYS = { "LeftShift" },
 		SPRINT_GAMEPAD = { "ButtonL3" },

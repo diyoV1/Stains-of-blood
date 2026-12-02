@@ -32,6 +32,8 @@ local sounds: { [string]: Sound } = {}
 local slideLoop: Sound? = nil
 local zoomFov: number? = nil -- set by setZoom (weapon ADS); nil = no zoom
 local zoomAlpha = 0
+local fovSpring = Config.FOV_BASE -- movement FOV (spring position, degrees)
+local fovSpringVel = 0
 
 -- Plays a sound slot if it has an id. Sounds are created lazily and reused.
 local function slotSound(slot: string): Sound?
@@ -93,16 +95,23 @@ local function onFrame(dtRaw: number)
 	local feel = MovementController.getFeel()
 	local mode = feel.state
 
-	-- FOV: sprint / slide kick, blended toward the weapon zoom (setZoom) so the kick is suppressed while aiming. This is the only
-	-- place that writes Camera.FieldOfView.
-	local fovGoal = mm.fovTarget(mode)
+	-- FOV: the sprint / tactical sprint / slide kick runs on a damped spring (FOV_SPRING_*: a short "punch" instead of a slow
+	-- lerp), then is blended toward the weapon zoom (setZoom) by the weapon's own eased ADS progress, so aiming has no spring
+	-- lag. This is the only place that writes Camera.FieldOfView.
+	fovSpring, fovSpringVel = mm.springStep(
+		fovSpring,
+		fovSpringVel,
+		mm.fovTarget(mode, feel.tacSprint),
+		Config.FOV_SPRING_FREQ,
+		Config.FOV_SPRING_DAMPING,
+		dt
+	)
+	local fov = fovSpring
 	local zoom = zoomFov
-	local tau = Config.FOV_LERP_TAU
 	if zoom ~= nil and zoomAlpha > 0 then
-		fovGoal += (zoom - fovGoal) * zoomAlpha
-		tau *= 1 - 0.7 * zoomAlpha -- the zoom already eases over ADS_TIME; follow it closely
+		fov += (zoom - fov) * zoomAlpha
 	end
-	camera.FieldOfView += (fovGoal - camera.FieldOfView) * mm.lerpFactor(dt, tau)
+	camera.FieldOfView = math.clamp(fov, 1, 120)
 
 	-- bob: amplitude follows speed on the ground only, faded so it never pops
 	local ampTarget = if BOB_MODES[mode] then feel.speed01 else 0

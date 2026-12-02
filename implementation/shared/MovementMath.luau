@@ -39,7 +39,13 @@ export type Math = {
 	slopeSinDownhill: (nx: number, ny: number, nz: number, dx: number, dz: number) -> number,
 	staminaMax: (maxMult: number) -> number,
 	newStamina: (maxMult: number) -> StaminaState,
-	stepStamina: (st: StaminaState, draining: boolean, dt: number, maxMult: number) -> StaminaState,
+	stepStamina: (
+		st: StaminaState,
+		draining: boolean,
+		dt: number,
+		maxMult: number,
+		drainMult: number?
+	) -> StaminaState,
 	spendStamina: (st: StaminaState, cost: number) -> StaminaState,
 	jumpVelocity: (gravity: number?) -> number,
 	coyoteOpen: (timeSinceGrounded: number) -> boolean,
@@ -56,7 +62,15 @@ export type Math = {
 		speedMult: number
 	) -> (GuardState, Violation?),
 	lerpFactor: (dt: number, tau: number) -> number,
-	fovTarget: (mode: string) -> number,
+	fovTarget: (mode: string, tacSprint: boolean?) -> number,
+	springStep: (
+		x: number,
+		v: number,
+		target: number,
+		freq: number,
+		damping: number,
+		dt: number
+	) -> (number, number),
 	landingDip: (impactSpeed: number) -> number,
 	recoverDip: (dip: number, dt: number) -> number,
 	bobOffsets: (phaseCycles: number, amp01: number) -> (number, number),
@@ -77,9 +91,17 @@ function MovementMath.new(cfg: Cfg): Math
 		return math.max(v - step, target)
 	end
 
-	-- Ground speed: accelerate with GROUND_ACCEL, slow down with the (higher) GROUND_DECEL.
+	-- Ground speed: accelerate with GROUND_ACCEL. Slowing down: to a stop (target 0) with GROUND_DECEL; to a lower but non-zero
+	-- target (sprint released, fast landing, slide cancel) with the gentler OVERSPEED_DECEL so momentum carries.
 	function M.groundApproach(v: number, target: number, dt: number): number
-		local accel = if target > v then cfg.GROUND_ACCEL else cfg.GROUND_DECEL
+		local accel
+		if target > v then
+			accel = cfg.GROUND_ACCEL
+		elseif target > 0 then
+			accel = cfg.OVERSPEED_DECEL
+		else
+			accel = cfg.GROUND_DECEL
+		end
 		return M.approach(v, target, accel, dt)
 	end
 
@@ -131,10 +153,18 @@ function MovementMath.new(cfg: Cfg): Math
 	end
 
 	-- Drain while sprinting (resets the regen delay); otherwise count the delay, then refill. Exact when the delay ends mid-step.
-	function M.stepStamina(st: StaminaState, draining: boolean, dt: number, maxMult: number): StaminaState
+	-- drainMult (default 1) speeds up the drain, e.g. TAC_SPRINT_DRAIN_MULT during a tactical sprint.
+	function M.stepStamina(
+		st: StaminaState,
+		draining: boolean,
+		dt: number,
+		maxMult: number,
+		drainMult: number?
+	): StaminaState
 		local maxV = M.staminaMax(maxMult)
 		if draining then
-			return { value = math.max(0, math.min(st.value, maxV) - cfg.STAMINA_DRAIN_RATE * dt), regenTimer = 0 }
+			local rate = cfg.STAMINA_DRAIN_RATE * (drainMult or 1)
+			return { value = math.max(0, math.min(st.value, maxV) - rate * dt), regenTimer = 0 }
 		end
 		local timer = st.regenTimer + dt
 		local regenDt = math.clamp(timer - cfg.STAMINA_REGEN_DELAY, 0, dt)
@@ -251,14 +281,38 @@ function MovementMath.new(cfg: Cfg): Math
 		return 1 - math.exp(-dt / tau)
 	end
 
-	function M.fovTarget(mode: string): number
+	function M.fovTarget(mode: string, tacSprint: boolean?): number
 		local kick = 0
 		if mode == "Sprint" then
-			kick = cfg.FOV_SPRINT_KICK
+			kick = if tacSprint then cfg.FOV_TAC_SPRINT_KICK else cfg.FOV_SPRINT_KICK
 		elseif mode == "Slide" then
 			kick = cfg.FOV_SLIDE_KICK
 		end
 		return cfg.FOV_BASE + kick * cfg.FEEL_SCALE
+	end
+
+	-- Damped spring toward target (freq in Hz, damping ratio). Semi-implicit Euler in sub-steps of at most 1/240 s, so it stays
+	-- stable at any frame rate (a 0.1 s hitch is 24 small steps). Returns the new position and velocity.
+	function M.springStep(
+		x: number,
+		v: number,
+		target: number,
+		freq: number,
+		damping: number,
+		dt: number
+	): (number, number)
+		if dt <= 0 then
+			return x, v
+		end
+		local omega = 2 * math.pi * freq
+		local steps = math.max(1, math.ceil(dt * 240))
+		local h = dt / steps
+		for _ = 1, steps do
+			local a = -omega * omega * (x - target) - 2 * damping * omega * v
+			v += a * h
+			x += v * h
+		end
+		return x, v
 	end
 
 	-- Camera dip (studs) for a landing at downward speed impactSpeed.

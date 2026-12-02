@@ -91,36 +91,63 @@ return function(T: typeof(TestHarness))
 	end)
 
 	describe("MovementMath stamina", function()
-		it("full stamina is 4 s of sprint and drains 1:1", function()
+		it("full stamina is STAMINA_MAX s of sprint and drains 1:1 (faster with a drain multiplier)", function()
 			local st = mm.newStamina(1)
-			expect(st.value).toBe(4)
+			expect(st.value).toBe(C.STAMINA_MAX)
 			st = mm.stepStamina(st, true, 1.5, 1)
-			expect(st.value).toBeCloseTo(2.5)
-			st = mm.stepStamina(st, true, 5, 1)
+			expect(st.value).toBeCloseTo(C.STAMINA_MAX - 1.5)
+			expect(mm.stepStamina(st, true, 1, 1, 1.5).value).toBeCloseTo(C.STAMINA_MAX - 3)
+			st = mm.stepStamina(st, true, 50, 1)
 			expect(st.value).toBe(0)
 		end)
 
-		it("regen waits 1 s after use, then refills at 2 per second", function()
-			local st = mm.stepStamina(mm.newStamina(1), true, 4, 1)
+		it("regen waits STAMINA_REGEN_DELAY after use, then refills at STAMINA_REGEN_RATE", function()
+			local st = mm.stepStamina(mm.newStamina(1), true, 50, 1)
 			expect(st.value).toBe(0)
-			st = mm.stepStamina(st, false, 0.9, 1)
+			st = mm.stepStamina(st, false, C.STAMINA_REGEN_DELAY - 0.1, 1)
 			expect(st.value).toBe(0)
-			st = mm.stepStamina(st, false, 0.3, 1) -- delay ends 0.2 s into this step
-			expect(st.value).toBeCloseTo(0.4)
-			st = mm.stepStamina(st, false, 10, 1)
-			expect(st.value).toBe(4)
+			st = mm.stepStamina(st, false, 0.3, 1) -- delay ends 0.1 s into this step
+			expect(st.value).toBeCloseTo(0.2 * C.STAMINA_REGEN_RATE)
+			st = mm.stepStamina(st, false, 50, 1)
+			expect(st.value).toBe(C.STAMINA_MAX)
 		end)
 
 		it("spending resets the regen delay", function()
 			local st = mm.spendStamina(mm.newStamina(1), 0.5)
-			expect(st.value).toBeCloseTo(3.5)
-			expect(mm.stepStamina(st, false, 0.5, 1).value).toBeCloseTo(3.5)
+			expect(st.value).toBeCloseTo(C.STAMINA_MAX - 0.5)
+			expect(mm.stepStamina(st, false, C.STAMINA_REGEN_DELAY - 0.1, 1).value).toBeCloseTo(C.STAMINA_MAX - 0.5)
 		end)
 
 		it("MoveStaminaMult scales the maximum only", function()
-			expect(mm.newStamina(1.5).value).toBe(6)
-			expect(mm.stepStamina(mm.newStamina(1), false, 5, 1.5).value).toBe(6)
-			expect(mm.stepStamina({ value = 4, regenTimer = 5 }, false, 1, 0.5).value).toBe(2)
+			expect(mm.newStamina(1.5).value).toBeCloseTo(C.STAMINA_MAX * 1.5)
+			expect(mm.stepStamina(mm.newStamina(1), false, 50, 1.5).value).toBeCloseTo(C.STAMINA_MAX * 1.5)
+			expect(mm.stepStamina({ value = C.STAMINA_MAX, regenTimer = 5 }, false, 1, 0.5).value).toBeCloseTo(
+				C.STAMINA_MAX * 0.5
+			)
+		end)
+
+		it("ground speed: overspeed bleeds at OVERSPEED_DECEL while moving, a stop uses GROUND_DECEL", function()
+			-- sprint released: 24 -> 16 in 0.2 s
+			local v = C.SPRINT_SPEED
+			for _ = 1, 12 do
+				v = mm.groundApproach(v, C.WALK_SPEED, 1 / 60)
+			end
+			expect(v).toBeCloseTo(C.SPRINT_SPEED - C.OVERSPEED_DECEL * 0.2, 1e-6)
+			expect(mm.groundApproach(C.SPRINT_SPEED, 0, 0.1)).toBeCloseTo(C.SPRINT_SPEED - C.GROUND_DECEL * 0.1)
+		end)
+
+		it("spring settles on the target and is stable at a long frame", function()
+			local x, v = 70, 0
+			for _ = 1, 120 do
+				x, v = mm.springStep(x, v, 78, C.FOV_SPRING_FREQ, C.FOV_SPRING_DAMPING, 1 / 60)
+			end
+			expect(x).toBeCloseTo(78, 0.05)
+			local y, w = mm.springStep(70, 0, 78, C.FOV_SPRING_FREQ, C.FOV_SPRING_DAMPING, 0.1)
+			expect(y > 70 and y < 90 and w == w).toBeTruthy()
+		end)
+
+		it("tactical sprint kicks the FOV further than sprint", function()
+			expect(mm.fovTarget("Sprint", true) > mm.fovTarget("Sprint", false)).toBeTruthy()
 		end)
 	end)
 
@@ -317,15 +344,18 @@ return function(T: typeof(TestHarness))
 	end)
 
 	describe("Balance regression (movement.md section 8)", function()
-		it("a full sprint cycle against a sprinting zombie nets about -10 studs: route, do not outrun", function()
+		-- Owner tuning 2026-12-02 (+60 % stamina, faster regen) moved the net from -10 to about -3.5 studs per cycle: plain
+		-- sprinting still does not outrun a sprinting zombie. A tactical sprint burst is NOT included here and makes the cycle
+		-- positive (reported to the owner; TAC_SPRINT_* are the knobs).
+		it("a full sprint cycle against a sprinting zombie still nets negative: route, do not outrun", function()
 			local zombie = 0.92 * C.SPRINT_SPEED
-			local gain = (C.SPRINT_SPEED - zombie) * C.STAMINA_MAX -- about 8 studs gained while stamina lasts
-			expect(gain).toBeCloseTo(8, 0.5)
-			local refill = C.STAMINA_REGEN_DELAY + C.STAMINA_MAX / C.STAMINA_REGEN_RATE -- 1 s delay + 2 s refill
-			expect(refill).toBe(3)
-			local loss = (zombie - C.WALK_SPEED) * refill -- about 18 studs lost while walking
+			local gain = (C.SPRINT_SPEED - zombie) * C.STAMINA_MAX -- about 12.3 studs gained while stamina lasts
+			expect(gain).toBeCloseTo(12.3, 0.1)
+			local refill = C.STAMINA_REGEN_DELAY + C.STAMINA_MAX / C.STAMINA_REGEN_RATE -- 0.6 s delay + 2 s refill
+			expect(refill).toBeCloseTo(2.6)
+			local loss = (zombie - C.WALK_SPEED) * refill -- about 15.8 studs lost while walking
 			expect(gain - loss < 0).toBeTruthy()
-			expect(gain - loss).toBeCloseTo(-10, 1)
+			expect(gain - loss).toBeCloseTo(-3.5, 0.2)
 		end)
 
 		it("slide average speed is about sprinter speed", function()
