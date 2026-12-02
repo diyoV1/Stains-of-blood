@@ -37,6 +37,23 @@ return function(T: typeof(TestHarness))
 			expect(g.isEnabled("nope")).toBeFalsy()
 		end)
 
+		it("D-027: an EnableFlag list enables the zone when ANY listed flag is set", function()
+			local g = ZoneGraph.new({
+				startZoneId = "start",
+				zones = {
+					{ zoneId = "start", enableFlag = "" },
+					{ zoneId = "street", enableFlag = "d1_open,d3_open" },
+				},
+				links = {},
+			})
+			expect(g.isEnabled("street")).toBeFalsy()
+			g.setFlag("d3_open", true)
+			expect(g.isEnabled("street")).toBeTruthy()
+			g.setFlag("d3_open", false)
+			g.setFlag("d1_open", true)
+			expect(g.isEnabled("street")).toBeTruthy()
+		end)
+
 		it("setFlag reports whether the value changed", function()
 			local g = build()
 			expect(g.setFlag("door_ab", true)).toBeTruthy()

@@ -210,3 +210,12 @@ To be added to `Config.luau` by `luau-developer` (the architect does not edit Co
 - **Boards** stay `CanQuery = true` (default) for now — whether boards stop bullets in BO3 is UNKNOWN; revisit with weapons research (UQ-009). Tunable later by setting the property on board parts, not in code.
 - **MarkerSchema ignores any attribute whose name starts with `Rojo_`** (e.g. `Rojo_Target_PrimaryPart` left by Rojo 7.5+ ref linking).
 - Unregistered CollisionGroup names on parts at edit time: behaviour UNKNOWN — luau-developer verifies in Studio when registering groups at server start.
+
+## Revisions — D-027 (2026-12-02, answers to the Zone-7 plan §14; PROVISIONAL, owner said "no questions needed")
+1. **Zones with two entrance doors:** `EnableFlag` may be a comma list, e.g. `"chb_d1_open,chb_d3_open"`; the zone is enabled when ANY listed flag is set (`ZoneGraph.isEnabled`). Every volume of the zone must carry the identical string.
+2. **Door that needs another flag:** optional Door attribute `RequiresFlag` (string, default `""`). `InteractionService` refuses the purchase until `ZoneService.hasFlag(RequiresFlag)`; the prompt shows "(needs power)" for `power_on`.
+3. **New `InteractSlot` kinds:** `perk` (ItemId = perk id, CostKey = price), `box` (Reliquary, CostKey; no service yet), `power` (CostKey required by the schema — point it at a 0-valued key), `upgrade` (Blood Forge, CostKey; no service yet). `perk` requires `ItemId` like `wallbuy`.
+4. **Perks and power:** perks do NOT need power for now (`PerkConfig.REQUIRE_POWER = false`), so the prototype slice works without the control room. Revisit once BO3 power rules are researched.
+5. **Hazards:** new tag `Hazard` (Block Part, attributes `HazardId`, `Kind` = `radiation` | `fire`, `ZoneId`), hidden like other markers. Damage owner: `HazardService`. Plan §7.2 tunables accepted as-is (HAZARD_CAN_DOWN = false).
+6. **Power on:** the `power` slot prompt (free, 0.5 s hold) sets zone flag `power_on` and `ReplicatedStorage.GameState.PowerOn = true` (lighting / alarm presentation hooks). Nothing else yet (no extra spawns or special round). A new game turns it off.
+7. **Cost keys:** per-map prefix in `Config` (`DOOR_COST_CHB_D1`, `WALLBUY_COST_CHB_G1`, ...) accepted.

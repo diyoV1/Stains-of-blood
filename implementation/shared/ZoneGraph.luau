@@ -2,7 +2,7 @@
 -- ZoneGraph: pure zone graph, flag set and active-zone rule (no Roblox APIs, runs under Lune).
 -- Spec: architecture/game-systems.md (ZoneService, D-003) and architecture/map-markers.md sections 3.4/3.5/5.
 -- Research: research/zombies/spawning-and-zones.md [DECOMP] STRONGLY SUPPORTED:
---   * a zone is enabled when it has no EnableFlag or that flag is set;
+--   * a zone is enabled when it has no EnableFlag or that flag is set (a comma list "a,b" = any one, D-027);
 --   * active zones = every enabled zone that contains a player + every enabled zone linked to one of them
 --     through a link that is currently open (link flag empty or set; one-way links only from A to B);
 --   * if no player is in an enabled zone, the start zone is used instead (fallback).
@@ -82,7 +82,16 @@ function ZoneGraph.new(spec: Spec): ZoneGraph
 		if flag == nil then
 			return false
 		end
-		return flag == "" or flags[flag] == true
+		if flag == "" or flags[flag] == true then
+			return true
+		end
+		-- D-027: "a,b" = enabled by ANY listed flag (zones reachable through two doors)
+		for name in string.gmatch(flag, "[^,%s]+") do
+			if flags[name] == true then
+				return true
+			end
+		end
+		return false
 	end
 
 	local function computeActive(occupied: { string }): { [string]: boolean }

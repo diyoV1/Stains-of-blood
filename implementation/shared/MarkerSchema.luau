@@ -39,6 +39,7 @@ export type Door = {
 	flag: string,
 	oneWay: boolean,
 	costKey: string,
+	requiresFlag: string, -- D-027: "" or a flag that must be set before the door can be bought (e.g. "power_on")
 }
 export type ZoneLink = { ref: any?, zoneA: string, zoneB: string, oneWay: boolean, flag: string }
 export type PlayerSpawn = { ref: any?, spawnId: string, zoneId: string, order: number }
@@ -51,6 +52,7 @@ export type InteractSlot = {
 	costKey: string,
 }
 
+export type Hazard = { ref: any?, hazardId: string, kind: string, zoneId: string }
 export type MapData = {
 	zones: { ZoneVolume },
 	zombieSpawns: { ZombieSpawn },
@@ -59,6 +61,7 @@ export type MapData = {
 	zoneLinks: { ZoneLink },
 	playerSpawns: { PlayerSpawn },
 	interactSlots: { InteractSlot },
+	hazards: { Hazard },
 	startZoneId: string,
 }
 
@@ -77,11 +80,14 @@ MarkerSchema.TAGS = table.freeze({
 	"ZoneLink",
 	"PlayerSpawn",
 	"InteractSlot",
+	"Hazard",
 })
 
 local SPAWN_KINDS: { [string]: boolean } = { window = true, riser = true, open = true }
 local DOOR_KINDS: { [string]: boolean } = { door = true, debris = true }
-local SLOT_KINDS: { [string]: boolean } = { wallbuy = true }
+-- D-027: perk / box / power / upgrade added (architect answers to the Zone-7 plan, section 14 question 3).
+local SLOT_KINDS: { [string]: boolean } = { wallbuy = true, perk = true, box = true, power = true, upgrade = true }
+local HAZARD_KINDS: { [string]: boolean } = { radiation = true, fire = true }
 local BASE_PART_CLASSES: { [string]: boolean } = {
 	Part = true,
 	MeshPart = true,
@@ -116,6 +122,7 @@ local ATTRS: { [string]: { AttrSpec } } = {
 		{ name = "Flag", type = "string", required = true },
 		{ name = "OneWay", type = "boolean", required = false, default = false },
 		{ name = "CostKey", type = "string", required = true },
+		{ name = "RequiresFlag", type = "string", required = false, default = "" },
 	},
 	ZoneLink = {
 		{ name = "ZoneA", type = "string", required = true },
@@ -134,6 +141,12 @@ local ATTRS: { [string]: { AttrSpec } } = {
 		{ name = "Kind", type = "string", required = true },
 		{ name = "ItemId", type = "string", required = false },
 		{ name = "CostKey", type = "string", required = true },
+	},
+	-- D-027: damage areas (Block parts). Damage rules live in HazardConfig.
+	Hazard = {
+		{ name = "HazardId", type = "string", required = true },
+		{ name = "Kind", type = "string", required = true },
+		{ name = "ZoneId", type = "string", required = true },
 	},
 }
 
@@ -221,6 +234,7 @@ function MarkerSchema.validate(markers: { RawMarker }, config: Tunables): Result
 		zoneLinks = {},
 		playerSpawns = {},
 		interactSlots = {},
+		hazards = {},
 		startZoneId = "",
 	}
 
@@ -331,6 +345,7 @@ function MarkerSchema.validate(markers: { RawMarker }, config: Tunables): Result
 					flag = a.Flag,
 					oneWay = a.OneWay,
 					costKey = a.CostKey,
+					requiresFlag = a.RequiresFlag,
 				})
 			end
 		elseif m.tag == "ZoneLink" then
@@ -353,9 +368,9 @@ function MarkerSchema.validate(markers: { RawMarker }, config: Tunables): Result
 			end
 		elseif m.tag == "InteractSlot" then
 			if not SLOT_KINDS[a.Kind] then
-				fail(string.format("%s: Kind must be wallbuy, got '%s'", label(m), a.Kind))
-			elseif a.Kind == "wallbuy" and a.ItemId == nil then
-				fail(label(m) .. ": Kind wallbuy requires ItemId")
+				fail(string.format("%s: Kind must be wallbuy, perk, box, power or upgrade, got '%s'", label(m), a.Kind))
+			elseif (a.Kind == "wallbuy" or a.Kind == "perk") and a.ItemId == nil then
+				fail(string.format("%s: Kind %s requires ItemId", label(m), a.Kind))
 			elseif type(config[a.CostKey]) ~= "number" then
 				fail(string.format("%s: CostKey '%s' is not a numeric Config entry", label(m), a.CostKey))
 			else
@@ -367,6 +382,14 @@ function MarkerSchema.validate(markers: { RawMarker }, config: Tunables): Result
 					itemId = a.ItemId,
 					costKey = a.CostKey,
 				})
+			end
+		elseif m.tag == "Hazard" then
+			if not HAZARD_KINDS[a.Kind] then
+				fail(string.format("%s: Kind must be radiation or fire, got '%s'", label(m), a.Kind))
+			elseif m.isBlock ~= true then
+				fail(label(m) .. ": a Hazard must be a Block Part")
+			else
+				table.insert(data.hazards, { ref = m.ref, hazardId = a.HazardId, kind = a.Kind, zoneId = a.ZoneId })
 			end
 		end
 	end
@@ -396,6 +419,9 @@ function MarkerSchema.validate(markers: { RawMarker }, config: Tunables): Result
 	end)
 	unique(data.interactSlots, "InteractSlot", "SlotId", function(r)
 		return r.slotId
+	end)
+	unique(data.hazards, "Hazard", "HazardId", function(r)
+		return r.hazardId
 	end)
 	local orders: { [number]: boolean } = {}
 	for _, r in data.playerSpawns do
@@ -469,6 +495,9 @@ function MarkerSchema.validate(markers: { RawMarker }, config: Tunables): Result
 	end
 	for _, s in data.interactSlots do
 		requireZone("InteractSlot '" .. s.slotId .. "'", s.zoneId)
+	end
+	for _, h in data.hazards do
+		requireZone("Hazard '" .. h.hazardId .. "'", h.zoneId)
 	end
 
 	-- Pass 4: counts --------------------------------------------------------------------------------------------

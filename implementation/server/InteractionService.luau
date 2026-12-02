@@ -9,7 +9,10 @@
 --   "<gun>  <price> Blood  (ammo <ammo price>)". Not owned -> pay the price, WeaponService.giveWeapon (empty slot, else
 --   replaces the equipped gun). Owned -> pay the ammo price (WeaponConfig.AMMO_COST_SHARE), refill; nothing is charged
 --   when the ammo is already full. Same server checks as doors (alive, distance, rate limit).
--- Traps, perks and the rest are added by their own steps.
+-- Power (D-027): the InteractSlot with Kind "power" gets a "Turn on power" prompt (free). It sets the zone flag
+--   POWER_FLAG and the GameState attribute PowerOn = true (presentation, perks). A door with RequiresFlag (e.g. the
+--   Zone-7 blast door) cannot be bought until that flag is set. resetDoors() also turns the power off.
+-- Perks are PerkService; box / upgrade slots have no service yet (D-027).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -27,6 +30,7 @@ local ZoneService = require(script.Parent:WaitForChild("ZoneService"))
 type PartState = { part: BasePart, transparency: number, canCollide: boolean, canQuery: boolean }
 type DoorState = {
 	id: string,
+	requiresFlag: string,
 	flag: string,
 	cost: number,
 	anchor: BasePart,
@@ -109,6 +113,9 @@ local function mayBuy(player: Player, anchor: BasePart, reach: number): boolean
 end
 
 local function onTriggered(door: DoorState, player: Player)
+	if door.requiresFlag ~= "" and not ZoneService.hasFlag(door.requiresFlag) then
+		return -- e.g. the power is still off
+	end
 	if door.open or not mayBuy(player, door.anchor, door.reach) then
 		return
 	end
@@ -204,12 +211,53 @@ local function initWallBuys()
 	end
 end
 
--- Closes every door and clears its flag (new game).
+-- Power switch (D-027) ----------------------------------------------------------------------------------------
+InteractionService.POWER_FLAG = "power_on"
+local powerPrompts: { { prompt: ProximityPrompt, anchor: BasePart } } = {}
+
+local function setPower(on: boolean)
+	ZoneService.setFlag(InteractionService.POWER_FLAG, on)
+	local folder = ReplicatedStorage:FindFirstChild("GameState")
+	if folder then
+		folder:SetAttribute("PowerOn", on)
+	end
+	for _, p in powerPrompts do
+		p.prompt.Enabled = not on
+	end
+end
+
+function InteractionService.isPowerOn(): boolean
+	return ZoneService.hasFlag(InteractionService.POWER_FLAG)
+end
+
+local function initPower()
+	for _, slot in MapMarkers.getInteractSlots() do
+		local anchor = slot.ref :: Instance?
+		if slot.kind == "power" and anchor and anchor:IsA("BasePart") then
+			local prompt = Instance.new("ProximityPrompt")
+			prompt.Name = "PowerPrompt"
+			prompt.ActionText = "Turn on power"
+			prompt.ObjectText = "Power"
+			prompt.HoldDuration = 0.5
+			prompt.RequiresLineOfSight = false
+			prompt.MaxActivationDistance = EconomyConfig.PROMPT_DISTANCE
+			prompt.KeyboardKeyCode = Enum.KeyCode.F
+			prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+			prompt.Parent = anchor
+			table.insert(powerPrompts, { prompt = prompt, anchor = anchor })
+		end
+	end
+end
+
+-- Closes every door, clears its flag and turns the power off (new game).
 function InteractionService.resetDoors()
 	for _, door in doors do
 		if door.open then
 			setOpen(door, false)
 		end
+	end
+	if #powerPrompts > 0 then
+		setPower(false)
 	end
 end
 
@@ -219,6 +267,7 @@ function InteractionService.init()
 	end
 	initialised = true
 	initWallBuys()
+	initPower()
 	for _, record in MapMarkers.getDoors() do
 		local ref = record.ref :: Instance?
 		local cost = (Config :: any)[record.costKey]
@@ -242,7 +291,15 @@ function InteractionService.init()
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.Name = "BuyPrompt"
 		prompt.ActionText = "Open"
-		prompt.ObjectText = string.format("Door  %d %s", cost, EconomyConfig.CURRENCY_NAME)
+		prompt.ObjectText = string.format(
+			"Door  %d %s%s",
+			cost,
+			EconomyConfig.CURRENCY_NAME,
+			if record.requiresFlag == InteractionService.POWER_FLAG
+				then "  (needs power)"
+				elseif record.requiresFlag ~= "" then "  (locked)"
+				else ""
+		)
 		prompt.KeyboardKeyCode = Enum.KeyCode.F
 		prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
 		prompt.HoldDuration = 0
@@ -252,6 +309,7 @@ function InteractionService.init()
 		local size = a.Size
 		table.insert(doors, {
 			id = record.doorId,
+			requiresFlag = record.requiresFlag,
 			flag = record.flag,
 			cost = cost,
 			anchor = a,
@@ -280,6 +338,19 @@ function InteractionService.start()
 			connections,
 			door.prompt.Triggered:Connect(function(player: Player)
 				onTriggered(door, player)
+			end)
+		)
+	end
+	for _, p in powerPrompts do
+		table.insert(
+			connections,
+			p.prompt.Triggered:Connect(function(player: Player)
+				if
+					not InteractionService.isPowerOn() and mayBuy(player, p.anchor, EconomyConfig.PROMPT_DISTANCE + 6)
+				then
+					setPower(true)
+					print("[InteractionService] power turned on by " .. player.Name)
+				end
 			end)
 		)
 	end

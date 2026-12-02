@@ -504,6 +504,8 @@ Not in the slice: power, Blood Forge, pond, turbine, control, core.
 6. **Power-on event:** what does it do besides perks/D8 (alarms on, extra spawns, a special round)? Presentation hooks for lighting.
 7. **Cost key naming:** `DOOR_COST_CHB_D1` etc. — per-map prefix OK, or a per-map Config table?
 
+**Architect answers (D-027, PROVISIONAL):** see `architecture/map-markers.md` "Revisions — D-027": 1 comma-list EnableFlag · 2 Door `RequiresFlag` · 3 slot kinds perk/box/power/upgrade · 4 perks do not need power yet · 5 `Hazard` tag + HazardService, §7.2 tunables accepted · 6 power sets `power_on` + GameState.PowerOn · 7 per-map cost-key prefix OK.
+
 ## 15. Owner answers (2026-12-02, D-017)
 
 1. **File location:** `maps/chernobyl/`; greybox Rojo files live here too.

@@ -169,6 +169,55 @@ return function(T: typeof(TestHarness))
 			expect(#r.errors).toBe(3)
 		end)
 
+		it("D-027: door RequiresFlag, perk/box/power/upgrade slots and Hazard markers", function()
+			local map = validMap()
+			find(map, "DOOR-1").attributes.RequiresFlag = "power_on"
+			table.insert(map, {
+				tag = "InteractSlot",
+				name = "PK-1",
+				className = "Part",
+				attributes = {
+					SlotId = "PK-1",
+					ZoneId = "zone_start",
+					Kind = "perk",
+					ItemId = "perk_health",
+					CostKey = "DOOR_COST_TEST_D1",
+				},
+			})
+			table.insert(map, {
+				tag = "InteractSlot",
+				name = "PWR-1",
+				className = "Part",
+				attributes = { SlotId = "PWR-1", ZoneId = "zone_start", Kind = "power", CostKey = "DOOR_COST_TEST_D1" },
+			})
+			table.insert(map, {
+				tag = "Hazard",
+				name = "HZ-1",
+				className = "Part",
+				isBlock = true,
+				attributes = { HazardId = "HZ-1", Kind = "radiation", ZoneId = "zone_start" },
+			})
+			local r = check(map)
+			expect(r.errors).toEqual({})
+			local data = r.data :: MarkerSchema.MapData
+			expect(data.doors[1].requiresFlag).toBe("power_on")
+			expect(#data.hazards).toBe(1)
+			expect(data.hazards[1].kind).toBe("radiation")
+
+			find(map, "PK-1").attributes.ItemId = nil
+			find(map, "HZ-1").attributes.Kind = "acid"
+			find(map, "HZ-1").attributes.ZoneId = "nowhere"
+			local errors = check(map).errors
+			expect(anyError(errors, "Kind perk requires ItemId")).toBeTruthy()
+			expect(anyError(errors, "Kind must be radiation or fire")).toBeTruthy()
+		end)
+
+		it("doors without RequiresFlag default to no requirement", function()
+			local r = check(validMap())
+			expect((r.data :: MarkerSchema.MapData).doors[1].requiresFlag).toBe("")
+			expect(#(r.data :: MarkerSchema.MapData).hazards).toBe(0)
+		end)
+
 		it("rejects a CostKey that is not a numeric Config entry", function()
 			local map = validMap()
 			find(map, "DOOR-1").attributes.CostKey = "NOPE"

@@ -119,6 +119,9 @@ local function applyHiding(map: MarkerSchema.MapData)
 	for _, s in map.interactSlots do
 		hideMarker(s.ref :: Instance)
 	end
+	for _, h in map.hazards do
+		hideMarker(h.ref :: Instance)
+	end
 	for _, b in map.barricades do
 		local model = b.ref :: Model
 		hideMarker(model.PrimaryPart :: BasePart)
@@ -200,6 +203,7 @@ function MapMarkers.init()
 	freezeAll(mapData.zoneLinks)
 	freezeAll(mapData.playerSpawns)
 	freezeAll(mapData.interactSlots)
+	freezeAll(mapData.hazards)
 	data = table.freeze(mapData)
 	loaded = true
 	print(
@@ -251,6 +255,10 @@ end
 
 function MapMarkers.getPlayerSpawns(): { MarkerSchema.PlayerSpawn }
 	return need().playerSpawns
+end
+
+function MapMarkers.getHazards(): { MarkerSchema.Hazard }
+	return need().hazards
 end
 
 function MapMarkers.getInteractSlots(): { MarkerSchema.InteractSlot }
