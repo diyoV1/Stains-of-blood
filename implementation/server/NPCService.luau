@@ -502,7 +502,12 @@ end
 local function releaseModel(entry: PooledModel)
 	idByModel[entry.model] = nil
 	stopAnimations(entry)
-	if entry.ragdolled or not isIntact(entry) or #pool >= Config.ZOMBIE_POOL_SIZE then
+	if
+		entry.ragdolled
+		or not isIntact(entry)
+		or #pool >= Config.ZOMBIE_POOL_SIZE
+		or entry.model:GetAttribute("Boss")
+	then
 		destroyPooledModel(entry)
 		return
 	end
@@ -853,6 +858,43 @@ despawnInternal = function(id: number): boolean
 	releaseModel(record.pooled)
 	publishCounts()
 	NPCService.Despawned.fire(id)
+	return true
+end
+
+-- D-040: turns a live zombie into the boss: new max health, bigger body (feet kept on the floor), a dark aura and the
+-- attributes the AI reads (SpeedMult, DamageMult, ReachBonus). The model is destroyed instead of pooled on release.
+function NPCService.makeBoss(id: number, maxHealth: number, scale: number, attrs: { [string]: any }): boolean
+	local record = records[id]
+	if record == nil or not record.alive or maxHealth ~= maxHealth or maxHealth <= 0 then
+		return false
+	end
+	local model = record.handle.model
+	record.health = ZombieHealth.new(maxHealth)
+	model:SetAttribute("MaxHealth", maxHealth)
+	model:SetAttribute("Health", maxHealth)
+	model:SetAttribute("Boss", true)
+	for k, v in attrs do
+		model:SetAttribute(k, v)
+	end
+	local _, sizeBefore = model:GetBoundingBox()
+	local bottomBefore = model:GetBoundingBox().Position.Y - sizeBefore.Y / 2
+	local ok, err = pcall(function()
+		model:ScaleTo(model:GetScale() * scale)
+	end)
+	if not ok then
+		warn("[NPCService] boss scale failed: " .. tostring(err))
+	end
+	local cf, sizeAfter = model:GetBoundingBox()
+	local bottomAfter = cf.Position.Y - sizeAfter.Y / 2
+	model:PivotTo(model:GetPivot() + Vector3.new(0, bottomBefore - bottomAfter, 0))
+	local aura = Instance.new("Highlight")
+	aura.Name = "BossAura"
+	aura.FillColor = Color3.fromRGB(70, 8, 8)
+	aura.FillTransparency = 0.55
+	aura.OutlineColor = Color3.fromRGB(255, 70, 30)
+	aura.OutlineTransparency = 0.2
+	aura.DepthMode = Enum.HighlightDepthMode.Occluded
+	aura.Parent = model
 	return true
 end
 

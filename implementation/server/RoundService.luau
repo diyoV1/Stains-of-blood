@@ -8,6 +8,7 @@
 --   "Starting"     START_DELAY before round 1
 --   "Active"       a round is running (SpawnService loop)
 --   "Intermission" BETWEEN_ROUND_TIME break after a cleared round
+--   "Victory"      D-040: the final-round boss died; VICTORY_TIME vote, then endless rounds or a new game
 --   "GameOver"     every player is Downed or Dead (PlayerStateService, D-024); after GAME_OVER_TIME the
 --                  zombies are cleared and a new game starts at round 1 if anyone is still in the server
 -- Other GameState attributes: Round (number, the HUD banner reads it), RoundStateEnd (server time the current timed state
@@ -32,6 +33,24 @@ RoundService.RoundStarted = Signal.new() -- (round: number)
 RoundService.RoundEnded = Signal.new() -- (round: number)
 RoundService.GameOver = Signal.new() -- (round: number)
 RoundService.GameStarted = Signal.new() -- () a new game begins (before "Starting"): reset points, close doors (D-023)
+RoundService.Victory = Signal.new() -- (round: number) D-040: the boss died
+
+-- D-040 boss hooks (set by Main from BossService). Without them every round is a normal round.
+export type BossHooks = {
+	isBossRound: (round: number, endless: boolean) -> boolean,
+	budgetShare: number,
+	spawnBoss: (round: number, players: number) -> boolean,
+	bossDefeated: () -> boolean,
+	bossActive: () -> boolean,
+	voteResult: () -> string,
+	openVote: (seconds: number) -> (),
+	victoryTime: number,
+}
+local bossHooks: BossHooks? = nil
+local endless = false -- true after a won game the players chose to continue
+function RoundService.setBossHooks(hooks: BossHooks?)
+	bossHooks = hooks
+end
 
 local initialised = false
 local started = false
@@ -95,6 +114,8 @@ end
 -- One game: rounds until everyone is dead. Runs in its own task.
 local function runGame(token: number)
 	round = 0
+	endless = false
+	stateFolder:SetAttribute("Endless", false)
 	stateFolder:SetAttribute("Round", nil)
 	RoundService.GameStarted.fire()
 	setState("Starting", RoundConfig.START_DELAY)
@@ -106,7 +127,13 @@ local function runGame(token: number)
 		local players = RoundLogic.budgetPlayers(#Players:GetPlayers(), Config.MIN_PLAYERS, Config.MAX_PLAYERS)
 		stateFolder:SetAttribute("Round", round)
 		setState("Active")
-		SpawnService.startRound(round, players)
+		local hooks = bossHooks
+		local bossRound = hooks ~= nil and hooks.isBossRound(round, endless)
+		SpawnService.startRound(round, players, if bossRound and hooks then hooks.budgetShare else nil)
+		if bossRound and hooks and not hooks.spawnBoss(round, players) then
+			warn("[RoundService] boss could not spawn: playing a normal round")
+			bossRound = false
+		end
 		RoundService.RoundStarted.fire(round)
 		print(string.format("[RoundService] round %d started (%d players)", round, players))
 
@@ -120,7 +147,16 @@ local function runGame(token: number)
 				over = true
 				break
 			end
-			if RoundLogic.roundOver(remaining, aliveZombies) then
+			if bossRound and hooks then
+				-- D-040: the boss round ends when the boss dies (the horde keeps coming until then)
+				if hooks.bossDefeated() then
+					break
+				elseif not hooks.bossActive() then
+					-- the boss was lost without dying (fell out of the map): finish as a normal round, no victory
+					warn("[RoundService] boss lost: finishing round as a normal round")
+					bossRound = false
+				end
+			elseif RoundLogic.roundOver(remaining, aliveZombies) then
 				break
 			end
 			task.wait(RoundConfig.ROUND_END_POLL)
@@ -147,6 +183,30 @@ local function runGame(token: number)
 			return
 		end
 
+		if bossRound and hooks then
+			-- D-040 victory: the rest of the horde falls, everyone sees the win screen and votes
+			clearZombies()
+			stateFolder:SetAttribute("VictoryRound", round)
+			setState("Victory", hooks.victoryTime)
+			RoundService.Victory.fire(round)
+			RoundService.RoundEnded.fire(round)
+			print(string.format("[RoundService] boss defeated on round %d: victory", round))
+			hooks.openVote(hooks.victoryTime)
+			if not waitFor(hooks.victoryTime, token) then
+				return
+			end
+			if hooks.voteResult() == "restart" then
+				RoundService.newGame()
+				return
+			end
+			endless = true
+			stateFolder:SetAttribute("Endless", true)
+			setState("Intermission", RoundConfig.BETWEEN_ROUND_TIME)
+			if not waitFor(RoundConfig.BETWEEN_ROUND_TIME, token) then
+				return
+			end
+			continue
+		end
 		RoundService.RoundEnded.fire(round)
 		setState("Intermission", RoundConfig.BETWEEN_ROUND_TIME)
 		if not waitFor(RoundConfig.BETWEEN_ROUND_TIME, token) then

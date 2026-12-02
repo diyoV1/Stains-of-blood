@@ -181,8 +181,14 @@ local function stopMoving(state: ZombieState)
 	state.handle.humanoid:MoveTo(state.handle.root.Position)
 end
 
+local function attrNumber(state: ZombieState, name: string, default: number): number
+	local v = state.handle.model:GetAttribute(name)
+	return if type(v) == "number" and v == v then v else default
+end
+
 local function applySpeed(state: ZombieState)
-	local speed = SPEEDS[Logic.effectiveTier(state.rolledTier, state.forcedSprint)]
+	-- D-040: SpeedMult attribute (the boss walks slower, faster when enraged)
+	local speed = SPEEDS[Logic.effectiveTier(state.rolledTier, state.forcedSprint)] * attrNumber(state, "SpeedMult", 1)
 	state.speed = speed
 	state.handle.humanoid.WalkSpeed = speed
 end
@@ -468,7 +474,7 @@ local function tickChase(state: ZombieState, now: number, targets: { Target }, c
 	end
 	state.targetPosition = target.position
 
-	local inRange = distance <= meleeParams.range
+	local inRange = distance <= meleeParams.range + attrNumber(state, "ReachBonus", 0) -- D-040: big boss reach
 	local fire, readyAt = Logic.meleeStep(inRange, now, state.meleeReadyAt, meleeParams)
 	state.meleeReadyAt = readyAt
 	if readyAt ~= nil and state.swingSignalledFor ~= readyAt and readyAt - now <= meleeParams.windup + 1e-6 then
@@ -480,7 +486,7 @@ local function tickChase(state: ZombieState, now: number, targets: { Target }, c
 		faceTarget(root, target.position)
 		Logic.resetStuck(state.stuck, pos.X, pos.Z, now)
 		if fire then
-			local damage = Config.ZOMBIE_MELEE_DAMAGE
+			local damage = Config.ZOMBIE_MELEE_DAMAGE * attrNumber(state, "DamageMult", 1) -- D-040
 			if damageHook then
 				damageHook(target.player, damage) -- PlayerStateService.damage: a fatal hit downs the player (D-024)
 			else
@@ -779,6 +785,14 @@ function ZombieAIService.stagger(id: number, seconds: number, mult: number)
 			state.handle.humanoid.WalkSpeed = state.speed
 		end
 	end)
+end
+
+-- D-040: re-reads the SpeedMult attribute now (the boss enrages mid-fight).
+function ZombieAIService.refreshSpeed(id: number)
+	local state = states[id]
+	if state then
+		applySpeed(state)
+	end
 end
 
 function ZombieAIService.getStats(): Stats

@@ -41,6 +41,9 @@ require(script.Parent:WaitForChild("Hud"):WaitForChild("PerkHud")).start() -- pe
 -- Run item 5: stamina + adrenaline pips, game-over end card
 require(script.Parent:WaitForChild("Hud"):WaitForChild("VitalsHud")).start()
 require(script.Parent:WaitForChild("Hud"):WaitForChild("GameOverScreen")).start()
+-- D-040: final-round boss bar + victory vote, slam / roar effects
+require(script.Parent:WaitForChild("Hud"):WaitForChild("BossHud")).start()
+require(script.Parent:WaitForChild("Zombies"):WaitForChild("BossFx")).start()
 -- Zombie hit reactions, ragdolls and headshot mist (D-020): presentation only, independent of the menu.
 require(script.Parent:WaitForChild("Zombies"):WaitForChild("ZombieFxController")).start()
 -- Run item 1: Studio-only zombie counter (F7 / "/zombies"): server alive vs client visible.

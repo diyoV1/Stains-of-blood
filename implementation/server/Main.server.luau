@@ -35,7 +35,7 @@ local hasMap = MapMarkers.hasMap()
 
 local SERVICES: { { name: string, service: Service } } = { { name = "MapMarkers", service = MapMarkers } }
 local ZoneService, SpawnService, ZombieAIService, InteractionService, RoundService, PlayerStateService
-local BarricadeService, PerkService
+local BarricadeService, PerkService, BossService
 if hasMap then
 	ZoneService = require(script.Parent:WaitForChild("ZoneService"))
 	table.insert(SERVICES, { name = "ZoneService", service = ZoneService })
@@ -85,6 +85,9 @@ if hasMap then
 	-- Round loop (D-022): needs SpawnService + NPCService; starts last so everything it drives is ready.
 	RoundService = require(script.Parent:WaitForChild("RoundService"))
 	table.insert(SERVICES, { name = "RoundService", service = RoundService })
+	-- Final-round boss (D-040): RoundService drives it through hooks (set below).
+	BossService = require(script.Parent:WaitForChild("BossService"))
+	table.insert(SERVICES, { name = "BossService", service = BossService })
 end
 
 for _, entry in SERVICES do
@@ -127,6 +130,16 @@ if RoundService then
 			states.respawnDead()
 		end
 	end)
+end
+-- D-040: the round-25 boss (spawn outside the budget, AI multipliers, player damage, reward points).
+if RoundService and BossService and SpawnService then
+	BossService.setDeps({
+		spawnSpecial = SpawnService.spawnSpecial,
+		refreshSpeed = if ZombieAIService then ZombieAIService.refreshSpeed else nil,
+		damagePlayer = if PlayerStateService then PlayerStateService.damage else nil,
+		award = EconomyService.award,
+	})
+	RoundService.setBossHooks(BossService.hooks())
 end
 -- D-028: solo Second Wind lets a downed player get back up.
 if PlayerStateService and PerkService then

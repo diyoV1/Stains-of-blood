@@ -106,10 +106,14 @@ function SpawnService.start()
 end
 
 -- Starts the spawn loop for `round` with `players` (1..Config.MAX_PLAYERS). Stops any round already running.
-function SpawnService.startRound(round: number, players: number)
+-- D-040: `budgetShare` (0..1, default 1) shrinks the round's budget (the boss round keeps a smaller horde).
+function SpawnService.startRound(round: number, players: number, budgetShare: number?)
 	assert(started, "[SpawnService] startRound() called before start()")
 	local f = assert(formulas, "[SpawnService] used before init()")
 	local total = f.zombieCount(round, players) -- errors on invalid arguments
+	if budgetShare and budgetShare >= 0 and budgetShare < 1 then
+		total = math.max(1, math.floor(total * budgetShare + 0.5))
+	end
 	local delay = f.spawnDelay(round, players)
 
 	SpawnService.stopRound()
@@ -149,6 +153,23 @@ function SpawnService.startRound(round: number, players: number)
 end
 
 -- Stops the loop. Zombies already spawned stay in play (RoundService decides what to do with them).
+-- D-040: one zombie at a random active spawn, outside the round budget (the boss). The AI picks it up through Spawned.
+function SpawnService.spawnSpecial(round: number): NPCService.ZombieHandle?
+	assert(started, "[SpawnService] spawnSpecial() called before start()")
+	local list = ZoneService.getActiveSpawns()
+	if #list == 0 then
+		return nil
+	end
+	local choice = list[rng:NextInteger(1, #list)]
+	local handle = NPCService.spawn(spawnCFrame(choice.ref :: BasePart), round)
+	if handle == nil then
+		return nil
+	end
+	setZombieCollisionGroup(handle.model)
+	SpawnService.Spawned.fire(handle, choice)
+	return handle
+end
+
 function SpawnService.stopRound()
 	roundToken += 1
 	roundActive = false

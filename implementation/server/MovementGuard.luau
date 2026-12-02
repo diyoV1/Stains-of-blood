@@ -33,6 +33,7 @@ type Track = {
 	minClearance: number?, -- smallest root-to-ground distance seen on this character = standing height of the rig
 	lastTime: number,
 	skipNext: boolean,
+	excuseUntil: number, -- D-040: server-caused knockback; positions are adopted until this os.clock()
 	pullbacks: number,
 }
 
@@ -56,6 +57,7 @@ local function trackOf(player: Player): Track
 			minClearance = nil,
 			lastTime = os.clock(),
 			skipNext = false,
+			excuseUntil = 0,
 			pullbacks = 0,
 		}
 		tracks[player] = t
@@ -132,8 +134,8 @@ local function sample(player: Player)
 	end
 
 	local position = root.Position
-	if t.skipNext then
-		t.skipNext = false -- teleport window: adopt the new position
+	if t.skipNext or os.clock() < t.excuseUntil then
+		t.skipNext = false -- teleport window / excused knockback (D-040): adopt the new position
 		reseed(t, position)
 		t.trusted = root.CFrame
 		return
@@ -172,6 +174,12 @@ function MovementGuard.grantTeleport(player: Player, cframe: CFrame)
 	local t = trackOf(player)
 	t.skipNext = true
 	t.trusted = cframe
+end
+
+-- D-040: a server system is about to throw this player (boss slam knockback): trust every position for `seconds`.
+function MovementGuard.excuse(player: Player, seconds: number)
+	local t = trackOf(player)
+	t.excuseUntil = math.max(t.excuseUntil, os.clock() + math.clamp(seconds, 0, 3))
 end
 
 -- Number of pull backs applied to a player so far (QA / tests).
