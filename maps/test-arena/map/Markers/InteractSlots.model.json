@@ -179,6 +179,183 @@
       }
     },
     {
+      "name": "WB-4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5,
+          4,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              95.0,
+              4.0,
+              15.5
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "WB-4",
+        "ZoneId": "zone_yard",
+        "Kind": "wallbuy",
+        "ItemId": "gravel_12",
+        "CostKey": "WALLBUY_COST_TEST_WB4"
+      }
+    },
+    {
+      "name": "WB-5",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5,
+          4,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              105.0,
+              4.0,
+              15.5
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "WB-5",
+        "ZoneId": "zone_yard",
+        "Kind": "wallbuy",
+        "ItemId": "bulwark_lmg",
+        "CostKey": "WALLBUY_COST_TEST_WB5"
+      }
+    },
+    {
+      "name": "WB-6",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5,
+          4,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              115.0,
+              4.0,
+              15.5
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "WB-6",
+        "ZoneId": "zone_yard",
+        "Kind": "wallbuy",
+        "ItemId": "thresher_rx",
+        "CostKey": "WALLBUY_COST_TEST_WB6"
+      }
+    },
+    {
       "name": "PK-1",
       "className": "Part",
       "properties": {

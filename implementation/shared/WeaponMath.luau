@@ -92,6 +92,53 @@ function WeaponMath.damageAt(def: Def, dist: number, location: string): number
 	return math.max(1, math.floor(def.DAMAGE * mult * WeaponMath.falloff(def, math.max(0, dist)) + 0.5))
 end
 
+-- Run item 4: shotgun pellet directions (unit { x, y, z } tables). Pellet 1 = the aimed direction; the others sit on two
+-- rings (outer = PELLET_SPREAD deg, inner = 55 %) rotated by a shot-id based angle so the pattern varies shot to shot but
+-- the client and the server compute exactly the same directions from (dir, shotId). PELLETS <= 1 returns { dir }.
+function WeaponMath.pelletDirs(dir: Vec, def: Def, shotId: number): { Vec }
+	local count = math.max(1, math.floor(def.PELLETS or 1))
+	local out: { Vec } = { dir }
+	if count == 1 then
+		return out
+	end
+	-- basis perpendicular to dir
+	local ux, uy, uz = 0, 1, 0
+	if math.abs(dir.y) > 0.95 then
+		ux, uy, uz = 1, 0, 0
+	end
+	-- right = dir x up, up2 = right x dir
+	local rx, ry, rz = dir.y * uz - dir.z * uy, dir.z * ux - dir.x * uz, dir.x * uy - dir.y * ux
+	local rl = math.sqrt(rx * rx + ry * ry + rz * rz)
+	rx, ry, rz = rx / rl, ry / rl, rz / rl
+	local vx, vy, vz = ry * dir.z - rz * dir.y, rz * dir.x - rx * dir.z, rx * dir.y - ry * dir.x
+	local rot = ((shotId * 0.6180339887) % 1) * 2 * math.pi
+	local ring = count - 1
+	for i = 1, ring do
+		local a = rot + (i - 1) / ring * 2 * math.pi
+		local radius = if i % 2 == 0 then def.PELLET_SPREAD * 0.55 else def.PELLET_SPREAD
+		local t = math.tan(math.rad(radius))
+		local ca, sa = math.cos(a) * t, math.sin(a) * t
+		local x = dir.x + rx * ca + vx * sa
+		local y = dir.y + ry * ca + vy * sa
+		local z = dir.z + rz * ca + vz * sa
+		local l = math.sqrt(x * x + y * y + z * z)
+		table.insert(out, { x = x / l, y = y / l, z = z / l })
+	end
+	return out
+end
+
+-- Best HitConfirm kind of several pellet hits: headkill > kill > head > hit; nil when none hit a zombie.
+function WeaponMath.bestHitKind(kinds: { string }): string?
+	local rank = { hit = 1, head = 2, kill = 3, headkill = 4 }
+	local best: string? = nil
+	for _, k in kinds do
+		if best == nil or (rank[k] or 0) > (rank[best] or 0) then
+			best = k
+		end
+	end
+	return best
+end
+
 -- HitConfirm kind for a hit: "hit" | "head" | "kill" | "headkill".
 function WeaponMath.hitKind(location: string, killed: boolean): string
 	if location == "head" then

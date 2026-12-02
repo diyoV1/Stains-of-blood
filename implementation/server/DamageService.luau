@@ -126,20 +126,23 @@ local function relayFx(shooter: Player, def: any, origin: Vector3, hitPos: Vecto
 	end
 end
 
--- Resolves one already-validated shot. origin / dir are checked finite and unit by the caller. Never errors on a bad hit.
-function DamageService.resolveShot(
+-- One ray of a shot (a bullet or one pellet). `quiet` = a pellet after the first few: no FX relay, no HitConfirm (the
+-- caller sends one combined confirm). Returns the result and the HitConfirm kind ("hit"/"head"/"kill"/"headkill" or nil).
+local function resolveRay(
 	player: Player,
 	def: any,
 	origin: Vector3,
 	dir: Vector3,
 	shotId: number,
-	_claim: number?
-): ShotResult
-	rayParams.FilterDescendantsInstances = characters()
+	confirmNow: boolean,
+	relay: boolean
+): (ShotResult, string?)
 	local result = Workspace:Raycast(origin, dir * def.MAX_RANGE, rayParams)
 	if result == nil then
 		local endPos = origin + dir * math.min(def.MAX_RANGE, def.FX_MAX_DIST)
-		relayFx(player, def, origin, endPos, SURFACE_NONE)
+		if relay then
+			relayFx(player, def, origin, endPos, SURFACE_NONE)
+		end
 		return {
 			kind = "none",
 			position = endPos,
@@ -148,12 +151,15 @@ function DamageService.resolveShot(
 			location = nil,
 			damage = 0,
 			killed = false,
-		}
+		},
+			nil
 	end
 
 	local zombieId = zombieOf(result.Instance)
 	if zombieId == nil then
-		relayFx(player, def, origin, result.Position, SURFACE_WORLD)
+		if relay then
+			relayFx(player, def, origin, result.Position, SURFACE_WORLD)
+		end
 		return {
 			kind = "world",
 			position = result.Position,
@@ -162,7 +168,8 @@ function DamageService.resolveShot(
 			location = nil,
 			damage = 0,
 			killed = false,
-		}
+		},
+			nil
 	end
 
 	local location = WeaponMath.locationOf(result.Instance.Name)
@@ -174,6 +181,8 @@ function DamageService.resolveShot(
 	if model then
 		model:SetAttribute("HitDir", dir)
 		model:SetAttribute("HitHead", location == "head")
+		model:SetAttribute("HitLoc", location) -- run item 8: "legs" -> limp; class -> stagger / knockback
+		model:SetAttribute("HitClass", def.CLASS or "rifle")
 		model:SetAttribute("HitDist", result.Distance)
 		model:SetAttribute("HitCount", ((model:GetAttribute("HitCount") :: number?) or 0) + 1)
 	end
@@ -184,11 +193,14 @@ function DamageService.resolveShot(
 		staggerHook(zombieId)
 	end
 
+	local kind = WeaponMath.hitKind(location, killed)
 	local confirm = hitConfirm
-	if confirm then
-		confirm:FireClient(player, shotId, WeaponMath.hitKind(location, killed))
+	if confirm and confirmNow then
+		confirm:FireClient(player, shotId, kind)
 	end
-	relayFx(player, def, origin, result.Position, SURFACE_ZOMBIE)
+	if relay then
+		relayFx(player, def, origin, result.Position, SURFACE_ZOMBIE)
+	end
 
 	DamageService.ZombieDamaged.fire({
 		attacker = player,
@@ -211,7 +223,47 @@ function DamageService.resolveShot(
 		location = location,
 		damage = applied,
 		killed = killed,
-	}
+	},
+		kind
+end
+
+local PELLET_RELAY = 3 -- pellets whose tracers / impacts are relayed to other players
+
+-- Resolves one already-validated shot. origin / dir are checked finite and unit by the caller. Never errors on a bad hit.
+-- Shotguns (def.PELLETS > 1, run item 4): every pellet is its own ray along WeaponMath.pelletDirs(dir, def, shotId) — the
+-- same directions the client drew — and one combined HitConfirm (best kind) goes back. Each pellet that damages a zombie is
+-- a ZombieDamaged event (+10 per damaging pellet like any hit; only the killing pellet pays the kill).
+function DamageService.resolveShot(
+	player: Player,
+	def: any,
+	origin: Vector3,
+	dir: Vector3,
+	shotId: number,
+	_claim: number?
+): ShotResult
+	rayParams.FilterDescendantsInstances = characters()
+	local pellets = math.max(1, math.floor(def.PELLETS or 1))
+	if pellets == 1 then
+		return (resolveRay(player, def, origin, dir, shotId, true, true))
+	end
+	local dirs = WeaponMath.pelletDirs({ x = dir.X, y = dir.Y, z = dir.Z }, def, shotId)
+	local best: ShotResult? = nil
+	local kinds: { string } = {}
+	for i, d in dirs do
+		local r, kind = resolveRay(player, def, origin, Vector3.new(d.x, d.y, d.z), shotId, false, i <= PELLET_RELAY)
+		if kind then
+			table.insert(kinds, kind)
+		end
+		if best == nil or (r.kind == "zombie" and (best.kind ~= "zombie" or r.killed)) then
+			best = r
+		end
+	end
+	local combined = WeaponMath.bestHitKind(kinds)
+	local confirm = hitConfirm
+	if confirm and combined then
+		confirm:FireClient(player, shotId, combined)
+	end
+	return best :: ShotResult
 end
 
 return DamageService

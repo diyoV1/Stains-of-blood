@@ -29,6 +29,7 @@ local specs: { (typeof(T)) -> () } = {
 	require("./WeaponAnim.spec"),
 	require("./WeaponSwitch.spec"),
 	require("./ZombieBodyLogic.spec"),
+	require("./FxSettings.spec"),
 	require("./AdrenalineLogic.spec"),
 	require("./RoundLogic.spec"),
 	require("./EconomyLogic.spec"),

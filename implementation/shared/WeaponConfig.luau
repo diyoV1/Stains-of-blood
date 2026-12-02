@@ -4,7 +4,7 @@
 -- placeholder aimed at the TTK table in weapons.md section 9. Anything marked [ROBLOX] is feel / network tuning.
 -- Format: -- value — source — [ORIGIN] CONFIDENCE. Units: studs, seconds, degrees unless stated.
 -- Vectors are plain { x, y, z } tables and poses are plain tables so the modules stay testable under Lune.
--- Sound slots (SOUNDS) are empty on purpose (D-016: no audio assets until approved, content-pipeline skill).
+-- Sounds: each gun names a SOUND_SET; the ids live in SoundConfig (run item 4, empty placeholders until the owner imports).
 
 export type Vec = { x: number, y: number, z: number }
 
@@ -29,6 +29,13 @@ export type WeaponDef = {
 	displayName: string,
 	SLOT: string, -- "primary" | "secondary" (default loadout position; D-019)
 	FIRE_MODE: string, -- "auto" (hold) | "semi" (one shot per press)
+	CLASS: string, -- "pistol" | "smg" | "rifle" | "shotgun" | "lmg" | "marksman" | "heavy" (run item 4)
+	MAKER: string, -- key into WeaponConfig.MAKERS (original manufacturer, never a real brand)
+	SOUND_SET: string, -- key into SoundConfig.WEAPON_SETS
+	WALL_PRICE: number, -- suggested wall-buy price in Blood (0 = not on walls); maps set the real cost with Config cost keys
+	PELLETS: number, -- rays per shot (1 = bullet; shotgun > 1, fixed pattern from WeaponMath.pelletDirs)
+	PELLET_SPREAD: number, -- deg, outer ring radius of the pellet pattern
+	SPINUP_TIME: number, -- s the trigger must be held before the first shot (rotary heavy gun; 0 = none)
 	RPM: number,
 	MAG_SIZE: number,
 	RESERVE_MAX: number,
@@ -89,7 +96,6 @@ export type WeaponDef = {
 	TIMELINE_RELOAD: Timeline,
 	TIMELINE_RELOAD_EMPTY: Timeline,
 	POSE_SPRINT: Key,
-	SOUNDS: { [string]: string },
 }
 
 local WeaponConfig = {}
@@ -111,6 +117,13 @@ local TEST_RIFLE: WeaponDef = {
 	displayName = "Test Rifle", -- placeholder name, real names deferred by D-004
 	SLOT = "primary",
 	FIRE_MODE = "auto", -- [ROBLOX] HYPOTHESIS
+	CLASS = "rifle",
+	MAKER = "kestrel",
+	SOUND_SET = "rifle",
+	WALL_PRICE = 0, -- test gun, never on a wall
+	PELLETS = 1,
+	PELLET_SPREAD = 0,
+	SPINUP_TIME = 0,
 	-- Gun stats: UNKNOWN in research/weapons/README.md (UQ-009) -> placeholders, TTK table in weapons.md section 9.
 	RPM = 600, -- 600 rounds/min — research/weapons/README.md UQ-009 — UNKNOWN (placeholder)
 	MAG_SIZE = 30, -- 30 rounds — UQ-009 — UNKNOWN (placeholder)
@@ -228,21 +241,6 @@ local TEST_RIFLE: WeaponDef = {
 		},
 	},
 	POSE_SPRINT = { t = 0, px = 0.15, py = -0.3, pz = 0.05, rx = -15, ry = 35, rz = 8 },
-	-- Sound slots, all empty (D-016). Fill with a SoundId string when an audio asset is approved.
-	SOUNDS = {
-		FIRE = "",
-		FIRE_TAIL = "",
-		DRY = "",
-		MAG_OUT = "",
-		MAG_IN = "",
-		BOLT = "",
-		ADS_IN = "",
-		ADS_OUT = "",
-		HIT = "",
-		HEADSHOT = "",
-		KILL = "",
-		SHELL = "",
-	},
 }
 
 -- Secondary (D-019). Every stat is a placeholder like the rifle's (UQ-009 UNKNOWN); feel numbers are [ROBLOX] HYPOTHESIS.
@@ -251,6 +249,13 @@ local TEST_PISTOL: WeaponDef = {
 	displayName = "Test Pistol", -- placeholder name (D-004)
 	SLOT = "secondary",
 	FIRE_MODE = "semi", -- [ROBLOX] HYPOTHESIS
+	CLASS = "pistol",
+	MAKER = "ashgrove",
+	SOUND_SET = "pistol",
+	WALL_PRICE = 0,
+	PELLETS = 1,
+	PELLET_SPREAD = 0,
+	SPINUP_TIME = 0,
 	RPM = 420, -- semi-auto cap — UQ-009 — UNKNOWN (placeholder)
 	MAG_SIZE = 12, -- UQ-009 — UNKNOWN (placeholder)
 	RESERVE_MAX = 72, -- UQ-009 — UNKNOWN (placeholder)
@@ -354,20 +359,6 @@ local TEST_PISTOL: WeaponDef = {
 		},
 	},
 	POSE_SPRINT = { t = 0, px = 0.05, py = -0.45, pz = 0.1, rx = -35, ry = 10, rz = 5 },
-	SOUNDS = {
-		FIRE = "",
-		FIRE_TAIL = "",
-		DRY = "",
-		MAG_OUT = "",
-		MAG_IN = "",
-		BOLT = "",
-		ADS_IN = "",
-		ADS_OUT = "",
-		HIT = "",
-		HEADSHOT = "",
-		KILL = "",
-		SHELL = "",
-	},
 }
 
 local function deepFreeze<T>(value: T): T
@@ -382,72 +373,94 @@ end
 
 -- Real guns (D-025). Original names and in-house blocky models (D-004, D-016). Every stat below is a [ROBLOX] HYPOTHESIS
 -- balance placeholder: BO3 gun stats are not researched (UQ-009 UNKNOWN). A variant copies a test gun (feel, animations,
--- validation numbers) and overrides only what makes it different. Each gun gets its own empty sound slots to fill later.
-local function emptySounds(): { [string]: string }
-	return {
-		FIRE = "",
-		FIRE_TAIL = "",
-		DRY = "",
-		MAG_OUT = "",
-		MAG_IN = "",
-		BOLT = "",
-		ADS_IN = "",
-		ADS_OUT = "",
-		HIT = "",
-		HEADSHOT = "",
-		KILL = "",
-		SHELL = "",
-	}
-end
-
+-- validation numbers) and overrides only what makes it different. Balance notes: architecture/weapons-roster.md (run item 4).
 local function variant(base: WeaponDef, overrides: { [string]: any }): WeaponDef
 	local def = table.clone(base) :: any
 	for k, v in overrides do
 		def[k] = v
 	end
-	def.SOUNDS = emptySounds()
 	return def :: WeaponDef
 end
 
--- Starter sidearm: everyone spawns with it.
+-- Original manufacturers (run item 4). Names and logos are ours; LOGO = decal asset id once the owner uploads the SVGs in
+-- content/weapons/logos/ (empty = no decal).
+WeaponConfig.MAKERS = {
+	ashgrove = { name = "Ashgrove Arms", tagline = "Built for the long night", LOGO = "" },
+	kestrel = { name = "Kestrel Defence Works", tagline = "Steady hands", LOGO = "" },
+	ironmoor = { name = "Ironmoor Ordnance", tagline = "Weight you can trust", LOGO = "" },
+	redvane = { name = "Red Vane Heavy Industries", tagline = "When enough is not enough", LOGO = "" },
+}
+
+-- Roster (run item 4). Balance target (architecture/weapons-roster.md): against zombie health 150 (R1) / 550 (R5) /
+-- 1045 (R10) / 1679 (R15) — research/zombies/zombie-health.md — starter and SMG fall off after ~R6-8, rifles/LMG carry to
+-- ~R12-15, the heavy wildcard to ~R20; beyond that the Blood Forge upgrade (not built) is meant to take over.
+
+-- PISTOL. Starter sidearm: everyone spawns with it. R1: 5 body / 3 head shots.
 local CINDER_P9 = variant(TEST_PISTOL, {
 	id = "cinder_p9",
 	displayName = "Cinder P9",
+	MAKER = "ashgrove",
+	WALL_PRICE = 500,
 	DAMAGE = 35, -- [ROBLOX] HYPOTHESIS: ~5 body shots on a round-1 zombie (150 hp)
 	MAG_SIZE = 10,
 	RESERVE_MAX = 60,
 })
 
--- Close-range wall gun: fast, light, weak at range.
+-- SMG. Close-range wall gun: fast, light, weak at range.
 local HARROW_SMG = variant(TEST_RIFLE, {
 	id = "harrow_smg",
 	displayName = "Harrow SMG",
+	CLASS = "smg",
+	MAKER = "ashgrove",
+	SOUND_SET = "smg",
+	WALL_PRICE = 1000,
 	RPM = 780,
 	MAG_SIZE = 32,
 	RESERVE_MAX = 192,
 	RELOAD_TIME = 1.8,
 	RELOAD_EMPTY_TIME = 2.2,
 	DAMAGE = 24,
+	HEADSHOT_MULT = 2.0,
 	FALLOFF_START = 20,
 	FALLOFF_END = 70,
 	FALLOFF_MIN_MULT = 0.5,
 	SPREAD_HIP = 2.0,
 	SPREAD_ADS = 0.6,
+	RECOIL_PATTERN = { -- light, fast, mostly sideways shake
+		{ 0.45, 0.1 },
+		{ 0.5, -0.2 },
+		{ 0.55, 0.25 },
+		{ 0.5, -0.25 },
+		{ 0.55, 0.2 },
+		{ 0.6, -0.3 },
+		{ 0.55, 0.3 },
+		{ 0.5, -0.2 },
+		{ 0.55, 0.25 },
+		{ 0.6, -0.25 },
+	},
 	RECOIL_ADS_MULT = 0.6,
 	ADS_TIME = 0.16,
 	ADS_FOV = 60,
 	SPRINT_OUT_TIME = 0.15,
+	EQUIP_TIME = 0.35,
 	VM_HIP_OFFSET = { x = 0.85, y = -0.85, z = -1.45 },
 })
 
--- All-round wall gun: harder hitting, slower.
+-- ASSAULT RIFLE. All-round wall gun: harder hitting, slower, steady vertical climb.
 local BASTION_AR = variant(TEST_RIFLE, {
 	id = "bastion_ar",
 	displayName = "Bastion AR",
+	CLASS = "rifle",
+	MAKER = "kestrel",
+	SOUND_SET = "rifle",
+	WALL_PRICE = 1400,
 	RPM = 560,
 	MAG_SIZE = 30,
 	RESERVE_MAX = 180,
+	RELOAD_TIME = 2.1,
+	RELOAD_EMPTY_TIME = 2.6,
 	DAMAGE = 38,
+	HEADSHOT_MULT = 2.0,
 	FALLOFF_START = 50,
 	FALLOFF_END = 150,
 	FALLOFF_MIN_MULT = 0.7,
@@ -457,10 +470,102 @@ local BASTION_AR = variant(TEST_RIFLE, {
 	SPRINT_OUT_TIME = 0.24,
 })
 
--- Heavy semi-auto wall gun: few big shots, rewards headshots.
+-- SHOTGUN. Pump action, 8 pellets in a fixed pattern; one-shots R1-3 up close, useless past ~30 studs.
+local GRAVEL_12 = variant(TEST_RIFLE, {
+	id = "gravel_12",
+	displayName = "Gravel 12",
+	CLASS = "shotgun",
+	MAKER = "ironmoor",
+	SOUND_SET = "shotgun",
+	WALL_PRICE = 1250,
+	FIRE_MODE = "semi",
+	RPM = 75, -- pump cycle 0.8 s
+	MAG_SIZE = 6,
+	RESERVE_MAX = 48,
+	RELOAD_TIME = 2.8,
+	RELOAD_EMPTY_TIME = 3.3,
+	DAMAGE = 24, -- per pellet: 8 x 24 = 192 point blank
+	HEADSHOT_MULT = 1.5,
+	LIMB_MULT = 1.0,
+	PELLETS = 8,
+	PELLET_SPREAD = 4.5,
+	FALLOFF_START = 8,
+	FALLOFF_END = 30,
+	FALLOFF_MIN_MULT = 0.25,
+	MAX_RANGE = 120,
+	SPREAD_HIP = 1.5,
+	SPREAD_ADS = 0.8,
+	SPREAD_BLOOM_PER_SHOT = 0.5,
+	RECOIL_PATTERN = {
+		{ 4.0, 0.4 },
+		{ 4.2, -0.5 },
+		{ 4.0, 0.5 },
+		{ 4.3, -0.4 },
+		{ 4.1, 0.5 },
+		{ 4.2, -0.5 },
+		{ 4.0, 0.4 },
+		{ 4.3, -0.5 },
+		{ 4.1, 0.4 },
+		{ 4.2, -0.4 },
+	},
+	RECOIL_RECOVERY_FRACTION = 0.9,
+	RECOIL_RECOVERY_TAU = 0.2,
+	ADS_TIME = 0.22,
+	ADS_FOV = 60,
+	SPRINT_OUT_TIME = 0.22,
+	EQUIP_TIME = 0.5,
+	TRACER_EVERY = 1,
+})
+
+-- LMG. Big belt box, slow to handle, strong and steady once it is firing.
+local BULWARK_LMG = variant(TEST_RIFLE, {
+	id = "bulwark_lmg",
+	displayName = "Bulwark LMG",
+	CLASS = "lmg",
+	MAKER = "kestrel",
+	SOUND_SET = "lmg",
+	WALL_PRICE = 2500,
+	RPM = 650,
+	MAG_SIZE = 100,
+	RESERVE_MAX = 400,
+	RELOAD_TIME = 5.2,
+	RELOAD_EMPTY_TIME = 6.0,
+	DAMAGE = 42,
+	HEADSHOT_MULT = 1.8,
+	FALLOFF_START = 60,
+	FALLOFF_END = 180,
+	FALLOFF_MIN_MULT = 0.75,
+	SPREAD_HIP = 3.5,
+	SPREAD_ADS = 0.35,
+	SPREAD_MOVE = 2.5,
+	RECOIL_PATTERN = {
+		{ 0.9, 0.2 },
+		{ 0.95, -0.1 },
+		{ 1.0, 0.3 },
+		{ 0.9, -0.3 },
+		{ 0.85, 0.25 },
+		{ 0.8, -0.2 },
+		{ 0.75, 0.3 },
+		{ 0.8, -0.3 },
+		{ 0.75, 0.25 },
+		{ 0.8, -0.25 },
+	},
+	RECOIL_ADS_MULT = 0.6,
+	ADS_TIME = 0.38,
+	ADS_FOV = 50,
+	SPRINT_OUT_TIME = 0.38,
+	EQUIP_TIME = 0.7,
+	VM_HIP_OFFSET = { x = 0.95, y = -1.0, z = -1.65 },
+})
+
+-- MARKSMAN. Heavy semi-auto: few big shots, rewards headshots.
 local WARDEN_DMR = variant(TEST_RIFLE, {
 	id = "warden_dmr",
 	displayName = "Warden DMR",
+	CLASS = "marksman",
+	MAKER = "ironmoor",
+	SOUND_SET = "sniper",
+	WALL_PRICE = 1500,
 	FIRE_MODE = "semi",
 	RPM = 260,
 	MAG_SIZE = 10,
@@ -492,11 +597,60 @@ local WARDEN_DMR = variant(TEST_RIFLE, {
 	SPRINT_OUT_TIME = 0.3,
 })
 
+-- HEAVY WILDCARD. Rotary gun: 0.45 s spin-up, then a wall of lead. Not on walls (WALL_PRICE 0): the Reliquary box only,
+-- once it exists. Test arena has a debug wall slot for it.
+local THRESHER_RX = variant(TEST_RIFLE, {
+	id = "thresher_rx",
+	displayName = "Thresher RX",
+	CLASS = "heavy",
+	MAKER = "redvane",
+	SOUND_SET = "heavy",
+	WALL_PRICE = 0,
+	RPM = 1100,
+	MAG_SIZE = 150,
+	RESERVE_MAX = 450,
+	RELOAD_TIME = 6.0,
+	RELOAD_EMPTY_TIME = 6.5,
+	DAMAGE = 34,
+	HEADSHOT_MULT = 1.5,
+	SPINUP_TIME = 0.45,
+	FALLOFF_START = 40,
+	FALLOFF_END = 140,
+	FALLOFF_MIN_MULT = 0.6,
+	SPREAD_HIP = 3.0,
+	SPREAD_ADS = 1.2,
+	SPREAD_BLOOM_PER_SHOT = 0.15,
+	SPREAD_BLOOM_MAX = 2.5,
+	SPREAD_MOVE = 3.0,
+	RECOIL_PATTERN = {
+		{ 0.35, 0.15 },
+		{ 0.35, -0.15 },
+		{ 0.4, 0.2 },
+		{ 0.35, -0.2 },
+		{ 0.4, 0.15 },
+		{ 0.35, -0.15 },
+		{ 0.4, 0.2 },
+		{ 0.35, -0.2 },
+		{ 0.4, 0.15 },
+		{ 0.35, -0.15 },
+	},
+	RECOIL_ADS_MULT = 0.8,
+	ADS_TIME = 0.45,
+	ADS_FOV = 58,
+	SPRINT_OUT_TIME = 0.45,
+	EQUIP_TIME = 0.9,
+	FIRE_BURST_TOLERANCE = 5,
+	VM_HIP_OFFSET = { x = 1.0, y = -1.05, z = -1.7 },
+})
+
 local DEFS: { [string]: WeaponDef } = {}
-for _, def in { TEST_RIFLE, TEST_PISTOL, CINDER_P9, HARROW_SMG, BASTION_AR, WARDEN_DMR } do
+for _, def in
+	{ TEST_RIFLE, TEST_PISTOL, CINDER_P9, HARROW_SMG, BASTION_AR, GRAVEL_12, BULWARK_LMG, WARDEN_DMR, THRESHER_RX }
+do
 	DEFS[def.id] = def
 end
 deepFreeze(DEFS)
+deepFreeze(WeaponConfig.MAKERS)
 deepFreeze(WeaponConfig.DEFAULT_LOADOUT)
 deepFreeze(WeaponConfig.START_LOADOUT)
 

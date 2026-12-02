@@ -183,6 +183,9 @@ Spaced 10–15 studs apart so 4 R6 characters never overlap. Nearest zombie spaw
 | WB-1 | `zone_start` | `wallbuy` | 42.5, 134 (inside of south wall) | north | `harrow_smg` (D-025; was `weapon_hitscan_test`) | `WALLBUY_COST_TEST_WB1` |
 | WB-2 | `zone_yard` | `wallbuy` | 82.5, 15.5 (inside of yard north wall) | south | `bastion_ar` (D-025) | `WALLBUY_COST_TEST_WB2` (1200) |
 | WB-3 | `zone_yard` | `wallbuy` | 110, 79.5 (inside of yard south-east wall) | north | `warden_dmr` (D-025) | `WALLBUY_COST_TEST_WB3` (1500) |
+| WB-4 | `zone_yard` | `wallbuy` | 95, 15.5 (inside of yard north wall) | south | `gravel_12` (run item 4) | `WALLBUY_COST_TEST_WB4` (1250) |
+| WB-5 | `zone_yard` | `wallbuy` | 105, 15.5 (inside of yard north wall) | south | `bulwark_lmg` (run item 4) | `WALLBUY_COST_TEST_WB5` (2500) |
+| WB-6 | `zone_yard` | `wallbuy` | 115, 15.5 (inside of yard north wall) | south | `thresher_rx` (run item 4) | `WALLBUY_COST_TEST_WB6` (4000) |
 
 No perk, box, upgrade or power slots in this map (not needed for steps 3–8).
 

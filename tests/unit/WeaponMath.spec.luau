@@ -131,6 +131,33 @@ return function(T: typeof(TestHarness))
 			end
 		end)
 
+		it("pelletDirs: deterministic per shot id, unit length, inside the spread cone (run item 4)", function()
+			local def = { PELLETS = 8, PELLET_SPREAD = 4.5 }
+			local dir = { x = 0, y = 0, z = -1 }
+			local a = WeaponMath.pelletDirs(dir, def, 7)
+			local b = WeaponMath.pelletDirs(dir, def, 7)
+			local c = WeaponMath.pelletDirs(dir, def, 8)
+			expect(#a).toBe(8)
+			expect(a[1]).toBe(dir)
+			for i, p in a do
+				expect(math.sqrt(p.x * p.x + p.y * p.y + p.z * p.z)).toBeCloseTo(1, 1e-9)
+				local angle = math.deg(math.acos(math.clamp(-p.z, -1, 1)))
+				expect(angle <= 4.5 + 1e-6).toBeTruthy()
+				expect(p.x).toBe(b[i].x)
+			end
+			expect(a[2].x ~= c[2].x).toBeTruthy()
+			expect(#WeaponMath.pelletDirs(dir, { PELLETS = 1, PELLET_SPREAD = 0 }, 1)).toBe(1)
+			local up = WeaponMath.pelletDirs({ x = 0, y = 1, z = 0 }, def, 3)
+			expect(#up).toBe(8)
+		end)
+
+		it("bestHitKind ranks pellet results", function()
+			expect(WeaponMath.bestHitKind({ "hit", "head", "hit" })).toBe("head")
+			expect(WeaponMath.bestHitKind({ "hit", "kill" })).toBe("kill")
+			expect(WeaponMath.bestHitKind({ "kill", "headkill" })).toBe("headkill")
+			expect(WeaponMath.bestHitKind({})).toBeNil()
+		end)
+
 		it("locationOf maps the zombie hitboxes (run item 2)", function()
 			expect(WeaponMath.locationOf("Hitbox_Head")).toBe("head")
 			expect(WeaponMath.locationOf("Hitbox_Torso")).toBe("torso_upper")

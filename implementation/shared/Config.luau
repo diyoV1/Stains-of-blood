@@ -95,6 +95,9 @@ export type Config = {
 	WALLBUY_COST_TEST_WB1: number,
 	WALLBUY_COST_TEST_WB2: number,
 	WALLBUY_COST_TEST_WB3: number,
+	WALLBUY_COST_TEST_WB4: number,
+	WALLBUY_COST_TEST_WB5: number,
+	WALLBUY_COST_TEST_WB6: number,
 	PERK_COST_HEALTH: number,
 	PERK_COST_REVIVE: number,
 	PERK_COST_RELOAD: number,
@@ -107,6 +110,15 @@ export type Config = {
 	WALLBUY_COST_CHB_S1: number,
 	WALLBUY_COST_CHB_A1: number,
 	BOX_COST_CHB: number,
+	DOOR_COST_CHB_D4: number,
+	DOOR_COST_CHB_D5: number,
+	DOOR_COST_CHB_D6: number,
+	DOOR_COST_CHB_D7: number,
+	DOOR_COST_CHB_D8: number,
+	WALLBUY_COST_CHB_P1: number,
+	WALLBUY_COST_CHB_T1: number,
+	WALLBUY_COST_CHB_K1: number,
+	UPGRADE_COST_CHB: number,
 	BARRICADE_ATTACK_SPOTS: number,
 	BARRICADE_BOARD_COUNT: number,
 
@@ -307,6 +319,11 @@ local Config: Config = {
 	-- 1200 / 1500 — D-025 wall guns in the yard — [ROBLOX] HYPOTHESIS, TEST PLACEHOLDER (BO3 weapon costs UNKNOWN)
 	WALLBUY_COST_TEST_WB2 = 1200,
 	WALLBUY_COST_TEST_WB3 = 1500,
+	-- run item 4: test-arena wall slots for the new guns (Gravel 12 / Bulwark LMG / Thresher RX debug slot) —
+	-- WeaponConfig WALL_PRICE suggestions — [ROBLOX] HYPOTHESIS, TEST PLACEHOLDER
+	WALLBUY_COST_TEST_WB4 = 1250,
+	WALLBUY_COST_TEST_WB5 = 2500,
+	WALLBUY_COST_TEST_WB6 = 4000,
 	-- Perk prices (D-028, research/zombies/perks.md) — `register_perk_basic_info` / `revive_cost_override` — [DECOMP]
 	-- STRONGLY SUPPORTED. Second Wind costs PerkConfig.REVIVE_SOLO_COST (500) in solo.
 	PERK_COST_HEALTH = 2500,
@@ -325,6 +342,17 @@ local Config: Config = {
 	WALLBUY_COST_CHB_A1 = 1500,
 	-- 950 — Reliquary (random weapon box) placeholder; no box service yet — [HYPOTHESIS], BO3 price not researched
 	BOX_COST_CHB = 950,
+	-- run item 6: remaining Zone-7 zones (pond, turbine, control, core) — plan §6.4/§6.6 style placeholders, [HYPOTHESIS]
+	DOOR_COST_CHB_D4 = 1000,
+	DOOR_COST_CHB_D5 = 1250,
+	DOOR_COST_CHB_D6 = 1250,
+	DOOR_COST_CHB_D7 = 1500,
+	DOOR_COST_CHB_D8 = 2000,
+	WALLBUY_COST_CHB_P1 = 1250, -- Gravel 12 (pond)
+	WALLBUY_COST_CHB_T1 = 2500, -- Bulwark LMG (turbine hall)
+	WALLBUY_COST_CHB_K1 = 4000, -- Thresher RX (control room)
+	-- 5000 — Blood Forge upgrade slot; no upgrade service yet — [HYPOTHESIS]
+	UPGRADE_COST_CHB = 5000,
 	-- 3 — architecture/map-markers.md §9.5 (D-013) — test placeholder, not research; stock count UNKNOWN (UQ-020)
 	BARRICADE_ATTACK_SPOTS = 3,
 	-- 6 — research/zombies/barricades.md §3.1 — [COMMUNITY] HYPOTHESIS (UQ-020)

@@ -4,8 +4,13 @@
 -- (D-016); every sound slot is empty. No per-shot Instance.new after start(): pools are created once.
 -- Budget (spec section 10): tracers 16, shells SHELL_MAX (20), holes IMPACT_HOLE_MAX (40), 4 impact emitters, 4 flash parts.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local SoundConfig = require(Shared:WaitForChild("SoundConfig"))
+local FxSettings = require(Shared:WaitForChild("FxSettings"))
 
 local WeaponFxClient = {}
 
@@ -40,8 +45,28 @@ local emitters: { ParticleEmitter } = {}
 local nextEmitter = 1
 local flashes: { Flash } = {}
 local nextFlash = 1
-local sounds: { [string]: Sound } = {}
+local sounds: { [string]: { Sound } } = {} -- small pool per slot so rapid fire never cuts the previous shot off
+local soundNext: { [string]: number } = {}
 local soundIds: { [string]: string } = {}
+local SOUND_POOL = 3
+local random = Random.new()
+local function rand01(): number
+	return random:NextNumber()
+end
+-- surface looks (run item 8): particle colour (nil = the surface colour), light emission (sparks glow), count, speed
+type SurfaceLook = { color: Color3?, light: number, count: number, speed: number }
+local SURFACE_FX: { [string]: SurfaceLook } = {
+	metal = { color = Color3.fromRGB(255, 190, 90), light = 1, count = 9, speed = 1.6 },
+	wood = { color = Color3.fromRGB(120, 86, 52), light = 0, count = 7, speed = 1 },
+	concrete = { color = nil, light = 0.2, count = 7, speed = 1 },
+	dirt = { color = Color3.fromRGB(90, 76, 58), light = 0, count = 8, speed = 0.8 },
+}
+local HOLE_LIFETIME = 12 -- s before a bullet hole starts fading
+local HOLE_FADE = 3 -- s fade
+local holeBorn: { [number]: number } = {}
+local impactSounds: { Sound } = {}
+local nextImpactSound = 1
+local IMPACT_SOUND_POOL = 6
 
 local function baseFx(part: Part)
 	part.Anchored = true
@@ -53,13 +78,13 @@ local function baseFx(part: Part)
 	part.BottomSurface = Enum.SurfaceType.Smooth
 end
 
--- Creates the pools. shellMax / holeMax come from the weapon definition; soundMap = def.SOUNDS. Safe to call once per equip.
+-- Creates the pools. shellMax / holeMax come from the weapon definition; soundMap = SoundConfig.weaponSounds(def.SOUND_SET).
 function WeaponFxClient.start(shellMax: number, holeMax: number, soundMap: { [string]: string })
 	if started then
 		return
 	end
 	started = true
-	soundIds = soundMap
+	soundIds = table.clone(soundMap)
 	local root = Instance.new("Folder")
 	root.Name = "WeaponFxLocal"
 	root.Parent = Workspace
@@ -151,9 +176,27 @@ function WeaponFxClient.stop()
 	tracers, shells, holes, emitterParts, emitters, flashes = {}, {}, {}, {}, {}, {}
 	nextTracer, nextShell, nextHole, nextEmitter, nextFlash = 1, 1, 1, 1, 1
 	for _, sound in sounds do
-		sound:Destroy()
+		for _, s in sound do
+			s:Destroy()
+		end
 	end
 	sounds = {}
+	soundNext = {}
+	impactSounds = {}
+	nextImpactSound = 1
+	holeBorn = {}
+end
+
+-- Swaps the active gun's sound map (SoundConfig.weaponSounds(def.SOUND_SET)); pools are rebuilt lazily.
+function WeaponFxClient.setSounds(soundMap: { [string]: string })
+	for _, pool in sounds do
+		for _, s in pool do
+			s:Destroy()
+		end
+	end
+	sounds = {}
+	soundNext = {}
+	soundIds = table.clone(soundMap)
 end
 
 -- Streak from `from` to `to`, travelling in TRACER_SECONDS.
@@ -184,9 +227,50 @@ function WeaponFxClient.shell(cf: CFrame, velocity: Vector3, spin: Vector3, now:
 	s.expires = now + SHELL_SECONDS
 end
 
--- Particle burst at `pos`; normal points away from the surface. kind: "world" (colour = surface colour) or "zombie" (dark red).
-function WeaponFxClient.impact(pos: Vector3, normal: Vector3, surfaceColor: Color3, kind: string)
+-- Positional one-shot from a small pool (impacts). Empty id = silent.
+local function playAt(id: string, pos: Vector3, mix: SoundConfig.Mix)
+	if id == "" or folder == nil then
+		return
+	end
+	local existing = impactSounds[nextImpactSound]
+	local sound: Sound
+	if existing then
+		sound = existing
+	else
+		local holder = Instance.new("Part")
+		holder.Name = "ImpactSound"
+		baseFx(holder)
+		holder.Transparency = 1
+		holder.Size = Vector3.one * 0.1
+		holder.Parent = folder
+		sound = Instance.new("Sound")
+		sound.RollOffMaxDistance = 120
+		sound.Parent = holder
+		impactSounds[nextImpactSound] = sound
+	end
+	nextImpactSound = nextImpactSound % IMPACT_SOUND_POOL + 1
+	local holder = sound.Parent :: BasePart
+	holder.CFrame = CFrame.new(pos)
+	local pitch, volume = SoundConfig.vary(mix, rand01)
+	sound.SoundId = id
+	sound.PlaybackSpeed = pitch
+	sound.Volume = volume
+	sound:Play()
+end
+
+-- Particle burst at `pos`; normal points away from the surface. kind: "world" or "zombie". Run item 8: `materialName`
+-- (Enum.Material.Name) picks the surface family: metal = bright sparks, wood = splinters, concrete = dust in the surface
+-- colour, dirt = brown puff; each with its own impact sound (SoundConfig.IMPACT). Zombie hits use the flesh sound; the
+-- blood spray itself is drawn by BloodFx (Zombies folder).
+function WeaponFxClient.impact(pos: Vector3, normal: Vector3, surfaceColor: Color3, kind: string, materialName: string?)
 	if not started then
+		return
+	end
+	local zombie = kind == "zombie"
+	local surface = if zombie then "flesh" else SoundConfig.surfaceOf(materialName or "Concrete")
+	playAt(SoundConfig.impactFor(surface), pos, SoundConfig.mixFor("IMPACT"))
+	local density = FxSettings.density()
+	if density <= 0 then
 		return
 	end
 	local part = emitterParts[nextEmitter]
@@ -194,10 +278,18 @@ function WeaponFxClient.impact(pos: Vector3, normal: Vector3, surfaceColor: Colo
 	nextEmitter = nextEmitter % #emitters + 1
 	local n = if normal.Magnitude > 0.1 then normal.Unit else Vector3.yAxis
 	part.CFrame = CFrame.lookAt(pos, pos + n)
-	local zombie = kind == "zombie"
-	emitter.Color = ColorSequence.new(if zombie then BLOOD else surfaceColor:Lerp(Color3.fromRGB(255, 220, 160), 0.35))
-	emitter.LightEmission = if zombie then 0 else 0.4
-	emitter:Emit(if zombie then 10 else 6)
+	if zombie then
+		emitter.Color = ColorSequence.new(BLOOD)
+		emitter.LightEmission = 0
+		emitter:Emit(math.max(1, math.round(6 * density)))
+		return
+	end
+	local look = SURFACE_FX[surface] or SURFACE_FX.concrete
+	local color = look.color or surfaceColor:Lerp(Color3.fromRGB(200, 195, 185), 0.45)
+	emitter.Color = ColorSequence.new(color)
+	emitter.LightEmission = look.light
+	emitter.Speed = NumberRange.new(4 * look.speed, 9 * look.speed)
+	emitter:Emit(math.max(1, math.round(look.count * density)))
 end
 
 -- Bullet hole on a solid, static surface (pool, oldest reused).
@@ -205,11 +297,21 @@ function WeaponFxClient.hole(pos: Vector3, normal: Vector3)
 	if not started or #holes == 0 then
 		return
 	end
-	local part = holes[nextHole]
-	nextHole = nextHole % #holes + 1
+	-- run item 8: the "Blood & effects" setting caps how many holes exist at once; old ones fade out (step)
+	local cap = math.min(#holes, FxSettings.decalCap(#holes))
+	if cap <= 0 then
+		return
+	end
+	if nextHole > cap then
+		nextHole = 1
+	end
+	local index = nextHole
+	local part = holes[index]
+	nextHole = nextHole % cap + 1
 	local n = if normal.Magnitude > 0.1 then normal.Unit else Vector3.yAxis
 	part.CFrame = CFrame.lookAt(pos + n * 0.015, pos + n) * CFrame.Angles(0, 0, math.random() * math.pi)
 	part.Transparency = 0.05
+	holeBorn[index] = os.clock()
 end
 
 -- Another player's muzzle flash at `pos`.
@@ -224,21 +326,51 @@ function WeaponFxClient.otherFlash(pos: Vector3, now: number)
 	f.expires = now + FLASH_SECONDS
 end
 
--- Plays a sound slot if it has an id (all empty for now, D-016). Sounds are created lazily and reused.
+-- Plays a sound slot if it has an id (empty until imported, SoundConfig). Run item 8: every play gets a random pitch and
+-- volume from SoundConfig.MIX, rapid repeats use a 3-sound pool, slots with a mix delay (tails, shell drop) start late.
 function WeaponFxClient.playSlot(slot: string)
 	local id = soundIds[slot]
 	if id == nil or id == "" then
 		return
 	end
-	local sound = sounds[slot]
-	if sound == nil then
-		sound = Instance.new("Sound")
-		sound.Name = "Weapon_" .. slot
-		sound.SoundId = id
-		sound.Parent = SoundService
-		sounds[slot] = sound
+	local pool = sounds[slot]
+	if pool == nil then
+		local created: { Sound } = {}
+		for i = 1, SOUND_POOL do
+			local sound = Instance.new("Sound")
+			sound.Name = "Weapon_" .. slot .. i
+			sound.SoundId = id
+			sound.Parent = SoundService
+			created[i] = sound
+		end
+		sounds[slot] = created
+		soundNext[slot] = 1
+		pool = created
 	end
-	sound:Play()
+	local i = soundNext[slot] or 1
+	soundNext[slot] = i % SOUND_POOL + 1
+	local sound = (pool :: { Sound })[i]
+	local mix = SoundConfig.mixFor(slot)
+	local pitch, volume = SoundConfig.vary(mix, rand01)
+	sound.PlaybackSpeed = pitch
+	sound.Volume = volume
+	local delay = mix.delay
+	if delay and delay > 0 then
+		task.delay(delay, function()
+			if sound.Parent then
+				sound:Play()
+			end
+		end)
+	else
+		sound:Play()
+	end
+end
+
+-- Gunshot: close sound + the tail that fits the space (indoor slap-back under a roof, long outdoor tail otherwise).
+function WeaponFxClient.playFire(indoor: boolean)
+	WeaponFxClient.playSlot("FIRE")
+	local tail = if indoor and (soundIds.FIRE_TAIL_INDOOR or "") ~= "" then "FIRE_TAIL_INDOOR" else "FIRE_TAIL"
+	WeaponFxClient.playSlot(tail)
 end
 
 -- Per-frame upkeep: tracer motion, shell / flash expiry.
@@ -264,6 +396,23 @@ function WeaponFxClient.step(now: number)
 				local length = math.max(0.05, head - tail)
 				t.part.Size = Vector3.new(TRACER_THICKNESS, TRACER_THICKNESS, length)
 				t.part.CFrame = CFrame.lookAt(t.from + dir * (tail + length / 2), t.from + dir * head)
+			end
+		end
+	end
+	-- run item 8: bullet holes fade after HOLE_LIFETIME (os.clock based, like hole())
+	local clock = os.clock()
+	for index, born in holeBorn do
+		local age = clock - born
+		if age >= HOLE_LIFETIME then
+			local part = holes[index]
+			local alpha = (age - HOLE_LIFETIME) / HOLE_FADE
+			if alpha >= 1 then
+				holeBorn[index] = nil
+				if part then
+					part.Transparency = 1
+				end
+			elseif part then
+				part.Transparency = 0.05 + 0.95 * alpha
 			end
 		end
 	end

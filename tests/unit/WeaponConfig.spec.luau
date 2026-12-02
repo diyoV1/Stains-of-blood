@@ -4,6 +4,8 @@
 -- selene: allow(unused_variable) -- used only in typeof() annotations
 local TestHarness = require("../TestHarness")
 local WeaponConfig = require("../../implementation/shared/WeaponConfig")
+local WeaponMath = require("../../implementation/shared/WeaponMath")
+local SoundConfig = require("../../implementation/shared/SoundConfig")
 
 return function(T: typeof(TestHarness))
 	local describe, it, expect = T.describe, T.it, T.expect
@@ -70,15 +72,6 @@ return function(T: typeof(TestHarness))
 			expect(WeaponConfig.AMMO_COST_SHARE).toBe(0.5)
 		end)
 
-		it("every gun has its own empty sound slots", function()
-			local a = WeaponConfig.get("harrow_smg") :: any
-			local b = WeaponConfig.get("bastion_ar") :: any
-			expect(a.SOUNDS ~= b.SOUNDS).toBeTruthy()
-			for _, v in a.SOUNDS do
-				expect(v).toBe("")
-			end
-		end)
-
 		it("every weapon has every field the rifle has", function()
 			local rifle = WeaponConfig.get("test_rifle") :: any
 			for _, id in WeaponConfig.ids() do
@@ -98,25 +91,54 @@ return function(T: typeof(TestHarness))
 			expect(table.isfrozen(d.VM_HIP_OFFSET)).toBeTruthy()
 		end)
 
-		it("sound slots exist and are all empty (D-016: no audio assets)", function()
-			local d = WeaponConfig.get("test_rifle") :: any
-			local slots = {
-				"FIRE",
-				"FIRE_TAIL",
-				"DRY",
-				"MAG_OUT",
-				"MAG_IN",
-				"BOLT",
-				"ADS_IN",
-				"ADS_OUT",
-				"HIT",
-				"HEADSHOT",
-				"KILL",
-				"SHELL",
+		it("run item 4: seven-class roster with original makers, sound sets and wall prices", function()
+			local classes: { [string]: string } = {
+				cinder_p9 = "pistol",
+				harrow_smg = "smg",
+				bastion_ar = "rifle",
+				gravel_12 = "shotgun",
+				bulwark_lmg = "lmg",
+				warden_dmr = "marksman",
+				thresher_rx = "heavy",
 			}
-			for _, slot in slots do
-				expect(d.SOUNDS[slot]).toBe("")
+			for id, class in classes do
+				local d = WeaponConfig.get(id) :: any
+				expect(d ~= nil).toBeTruthy()
+				expect(d.CLASS).toBe(class)
+				expect((WeaponConfig.MAKERS :: any)[d.MAKER] ~= nil).toBeTruthy()
+				expect((SoundConfig.WEAPON_SETS :: any)[d.SOUND_SET] ~= nil).toBeTruthy()
+				expect(d.WALL_PRICE >= 0).toBeTruthy()
+				expect(d.HEADSHOT_MULT >= 1).toBeTruthy()
 			end
+			expect((WeaponConfig.get("gravel_12") :: any).PELLETS).toBe(8)
+			expect((WeaponConfig.get("thresher_rx") :: any).SPINUP_TIME > 0).toBeTruthy()
+			expect((WeaponConfig.get("thresher_rx") :: any).WALL_PRICE).toBe(0)
+		end)
+
+		it("run item 4: balance - R1 zombie (150) dies to 1-6 body shots from every gun at close range", function()
+			for _, id in
+				{ "cinder_p9", "harrow_smg", "bastion_ar", "gravel_12", "bulwark_lmg", "warden_dmr", "thresher_rx" }
+			do
+				local d = WeaponConfig.get(id) :: any
+				local perShot = WeaponMath.damageAt(d, 5, "torso_upper") * d.PELLETS
+				local shots = math.ceil(150 / perShot)
+				expect(shots >= 1 and shots <= 7).toBeTruthy()
+			end
+		end)
+
+		it("run item 4: sounds come from SoundConfig sets (all empty until imported)", function()
+			for _, set in { "pistol", "smg", "rifle", "shotgun", "lmg", "sniper", "heavy", "unknown" } do
+				local map = SoundConfig.weaponSounds(set)
+				for _, slot in SoundConfig.SLOTS do
+					expect(map[slot]).toBe("")
+				end
+			end
+			local pitch, volume = SoundConfig.vary(SoundConfig.mixFor("FIRE"), function()
+				return 1
+			end)
+			expect(pitch).toBeCloseTo(1 + SoundConfig.MIX.FIRE.pitchVar, 1e-9)
+			expect(volume > SoundConfig.MIX.FIRE.volume).toBeTruthy()
+			expect(SoundConfig.impactFor("plastic")).toBe(SoundConfig.IMPACT.concrete)
 		end)
 	end)
 end

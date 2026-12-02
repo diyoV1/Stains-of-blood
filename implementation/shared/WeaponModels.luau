@@ -228,7 +228,34 @@ end
 
 -- D-025: the real guns are re-proportioned, re-coloured copies of the two blocky test models (in-house, D-016).
 -- Polymer (SmoothPlastic) parts take the accent colour so each gun reads differently on the wall and in hand.
-local function variantOf(base: () -> Model, name: string, scale: number, accent: Color3): () -> Model
+-- Run item 4: `extras` adds class-specific silhouette parts (pump, box magazine, barrel cluster) welded to the Handle with
+-- plain Welds (the viewmodel strips Welds and positions everything by CFrame), and every gun gets an optional maker logo
+-- decal on the receiver (WeaponConfig.MAKERS[...].LOGO, empty = none; passed in by the caller-free table below).
+type Extra =
+	{ name: string, size: Vector3, offset: Vector3, color: Color3, material: Enum.Material, cylinder: boolean? }
+
+local ALONG = CFrame.Angles(0, math.rad(90), 0) -- cylinder X axis -> Z axis
+
+local function addExtras(model: Model, extras: { Extra })
+	local handle = model.PrimaryPart :: BasePart
+	for _, e in extras do
+		local part = addPart(model, e.name, e.size, Vector3.zero, e.color, e.material, nil, e.cylinder)
+		part.CFrame = handle.CFrame * CFrame.new(e.offset * SCALE) * (if e.cylinder then ALONG else CFrame.identity)
+		local weld = Instance.new("Weld")
+		weld.Part0 = handle
+		weld.Part1 = part
+		weld.C0 = handle.CFrame:ToObjectSpace(part.CFrame)
+		weld.Parent = part
+	end
+end
+
+local function variantOf(
+	base: () -> Model,
+	name: string,
+	scale: number,
+	accent: Color3,
+	extras: { Extra }?
+): () -> Model
 	return function(): Model
 		local model = base()
 		model.Name = name
@@ -237,6 +264,9 @@ local function variantOf(base: () -> Model, name: string, scale: number, accent:
 				d.Color = accent
 			end
 		end
+		if extras then
+			addExtras(model, extras)
+		end
 		if scale ~= 1 then
 			model:ScaleTo(scale)
 		end
@@ -244,19 +274,116 @@ local function variantOf(base: () -> Model, name: string, scale: number, accent:
 	end
 end
 
+local SHOTGUN_EXTRAS: { Extra } = {
+	{
+		name = "Pump",
+		size = Vector3.new(0.38, 0.3, 0.9),
+		offset = Vector3.new(0, -0.22, -1.25),
+		color = POLYMER_DARK,
+		material = Enum.Material.SmoothPlastic,
+	},
+	{
+		name = "Tube",
+		size = Vector3.new(1.6, 0.16, 0.16),
+		offset = Vector3.new(0, -0.12, -1.9),
+		color = METAL_MID,
+		material = Enum.Material.Metal,
+		cylinder = true,
+	},
+}
+local LMG_EXTRAS: { Extra } = {
+	{
+		name = "BoxMag",
+		size = Vector3.new(0.55, 0.6, 0.6),
+		offset = Vector3.new(-0.15, -0.55, 0.1),
+		color = Color3.fromRGB(64, 70, 52),
+		material = Enum.Material.Metal,
+	},
+	{
+		name = "Bipod",
+		size = Vector3.new(0.5, 0.08, 0.08),
+		offset = Vector3.new(0, -0.25, -2.0),
+		color = METAL_DARK,
+		material = Enum.Material.Metal,
+	},
+	{
+		name = "HeatShield",
+		size = Vector3.new(0.3, 0.08, 1.0),
+		offset = Vector3.new(0, 0.22, -1.5),
+		color = METAL_MID,
+		material = Enum.Material.DiamondPlate,
+	},
+}
+local ROTARY_EXTRAS: { Extra } = {}
+for i = 0, 5 do
+	local a = i / 6 * math.pi * 2
+	table.insert(ROTARY_EXTRAS, {
+		name = "Barrel" .. i,
+		size = Vector3.new(2.0, 0.09, 0.09),
+		offset = Vector3.new(math.cos(a) * 0.14, math.sin(a) * 0.14, -1.9),
+		color = METAL_DARK,
+		material = Enum.Material.Metal,
+		cylinder = true,
+	})
+end
+table.insert(ROTARY_EXTRAS, {
+	name = "Motor",
+	size = Vector3.new(0.5, 0.5, 0.6),
+	offset = Vector3.new(0, -0.05, 0.4),
+	color = Color3.fromRGB(120, 34, 26),
+	material = Enum.Material.Metal,
+})
+table.insert(ROTARY_EXTRAS, {
+	name = "AmmoDrum",
+	size = Vector3.new(0.6, 0.6, 0.6),
+	offset = Vector3.new(-0.45, -0.45, 0.2),
+	color = Color3.fromRGB(52, 54, 48),
+	material = Enum.Material.Metal,
+	cylinder = true,
+})
+
 local BUILDERS: { [string]: () -> Model } = {
 	test_rifle = WeaponModels.buildTestRifle,
 	test_pistol = WeaponModels.buildTestPistol,
 	cinder_p9 = variantOf(WeaponModels.buildTestPistol, "CinderP9", 1, Color3.fromRGB(70, 40, 32)),
 	harrow_smg = variantOf(WeaponModels.buildTestRifle, "HarrowSMG", 0.8, Color3.fromRGB(45, 52, 40)),
 	bastion_ar = variantOf(WeaponModels.buildTestRifle, "BastionAR", 1, Color3.fromRGB(88, 74, 52)),
+	gravel_12 = variantOf(WeaponModels.buildTestRifle, "Gravel12", 1.05, Color3.fromRGB(92, 58, 34), SHOTGUN_EXTRAS),
+	bulwark_lmg = variantOf(WeaponModels.buildTestRifle, "BulwarkLMG", 1.2, Color3.fromRGB(58, 62, 46), LMG_EXTRAS),
 	warden_dmr = variantOf(WeaponModels.buildTestRifle, "WardenDMR", 1.15, Color3.fromRGB(30, 30, 34)),
+	thresher_rx = variantOf(WeaponModels.buildTestRifle, "ThresherRX", 1.3, Color3.fromRGB(110, 30, 24), ROTARY_EXTRAS),
 }
+
+-- Maker logo (run item 4): a Decal on the receiver's left side when `logoId` is a non-empty asset id.
+function WeaponModels.addLogo(model: Model, logoId: string)
+	if logoId == "" then
+		return
+	end
+	local handle = model.PrimaryPart
+	if handle == nil then
+		return
+	end
+	local decal = Instance.new("Decal")
+	decal.Name = "MakerLogo"
+	decal.Texture = logoId
+	decal.Face = Enum.NormalId.Left
+	decal.Parent = handle
+end
 
 -- Builds the model for a weapon id (WeaponConfig ids). Unknown ids get the rifle so nothing ever breaks visually.
 function WeaponModels.build(weaponId: string): Model
 	local builder = BUILDERS[weaponId] or WeaponModels.buildTestRifle
-	return builder()
+	local model = builder()
+	-- maker logo from WeaponConfig (required lazily: WeaponConfig is pure data and never requires this module)
+	local ok, WeaponConfig = pcall(require, (script.Parent :: Instance):FindFirstChild("WeaponConfig") :: ModuleScript)
+	if ok and WeaponConfig then
+		local def = WeaponConfig.get(weaponId)
+		local maker = def and WeaponConfig.MAKERS[def.MAKER]
+		if maker then
+			WeaponModels.addLogo(model, maker.LOGO)
+		end
+	end
+	return model
 end
 
 return table.freeze(WeaponModels)

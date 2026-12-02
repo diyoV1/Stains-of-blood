@@ -31,6 +31,7 @@ local WeaponAnim = require(Shared:WaitForChild("WeaponAnim"))
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
 local WeaponFeelConfig = require(Shared:WaitForChild("WeaponFeelConfig"))
 local WeaponMath = require(Shared:WaitForChild("WeaponMath"))
+local SoundConfig = require(Shared:WaitForChild("SoundConfig"))
 local WeaponSwitch = require(Shared:WaitForChild("WeaponSwitch"))
 local ClientRoot = script.Parent.Parent
 local CameraFeelController = require(ClientRoot:WaitForChild("Movement"):WaitForChild("CameraFeelController"))
@@ -62,6 +63,13 @@ local TRACER_FAR = 300 -- studs: tracer length when the local ray hits nothing
 local BLOCKED_STATES: { [string]: boolean } = { Sprint = true, Slide = true, Mantle = true, Locked = true }
 local BOB_STATES: { [string]: boolean } = { Walk = true, Sprint = true, Crouch = true }
 local BLOOD = Color3.fromRGB(110, 14, 14)
+local PELLET_TRACERS = 4 -- shotgun: tracers drawn per shot (run item 4)
+local SPIN_RELEASE_GRACE = 0.3 -- s the rotary keeps spinning after the trigger is released
+local INDOOR_CHECK_EVERY = 0.5 -- s between "is there a roof above me" checks (fire tail choice, run item 8)
+local spinStart = 0 -- os.clock when the trigger started spinning the rotary (0 = not spinning)
+local lastTriggerAt = 0
+local indoor = false
+local lastIndoorCheck = 0
 local STONE = Color3.fromRGB(150, 150, 150)
 
 local WeaponController = {}
@@ -264,15 +272,25 @@ local function fire(d: WeaponDef, camera: Camera, now: number, moveState: string
 		table.insert(filter, player.Character)
 	end
 	rayParams.FilterDescendantsInstances = filter
-	local result = Workspace:Raycast(origin, dir * d.MAX_RANGE, rayParams)
-
+	-- run item 4: one ray per pellet (shotguns), same deterministic pattern the server uses
+	local dirs = WeaponMath.pelletDirs({ x = dir.X, y = dir.Y, z = dir.Z }, d, shotId)
+	local results: { RaycastResult? } = {}
 	local claim: number? = nil
 	local hitZombie = false
 	local isHead = false
-	if result then
-		claim = zombieIdOf(result.Instance)
-		hitZombie = claim ~= nil
-		isHead = hitZombie and result.Instance.Name == "Head"
+	for i, pd in dirs do
+		local v = Vector3.new(pd.x, pd.y, pd.z)
+		local r = Workspace:Raycast(origin, v * d.MAX_RANGE, rayParams)
+		results[i] = r
+		if r then
+			local id = zombieIdOf(r.Instance)
+			if id then
+				claim = claim or id
+				hitZombie = true
+				-- run item 2: rays hit the hitboxes, so the location comes from the hitbox name
+				isHead = isHead or WeaponMath.locationOf(r.Instance.Name) == "head"
+			end
+		end
 	end
 
 	mag -= 1
@@ -294,29 +312,39 @@ local function fire(d: WeaponDef, camera: Camera, now: number, moveState: string
 
 	-- muzzle flash, smoke, shell, tracer, impact
 	Viewmodel.fireEffects(currentVm, now, rng())
-	Fx.playSlot("FIRE")
-	Fx.playSlot("FIRE_TAIL")
+	if now - lastIndoorCheck >= INDOOR_CHECK_EVERY then
+		lastIndoorCheck = now
+		indoor = Workspace:Raycast(origin, Vector3.new(0, SoundConfig.INDOOR_ROOF_CHECK, 0), rayParams) ~= nil
+	end
+	Fx.playFire(indoor)
+	Fx.playSlot("SHELL") -- casing hitting the floor (delayed by its mix)
+	if d.CLASS == "shotgun" then
+		task.delay(0.35, Fx.playSlot, "BOLT") -- pump
+	end
 	local handleCF = currentVm.handle.CFrame
-	local r = rng()
+	local r0 = rng()
 	Fx.shell(
 		currentVm.ejection.WorldCFrame,
-		handleCF:VectorToWorldSpace(Vector3.new(6 + r * 3, 3 + rng() * 2, (rng() - 0.5) * 3)),
+		handleCF:VectorToWorldSpace(Vector3.new(6 + r0 * 3, 3 + rng() * 2, (rng() - 0.5) * 3)),
 		Vector3.new(rng() * 30 - 15, rng() * 30 - 15, rng() * 30 - 15),
 		now
 	)
-	if d.TRACER_EVERY > 0 and shotsFired % d.TRACER_EVERY == 0 then
-		local hitPos = if result then result.Position else origin + dir * TRACER_FAR
-		Fx.tracer(currentVm.muzzle.WorldPosition, hitPos, now)
-	end
-	if result then
-		if hitZombie then
-			Fx.impact(result.Position, result.Normal, BLOOD, "zombie")
-		else
-			local part = result.Instance
-			local color = if part:IsA("Terrain") then STONE else (part :: BasePart).Color
-			Fx.impact(result.Position, result.Normal, color, "world")
-			if part:IsA("BasePart") and part.Anchored and not part:IsA("Terrain") then
-				Fx.hole(result.Position, result.Normal)
+	for i, pd in dirs do
+		local result = results[i]
+		if i <= PELLET_TRACERS and d.TRACER_EVERY > 0 and shotsFired % d.TRACER_EVERY == 0 then
+			local hitPos = if result then result.Position else origin + Vector3.new(pd.x, pd.y, pd.z) * TRACER_FAR
+			Fx.tracer(currentVm.muzzle.WorldPosition, hitPos, now)
+		end
+		if result then
+			if zombieIdOf(result.Instance) then
+				Fx.impact(result.Position, result.Normal, BLOOD, "zombie")
+			else
+				local part = result.Instance
+				local color = if part:IsA("Terrain") then STONE else (part :: BasePart).Color
+				Fx.impact(result.Position, result.Normal, color, "world", result.Material.Name)
+				if part:IsA("BasePart") and part.Anchored and not part:IsA("Terrain") then
+					Fx.hole(result.Position, result.Normal)
+				end
 			end
 		end
 	end
@@ -365,6 +393,10 @@ local function applySwap(slot: number, now: number)
 	emptyHandled = false
 	nextFireAt = 0
 	RecoilAdapter.setMode(newDef.RECOIL_APPLY_MODE)
+	-- run item 4: each gun its own sound set; play the raise / switch sound
+	Fx.setSounds(SoundConfig.weaponSounds(newDef.SOUND_SET))
+	Fx.playSlot("RAISE")
+	spinStart = 0
 	needReconcile = true
 	sendSlot(slot, now)
 end
@@ -480,9 +512,26 @@ local function onFrame(dtRaw: number)
 
 	-- fire
 	local semiBlocked = d.FIRE_MODE == "semi" and not semiArmed
+	-- run item 4: rotary spin-up. Holding the trigger spins the barrels; shots start after SPINUP_TIME and the spin survives
+	-- short releases. Client-side feel only (the server's rate limit still applies).
+	local spinBlocked = false
+	if d.SPINUP_TIME > 0 then
+		if wantFire and canAct and not reloading then
+			if spinStart == 0 or now - lastTriggerAt > SPIN_RELEASE_GRACE then
+				if spinStart == 0 then
+					Fx.playSlot("RAISE") -- heavy set: motor spin-up
+				end
+				spinStart = if now - lastTriggerAt > SPIN_RELEASE_GRACE then now else spinStart
+			end
+			lastTriggerAt = now
+			spinBlocked = now - spinStart < d.SPINUP_TIME
+		elseif now - lastTriggerAt > SPIN_RELEASE_GRACE then
+			spinStart = 0
+		end
+	end
 	if not wantFire then
 		emptyHandled = false
-	elseif canAct and not reloading and now >= nextFireAt and not semiBlocked then
+	elseif canAct and not reloading and now >= nextFireAt and not semiBlocked and not spinBlocked then
 		semiArmed = false
 		if mag <= 0 then
 			if not emptyHandled then
@@ -705,7 +754,9 @@ local function equipLoadout(ids: { string }, slot: number)
 	active = true
 	local now = os.clock()
 	switch = switcher.initial(slot)
-	Fx.start(newDef.SHELL_MAX, newDef.IMPACT_HOLE_MAX, newDef.SOUNDS)
+	Fx.start(newDef.SHELL_MAX, newDef.IMPACT_HOLE_MAX, SoundConfig.weaponSounds(newDef.SOUND_SET))
+	Fx.setSounds(SoundConfig.weaponSounds(newDef.SOUND_SET))
+	Fx.playSlot("RAISE")
 	RecoilAdapter.setMode(newDef.RECOIL_APPLY_MODE)
 	magMax = newDef.MAG_SIZE
 	if player:GetAttribute("WeaponSlot") == slot then
