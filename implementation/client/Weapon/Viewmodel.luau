@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WeaponAnim = require(Shared:WaitForChild("WeaponAnim"))
 local WeaponModels = require(Shared:WaitForChild("WeaponModels"))
+local CharacterConfig = require(Shared:WaitForChild("CharacterConfig"))
 
 export type VM = {
 	model: Model,
@@ -22,8 +23,11 @@ export type VM = {
 	aimLocal: Vector3, -- AimPoint position in handle space
 	gripR: Attachment,
 	gripL: Attachment,
-	armR: Part,
-	armL: Part,
+	armR: BasePart,
+	armL: BasePart,
+	handR: BasePart?, -- built-in gloves (nil when imported arms are used: their mesh includes the hand)
+	handL: BasePart?,
+	armThick: Vector2, -- arm cross-section kept while the length stretches
 	flash: Part,
 	light: PointLight,
 	smoke: ParticleEmitter,
@@ -33,8 +37,11 @@ export type VM = {
 
 local Viewmodel = {}
 
-local SLEEVE = Color3.fromRGB(58, 62, 56)
-local ARM_THICKNESS = 0.32
+local A = CharacterConfig.ARM
+local SLEEVE = Color3.fromRGB(A.SLEEVE[1], A.SLEEVE[2], A.SLEEVE[3])
+local GLOVE = Color3.fromRGB(A.GLOVE[1], A.GLOVE[2], A.GLOVE[3])
+local ARM_THICKNESS = A.THICKNESS
+local HAND_SIZE = Vector3.new(A.HAND_SIZE[1], A.HAND_SIZE[2], A.HAND_SIZE[3])
 -- Where the arms start, in camera space (below and behind the screen edge) — [ROBLOX] presentation
 local ARM_ANCHOR_R = Vector3.new(1.3, -1.7, 0.8)
 local ARM_ANCHOR_L = Vector3.new(-1.1, -1.7, 0.8)
@@ -48,7 +55,25 @@ local function setupPart(part: BasePart)
 	part.CastShadow = false
 end
 
-local function newArm(name: string, parent: Instance): Part
+-- Run item 3: imported first-person arms (ReplicatedStorage.SoBCharacters.ViewmodelArms.ArmR / ArmL), else nil.
+local function importedArm(name: string): BasePart?
+	local folder = ReplicatedStorage:FindFirstChild(CharacterConfig.ASSET_FOLDER)
+	local arms = folder and folder:FindFirstChild(CharacterConfig.VIEWMODEL_ARMS)
+	local template = arms and arms:FindFirstChild(name)
+	if template and template:IsA("BasePart") then
+		return template:Clone()
+	end
+	return nil
+end
+
+local function newArm(name: string, parent: Instance): (BasePart, BasePart?)
+	local imported = importedArm(name)
+	if imported then
+		setupPart(imported)
+		imported.Name = name
+		imported.Parent = parent
+		return imported, nil
+	end
 	local arm = Instance.new("Part")
 	arm.Name = name
 	arm.Size = Vector3.new(ARM_THICKNESS, ARM_THICKNESS, 1)
@@ -58,7 +83,15 @@ local function newArm(name: string, parent: Instance): Part
 	arm.BottomSurface = Enum.SurfaceType.Smooth
 	setupPart(arm)
 	arm.Parent = parent
-	return arm
+	-- built-in glove at the grip end (less "stick arm" than a single block)
+	local hand = Instance.new("Part")
+	hand.Name = name .. "Hand"
+	hand.Size = HAND_SIZE
+	hand.Color = GLOVE
+	hand.Material = Enum.Material.Leather
+	setupPart(hand)
+	hand.Parent = parent
+	return arm, hand
 end
 
 -- Builds the viewmodel for weaponId under `parent` (the Camera). setVisible(vm, false, ...) unparents it (two-slot loadout).
@@ -108,8 +141,8 @@ function Viewmodel.create(parent: Instance, weaponId: string): VM
 	smoke.LightEmission = 0.1
 	smoke.Parent = muzzle
 
-	local armR = newArm("ArmR", model)
-	local armL = newArm("ArmL", model)
+	local armR, handR = newArm("ArmR", model)
+	local armL, handL = newArm("ArmL", model)
 	model.Parent = parent
 
 	return {
@@ -126,6 +159,9 @@ function Viewmodel.create(parent: Instance, weaponId: string): VM
 		gripL = handle:FindFirstChild("GripL") :: Attachment,
 		armR = armR,
 		armL = armL,
+		handR = handR,
+		handL = handL,
+		armThick = Vector2.new(armR.Size.X, armR.Size.Y),
 		flash = flash,
 		light = light,
 		smoke = smoke,
@@ -143,14 +179,19 @@ function Viewmodel.fireEffects(vm: VM, now: number, rollRad: number)
 	vm.smoke:Emit(3)
 end
 
-local function reach(arm: Part, from: Vector3, to: Vector3)
+local function reach(arm: BasePart, hand: BasePart?, thick: Vector2, from: Vector3, to: Vector3)
 	local delta = to - from
 	local length = delta.Magnitude
 	if length < 0.05 then
 		return
 	end
-	arm.Size = Vector3.new(ARM_THICKNESS, ARM_THICKNESS, length + 0.25)
-	arm.CFrame = CFrame.lookAt(from + delta / 2, to)
+	local sleeveEnd = if hand then to - delta.Unit * (HAND_SIZE.Z * 0.6) else to
+	local sleeve = sleeveEnd - from
+	arm.Size = Vector3.new(thick.X, thick.Y, sleeve.Magnitude + 0.25)
+	arm.CFrame = CFrame.lookAt(from + sleeve / 2, sleeveEnd)
+	if hand then
+		hand.CFrame = CFrame.lookAt(to - delta.Unit * (HAND_SIZE.Z * 0.2), to + delta)
+	end
 end
 
 -- Places everything. gunCF = the handle's world CFrame (camera x local pose); pose = animation pose (magazine / bolt channels).
@@ -160,8 +201,8 @@ function Viewmodel.update(vm: VM, cameraCF: CFrame, gunCF: CFrame, pose: WeaponA
 	vm.magazine.Transparency = if pose.magVis < 0.5 then 1 else 0
 	vm.bolt.CFrame = gunCF * vm.restBolt * CFrame.new(0, 0, pose.boltZ)
 
-	reach(vm.armR, cameraCF:PointToWorldSpace(ARM_ANCHOR_R), vm.gripR.WorldPosition)
-	reach(vm.armL, cameraCF:PointToWorldSpace(ARM_ANCHOR_L), vm.gripL.WorldPosition)
+	reach(vm.armR, vm.handR, vm.armThick, cameraCF:PointToWorldSpace(ARM_ANCHOR_R), vm.gripR.WorldPosition)
+	reach(vm.armL, vm.handL, vm.armThick, cameraCF:PointToWorldSpace(ARM_ANCHOR_L), vm.gripL.WorldPosition)
 
 	if vm.flashUntil > 0 then
 		if now >= vm.flashUntil then

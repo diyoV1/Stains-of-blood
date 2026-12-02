@@ -23,6 +23,7 @@ local LastStandConfig = require(Shared:WaitForChild("LastStandConfig"))
 local LastStandLogic = require(Shared:WaitForChild("LastStandLogic"))
 local Signal = require(Shared:WaitForChild("Signal"))
 local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
+local CharacterService = require(script.Parent:WaitForChild("CharacterService"))
 
 local PlayerStateService = {}
 PlayerStateService.Downed = Signal.new() -- (player)
@@ -213,7 +214,7 @@ end
 local function load(player: Player)
 	if player.Parent ~= nil then
 		downToken[player] = (downToken[player] or 0) + 1
-		player:LoadCharacter()
+		CharacterService.load(player) -- run item 3: survivor body (imported model or placeholder)
 	end
 end
 

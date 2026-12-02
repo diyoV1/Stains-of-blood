@@ -55,6 +55,11 @@ table.insert(
 	{ name = "AdrenalineService", service = require(script.Parent:WaitForChild("AdrenalineService")) }
 )
 if hasMap then
+	-- Run item 3: survivor body (imported StarterCharacter or placeholder description); PlayerStateService loads with it.
+	table.insert(
+		SERVICES,
+		{ name = "CharacterService", service = require(script.Parent:WaitForChild("CharacterService")) }
+	)
 	-- Last stand (D-024): loads characters itself, downs instead of killing, revive / bleed-out; needs EconomyService.
 	PlayerStateService = require(script.Parent:WaitForChild("PlayerStateService"))
 	table.insert(SERVICES, { name = "PlayerStateService", service = PlayerStateService })
