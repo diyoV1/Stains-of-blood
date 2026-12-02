@@ -1,73 +1,41 @@
-# Next 10 steps (after the 2026-12-02 autonomous run)
+# Next 10 steps (updated 2026-12-03)
 
-In dependency order. Each step: goal · deliverables · how you test it · risk. Everything from the run is UNVERIFIED in
-Studio, so step 1 comes first and decides how much of steps 2–10 changes.
+Done since the last list: the Reliquary box (old step 4), the Blood Forge (old step 5), the final boss, 7 more weapons,
+rarity prices, the sounds picked for upload (old step 2, half done) and the shoulder peek (D-042). Nothing has been
+checked in Studio yet, so step 1 still comes first.
 
-## 1. Studio playtest of the whole run (owner)
-- **Goal:** find what breaks in the real engine before building more.
-- **Deliverables:** a short bug list (`tests/reports/playtest-2026-12-xx.md`): invisible zombies gone? F7 counter numbers;
-  hitboxes / push-off; placeholder survivor; 7 guns incl. shotgun pellets and rotary spin-up; reactions / limp / blood
-  per setting; downed + game-over screens; Zone-7 all zones and doors; frame rate.
-- **Test:** test arena then Zone-7, solo, then 2-client local server (Studio Test → Clients and Servers).
-- **Risk:** medium — R6 joint axes for limp / knockback and Model:ScaleTo on the zombie rig are untested.
+## 1. Play Zone-7 instead of the test arena (owner, now)
+- The test arena is only a debug yard. The real map, **Zone-7** (7 zones, 8 doors, power, forge, box), is already built.
+- Build: `rojo build maps/chernobyl/game+chernobyl.project.json -o zone7.rbxlx`, open it, press Play.
+- Note what feels bad (too big, too dark, dead ends, where you get trapped).
 
-## 2. Import audio (owner + Claude)
-- **Goal:** the game makes sound.
-- **Deliverables:** upload the chosen files from `content/asset-register.md` (rename files with real gun names first),
-  paste ids into `SoundConfig` (weapons, impacts, kills, UI) and the menu / movement / adrenaline sound slots; mix pass.
-- **Test:** each gun: fire indoor/outdoor, reload stages, empty, switch; impacts on metal/wood/concrete; kill vs headshot kill.
-- **Risk:** low — upload quota (100 / 30 days unverified); CC-BY credits must be shown in-game (step 9).
+## 2. Studio bug list (owner)
+- Peek (Q / E), new guns, rocket blast, katana, box, forge, boss (set `BossConfig.FINAL_ROUND = 2` to test fast).
+- Write it in `tests/reports/playtest-2026-12-xx.md` or just send me the list.
 
-## 3. Survivor model + first-person arms (owner + Claude)
-- **Goal:** realistic look instead of the placeholder.
-- **Deliverables:** import one survivor (`content/character-import.md`), R15 check, `ViewmodelArms`; fix third-person gun
-  weld / arm pose for R15.
-- **Test:** spawn, revive, last stand, third-person gun seen by a second client; viewmodel arms reach the grips.
-- **Risk:** medium — rigging / Avatar Setup quality; stylised CC0 models may not look "realistic" enough.
+## 3. Upload sounds + models (owner, then Claude)
+- 45 sounds in `D:\Stains-of-blood-assets\import\sounds\` → Asset Manager → Bulk Import → send me the ids.
+- Guns: `content/weapon-import.md`, then save `SoBWeapons.rbxm` so Rojo keeps them.
 
-## 4. Reliquary box service (random weapon box)
-- **Goal:** box slots on Zone-7 work; Thresher RX leaves the debug wall slot.
-- **Deliverables:** research doc (BO3 box odds / move rules, [DECOMP]), design in `architecture/`, `BoxService`, weights
-  config, tests.
-- **Test:** unit tests on odds; Studio: buy, cycle, take, box moves.
-- **Risk:** medium — needs research first (CLAUDE.md rule 1).
+## 4. Map redo from your feedback (Claude, level-designer)
+- Fix what step 1 found in Zone-7, or plan a second original map you actually like (tell me the vibe: city, lab,
+  forest, prison...). Paper plan → greybox → your OK.
 
-## 5. Blood Forge (weapon upgrade)
-- **Goal:** late-round progression the roster table expects past ~R15.
-- **Deliverables:** research doc, upgraded stats per gun, `UpgradeService` on the FORGE-1 slot (power required), HUD tag.
-- **Test:** damage table vs zombie health R15–R30; Studio upgrade flow.
-- **Risk:** medium — balance.
+## 5. Box and forge sounds + polish (Claude)
+- Wire the box / forge / boss sound slots once ids exist; box spin light, forge sparks.
 
-## 6. Zone-7 QA + pathing pass
-- **Goal:** the full map plays fair.
-- **Deliverables:** plan §16 checks: every spawn reaches every zone, no player-only ledges, open-spawn pen not enterable,
-  pond / turbine lanes ≥ path agent width with 1.18× zombies (agent height 5 → maybe 6); fixes in `build_greybox.py`.
-- **Test:** qa-engineer route checks + playtest each zone with 24 zombies.
-- **Risk:** medium — scaled zombies vs doorways.
+## 6. Zombie look + animations (owner + Claude)
+- Avatar Setup on `zombie_walker`, walk / attack animations, re-fit hitboxes. Send its Sketchfab link (licence).
 
-## 7. Settings persistence + device pass
-- **Goal:** settings survive rejoin; UI works on phone / tablet / gamepad.
-- **Deliverables:** DataStore-backed settings (or client `UserSettings`-free fallback), Device Emulator notes.
-- **Test:** change, rejoin, values kept; emulator PC / phone / tablet; full gamepad navigation of the 10-row panel.
-- **Risk:** low.
+## 7. Real boss model (owner + Claude)
+- A legal model (CC0 / CC-BY, not ripped from another game) for The Foreman; slam + roar animations.
 
-## 8. Zombie art + animation
-- **Goal:** zombies look like the rest of the art direction.
-- **Deliverables:** CC0 zombie model (Quaternius / Kenney, register) or in-house R6 mesh look; flinch / attack
-  animations; hitboxes re-fitted to the mesh.
-- **Test:** F7 counter, hit locations by part, ragdoll copy still works.
-- **Risk:** medium — R6 vs R15 rig for zombies (D-005).
+## 8. Other players see your lean (Claude)
+- Replicate the peek as a small body / head tilt for third-person view; optional slower strafe while leaning.
 
-## 9. Credits + content-rating questionnaire
-- **Goal:** legally and policy-clean publish.
-- **Deliverables:** in-game credits screen from the register's Credits section; Roblox Maturity & Compliance
-  questionnaire answered for **Moderate** (realistic blood: light; violence: moderate); decide on Restricted or not.
-- **Test:** credits visible from the main menu; questionnaire result matches `FxSettings.TARGET_LABEL`.
-- **Risk:** low — but publishing unrated restricts play.
+## 9. Settings save + phone / gamepad pass (Claude)
+- Settings kept after rejoining (DataStore); peek and all buttons on phone; keybind change in the settings menu.
 
-## 10. Multiplayer + performance benchmark
-- **Goal:** 4 players, 24 zombies, full effects at a playable frame rate on phones.
-- **Deliverables:** finish the D-005 benchmark matrix (T7/T8), measure blood / impact caps, lag-compensation stats
-  (WeaponService claim-miss rate > 5 % → build rewind).
-- **Test:** 4-client local server + one real phone; MicroProfiler captures.
-- **Risk:** high — client FPS issue seen in M1 (35.8 avg) is still unexplained.
+## 10. 4-player test + performance + credits (owner + Claude)
+- 4-client local server, frame rate with 24 zombies; in-game credits screen for the CC-BY assets; content-rating
+  questionnaire before publishing.

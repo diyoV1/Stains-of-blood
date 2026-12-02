@@ -7,12 +7,16 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Players = game:GetService("Players")
 local SoundService = game:GetService("SoundService")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("MovementConfig"))
 local MovementMath = require(Shared:WaitForChild("MovementMath"))
+local PeekConfig = require(Shared:WaitForChild("PeekConfig"))
+local PeekLogic = require(Shared:WaitForChild("PeekLogic"))
 local MovementController = require(script.Parent:WaitForChild("MovementController"))
 -- run item 5: the player's field-of-view setting shifts the base camera FOV (kicks and ADS zoom stay on top of it)
 local MenuState = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("MenuState"))
@@ -37,6 +41,12 @@ local zoomAlpha = 0
 local fovSpring = Config.FOV_BASE -- movement FOV (spring position, degrees)
 local fovSpringVel = 0
 local fovOffset = 0 -- extra degrees from setFovOffset (Adrenaline Shot boost), springs in with the movement FOV
+-- shoulder peek (D-042): lean -1 (left) .. 1 (right)
+local peekAlpha = 0
+local peekToggle = 0 -- current lean in toggle mode
+local peekPressed: string? = nil -- key pressed since the last frame (toggle mode)
+local peekRayParams = RaycastParams.new()
+peekRayParams.FilterType = Enum.RaycastFilterType.Exclude
 
 -- Plays a sound slot if it has an id. Sounds are created lazily and reused.
 local function slotSound(slot: string): Sound?
@@ -89,6 +99,51 @@ local function footstepSlot(mode: string): string
 	return "SOUND_FOOTSTEP_WALK"
 end
 
+local function keyHeld(keyName: string, padName: string): boolean
+	local key = (Enum.KeyCode :: any)[keyName]
+	if key ~= nil and UserInputService:IsKeyDown(key) then
+		return true
+	end
+	local pad = (Enum.KeyCode :: any)[padName]
+	if pad ~= nil and UserInputService:GetGamepadConnected(Enum.UserInputType.Gamepad1) then
+		return UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, pad)
+	end
+	return false
+end
+
+-- Can the player lean right now? Not while typing, in a menu, downed, or sprinting / sliding / airborne / mantling.
+local function peekAllowed(mode: string): boolean
+	if PeekConfig.BLOCKED_STATES[mode] or UserInputService:GetFocusedTextBox() ~= nil then
+		return false
+	end
+	local player = Players.LocalPlayer
+	if player == nil then
+		return true
+	end
+	return player:GetAttribute("MenuOpen") ~= true and player:GetAttribute("LifeState") == nil
+end
+
+-- Sideways camera offset for this frame, pulled in so the camera never goes into a wall (the server also checks that
+-- the shot origin can see the head).
+local function peekOffset(camera: Camera, alpha: number): number
+	if alpha == 0 then
+		return 0
+	end
+	local side = if alpha > 0 then 1 else -1
+	local exclude: { Instance } = { camera }
+	local character = Players.LocalPlayer and Players.LocalPlayer.Character
+	if character then
+		table.insert(exclude, character)
+	end
+	peekRayParams.FilterDescendantsInstances = exclude
+	local hit = Workspace:Raycast(
+		camera.CFrame.Position,
+		camera.CFrame.RightVector * side * (PeekConfig.OFFSET + PeekConfig.WALL_GAP),
+		peekRayParams
+	)
+	return PeekLogic.offset(alpha, PeekConfig.OFFSET, if hit then hit.Distance else nil, PeekConfig.WALL_GAP)
+end
+
 local function onFrame(dtRaw: number)
 	local dt = math.min(dtRaw, MAX_FRAME_DT)
 	local camera = Workspace.CurrentCamera
@@ -130,9 +185,23 @@ local function onFrame(dtRaw: number)
 	end
 	dropCurrent += (dropTarget * Config.FEEL_SCALE - dropCurrent) * mm.lerpFactor(dt, Config.CAMERA_DROP_TAU)
 
+	-- shoulder peek (D-042): Q / E slide the camera sideways and roll it; the gun follows the camera
+	local peekTarget = 0
+	if peekAllowed(mode) then
+		local left = keyHeld(PeekConfig.KEY_LEFT, PeekConfig.GAMEPAD_LEFT)
+		local right = keyHeld(PeekConfig.KEY_RIGHT, PeekConfig.GAMEPAD_RIGHT)
+		peekToggle = PeekLogic.target(PeekConfig.MODE, left, right, peekPressed, peekToggle)
+		peekTarget = peekToggle
+	else
+		peekToggle = 0
+	end
+	peekPressed = nil
+	peekAlpha = PeekLogic.step(peekAlpha, peekTarget, PeekConfig.SPEED, dt)
+	local leanX = peekOffset(camera, peekAlpha)
+
 	camera.CFrame = camera.CFrame
-		* CFrame.new(bobX, bobY - dropCurrent - feel.landingImpulse, 0)
-		* CFrame.Angles(0, 0, math.rad(feel.tiltDeg)) -- positive roll = lean left (spec default)
+		* CFrame.new(bobX + leanX, bobY - dropCurrent - feel.landingImpulse, 0)
+		* CFrame.Angles(0, 0, math.rad(feel.tiltDeg - peekAlpha * PeekConfig.ROLL_DEG)) -- positive roll = lean left
 
 	-- footsteps: one per vertical bob cycle (two per stride) while bobbing
 	local step = math.floor(feel.bobPhase * 2)
@@ -165,6 +234,11 @@ function CameraFeelController.setFovOffset(degrees: number)
 	fovOffset = if degrees == degrees then degrees else 0
 end
 
+-- Current lean, -1 (left) .. 1 (right).
+function CameraFeelController.getPeek(): number
+	return peekAlpha
+end
+
 -- Start after the main menu has closed (Main.client): it takes the camera FOV back from the menu scene.
 function CameraFeelController.start()
 	if started then
@@ -175,6 +249,17 @@ function CameraFeelController.start()
 	MovementController.Landed.connect(function(impact: number)
 		if impact >= Config.LAND_DIP_MIN_IMPACT then
 			playSlot("SOUND_LAND")
+		end
+	end)
+	UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
+		if processed then
+			return
+		end
+		local name = input.KeyCode.Name
+		if name == PeekConfig.KEY_LEFT or name == PeekConfig.GAMEPAD_LEFT then
+			peekPressed = "left"
+		elseif name == PeekConfig.KEY_RIGHT or name == PeekConfig.GAMEPAD_RIGHT then
+			peekPressed = "right"
 		end
 	end)
 	RunService:BindToRenderStep(RENDER_STEP_NAME, Enum.RenderPriority.Camera.Value + 1, onFrame)

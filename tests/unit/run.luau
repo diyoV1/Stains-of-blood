@@ -12,6 +12,7 @@ local specs: { (typeof(T)) -> () } = {
 	require("./Config.spec"),
 	require("./BossLogic.spec"),
 	require("./ArmoryLogic.spec"),
+	require("./PeekLogic.spec"),
 	require("./RoundFormulas.spec"),
 	require("./ZombieHealth.spec"),
 	require("./Signal.spec"),
