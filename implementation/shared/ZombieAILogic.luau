@@ -7,7 +7,7 @@
 --   * shouldForceSprint / effectiveTier - last-zombie sprint (UQ-027 PROVISIONAL HYPOTHESIS)
 --   * meleeStep - windup + cooldown attack timer
 --   * Stuck - no-progress detector (repath, then despawn)
---   * advanceEntry - window-spawn scripted entry stages
+--   * advanceEntry - window-spawn scripted entry stages (approach -> tear while boards remain -> through -> done)
 
 export type Candidate = { x: number, y: number, z: number }
 
@@ -19,7 +19,7 @@ export type MeleeParams = { range: number, windup: number, cooldown: number }
 export type StuckParams = { distance: number, repathAfter: number, despawnAfter: number }
 export type StuckStatus = "ok" | "repath" | "despawn"
 export type Stuck = { ax: number, az: number, since: number, repathed: boolean }
-export type EntryStage = "approach" | "through" | "done"
+export type EntryStage = "approach" | "tear" | "through" | "done"
 
 local ZombieAILogic = {}
 
@@ -118,8 +118,18 @@ end
 
 -- Window entry: approach the AttackSpot, then go through to the RepairPoint. `distance` is the flat distance to
 -- the current stage's target.
-function ZombieAILogic.advanceEntry(stage: EntryStage, distance: number, reached: number): EntryStage
+function ZombieAILogic.advanceEntry(
+	stage: EntryStage,
+	distance: number,
+	reached: number,
+	boardsLeft: number?
+): EntryStage
+	local boards = boardsLeft or 0
+	-- D-026: at the attack spot a zombie tears while any board is still closed, and climbs through only when none is.
 	if stage == "approach" and distance <= reached then
+		return if boards > 0 then "tear" else "through"
+	end
+	if stage == "tear" and boards <= 0 then
 		return "through"
 	end
 	if stage == "through" and distance <= reached then

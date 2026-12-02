@@ -16,8 +16,8 @@
 --   * When the waypoints run out, the zombie steers straight at the target. With line of sight and
 --     Config.ZOMBIE_PREFER_DIRECT_WHEN_LOS it does NOT force a repath (benchmark: forced repaths were ~2x scheduled).
 --   * Window spawns (SpawnService record kind == "window"): scripted entry, no pathfinding goal through the window:
---     approach a free AttackSpot (flat MoveTo), then MoveTo the RepairPoint, then normal chase. Boards are ignored for
---     now (BarricadeService is a later step). A timeout falls back to chase.
+--     approach a free AttackSpot (flat MoveTo), tear boards there while any is closed (BarricadeService, D-026), then
+--     MoveTo the RepairPoint, then normal chase. A timeout (never while tearing) falls back to chase.
 --   * Melee: within Config.ZOMBIE_MELEE_RANGE_STUDS the zombie stops, faces the target and hits after a windup, then on
 --     a cooldown. Damage goes through setDamageHook (PlayerStateService.damage, D-024; plain TakeDamage when no hook)
 --     and the MeleeHit signal fires. Only LifeState "Alive" players are targets. Damage amount, windup and cooldown are UNKNOWN (UQ-011/017).
@@ -42,6 +42,8 @@ local RoundFormulas = require(Shared:WaitForChild("RoundFormulas"))
 local Signal = require(Shared:WaitForChild("Signal"))
 local Logic = require(Shared:WaitForChild("ZombieAILogic"))
 local MapMarkers = require(script.Parent:WaitForChild("MapMarkers"))
+local BarricadeConfig =
+	require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("BarricadeConfig"))
 local NPCService = require(script.Parent:WaitForChild("NPCService"))
 local SpawnService = require(script.Parent:WaitForChild("SpawnService"))
 
@@ -50,6 +52,7 @@ type EntryState = {
 	barricadeId: string,
 	spot: number?,
 	startedAt: number,
+	nextTearAt: number?, -- D-026: next board pull while in the "tear" stage
 }
 
 type ZombieState = {
@@ -185,6 +188,9 @@ local function applySpeed(state: ZombieState)
 end
 
 local damageHook: ((player: Player, amount: number) -> ())? = nil
+-- D-026: BarricadeService (set by Main.server). Without it windows have no boards (old behaviour).
+type BarricadeHooks = { closedCount: (barricadeId: string) -> number, tear: (barricadeId: string) -> () }
+local barricadeHooks: BarricadeHooks? = nil
 
 -- Targets ------------------------------------------------------------------------------------------------------
 
@@ -375,6 +381,14 @@ local function finishEntry(state: ZombieState, now: number, timedOut: boolean)
 	addToScheduler(state, now)
 end
 
+local function faceTarget(root: BasePart, target: Vector3)
+	local pos = root.Position
+	local flat = Vector3.new(target.X, pos.Y, target.Z)
+	if (flat - pos).Magnitude > 0.05 then
+		root.CFrame = CFrame.lookAt(pos, flat)
+	end
+end
+
 local function tickEntry(state: ZombieState, entry: EntryState, now: number)
 	local root = state.handle.root
 	local pos = root.Position
@@ -383,6 +397,25 @@ local function tickEntry(state: ZombieState, entry: EntryState, now: number)
 		return
 	end
 	local info = barricades[entry.barricadeId]
+	local boardsLeft = if barricadeHooks then barricadeHooks.closedCount(entry.barricadeId) else 0
+	if entry.stage == "tear" then
+		if Logic.advanceEntry("tear", 0, 0, boardsLeft) == "tear" then
+			-- D-026: stand at the spot and pull one board every TEAR_INTERVAL; tearing counts as progress (no timeout)
+			stopMoving(state)
+			faceTarget(root, info.repair.WorldPosition)
+			Logic.resetStuck(state.stuck, pos.X, pos.Z, now)
+			entry.startedAt = now
+			if now >= (entry.nextTearAt or 0) then
+				entry.nextTearAt = now + BarricadeConfig.TEAR_INTERVAL
+				if barricadeHooks then
+					barricadeHooks.tear(entry.barricadeId)
+				end
+			end
+			return
+		end
+		entry.stage = "through"
+		releaseSpot(entry, state.id)
+	end
 	local goal: Vector3
 	if entry.stage == "approach" then
 		if entry.spot == nil then
@@ -398,10 +431,15 @@ local function tickEntry(state: ZombieState, entry: EntryState, now: number)
 	else
 		goal = info.repair.WorldPosition
 	end
-	local next = Logic.advanceEntry(entry.stage, flatDistance(pos, goal), Config.ZOMBIE_ENTRY_REACHED_STUDS)
+	local next = Logic.advanceEntry(entry.stage, flatDistance(pos, goal), Config.ZOMBIE_ENTRY_REACHED_STUDS, boardsLeft)
 	if next ~= entry.stage then
 		entry.stage = next
-		if next == "through" then
+		if next == "tear" then
+			-- the first board comes off one interval after arriving (the grab)
+			entry.nextTearAt = now + BarricadeConfig.TEAR_INTERVAL
+			stopMoving(state)
+			return
+		elseif next == "through" then
 			releaseSpot(entry, state.id)
 			goal = info.repair.WorldPosition
 		elseif next == "done" then
@@ -411,14 +449,6 @@ local function tickEntry(state: ZombieState, entry: EntryState, now: number)
 	end
 	state.handle.humanoid:MoveTo(goal)
 	applyStuck(state, pos, now)
-end
-
-local function faceTarget(root: BasePart, target: Vector3)
-	local pos = root.Position
-	local flat = Vector3.new(target.X, pos.Y, target.Z)
-	if (flat - pos).Magnitude > 0.05 then
-		root.CFrame = CFrame.lookAt(pos, flat)
-	end
 end
 
 local function tickChase(state: ZombieState, now: number, targets: { Target }, candidates: { Logic.Candidate })
@@ -623,6 +653,11 @@ end
 -- Lifecycle ------------------------------------------------------------------------------------------------------------
 
 -- D-024: the server routes zombie melee damage through PlayerStateService (set by Main.server).
+-- D-026: board state for window entries (BarricadeService, set by Main.server).
+function ZombieAIService.setBarricadeHooks(hooks: BarricadeHooks?)
+	barricadeHooks = hooks
+end
+
 function ZombieAIService.setDamageHook(fn: ((player: Player, amount: number) -> ())?)
 	damageHook = fn
 end

@@ -32,6 +32,7 @@ local specs: { (typeof(T)) -> () } = {
 	require("./RoundLogic.spec"),
 	require("./EconomyLogic.spec"),
 	require("./LastStandLogic.spec"),
+	require("./BarricadeLogic.spec"),
 }
 
 for _, register in specs do
