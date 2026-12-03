@@ -347,7 +347,7 @@ local MovementConfig: MovementConfig = {
 
 	-- Debug (development only; keep false) -------------------------------------------------------------
 	-- false — [ROBLOX] developer switch: on-screen state / speed / stamina readout (MovementController)
-	DEBUG_MOVEMENT_HUD = false,
+	DEBUG_MOVEMENT_HUD = true,
 }
 
 local function deepFreeze<T>(value: T): T

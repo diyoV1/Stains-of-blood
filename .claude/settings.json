@@ -9,8 +9,8 @@
       "Read(~/.ssh/**)",
       "Read(~/.netrc)",
       "Bash(git push --force*)",
-      "Bash(git add ext/*)",
-      "Bash(git add -f *)"
+      "Bash(git add ext/*)"
+
     ],
     "ask": [
       "Bash(git push*)",

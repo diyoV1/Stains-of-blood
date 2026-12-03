@@ -372,7 +372,7 @@ local Config: Config = {
 	DEBUG_SHOW_MARKERS = false,
 	-- false — [ROBLOX] developer switch: Main.server.luau calls SpawnService.startRound(1, players) once a player has
 	-- joined and DEBUG_AUTOSTART_DELAY seconds have passed (no RoundService yet, step 5).
-	DEBUG_AUTOSTART_ROUND = false,
+	DEBUG_AUTOSTART_ROUND = true,
 	-- 5 s — [ROBLOX] developer switch: delay before the autostarted round, after the first player joins.
 	DEBUG_AUTOSTART_DELAY = 5,
 	-- false — [ROBLOX] developer switch: when true, Main.server.luau spawns DEBUG_SPAWN_COUNT zombies near the
