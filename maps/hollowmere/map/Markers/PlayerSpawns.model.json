@@ -1,0 +1,233 @@
+{
+  "className": "Folder",
+  "children": [
+    {
+      "name": "PS-1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              114,
+              0.5,
+              350
+            ],
+            "orientation": [
+              [
+                0.125333,
+                0,
+                -0.992115
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0.992115,
+                0,
+                0.125333
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1,
+          0.8,
+          0.2
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "PlayerSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "PS-1",
+        "ZoneId": "zone_lychyard",
+        "Order": 1
+      }
+    },
+    {
+      "name": "PS-2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              114,
+              0.5,
+              358
+            ],
+            "orientation": [
+              [
+                0.209619,
+                0,
+                -0.977783
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0.977783,
+                0,
+                0.209619
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1,
+          0.8,
+          0.2
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "PlayerSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "PS-2",
+        "ZoneId": "zone_lychyard",
+        "Order": 2
+      }
+    },
+    {
+      "name": "PS-3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              114,
+              0.5,
+              366
+            ],
+            "orientation": [
+              [
+                0.289032,
+                0,
+                -0.957319
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0.957319,
+                0,
+                0.289032
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1,
+          0.8,
+          0.2
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "PlayerSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "PS-3",
+        "ZoneId": "zone_lychyard",
+        "Order": 3
+      }
+    },
+    {
+      "name": "PS-4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              114,
+              0.5,
+              374
+            ],
+            "orientation": [
+              [
+                0.364877,
+                0,
+                -0.931056
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0.931056,
+                0,
+                0.364877
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1,
+          0.8,
+          0.2
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "PlayerSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "PS-4",
+        "ZoneId": "zone_lychyard",
+        "Order": 4
+      }
+    }
+  ]
+}

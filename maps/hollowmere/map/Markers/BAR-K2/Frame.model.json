@@ -1,0 +1,95 @@
+{
+  "className": "Part",
+  "properties": {
+    "Anchored": true,
+    "Size": [
+      5,
+      8,
+      10
+    ],
+    "CFrame": {
+      "CFrame": {
+        "position": [
+          400,
+          4,
+          175
+        ],
+        "orientation": [
+          [
+            -1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      }
+    },
+    "Color": [
+      1.0,
+      0.55,
+      0.0
+    ],
+    "Material": "SmoothPlastic",
+    "CanCollide": false,
+    "CanTouch": false,
+    "CanQuery": false,
+    "CastShadow": false,
+    "Transparency": 0.7
+  },
+  "id": "bar_k2_frame",
+  "children": [
+    {
+      "name": "RepairPoint",
+      "className": "Attachment",
+      "properties": {
+        "Position": [
+          7.5,
+          -1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "AttackSpot1",
+      "className": "Attachment",
+      "properties": {
+        "Position": [
+          -5.5,
+          -1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "AttackSpot2",
+      "className": "Attachment",
+      "properties": {
+        "Position": [
+          -5.5,
+          -1,
+          -4
+        ]
+      }
+    },
+    {
+      "name": "AttackSpot3",
+      "className": "Attachment",
+      "properties": {
+        "Position": [
+          -5.5,
+          -1,
+          4
+        ]
+      }
+    }
+  ]
+}

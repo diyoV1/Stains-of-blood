@@ -1,0 +1,13 @@
+{
+  "className": "Model",
+  "properties": {
+    "Tags": [
+      "Barricade"
+    ]
+  },
+  "attributes": {
+    "BarricadeId": "BAR-B2",
+    "ZoneId": "zone_belfry",
+    "Rojo_Target_PrimaryPart": "bar_b2_frame"
+  }
+}

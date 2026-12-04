@@ -1,0 +1,15 @@
+{
+  "name": "hollowmere",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$className": "Workspace",
+      "Map": {
+        "$path": "map"
+      }
+    },
+    "Lighting": {
+      "$path": "lighting.project.json"
+    }
+  }
+}

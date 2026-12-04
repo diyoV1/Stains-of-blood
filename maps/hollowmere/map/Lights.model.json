@@ -1,0 +1,3672 @@
+{
+  "className": "Folder",
+  "children": [
+    {
+      "className": "Folder",
+      "children": [
+        {
+          "name": "MoonPole",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.8,
+              20,
+              0.8
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  104.0,
+                  10.0,
+                  316.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.1882,
+              0.1882,
+              0.1961
+            ],
+            "Material": "Metal"
+          }
+        },
+        {
+          "name": "Moon_Flood",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              2.4,
+              1,
+              1.4
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  105,
+                  20.5,
+                  317
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.4706,
+              0.549,
+              0.6863
+            ],
+            "Material": "Metal",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "SpotLight",
+              "className": "SpotLight",
+              "properties": {
+                "Brightness": 2.2,
+                "Range": 80,
+                "Angle": 75,
+                "Face": "Bottom",
+                "Color": [
+                  0.4706,
+                  0.549,
+                  0.6863
+                ],
+                "Shadows": true
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lamp_D1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.8,
+              0.6,
+              3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  198.2,
+                  14.6,
+                  317
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 1.5,
+                "Range": 22,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lamp_BAR-Y2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.6,
+              0.4,
+              3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  198.4,
+                  9.8,
+                  360
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 1.3,
+                "Range": 16,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "GraveLantern_Post_0",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.4,
+              4,
+              0.4
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  104.0,
+                  2.0,
+                  377.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.1882,
+              0.1882,
+              0.1961
+            ],
+            "Material": "Metal",
+            "CastShadow": false,
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false
+          }
+        },
+        {
+          "name": "GraveLantern_0",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.8,
+              1,
+              0.8
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  104,
+                  4.5,
+                  377
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.1098,
+              0.1412
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 1.2,
+                "Range": 16,
+                "Color": [
+                  1.0,
+                  0.1098,
+                  0.1412
+                ],
+                "Shadows": false
+              }
+            }
+          ],
+          "attributes": {
+            "Flicker": "candle"
+          }
+        },
+        {
+          "name": "GraveLantern_Post_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.4,
+              4,
+              0.4
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  176.0,
+                  2.0,
+                  304.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.1882,
+              0.1882,
+              0.1961
+            ],
+            "Material": "Metal",
+            "CastShadow": false,
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false
+          }
+        },
+        {
+          "name": "GraveLantern_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.8,
+              1,
+              0.8
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  176,
+                  4.5,
+                  304
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.1098,
+              0.1412
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 1.2,
+                "Range": 16,
+                "Color": [
+                  1.0,
+                  0.1098,
+                  0.1412
+                ],
+                "Shadows": true
+              }
+            }
+          ],
+          "attributes": {
+            "Flicker": "candle"
+          }
+        },
+        {
+          "name": "Buy_Light_WB-Y1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              0.3,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  198.6,
+                  7.5,
+                  340
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 0.8,
+                "Range": 9,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        }
+      ],
+      "name": "Yard"
+    },
+    {
+      "className": "Folder",
+      "children": [
+        {
+          "name": "AltarCandles_0",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.6,
+              0.6,
+              0.6
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  148,
+                  8.6,
+                  165
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.6902,
+              0.3765
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false,
+            "Shape": "Ball"
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 1.6,
+                "Range": 22,
+                "Color": [
+                  1.0,
+                  0.4314,
+                  0.1569
+                ],
+                "Shadows": true
+              }
+            }
+          ],
+          "attributes": {
+            "Flicker": "candle"
+          }
+        },
+        {
+          "name": "AltarCandles_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.6,
+              0.6,
+              0.6
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  162,
+                  8.6,
+                  165
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.6902,
+              0.3765
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false,
+            "Shape": "Ball"
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 1.6,
+                "Range": 22,
+                "Color": [
+                  1.0,
+                  0.4314,
+                  0.1569
+                ],
+                "Shadows": false
+              }
+            }
+          ],
+          "attributes": {
+            "Flicker": "candle"
+          }
+        },
+        {
+          "name": "Sigil_Glow_Nave",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1,
+              0.2,
+              1
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  155,
+                  0.5,
+                  184
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.1098,
+              0.1412
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 1.8,
+                "Range": 24,
+                "Color": [
+                  1.0,
+                  0.1098,
+                  0.1412
+                ],
+                "Shadows": false
+              }
+            }
+          ],
+          "attributes": {
+            "Flicker": "pulse"
+          }
+        },
+        {
+          "name": "Clerestory_Moon_0",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.6,
+              6,
+              4
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  196,
+                  32,
+                  210
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.4706,
+              0.549,
+              0.6863
+            ],
+            "Material": "Metal",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "SpotLight",
+              "className": "SpotLight",
+              "properties": {
+                "Brightness": 1.6,
+                "Range": 50,
+                "Angle": 45,
+                "Face": "Left",
+                "Color": [
+                  0.4706,
+                  0.549,
+                  0.6863
+                ],
+                "Shadows": true
+              }
+            }
+          ]
+        },
+        {
+          "name": "Clerestory_Moon_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.6,
+              6,
+              4
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  196,
+                  32,
+                  270
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.4706,
+              0.549,
+              0.6863
+            ],
+            "Material": "Metal",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "SpotLight",
+              "className": "SpotLight",
+              "properties": {
+                "Brightness": 1.6,
+                "Range": 50,
+                "Angle": 45,
+                "Face": "Left",
+                "Color": [
+                  0.4706,
+                  0.549,
+                  0.6863
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "DoorLamp_D2_Inside",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              1.2,
+              1.2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  160,
+                  14.5,
+                  297.4
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.6902,
+              0.3765
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false,
+            "Shape": "Ball"
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 1,
+                "Range": 18,
+                "Color": [
+                  1.0,
+                  0.6902,
+                  0.3765
+                ],
+                "Shadows": false
+              }
+            }
+          ],
+          "attributes": {
+            "Flicker": "dying"
+          }
+        },
+        {
+          "name": "Buy_Light_WB-N1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              0.3,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  122.4,
+                  7.5,
+                  228
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 0.8,
+                "Range": 9,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buy_Light_PK-1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              0.3,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  197.6,
+                  8.5,
+                  268
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 0.8,
+                "Range": 9,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buy_Light_BOX-1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              0.3,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  132,
+                  7.5,
+                  163
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 0.8,
+                "Range": 9,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        }
+      ],
+      "name": "Nave"
+    },
+    {
+      "className": "Folder",
+      "children": [
+        {
+          "name": "Moon_Cloister",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              3,
+              0.4,
+              3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  260,
+                  44,
+                  270
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.4706,
+              0.549,
+              0.6863
+            ],
+            "Material": "Metal",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "SpotLight",
+              "className": "SpotLight",
+              "properties": {
+                "Brightness": 1.4,
+                "Range": 70,
+                "Angle": 70,
+                "Face": "Bottom",
+                "Color": [
+                  0.4706,
+                  0.549,
+                  0.6863
+                ],
+                "Shadows": true
+              }
+            }
+          ]
+        },
+        {
+          "name": "Well_Glow",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              2,
+              0.3,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  260,
+                  8.2,
+                  270
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.1098,
+              0.1412
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 2.4,
+                "Range": 26,
+                "Color": [
+                  1.0,
+                  0.1098,
+                  0.1412
+                ],
+                "Shadows": true
+              }
+            }
+          ],
+          "attributes": {
+            "Flicker": "pulse"
+          }
+        },
+        {
+          "name": "ArcadeLantern_Chain_0",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.16,
+              2,
+              0.16
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  214.0,
+                  11.0,
+                  305.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.1882,
+              0.1882,
+              0.1961
+            ],
+            "Material": "Metal",
+            "CastShadow": false,
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false
+          }
+        },
+        {
+          "name": "ArcadeLantern_0",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.9,
+              1.2,
+              0.9
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  214,
+                  9.4,
+                  305
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.6902,
+              0.3765
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 1.2,
+                "Range": 18,
+                "Color": [
+                  1.0,
+                  0.6902,
+                  0.3765
+                ],
+                "Shadows": false
+              }
+            }
+          ],
+          "attributes": {
+            "Flicker": "candle"
+          }
+        },
+        {
+          "name": "ArcadeLantern_Chain_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.16,
+              2,
+              0.16
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  306.0,
+                  11.0,
+                  235.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.1882,
+              0.1882,
+              0.1961
+            ],
+            "Material": "Metal",
+            "CastShadow": false,
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false
+          }
+        },
+        {
+          "name": "ArcadeLantern_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.9,
+              1.2,
+              0.9
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  306,
+                  9.4,
+                  235
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.6902,
+              0.3765
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 1.2,
+                "Range": 18,
+                "Color": [
+                  1.0,
+                  0.6902,
+                  0.3765
+                ],
+                "Shadows": false
+              }
+            }
+          ],
+          "attributes": {
+            "Flicker": "dying"
+          }
+        },
+        {
+          "name": "Buy_Light_WB-C1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              0.3,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  202.4,
+                  7.5,
+                  282
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 0.8,
+                "Range": 9,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buy_Light_WB-C2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              0.3,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  240,
+                  7.5,
+                  202.4
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 0.8,
+                "Range": 9,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buy_Light_PK-2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              0.3,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  317.6,
+                  8.5,
+                  300
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 0.8,
+                "Range": 9,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buy_Light_BOX-2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              0.3,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  260,
+                  7.6,
+                  304.6
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 0.8,
+                "Range": 9,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buy_Light_GUM-1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              0.3,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  290,
+                  8.5,
+                  202.4
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 0.8,
+                "Range": 9,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        }
+      ],
+      "name": "Cloister"
+    },
+    {
+      "className": "Folder",
+      "children": [
+        {
+          "name": "ReadingLamp_Cord_0",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.12,
+              10,
+              0.12
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  335.0,
+                  15.0,
+                  260.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.1882,
+              0.1882,
+              0.1961
+            ],
+            "Material": "Metal",
+            "CastShadow": false,
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false
+          }
+        },
+        {
+          "name": "ReadingLamp_0",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              2,
+              0.6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  335,
+                  9.6,
+                  260
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.4706,
+              0.5882,
+              0.4314
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "SpotLight",
+              "className": "SpotLight",
+              "properties": {
+                "Brightness": 1.8,
+                "Range": 30,
+                "Angle": 90,
+                "Face": "Bottom",
+                "Color": [
+                  0.902,
+                  0.8627,
+                  0.7451
+                ],
+                "Shadows": true
+              }
+            }
+          ]
+        },
+        {
+          "name": "ReadingLamp_Cord_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.12,
+              10,
+              0.12
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  405.0,
+                  15.0,
+                  260.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.1882,
+              0.1882,
+              0.1961
+            ],
+            "Material": "Metal",
+            "CastShadow": false,
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false
+          }
+        },
+        {
+          "name": "ReadingLamp_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              2,
+              0.6,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  405,
+                  9.6,
+                  260
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.4706,
+              0.5882,
+              0.4314
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "SpotLight",
+              "className": "SpotLight",
+              "properties": {
+                "Brightness": 1.8,
+                "Range": 30,
+                "Angle": 90,
+                "Face": "Bottom",
+                "Color": [
+                  0.902,
+                  0.8627,
+                  0.7451
+                ],
+                "Shadows": false
+              }
+            }
+          ],
+          "attributes": {
+            "Flicker": "dying"
+          }
+        },
+        {
+          "name": "Moon_Scriptorium",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              3,
+              0.4,
+              3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  370,
+                  19.5,
+                  300
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.4706,
+              0.549,
+              0.6863
+            ],
+            "Material": "Metal",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "SpotLight",
+              "className": "SpotLight",
+              "properties": {
+                "Brightness": 1.2,
+                "Range": 40,
+                "Angle": 60,
+                "Face": "Bottom",
+                "Color": [
+                  0.4706,
+                  0.549,
+                  0.6863
+                ],
+                "Shadows": true
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ember_D6",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              3,
+              0.4,
+              0.4
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  365,
+                  13.4,
+                  202.6
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.1098,
+              0.1412
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 1,
+                "Range": 14,
+                "Color": [
+                  1.0,
+                  0.1098,
+                  0.1412
+                ],
+                "Shadows": false
+              }
+            }
+          ],
+          "attributes": {
+            "Flicker": "pulse"
+          }
+        },
+        {
+          "name": "Buy_Light_WB-S1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              0.3,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  370,
+                  7.5,
+                  317.6
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 0.8,
+                "Range": 9,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buy_Light_PK-3",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              0.3,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  400,
+                  8.5,
+                  202.4
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 0.8,
+                "Range": 9,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buy_Light_BOX-3",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              0.3,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  322.4,
+                  7.5,
+                  300
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 0.8,
+                "Range": 9,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        }
+      ],
+      "name": "Scriptorium"
+    },
+    {
+      "className": "Folder",
+      "children": [
+        {
+          "name": "Engine_Furnace",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              6,
+              2,
+              0.4
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  160,
+                  2.5,
+                  138.3
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.4314,
+              0.1569
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 2.4,
+                "Range": 26,
+                "Color": [
+                  1.0,
+                  0.4314,
+                  0.1569
+                ],
+                "Shadows": true
+              }
+            }
+          ],
+          "attributes": {
+            "Flicker": "candle"
+          }
+        },
+        {
+          "name": "Bell_Uplight",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              3,
+              0.3,
+              3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  160,
+                  8.3,
+                  129
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.1098,
+              0.1412
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "SpotLight",
+              "className": "SpotLight",
+              "properties": {
+                "Brightness": 3,
+                "Range": 40,
+                "Angle": 40,
+                "Face": "Top",
+                "Color": [
+                  1.0,
+                  0.1098,
+                  0.1412
+                ],
+                "Shadows": true
+              }
+            }
+          ],
+          "attributes": {
+            "Flicker": "pulse"
+          }
+        },
+        {
+          "name": "Buy_Light_WB-B1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              0.3,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  122.4,
+                  7.5,
+                  152
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 0.8,
+                "Range": 9,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buy_Light_PK-4",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              0.3,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  135,
+                  8.5,
+                  157.6
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 0.8,
+                "Range": 9,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buy_Light_PWR-1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              0.3,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  185,
+                  8,
+                  102.4
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 0.8,
+                "Range": 9,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        }
+      ],
+      "name": "Belfry"
+    },
+    {
+      "className": "Folder",
+      "children": [
+        {
+          "name": "NicheCandles_0",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.5,
+              0.5,
+              0.5
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  240,
+                  2.4,
+                  120
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.6902,
+              0.3765
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false,
+            "Shape": "Ball"
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 1.2,
+                "Range": 18,
+                "Color": [
+                  1.0,
+                  0.4314,
+                  0.1569
+                ],
+                "Shadows": true
+              }
+            }
+          ],
+          "attributes": {
+            "Flicker": "candle"
+          }
+        },
+        {
+          "name": "NicheCandles_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.5,
+              0.5,
+              0.5
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  300,
+                  2.4,
+                  182
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.6902,
+              0.3765
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false,
+            "Shape": "Ball"
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 1.2,
+                "Range": 18,
+                "Color": [
+                  1.0,
+                  0.4314,
+                  0.1569
+                ],
+                "Shadows": false
+              }
+            }
+          ],
+          "attributes": {
+            "Flicker": "candle"
+          }
+        },
+        {
+          "name": "NicheCandles_2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.5,
+              0.5,
+              0.5
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  360,
+                  2.4,
+                  120
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.6902,
+              0.3765
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false,
+            "Shape": "Ball"
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 1.2,
+                "Range": 18,
+                "Color": [
+                  1.0,
+                  0.4314,
+                  0.1569
+                ],
+                "Shadows": false
+              }
+            }
+          ],
+          "attributes": {
+            "Flicker": "candle"
+          }
+        },
+        {
+          "name": "NicheCandles_3",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.5,
+              0.5,
+              0.5
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  203.4,
+                  2.4,
+                  160
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.6902,
+              0.3765
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false,
+            "Shape": "Ball"
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 1.2,
+                "Range": 18,
+                "Color": [
+                  1.0,
+                  0.4314,
+                  0.1569
+                ],
+                "Shadows": false
+              }
+            }
+          ],
+          "attributes": {
+            "Flicker": "candle"
+          }
+        },
+        {
+          "name": "Sigil_Glow_D8",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1,
+              0.2,
+              1
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  300,
+                  0.5,
+                  112
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.1098,
+              0.1412
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 1.6,
+                "Range": 20,
+                "Color": [
+                  1.0,
+                  0.1098,
+                  0.1412
+                ],
+                "Shadows": false
+              }
+            }
+          ],
+          "attributes": {
+            "Flicker": "pulse"
+          }
+        },
+        {
+          "name": "Buy_Light_WB-K1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              0.3,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  300,
+                  7.5,
+                  180.6
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 0.8,
+                "Range": 9,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buy_Light_BOX-4",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              0.3,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  240,
+                  7.5,
+                  102.4
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 0.8,
+                "Range": 9,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buy_Light_GUM-2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              0.3,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  360,
+                  8.5,
+                  102.4
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 0.8,
+                "Range": 9,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        }
+      ],
+      "name": "Ossuary"
+    },
+    {
+      "className": "Folder",
+      "children": [
+        {
+          "name": "Pit_Glow",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              2,
+              2,
+              2
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  300,
+                  -8,
+                  50
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.1098,
+              0.1412
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 4,
+                "Range": 60,
+                "Color": [
+                  1.0,
+                  0.1098,
+                  0.1412
+                ],
+                "Shadows": true
+              }
+            }
+          ],
+          "attributes": {
+            "Flicker": "pulse"
+          }
+        },
+        {
+          "name": "Pit_Beam",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8,
+              0.2,
+              8
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  300,
+                  -13.8,
+                  50
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.1098,
+              0.1412
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "SurfaceLight",
+              "className": "SurfaceLight",
+              "properties": {
+                "Brightness": 3,
+                "Range": 50,
+                "Face": "Top",
+                "Angle": 50,
+                "Color": [
+                  1.0,
+                  0.1098,
+                  0.1412
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "WallSigil_Glow",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1,
+              1,
+              1
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  300,
+                  24,
+                  3
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.1098,
+              0.1412
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 2,
+                "Range": 30,
+                "Color": [
+                  1.0,
+                  0.1098,
+                  0.1412
+                ],
+                "Shadows": false
+              }
+            }
+          ],
+          "attributes": {
+            "Flicker": "pulse"
+          }
+        },
+        {
+          "name": "Brazier_Glow_0",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1,
+              1,
+              1
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  240,
+                  9.5,
+                  18.6
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.4314,
+              0.1569
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false,
+            "Shape": "Ball"
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 2,
+                "Range": 28,
+                "Color": [
+                  1.0,
+                  0.4314,
+                  0.1569
+                ],
+                "Shadows": true
+              }
+            }
+          ],
+          "attributes": {
+            "Flicker": "candle"
+          }
+        },
+        {
+          "name": "Brazier_Glow_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1,
+              1,
+              1
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  360,
+                  9.5,
+                  18.6
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.4314,
+              0.1569
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false,
+            "Shape": "Ball"
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 2,
+                "Range": 28,
+                "Color": [
+                  1.0,
+                  0.4314,
+                  0.1569
+                ],
+                "Shadows": false
+              }
+            }
+          ],
+          "attributes": {
+            "Flicker": "candle"
+          }
+        },
+        {
+          "name": "Buy_Light_FORGE-1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              0.3,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  300,
+                  9,
+                  2.4
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 0.8,
+                "Range": 9,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        }
+      ],
+      "name": "Sanctum"
+    }
+  ]
+}

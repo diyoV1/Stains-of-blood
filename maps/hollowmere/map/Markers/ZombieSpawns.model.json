@@ -1,0 +1,1735 @@
+{
+  "className": "Folder",
+  "children": [
+    {
+      "name": "ZS-Y1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              89.0,
+              0.5,
+              335.0
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-Y1",
+        "ZoneId": "zone_lychyard",
+        "Kind": "window",
+        "BarricadeId": "BAR-Y1"
+      }
+    },
+    {
+      "name": "ZS-Y2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              211.0,
+              0.5,
+              356.5
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-Y2",
+        "ZoneId": "zone_lychyard",
+        "Kind": "window",
+        "BarricadeId": "BAR-Y2"
+      }
+    },
+    {
+      "name": "ZS-Y3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              211.0,
+              0.5,
+              363.5
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-Y3",
+        "ZoneId": "zone_lychyard",
+        "Kind": "window",
+        "BarricadeId": "BAR-Y2"
+      }
+    },
+    {
+      "name": "ZS-Y4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              184,
+              0.5,
+              370
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-Y4",
+        "ZoneId": "zone_lychyard",
+        "Kind": "riser"
+      }
+    },
+    {
+      "name": "ZS-N1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              108.0,
+              0.5,
+              271.5
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-N1",
+        "ZoneId": "zone_nave",
+        "Kind": "window",
+        "BarricadeId": "BAR-N1"
+      }
+    },
+    {
+      "name": "ZS-N2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              108.0,
+              0.5,
+              278.5
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-N2",
+        "ZoneId": "zone_nave",
+        "Kind": "window",
+        "BarricadeId": "BAR-N1"
+      }
+    },
+    {
+      "name": "ZS-N3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              108.0,
+              0.5,
+              195.0
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-N3",
+        "ZoneId": "zone_nave",
+        "Kind": "window",
+        "BarricadeId": "BAR-N2"
+      }
+    },
+    {
+      "name": "ZS-N4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              135,
+              0.5,
+              228
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-N4",
+        "ZoneId": "zone_nave",
+        "Kind": "riser"
+      }
+    },
+    {
+      "name": "ZS-C1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              250.0,
+              0.5,
+              351.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-C1",
+        "ZoneId": "zone_cloister",
+        "Kind": "window",
+        "BarricadeId": "BAR-C1"
+      }
+    },
+    {
+      "name": "ZS-C2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              296.5,
+              0.5,
+              351.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-C2",
+        "ZoneId": "zone_cloister",
+        "Kind": "window",
+        "BarricadeId": "BAR-C2"
+      }
+    },
+    {
+      "name": "ZS-C3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              303.5,
+              0.5,
+              351.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-C3",
+        "ZoneId": "zone_cloister",
+        "Kind": "window",
+        "BarricadeId": "BAR-C2"
+      }
+    },
+    {
+      "name": "ZS-C4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              225,
+              0.5,
+              225
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-C4",
+        "ZoneId": "zone_cloister",
+        "Kind": "riser"
+      }
+    },
+    {
+      "name": "ZS-C5",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              296,
+              0.5,
+              230
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-C5",
+        "ZoneId": "zone_cloister",
+        "Kind": "riser"
+      }
+    },
+    {
+      "name": "ZS-S1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              432.0,
+              0.5,
+              226.5
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-S1",
+        "ZoneId": "zone_scriptorium",
+        "Kind": "window",
+        "BarricadeId": "BAR-S1"
+      }
+    },
+    {
+      "name": "ZS-S2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              432.0,
+              0.5,
+              233.5
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-S2",
+        "ZoneId": "zone_scriptorium",
+        "Kind": "window",
+        "BarricadeId": "BAR-S1"
+      }
+    },
+    {
+      "name": "ZS-S3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              432.0,
+              0.5,
+              290.0
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-S3",
+        "ZoneId": "zone_scriptorium",
+        "Kind": "window",
+        "BarricadeId": "BAR-S2"
+      }
+    },
+    {
+      "name": "ZS-S4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              370,
+              0.5,
+              260
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-S4",
+        "ZoneId": "zone_scriptorium",
+        "Kind": "riser"
+      }
+    },
+    {
+      "name": "ZS-B1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              108.0,
+              0.5,
+              130.0
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-B1",
+        "ZoneId": "zone_belfry",
+        "Kind": "window",
+        "BarricadeId": "BAR-B1"
+      }
+    },
+    {
+      "name": "ZS-B2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              140.0,
+              0.5,
+              88.0
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-B2",
+        "ZoneId": "zone_belfry",
+        "Kind": "window",
+        "BarricadeId": "BAR-B2"
+      }
+    },
+    {
+      "name": "ZS-B3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              190,
+              0.5,
+              112
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-B3",
+        "ZoneId": "zone_belfry",
+        "Kind": "riser"
+      }
+    },
+    {
+      "name": "ZS-K1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              412.0,
+              0.5,
+              121.5
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-K1",
+        "ZoneId": "zone_ossuary",
+        "Kind": "window",
+        "BarricadeId": "BAR-K1"
+      }
+    },
+    {
+      "name": "ZS-K2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              412.0,
+              0.5,
+              128.5
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-K2",
+        "ZoneId": "zone_ossuary",
+        "Kind": "window",
+        "BarricadeId": "BAR-K1"
+      }
+    },
+    {
+      "name": "ZS-K3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              412.0,
+              0.5,
+              175.0
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-K3",
+        "ZoneId": "zone_ossuary",
+        "Kind": "window",
+        "BarricadeId": "BAR-K2"
+      }
+    },
+    {
+      "name": "ZS-K4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              269,
+              0.5,
+              190
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-K4",
+        "ZoneId": "zone_ossuary",
+        "Kind": "riser"
+      }
+    },
+    {
+      "name": "ZS-K5",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              331,
+              0.5,
+              111
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-K5",
+        "ZoneId": "zone_ossuary",
+        "Kind": "riser"
+      }
+    },
+    {
+      "name": "ZS-R1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              208.0,
+              0.5,
+              41.5
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-R1",
+        "ZoneId": "zone_sanctum",
+        "Kind": "window",
+        "BarricadeId": "BAR-R1"
+      }
+    },
+    {
+      "name": "ZS-R2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              208.0,
+              0.5,
+              48.5
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-R2",
+        "ZoneId": "zone_sanctum",
+        "Kind": "window",
+        "BarricadeId": "BAR-R1"
+      }
+    },
+    {
+      "name": "ZS-R3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              392.0,
+              0.5,
+              40.0
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-R3",
+        "ZoneId": "zone_sanctum",
+        "Kind": "window",
+        "BarricadeId": "BAR-R2"
+      }
+    },
+    {
+      "name": "ZS-R4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              232,
+              0.5,
+              60
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-R4",
+        "ZoneId": "zone_sanctum",
+        "Kind": "riser"
+      }
+    },
+    {
+      "name": "ZS-R5",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              368,
+              0.5,
+              62
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "ZombieSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "ZS-R5",
+        "ZoneId": "zone_sanctum",
+        "Kind": "riser"
+      }
+    }
+  ]
+}

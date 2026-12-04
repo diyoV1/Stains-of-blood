@@ -1,0 +1,707 @@
+{
+  "className": "Folder",
+  "children": [
+    {
+      "className": "Folder",
+      "children": [
+        {
+          "name": "SFX_Wind_Yard",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  150.0,
+                  12.0,
+                  340.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.6,
+              0.2,
+              1.0
+            ],
+            "Material": "SmoothPlastic",
+            "Transparency": 1,
+            "CastShadow": false,
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false
+          },
+          "attributes": {
+            "SoundCue": "wind_graveyard_loop",
+            "Radius": 90,
+            "Volume": 0.4,
+            "Loop": true
+          }
+        },
+        {
+          "name": "SFX_Gate_Creak",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  150.0,
+                  6.0,
+                  378.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.6,
+              0.2,
+              1.0
+            ],
+            "Material": "SmoothPlastic",
+            "Transparency": 1,
+            "CastShadow": false,
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false
+          },
+          "attributes": {
+            "SoundCue": "iron_gate_creak_random",
+            "Radius": 30,
+            "Volume": 0.5,
+            "Loop": false
+          }
+        }
+      ],
+      "name": "Yard"
+    },
+    {
+      "className": "Folder",
+      "children": [
+        {
+          "name": "SFX_Organ_Drone",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  160.0,
+                  24.0,
+                  296.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.6,
+              0.2,
+              1.0
+            ],
+            "Material": "SmoothPlastic",
+            "Transparency": 1,
+            "CastShadow": false,
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false
+          },
+          "attributes": {
+            "SoundCue": "organ_drone_low_loop",
+            "Radius": 80,
+            "Volume": 0.35,
+            "Loop": true
+          }
+        },
+        {
+          "name": "SFX_Whisper_Altar",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  155.0,
+                  4.0,
+                  184.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.6,
+              0.2,
+              1.0
+            ],
+            "Material": "SmoothPlastic",
+            "Transparency": 1,
+            "CastShadow": false,
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false
+          },
+          "attributes": {
+            "SoundCue": "choir_whisper_loop",
+            "Radius": 30,
+            "Volume": 0.4,
+            "Loop": true
+          }
+        }
+      ],
+      "name": "Nave"
+    },
+    {
+      "className": "Folder",
+      "children": [
+        {
+          "name": "SFX_Well_Breath",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  260.0,
+                  6.0,
+                  270.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.6,
+              0.2,
+              1.0
+            ],
+            "Material": "SmoothPlastic",
+            "Transparency": 1,
+            "CastShadow": false,
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false
+          },
+          "attributes": {
+            "SoundCue": "deep_breathing_well_loop",
+            "Radius": 35,
+            "Volume": 0.45,
+            "Loop": true
+          }
+        }
+      ],
+      "name": "Cloister"
+    },
+    {
+      "className": "Folder",
+      "children": [
+        {
+          "name": "SFX_Pages",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  370.0,
+                  4.0,
+                  260.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.6,
+              0.2,
+              1.0
+            ],
+            "Material": "SmoothPlastic",
+            "Transparency": 1,
+            "CastShadow": false,
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false
+          },
+          "attributes": {
+            "SoundCue": "pages_turning_random",
+            "Radius": 30,
+            "Volume": 0.35,
+            "Loop": false
+          }
+        }
+      ],
+      "name": "Scriptorium"
+    },
+    {
+      "className": "Folder",
+      "children": [
+        {
+          "name": "SFX_Bell_Toll",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  160.0,
+                  36.0,
+                  129.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.6,
+              0.2,
+              1.0
+            ],
+            "Material": "SmoothPlastic",
+            "Transparency": 1,
+            "CastShadow": false,
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false
+          },
+          "attributes": {
+            "SoundCue": "bell_toll_distant_round_start",
+            "Radius": 400,
+            "Volume": 0.8,
+            "Loop": false
+          }
+        },
+        {
+          "name": "SFX_Engine_Idle",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  160.0,
+                  4.0,
+                  129.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.6,
+              0.2,
+              1.0
+            ],
+            "Material": "SmoothPlastic",
+            "Transparency": 1,
+            "CastShadow": false,
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false
+          },
+          "attributes": {
+            "SoundCue": "engine_idle_after_power_loop",
+            "Radius": 40,
+            "Volume": 0.5,
+            "Loop": true
+          }
+        }
+      ],
+      "name": "Belfry"
+    },
+    {
+      "className": "Folder",
+      "children": [
+        {
+          "name": "SFX_Drips",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  300.0,
+                  10.0,
+                  150.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.6,
+              0.2,
+              1.0
+            ],
+            "Material": "SmoothPlastic",
+            "Transparency": 1,
+            "CastShadow": false,
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false
+          },
+          "attributes": {
+            "SoundCue": "water_drips_loop",
+            "Radius": 60,
+            "Volume": 0.4,
+            "Loop": true
+          }
+        },
+        {
+          "name": "SFX_Bone_Rattle",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  230.0,
+                  3.0,
+                  150.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.6,
+              0.2,
+              1.0
+            ],
+            "Material": "SmoothPlastic",
+            "Transparency": 1,
+            "CastShadow": false,
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false
+          },
+          "attributes": {
+            "SoundCue": "bone_rattle_random",
+            "Radius": 25,
+            "Volume": 0.4,
+            "Loop": false
+          }
+        }
+      ],
+      "name": "Ossuary"
+    },
+    {
+      "className": "Folder",
+      "children": [
+        {
+          "name": "SFX_Pit_Choir",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  300.0,
+                  -6.0,
+                  50.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.6,
+              0.2,
+              1.0
+            ],
+            "Material": "SmoothPlastic",
+            "Transparency": 1,
+            "CastShadow": false,
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false
+          },
+          "attributes": {
+            "SoundCue": "reversed_choir_pit_loop",
+            "Radius": 70,
+            "Volume": 0.6,
+            "Loop": true
+          }
+        },
+        {
+          "name": "SFX_Pit_Heartbeat",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  300.0,
+                  -10.0,
+                  50.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.6,
+              0.2,
+              1.0
+            ],
+            "Material": "SmoothPlastic",
+            "Transparency": 1,
+            "CastShadow": false,
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false
+          },
+          "attributes": {
+            "SoundCue": "slow_heartbeat_loop",
+            "Radius": 45,
+            "Volume": 0.5,
+            "Loop": true
+          }
+        }
+      ],
+      "name": "Sanctum"
+    }
+  ]
+}

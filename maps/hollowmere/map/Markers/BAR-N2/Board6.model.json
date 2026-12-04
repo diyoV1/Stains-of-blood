@@ -1,0 +1,44 @@
+{
+  "className": "Part",
+  "properties": {
+    "Anchored": true,
+    "Size": [
+      0.4,
+      0.8,
+      11
+    ],
+    "CFrame": {
+      "CFrame": {
+        "position": [
+          118.5,
+          7.3,
+          195
+        ],
+        "orientation": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    "Color": [
+      0.4314,
+      0.3451,
+      0.2588
+    ],
+    "Material": "WoodPlanks",
+    "CanCollide": false
+  }
+}

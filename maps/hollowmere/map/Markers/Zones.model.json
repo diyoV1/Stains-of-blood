@@ -1,0 +1,404 @@
+{
+  "className": "Folder",
+  "children": [
+    {
+      "name": "zone_lychyard_V1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          100,
+          20,
+          80
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              150,
+              10,
+              340
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.0,
+          0.4,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Zone"
+        ]
+      },
+      "attributes": {
+        "ZoneId": "zone_lychyard",
+        "IsStartZone": true,
+        "EnableFlag": ""
+      }
+    },
+    {
+      "name": "zone_nave_V1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          80,
+          36,
+          140
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              160,
+              18,
+              230
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.0,
+          0.4,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Zone"
+        ]
+      },
+      "attributes": {
+        "ZoneId": "zone_nave",
+        "IsStartZone": false,
+        "EnableFlag": "hlm_d2_open,hlm_d3_open,hlm_d5_open"
+      }
+    },
+    {
+      "name": "zone_cloister_V1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          120,
+          20,
+          140
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              260,
+              10,
+              270
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.0,
+          0.4,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Zone"
+        ]
+      },
+      "attributes": {
+        "ZoneId": "zone_cloister",
+        "IsStartZone": false,
+        "EnableFlag": "hlm_d1_open,hlm_d3_open,hlm_d4_open"
+      }
+    },
+    {
+      "name": "zone_scriptorium_V1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          100,
+          20,
+          120
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              370,
+              10,
+              260
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.0,
+          0.4,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Zone"
+        ]
+      },
+      "attributes": {
+        "ZoneId": "zone_scriptorium",
+        "IsStartZone": false,
+        "EnableFlag": "hlm_d4_open,hlm_d6_open"
+      }
+    },
+    {
+      "name": "zone_belfry_V1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          80,
+          30,
+          60
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              160,
+              15,
+              130
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.0,
+          0.4,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Zone"
+        ]
+      },
+      "attributes": {
+        "ZoneId": "zone_belfry",
+        "IsStartZone": false,
+        "EnableFlag": "hlm_d5_open,hlm_d7_open"
+      }
+    },
+    {
+      "name": "zone_ossuary_V1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          200,
+          12,
+          100
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              300,
+              6,
+              150
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.0,
+          0.4,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Zone"
+        ]
+      },
+      "attributes": {
+        "ZoneId": "zone_ossuary",
+        "IsStartZone": false,
+        "EnableFlag": "hlm_d6_open,hlm_d7_open,hlm_d8_open"
+      }
+    },
+    {
+      "name": "zone_sanctum_V1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          160,
+          40,
+          100
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              300,
+              20,
+              50
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.0,
+          0.4,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Zone"
+        ]
+      },
+      "attributes": {
+        "ZoneId": "zone_sanctum",
+        "IsStartZone": false,
+        "EnableFlag": "hlm_d8_open"
+      }
+    }
+  ]
+}

@@ -123,6 +123,16 @@ export type Config = {
 	WALLBUY_COST_CHB_T1: number,
 	WALLBUY_COST_CHB_K1: number,
 	UPGRADE_COST_CHB: number,
+	DOOR_COST_HLM_D1: number,
+	DOOR_COST_HLM_D2: number,
+	DOOR_COST_HLM_D3: number,
+	DOOR_COST_HLM_D4: number,
+	DOOR_COST_HLM_D5: number,
+	DOOR_COST_HLM_D6: number,
+	DOOR_COST_HLM_D7: number,
+	DOOR_COST_HLM_D8: number,
+	BOX_COST_HLM: number,
+	UPGRADE_COST_HLM: number,
 	BARRICADE_ATTACK_SPOTS: number,
 	BARRICADE_BOARD_COUNT: number,
 
@@ -365,6 +375,17 @@ local Config: Config = {
 	WALLBUY_COST_CHB_K1 = 4000, -- Thresher RX (control room)
 	-- 5000 — Blood Forge upgrade slot; no upgrade service yet — [HYPOTHESIS]
 	UPGRADE_COST_CHB = 5000,
+	-- Hollowmere (maps/hollowmere/plan.md §6.4/6.6) — [HYPOTHESIS], not BO3 values
+	DOOR_COST_HLM_D1 = 750,
+	DOOR_COST_HLM_D2 = 750,
+	DOOR_COST_HLM_D3 = 1000,
+	DOOR_COST_HLM_D4 = 1000,
+	DOOR_COST_HLM_D5 = 1250,
+	DOOR_COST_HLM_D6 = 1250,
+	DOOR_COST_HLM_D7 = 1500,
+	DOOR_COST_HLM_D8 = 2000,
+	BOX_COST_HLM = 950,
+	UPGRADE_COST_HLM = 5000,
 	-- 3 — architecture/map-markers.md §9.5 (D-013) — test placeholder, not research; stock count UNKNOWN (UQ-020)
 	BARRICADE_ATTACK_SPOTS = 3,
 	-- 6 — research/zombies/barricades.md §3.1 — [COMMUNITY] HYPOTHESIS (UQ-020)

@@ -1,0 +1,15 @@
+{
+  "name": "stains-of-blood+hollowmere",
+  "tree": {
+    "$path": "../../default.project.json",
+    "Workspace": {
+      "$className": "Workspace",
+      "Map": {
+        "$path": "map"
+      }
+    },
+    "Lighting": {
+      "$path": "lighting.project.json"
+    }
+  }
+}

@@ -1,0 +1,1293 @@
+{
+  "className": "Folder",
+  "children": [
+    {
+      "name": "D1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          3,
+          12,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              200,
+              6,
+              317
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3294,
+          0.3059,
+          0.2745
+        ],
+        "Material": "Slate",
+        "Tags": [
+          "Door"
+        ]
+      },
+      "attributes": {
+        "DoorId": "D1",
+        "Kind": "debris",
+        "ZoneA": "zone_lychyard",
+        "ZoneB": "zone_cloister",
+        "Flag": "hlm_d1_open",
+        "OneWay": false,
+        "CostKey": "DOOR_COST_HLM_D1"
+      },
+      "children": [
+        {
+          "name": "D1_Coffin_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              2.4,
+              2.4,
+              7
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  197.6,
+                  1.2,
+                  315
+                ],
+                "orientation": [
+                  [
+                    0.951057,
+                    0,
+                    0.309017
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.309017,
+                    0,
+                    0.951057
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2196,
+              0.1569,
+              0.1176
+            ],
+            "Material": "WoodPlanks",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        },
+        {
+          "name": "D1_Coffin_2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              2.2,
+              2.2,
+              6.5
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  197.8,
+                  3.4,
+                  319
+                ],
+                "orientation": [
+                  [
+                    0.949093,
+                    -0.236636,
+                    -0.207912
+                  ],
+                  [
+                    0.241922,
+                    0.970296,
+                    0
+                  ],
+                  [
+                    0.201736,
+                    -0.050298,
+                    0.978148
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.3608,
+              0.2588,
+              0.1804
+            ],
+            "Material": "WoodPlanks",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        },
+        {
+          "name": "D1_CartWheel",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.5,
+              5,
+              5
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  197.4,
+                  2.6,
+                  321.5
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2196,
+              0.1569,
+              0.1176
+            ],
+            "Material": "Wood",
+            "Shape": "Cylinder",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        },
+        {
+          "name": "D1_Beam",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.8,
+              0.8,
+              11
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  197.7,
+                  6.5,
+                  317
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0.866025,
+                    -0.5
+                  ],
+                  [
+                    0,
+                    0.5,
+                    0.866025
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2196,
+              0.1569,
+              0.1176
+            ],
+            "Material": "Wood",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        },
+        {
+          "name": "D1_Stripe",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.3,
+              0.6,
+              10
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  198.05,
+                  11.5,
+                  317.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.3608,
+              0.0235,
+              0.0314
+            ],
+            "Material": "SmoothPlastic",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "D2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          12,
+          4.5
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              160,
+              6,
+              300
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.1882,
+          0.1333
+        ],
+        "Material": "WoodPlanks",
+        "Tags": [
+          "Door"
+        ]
+      },
+      "attributes": {
+        "DoorId": "D2",
+        "Kind": "door",
+        "ZoneA": "zone_lychyard",
+        "ZoneB": "zone_nave",
+        "Flag": "hlm_d2_open",
+        "OneWay": false,
+        "CostKey": "DOOR_COST_HLM_D2"
+      },
+      "children": [
+        {
+          "name": "D2_Seam",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.4,
+              12,
+              4.8
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  160.0,
+                  6.0,
+                  300.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.1176,
+              0.0863,
+              0.0627
+            ],
+            "Material": "Wood",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        },
+        {
+          "name": "D2_Strap_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              10,
+              0.5,
+              4.8
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  160.0,
+                  3.25,
+                  300.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.1882,
+              0.1882,
+              0.1961
+            ],
+            "Material": "Metal",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        },
+        {
+          "name": "D2_Strap_2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              10,
+              0.5,
+              4.8
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  160.0,
+                  8.75,
+                  300.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.1882,
+              0.1882,
+              0.1961
+            ],
+            "Material": "Metal",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "D3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4.5,
+          12,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              200,
+              6,
+              250
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.1882,
+          0.1333
+        ],
+        "Material": "WoodPlanks",
+        "Tags": [
+          "Door"
+        ]
+      },
+      "attributes": {
+        "DoorId": "D3",
+        "Kind": "door",
+        "ZoneA": "zone_nave",
+        "ZoneB": "zone_cloister",
+        "Flag": "hlm_d3_open",
+        "OneWay": false,
+        "CostKey": "DOOR_COST_HLM_D3"
+      }
+    },
+    {
+      "name": "D4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4.5,
+          12,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              320,
+              6,
+              265
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.1882,
+          0.1333
+        ],
+        "Material": "WoodPlanks",
+        "Tags": [
+          "Door"
+        ]
+      },
+      "attributes": {
+        "DoorId": "D4",
+        "Kind": "door",
+        "ZoneA": "zone_cloister",
+        "ZoneB": "zone_scriptorium",
+        "Flag": "hlm_d4_open",
+        "OneWay": false,
+        "CostKey": "DOOR_COST_HLM_D4"
+      }
+    },
+    {
+      "name": "D5",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          12,
+          4.5
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              185,
+              6,
+              160
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1882,
+          0.1882,
+          0.1961
+        ],
+        "Material": "DiamondPlate",
+        "Tags": [
+          "Door"
+        ]
+      },
+      "attributes": {
+        "DoorId": "D5",
+        "Kind": "door",
+        "ZoneA": "zone_nave",
+        "ZoneB": "zone_belfry",
+        "Flag": "hlm_d5_open",
+        "OneWay": false,
+        "CostKey": "DOOR_COST_HLM_D5"
+      }
+    },
+    {
+      "name": "D6",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          12,
+          4.5
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              365,
+              6,
+              200
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4314,
+          0.3922,
+          0.3294
+        ],
+        "Material": "Slate",
+        "Tags": [
+          "Door"
+        ]
+      },
+      "attributes": {
+        "DoorId": "D6",
+        "Kind": "debris",
+        "ZoneA": "zone_scriptorium",
+        "ZoneB": "zone_ossuary",
+        "Flag": "hlm_d6_open",
+        "OneWay": false,
+        "CostKey": "DOOR_COST_HLM_D6"
+      },
+      "children": [
+        {
+          "name": "D6_Slab_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              6,
+              1,
+              8
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  362,
+                  3,
+                  201.8
+                ],
+                "orientation": [
+                  [
+                    0.806707,
+                    -0.564862,
+                    0.173648
+                  ],
+                  [
+                    0.573576,
+                    0.819152,
+                    0
+                  ],
+                  [
+                    -0.142244,
+                    0.0996,
+                    0.984808
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.5176,
+              0.502,
+              0.4706
+            ],
+            "Material": "Slate",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        },
+        {
+          "name": "D6_Slab_2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              5,
+              1,
+              6
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  368,
+                  2.2,
+                  202.2
+                ],
+                "orientation": [
+                  [
+                    0.8297,
+                    0.44116,
+                    -0.34202
+                  ],
+                  [
+                    -0.469472,
+                    0.882948,
+                    0
+                  ],
+                  [
+                    0.301986,
+                    0.160569,
+                    0.939693
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.3843,
+              0.3765,
+              0.3608
+            ],
+            "Material": "Slate",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        },
+        {
+          "name": "D6_Skull_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.1,
+              1.1,
+              1.1
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  361,
+                  0.6,
+                  203
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.7686,
+              0.7216,
+              0.6118
+            ],
+            "Material": "Limestone",
+            "Shape": "Ball",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        },
+        {
+          "name": "D6_Skull_2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  369.5,
+                  0.6,
+                  203.4
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.7686,
+              0.7216,
+              0.6118
+            ],
+            "Material": "Limestone",
+            "Shape": "Ball",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "D7",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4.5,
+          12,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              200,
+              6,
+              130
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1882,
+          0.1882,
+          0.1961
+        ],
+        "Material": "DiamondPlate",
+        "Tags": [
+          "Door"
+        ]
+      },
+      "attributes": {
+        "DoorId": "D7",
+        "Kind": "door",
+        "ZoneA": "zone_belfry",
+        "ZoneB": "zone_ossuary",
+        "Flag": "hlm_d7_open",
+        "OneWay": false,
+        "CostKey": "DOOR_COST_HLM_D7"
+      }
+    },
+    {
+      "name": "D8",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          14,
+          12,
+          4.5
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              300,
+              6,
+              100
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2353,
+          0.0549,
+          0.0627
+        ],
+        "Material": "CorrodedMetal",
+        "Tags": [
+          "Door"
+        ]
+      },
+      "attributes": {
+        "DoorId": "D8",
+        "Kind": "door",
+        "ZoneA": "zone_ossuary",
+        "ZoneB": "zone_sanctum",
+        "Flag": "hlm_d8_open",
+        "OneWay": false,
+        "CostKey": "DOOR_COST_HLM_D8",
+        "RequiresFlag": "power_on"
+      },
+      "children": [
+        {
+          "name": "D8_Seam",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.4,
+              12,
+              4.8
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  300.0,
+                  6.0,
+                  100.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.1098,
+              0.1412
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        },
+        {
+          "name": "D8_Top",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              14,
+              0.6,
+              4.8
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  300.0,
+                  11.7,
+                  100.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.1098,
+              0.1412
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        },
+        {
+          "name": "D8_Bar_0",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.5,
+              12,
+              0.4
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  294.5,
+                  6.0,
+                  102.5
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.1882,
+              0.1882,
+              0.1961
+            ],
+            "Material": "Metal",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        },
+        {
+          "name": "D8_Bar_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.5,
+              12,
+              0.4
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  297.0,
+                  6.0,
+                  102.5
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.1882,
+              0.1882,
+              0.1961
+            ],
+            "Material": "Metal",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        },
+        {
+          "name": "D8_Bar_2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.5,
+              12,
+              0.4
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  303.0,
+                  6.0,
+                  102.5
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.1882,
+              0.1882,
+              0.1961
+            ],
+            "Material": "Metal",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        },
+        {
+          "name": "D8_Bar_3",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.5,
+              12,
+              0.4
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  305.5,
+                  6.0,
+                  102.5
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.1882,
+              0.1882,
+              0.1961
+            ],
+            "Material": "Metal",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        }
+      ]
+    }
+  ]
+}
