@@ -65,6 +65,7 @@ require(script.Parent:WaitForChild("Hud"):WaitForChild("FunHud")).start()
 require(script.Parent:WaitForChild("Zombies"):WaitForChild("BossFx")).start()
 -- Zombie hit reactions, ragdolls and headshot mist (D-020): presentation only, independent of the menu.
 require(script.Parent:WaitForChild("Zombies"):WaitForChild("ZombieFxController")).start()
+require(script.Parent:WaitForChild("Weapon"):WaitForChild("GrenadeController")).start() -- 2026-12-04 frags (T / R1)
 -- Run item 1: Studio-only zombie counter (F7 / "/zombies"): server alive vs client visible.
 require(script.Parent:WaitForChild("Debug"):WaitForChild("ZombieDebug")).start()
 if player:GetAttribute("MenuOpen") == false then

@@ -202,6 +202,24 @@ function GunPanel.new(root: Frame, ctx: HudUi.Ctx): Instance_
 		alignX = Enum.TextXAlignment.Left,
 	})
 	lowTag.Visible = false
+	-- 2026-12-04: grenades carried (T / R1), top-left of the panel
+	local grenadeLabel = HudUi.label({
+		name = "Grenades",
+		parent = holder,
+		text = "",
+		size = UDim2.fromScale(0.3, 0.18),
+		position = UDim2.fromScale(0.03, 0.04),
+		color = HudConfig.COLOR_ASH,
+		zindex = 6,
+		minSize = 8,
+		maxSize = 18,
+		stroke = 1,
+		alignX = Enum.TextXAlignment.Left,
+	})
+	local function refreshGrenades()
+		local g = player:GetAttribute("Grenades")
+		grenadeLabel.Text = if type(g) == "number" then string.rep("\u{25CF} ", g) .. " [T]" else ""
+	end
 
 	local pulse = TweenService:Create(
 		magScale,
@@ -270,6 +288,8 @@ function GunPanel.new(root: Frame, ctx: HudUi.Ctx): Instance_
 		table.insert(conns, player:GetAttributeChangedSignal(attr):Connect(refresh))
 	end
 	table.insert(conns, game:GetService("RunService").RenderStepped:Connect(stepGun))
+	table.insert(conns, player:GetAttributeChangedSignal("Grenades"):Connect(refreshGrenades))
+	refreshGrenades()
 	-- imported models arrive a few seconds after join (WeaponAssetLoader): rebuild when one lands (waits off the HUD build)
 	task.spawn(function()
 		local importFolder = game:GetService("ReplicatedStorage"):WaitForChild(WeaponModels.IMPORT_FOLDER, 30)

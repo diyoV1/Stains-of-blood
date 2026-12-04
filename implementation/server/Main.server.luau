@@ -54,6 +54,8 @@ table.insert(SERVICES, { name = "SettingsService", service = require(script.Pare
 -- Gun (D-015): DamageService needs only NPCService; WeaponService needs DamageService. No map needed.
 table.insert(SERVICES, { name = "DamageService", service = DamageService })
 table.insert(SERVICES, { name = "WeaponService", service = WeaponService })
+local GrenadeService = require(script.Parent:WaitForChild("GrenadeService")) -- 2026-12-04 frag grenades
+table.insert(SERVICES, { name = "GrenadeService", service = GrenadeService })
 -- Points (D-023): needs DamageService (ZombieDamaged). No map needed.
 local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
 table.insert(SERVICES, { name = "EconomyService", service = EconomyService })
@@ -146,6 +148,7 @@ if RoundService then
 			ArmoryService.resetBox() -- D-041: the box starts each game at a random spot
 		end
 		PowerupService.resetGame() -- D-043: thresholds, timers and pickups
+		GrenadeService.resetGame()
 		StatsService.resetGame() -- D-050
 		if QuestService then
 			QuestService.resetGame() -- D-046: new Storm Cells
@@ -153,10 +156,11 @@ if RoundService then
 	end)
 	-- D-024: dead players come back at the end of every round (co-op rule).
 	-- D-026: repair point totals restart every round (cap min(50 x round, 500)).
-	RoundService.RoundStarted.connect(function()
+	RoundService.RoundStarted.connect(function(newRound: number)
 		if windows then
 			windows.resetRoundTotals()
 		end
+		GrenadeService.onRoundStarted(newRound)
 		PowerupService.onRoundStarted() -- D-043: 4 drops per round
 	end)
 	RoundService.RoundEnded.connect(function()
