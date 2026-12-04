@@ -4,10 +4,16 @@ Your asset drop is sorted into `C:\Users\Sonia\Desktop\Stains-of-blood-assets\im
 folder has the model file, its textures and a `LICENCE.txt` with the credit line. The game works without any import:
 every weapon has a simple built-in stand-in model until you add the real one.
 
-**Weapon source rule (owner, 2026-12-04): Sketchfab only.** Download the gun (`.glb` preferred, else `.fbx`) into
-`import\weapons\<weapon_id>\` and put its Sketchfab page link in a `LINK.txt` next to it. Skip anything ripped from a
-commercial game (Call of Duty and similar). Status on 2026-12-04: only `ridgeback_ar\ridgeback_ar.glb` and
-`wasp_mp\wasp_mp.glb` are on disk. The other eight weapon folders are empty.
+**Weapon source rule (owner, 2026-12-04): Sketchfab only.**
+
+**Status 2026-12-04: all ten guns below are in the game automatically.** Claude downloads them with the Sketchfab API
+(`SKETCHFAB_API_TOKEN`), uploads them with Open Cloud (`ROBLOX_API_KEY`) and lists the asset ids in
+`implementation/shared/WeaponModels.luau` → `IMPORT_ASSET_IDS`. At server start `server/WeaponAssetLoader.luau` loads
+them into `ReplicatedStorage.SoBWeapons`, so **no manual import or .rbxm is needed** and Rojo rebuilds keep them.
+Fit fixes per gun live in the same file: `IMPORT_FIT` (length, flip, roll, grip), `IMPORT_DROP` (parts removed),
+`IMPORT_TINT` (colour for untextured files). Sources, ids and credits: `content/asset-register.md` section 6d.
+To swap a gun: tell Claude the Sketchfab link. A model you put in `ReplicatedStorage.SoBWeapons` by hand still wins
+over the uploaded one. The manual steps below stay as a fallback.
 
 Studio facts below are `[ROBLOX]` from the Creator Hub 3D Importer docs. Check the current docs if a menu name
 differs: UNVERIFIED on your Studio build.

@@ -179,18 +179,39 @@ models on 2026-12-02. Import steps: `content/weapon-import.md`.
 
 | Key | Source title (real name, never shown in game) | Source URL | Author | Licence | Credit text | Status | Notes |
 |---|---|---|---|---|---|---|---|
-| harrow_smg | [Retro] MP5SD | https://sketchfab.com/3d-models/eaf0a97afd4e45c599d769a816490b30 | Firewarden | CC BY 4.0 | "[Retro] MP5SD" by Firewarden, CC BY 4.0 | READY TO IMPORT | 433 tris |
-| bastion_ar | Low Poly Colt M4A1 | https://sketchfab.com/3d-models/de142447b4d047bbb0311c2974520f1e | PureSaltt | CC BY 4.0 | "Low Poly Colt M4A1" by PureSaltt, CC BY 4.0 | READY TO IMPORT | 7,807 tris, no textures; matched by triangle count |
-| gravel_12 | [Retro] Model 12 Trench | https://sketchfab.com/3d-models/cd8aa62aebb449dcbd6e9da38fb2a46c | Firewarden | CC BY 4.0 | "[Retro] Model 12 Trench" by Firewarden, CC BY 4.0 | READY TO IMPORT | 1,361 tris; keep the w_* parts |
-| hushline_pdw | low-poly Q Honey Badger | https://sketchfab.com/3d-models/72e54e4bdf894b87bfa7297761902296 | DU1701 | CC BY 4.0 | "low-poly Q Honey Badger" by DU1701, CC BY 4.0 | READY TO IMPORT | 22,324 tris in 18 parts (each < 20k); .blend → .fbx |
-| ridgeback_ar | PSX AK-74 | https://sketchfab.com/3d-models/6ca9d1b92b024b6a930137f85c5e100c | charlesmoch | Sketchfab Free Standard | "PSX AK-74" by charlesmoch (Sketchfab) | READY TO IMPORT | 522 tris; texture checked, no logos |
-| wasp_mp | PSX Old MAC-10 | https://sketchfab.com/3d-models/1828855ed1744c909d6503bd71a00a6b | charlesmoch | Sketchfab Free Standard | "PSX Old MAC-10" by charlesmoch (Sketchfab) | READY TO IMPORT | 304 tris; texture checked, no logos |
-| quartet_sg | Ps1 - Nockgun | https://sketchfab.com/3d-models/75a9f78feb434b14a083a1d4330c40c8 | Swordmanck | CC BY 4.0 | "Ps1 - Nockgun" by Swordmanck, CC BY 4.0 | READY TO IMPORT | 180 tris |
-| sunder_rl | Ps1 - rocket launcher | https://sketchfab.com/3d-models/210af08ef29e447cbb3f69e6a3893fbc | Swordmanck | CC BY 4.0 | "Ps1 - rocket launcher" by Swordmanck, CC BY 4.0 | READY TO IMPORT | 120 tris; includes a rocket part |
-| nightcleaver | Katana (HYPOTHESIS match) | https://sketchfab.com/3d-models/bee6931856084cd4886b2901226bca6a | joanlahots | CC BY 4.0 | "Katana" by joanlahots, CC BY 4.0 | OWNER TO CONFIRM SOURCE | 2,402 tris; matched by triangle count only |
-| lumen_lance | laser gun (unknown title) | UNKNOWN | UNKNOWN | UNKNOWN | — | OWNER TO CONFIRM SOURCE | decimated 54,606 → 18,000 tris; do not publish until the licence is known |
+| harrow_smg | [Retro] MP5SD | https://sketchfab.com/3d-models/eaf0a97afd4e45c599d769a816490b30 | Firewarden | CC BY 4.0 | "[Retro] MP5SD" by Firewarden, CC BY 4.0 | REPLACED (see 6d) | 433 tris |
+| bastion_ar | Low Poly Colt M4A1 | https://sketchfab.com/3d-models/de142447b4d047bbb0311c2974520f1e | PureSaltt | CC BY 4.0 | "Low Poly Colt M4A1" by PureSaltt, CC BY 4.0 | REPLACED (see 6d) | 7,807 tris, no textures; matched by triangle count |
+| gravel_12 | [Retro] Model 12 Trench | https://sketchfab.com/3d-models/cd8aa62aebb449dcbd6e9da38fb2a46c | Firewarden | CC BY 4.0 | "[Retro] Model 12 Trench" by Firewarden, CC BY 4.0 | REPLACED (see 6d) | 1,361 tris; keep the w_* parts |
+| hushline_pdw | low-poly Q Honey Badger | https://sketchfab.com/3d-models/72e54e4bdf894b87bfa7297761902296 | DU1701 | CC BY 4.0 | "low-poly Q Honey Badger" by DU1701, CC BY 4.0 | REPLACED (see 6d) | 22,324 tris in 18 parts (each < 20k); .blend → .fbx |
+| ridgeback_ar | PSX AK-74 | https://sketchfab.com/3d-models/6ca9d1b92b024b6a930137f85c5e100c | charlesmoch | Sketchfab Free Standard | "PSX AK-74" by charlesmoch (Sketchfab) | REPLACED (see 6d) | 522 tris; texture checked, no logos |
+| wasp_mp | PSX Old MAC-10 | https://sketchfab.com/3d-models/1828855ed1744c909d6503bd71a00a6b | charlesmoch | Sketchfab Free Standard | "PSX Old MAC-10" by charlesmoch (Sketchfab) | REPLACED (see 6d) | 304 tris; texture checked, no logos |
+| quartet_sg | Ps1 - Nockgun | https://sketchfab.com/3d-models/75a9f78feb434b14a083a1d4330c40c8 | Swordmanck | CC BY 4.0 | "Ps1 - Nockgun" by Swordmanck, CC BY 4.0 | REPLACED (see 6d) | 180 tris |
+| sunder_rl | Ps1 - rocket launcher | https://sketchfab.com/3d-models/210af08ef29e447cbb3f69e6a3893fbc | Swordmanck | CC BY 4.0 | "Ps1 - rocket launcher" by Swordmanck, CC BY 4.0 | REPLACED (see 6d) | 120 tris; includes a rocket part |
+| nightcleaver | Katana (HYPOTHESIS match) | https://sketchfab.com/3d-models/bee6931856084cd4886b2901226bca6a | joanlahots | CC BY 4.0 | "Katana" by joanlahots, CC BY 4.0 | REPLACED (see 6d) | 2,402 tris; matched by triangle count only |
+| lumen_lance | laser gun (unknown title) | UNKNOWN | UNKNOWN | UNKNOWN | — | REPLACED (see 6d) | decimated 54,606 → 18,000 tris; do not publish until the licence is known |
 | zombie_walker | dead man (animated) | UNKNOWN | UNKNOWN | UNKNOWN | — | OWNER TO CONFIRM SOURCE | Mixamo rig, 1 walk animation, body 96,195 → 17,998 tris |
 | (boss) | Humanity Reconstructed (Mir4) | https://sketchfab.com/3d-models/372b74b55c384aa682552ab556ace091 | doctorA (uploader) | — | — | **REJECTED** | Ripped monster from the commercial game MIR4 (files `Mon_BlackDragon31`, `T_Mon_*`); the uploader's CC-BY label is not valid. Not used (CLAUDE.md rule 5). |
+
+## 6d. Weapon models in the game (Sketchfab, 2026-12-04)
+
+Downloaded as GLB through the Sketchfab API (licence read from the API for each model: CC Attribution = CC BY 4.0), uploaded
+with Open Cloud as Model assets (owner user account), moderation **Approved** for all. The server loads them by id
+(`WeaponModels.IMPORT_ASSET_IDS`, `server/WeaponAssetLoader.luau`). Files and `LICENCE.txt` in
+`C:\Users\Sonia\Desktop\Stains-of-blood-assets\import\weapons\<key>\`. These replace the section 6c rows.
+
+| Key | Source title (never shown in game) | Source URL | Author | Licence | Tris | Asset id | Status | Notes |
+|---|---|---|---|---|---|---|---|---|
+| harrow_smg | SMG-M32 | https://sketchfab.com/3d-models/smg-m32-3a5f98f75e804e5888379cbe640cc883 | Frostoise | CC BY 4.0 | 4,399 | 86315399478693 | IN GAME |  |
+| bastion_ar | AR-181 | https://sketchfab.com/3d-models/ar-181-f32fe06215434fb2a159d29343079a1e | Frostoise | CC BY 4.0 | 4,584 | 81411866016150 | IN GAME |  |
+| gravel_12 | Remington 870 (PBR\|GR) | https://sketchfab.com/3d-models/remington-870-pbrgr-26e37df4c38c4e8a9da8adeb4b66bff6 | tris09 | CC BY 4.0 | 4,391 | 114674729484657 | IN GAME | Real gun name in the source title only; game name Gravel 12. flip = true. |
+| hushline_pdw | Low-Poly AS "Val" | https://sketchfab.com/3d-models/low-poly-as-val-2b8cda7a787d4c2ca8ea51f9baa4a1ec | notcplkerry | CC BY 4.0 | 6,363 | 112439411722025 | IN GAME | No textures in the file: tinted dark by IMPORT_TINT. flip = true. |
+| ridgeback_ar | Low-Poly FN FAL | https://sketchfab.com/3d-models/low-poly-fn-fal-c737946bdccf4441b558b97ede5d0e3b | TastyTony | CC BY 4.0 | 7,190 | 133757841950955 | IN GAME | Replaces an on-disk file of unknown source (a WW2 SMG, moved to `_REJECTED`). No textures in the file: tinted dark. flip = true. First upload 125431830142176 is unused (same meshes). |
+| ember_38 | GameReady: Colt Python Revolver | https://sketchfab.com/3d-models/gameready-colt-python-revolver-3def6e3980e64dfa832f298004ce1b94 | HYQQM | CC BY 4.0 | 7,986 | 90106725419234 | IN GAME | Starter revolver (owner 2026-12-04). Display name in game: Ember .38 (no real gun names). Cylinder = Magazine, hammer = Bolt. Textures failed on upload: SurfaceAppearance removed, tinted gunmetal. flip = true. |
+| wasp_mp | Machine Pistol MAC-11 | https://sketchfab.com/3d-models/machine-pistol-mac-11-59b6839f305f44c5a9bc5c2762e7be93 | kutejnikov | CC BY 4.0 | 3,634 | 91228148302588 | IN GAME | Replaces the on-disk file, which was a byte-identical copy of the old ridgeback_ar. Tinted dark. |
+| quartet_sg | Double Barrel Shotgun | https://sketchfab.com/3d-models/double-barrel-shotgun-04741a40f2224cffafc343b0236d5bbe | Pepego | CC BY 4.0 | 4,982 | 105662605350448 | IN GAME | flip = true. |
+| sunder_rl | RPG 7 ( Free Model ) | https://sketchfab.com/3d-models/rpg-7-free-model-99c0af8a1803490a86edc48cd3bfc700 | javadbayat | CC BY 4.0 | 13,623 | 76902454889843 | IN GAME | Spare rocket part dropped (IMPORT_DROP). |
+| nightcleaver | Katana (*FREE*) | https://sketchfab.com/3d-models/katana-free-5d51e5d1ce734d75aa7522dad6351935 | Kimblyy | CC BY 4.0 | 5,748 | 139300556948299 | IN GAME | File has two katanas; one dropped (IMPORT_DROP). The "Katanas" pick by Andrewlxlxl99 was rejected (display set, material named after a commercial game). |
+| lumen_lance | Sci Fi Assault rifle laser blaster | https://sketchfab.com/3d-models/sci-fi-assault-rifle-laser-blaster-f730872e1ee843e9a3934e9e3f6719c0 | Artem.Goyko | CC BY 4.0 | 9,526 | 73928306953246 | IN GAME |  |
 
 ## 7. TO DOWNLOAD BY OWNER (Freesound, login needed for originals)
 
@@ -262,7 +283,7 @@ thanks: "Kenney (www.kenney.nl)", "Quaternius (quaternius.com)".
 - (Sketchfab picks, only those downloaded and used) use the exact credit lines in section 6b: "<title>" by <author>, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), with the model URL.
 - (only if downloaded and used) "Gunshot, Distant, A.wav" by InspectorJ (www.jshaw.co.uk) of Freesound.org, licensed CC BY 4.0.
 
-- (asset drop, once imported) "[Retro] MP5SD" and "[Retro] Model 12 Trench" by Firewarden; "Low Poly Colt M4A1" by PureSaltt; "low-poly Q Honey Badger" by DU1701; "Ps1 - Nockgun" and "Ps1 - rocket launcher" by Swordmanck; "Katana" by joanlahots: all CC BY 4.0, via Sketchfab, with the URLs in section 6c. "PSX AK-74" and "PSX Old MAC-10" by charlesmoch (Sketchfab Free Standard; credit as courtesy).
+- Weapon models via Sketchfab, all licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/): "SMG-M32" by Frostoise (https://sketchfab.com/3d-models/smg-m32-3a5f98f75e804e5888379cbe640cc883); "AR-181" by Frostoise (https://sketchfab.com/3d-models/ar-181-f32fe06215434fb2a159d29343079a1e); "Remington 870 (PBR|GR)" by tris09 (https://sketchfab.com/3d-models/remington-870-pbrgr-26e37df4c38c4e8a9da8adeb4b66bff6); "Low-Poly AS "Val"" by notcplkerry (https://sketchfab.com/3d-models/low-poly-as-val-2b8cda7a787d4c2ca8ea51f9baa4a1ec); "Low-Poly FN FAL" by TastyTony (https://sketchfab.com/3d-models/low-poly-fn-fal-c737946bdccf4441b558b97ede5d0e3b); "Machine Pistol MAC-11" by kutejnikov (https://sketchfab.com/3d-models/machine-pistol-mac-11-59b6839f305f44c5a9bc5c2762e7be93); "Double Barrel Shotgun" by Pepego (https://sketchfab.com/3d-models/double-barrel-shotgun-04741a40f2224cffafc343b0236d5bbe); "RPG 7 ( Free Model )" by javadbayat (https://sketchfab.com/3d-models/rpg-7-free-model-99c0af8a1803490a86edc48cd3bfc700); "Katana (*FREE*)" by Kimblyy (https://sketchfab.com/3d-models/katana-free-5d51e5d1ce734d75aa7522dad6351935); "GameReady: Colt Python Revolver" by HYQQM, CC BY 4.0; "Sci Fi Assault rifle laser blaster" by Artem.Goyko (https://sketchfab.com/3d-models/sci-fi-assault-rifle-laser-blaster-f730872e1ee843e9a3934e9e3f6719c0).
 
 ## Licence doubts (owner to decide)
 

@@ -26,6 +26,10 @@ Rule approved (D-004): code uses neutral IDs (e.g. `perk_health`, `powerup_max_a
 | Juggernog / Quick Revive / Speed Cola / Double Tap | "Iron Vial" / "Second Wind" / "Quickhands" / "Twin Fang" |
 | Max Ammo / Insta-Kill / Double Points / Nuke / Carpenter | "Resupply" / "Deathtouch" / "Bounty" / "Purge" / "Rebuild" |
 | Points | **"Blood" — DECIDED (D-004)** |
+| Wonder weapon (generic) | "Arc Caster" (D-045, our own weapon; ids `arc_caster`) |
+| Easter-egg / side quest (generic) | "The Conduit", parts "Storm Cell" (D-046, our own quest) |
+| Special zombie types (our own, D-044) | "Sprinter" / "Bloater" / "Ironhide" |
+| Kill-streak labels (our own, D-047) | "Bloodlust" / "Carnage" / "Massacre" / "Unstoppable" / "Deadeye" / "Close Call" / "Butchered" |
 
 ## Units
 BO3 distances (64-unit melee, 24-unit failsafe, 30-unit goal radius) convert via `Config.UNITS_TO_STUDS` = Roblox reference character height ÷ BO3 player height (D-002). Factor is HYPOTHESIS until BO3 player height is sourced and the reference rig is chosen. Per-value overrides allowed after playtests, each recorded with its reason.
