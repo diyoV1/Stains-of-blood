@@ -1,57 +1,70 @@
 # Round management & zombie count per round
 
-> Status: DRAFT · Last updated: 2026-12-01 · Agent: bo3-researcher + gsc-analyst
-> Overall confidence: **STRONGLY SUPPORTED** (decompiled stock code + independent community data agree)
+> Status: DRAFT · Last updated: 2026-12-04 · Agent: bo3-researcher (+ gsc-analyst earlier reads)
+> Overall confidence: **STRONGLY SUPPORTED** (decompiled stock code re-read 2026-12-04 + independent community data agree on counts)
 
 ## 1. Subject
-How BO3 Zombies runs the round loop (start → spawn → wait for clear → intermission → next round) and how many zombies a round contains. Default behaviour from the shared zombies scripts; individual maps can override parts through hooks.
+How BO3 Zombies runs the round loop (start → pre-spawn beat → spawn → wait for clear → between-round break → next round), how many zombies a round contains, round-start pacing and late-game scaling. Default behaviour from the shared zombies scripts; maps can override parts through hooks. Special (dog) rounds: `research/zombies/dog-rounds.md`.
 
 ## 2. Explanation
-A round is a fixed **budget** of zombies (`zombie_total`). The spawner keeps spawning until the budget is used up, but never has more than a cap alive at once (24 by default). The round ends when the budget is zero **and** no round enemies are alive. Then there is a 10-second break, the round number goes up, and a new budget is computed from the round number and the number of players.
+A round is a fixed **budget** of zombies (`zombie_total`). The spawner keeps spawning until the budget is used, never with more than 24 alive at once. The round ends when the budget is zero **and** no round enemies are alive (checked once per second). Then there is a **10-second break**, the round number goes up, and at the start of the next round there is a short **2.5-second beat** (8.25 s before the very first round) during which the round-start music/announcer plays and nothing spawns yet. Then health is recomputed and spawning begins.
 
-The budget grows roughly with the **square** of the round number after round 10, and it scales with player count (solo gets a reduced bonus). Rounds 1–5 are deliberately scaled down.
+So the real gap between killing the last zombie and the next zombie appearing is about **12.5-13.5 s** (up to 1 s poll + 10 s break + 2.5 s beat + first spawn).
+
+The budget grows with the **square** of the round number after round 10 and with player count (solo gets half a player's worth). Rounds 1-5 are scaled down. Health rises +100 per round to R9 and +10 % per round from R10 (see `zombie-health.md`). Spawn delay shrinks 5 % per round (see `spawning-and-zones.md`). Late game is therefore: all sprinters from R19, many more zombies per round, health growing exponentially, and spawn delay reaching its 0.1 s floor at R60 solo / R54 2p / R44 3p / R39 4p (our arithmetic from the delay formula).
 
 ## 3. Evidence
+All [DECOMP] = S01 @ `fe040b1`, `_zm.gsc` re-read 2026-12-04 unless noted.
+
 | Claim | Origin | Confidence | Source |
 |---|---|---|---|
-| Round loop order: compute health → set budget → spawn thread → `start_of_round` → wait until clear → `end_of_round` → (respawn spectators, round-end logic) → round number +1 → recompute spawn delay → 10 s break | [DECOMP] | STRONGLY SUPPORTED | S01 |
-| Budget formula (see §5) | [DECOMP] | STRONGLY SUPPORTED | S01; matches S20/S21 tables for R1–9 exactly and R10–100 except float artefact UQ-002 |
-| Default base 24, per-player term 6 | [DECOMP] | STRONGLY SUPPORTED | S01 (`set_zombie_var` defaults) |
-| Round end = no live round enemies AND budget 0 (polled every 1 s), or an `end_round_wait` flag forces it | [DECOMP] | STRONGLY SUPPORTED | S01 |
-| Between-round delay `zombie_between_round_time` = 10 s (overridable via `level.func_get_delay_between_rounds`) | [DECOMP] | STRONGLY SUPPORTED | S01 |
-| Separate `zombie_intermission_time` = 15 s exists | [DECOMP] | HYPOTHESIS that it is the game-over intermission, not the between-round break | S01 |
-| Player count used for the budget is `level.players.size` at the moment the round's budget is set | [DECOMP] | STRONGLY SUPPORTED | S01 |
-| Downed/spectating players are respawned at the end of a round in co-op; if *all* players are down with `no_end_game_check`, they are auto-revived | [DECOMP] | STRONGLY SUPPORTED | S01 |
-| Survivors get lethal grenades topped up at round start (2/3/4 depending on how empty they were) | [DECOMP] | STRONGLY SUPPORTED | S01 |
+| Loop: set barrier repair cap → `round_one_up` (wait) → power-up round start, reset repair reward, grenade top-up → start spawn thread (`round_spawning`: health, budget, speed-up thread, loop) → `start_of_round` → `round_wait` → `end_of_round` → respawn spectators (co-op) → set speed base → round +1 → recompute spawn delay → `round_over` (break) → repeat | [DECOMP] | STRONGLY SUPPORTED | S01 `round_think` |
+| Pre-spawn beat: first round waits 6.25 s + 2 s = 8.25 s (intro); every later round waits 2.5 s, before the spawn thread starts | [DECOMP] | STRONGLY SUPPORTED (new 2026-12-04) | S01 `round_one_up` |
+| Round-start music state: first round `round_start_first`; rounds 2-5 `round_start`; 6+ `round_start_short`; round end `round_end`; special rounds skip these | [DECOMP] | STRONGLY SUPPORTED (state names only; audio content not researched) | S01 `round_think`, `round_wait` |
+| Announcer line on rounds 5, 10, 20, 35, 50 (random player) | [DECOMP] | STRONGLY SUPPORTED | S01 `round_one_up` |
+| Budget formula (§5) | [DECOMP] | STRONGLY SUPPORTED | S01 `get_zombie_count_for_round`; matches S20/S21 R1-9 tables (S21 re-read 2026-12-04: R1 6-10, R2 8-12 for 1-4 players) |
+| Default base 24, per-player term 6 | [DECOMP] | STRONGLY SUPPORTED | S01 `set_zombie_var` block |
+| Budget uses `level.players.size` when the round's budget is set (round start) | [DECOMP] | STRONGLY SUPPORTED | S01 `round_spawning` |
+| Round end = no live round enemies AND budget ≤ 0 AND not intermission; first check after 1 s, then every 1 s; flag `end_round_wait` forces it | [DECOMP] | STRONGLY SUPPORTED | S01 `round_wait` |
+| Between-round break `zombie_between_round_time` = 10 s (hook `level.func_get_delay_between_rounds`) | [DECOMP] | STRONGLY SUPPORTED | S01 `round_over`, `get_delay_between_rounds` |
+| `zombie_intermission_time` = 15 s is the **game-over** wait (scoreboard) before the end-game screen is torn down | [DECOMP] | STRONGLY SUPPORTED (resolves UQ-005) | S01 `end_game` (wait after `intermission()`) |
+| Co-op: downed/spectating players respawned at round end; with `no_end_game_check`, auto-revive too | [DECOMP] | STRONGLY SUPPORTED | S01 `round_think` |
+| Survivors' lethal grenades topped up at round start to 2/3/4 (if < 25 % / < 50 % / else) | [DECOMP] | STRONGLY SUPPORTED | S01 `award_grenades_for_survivors` |
+| Barrier repair point cap per round = min(50 × round, 500) | [DECOMP] | STRONGLY SUPPORTED | S01 `round_think`; barricades.md |
+| Zombie health recomputed at spawn-thread start, not at round end | [DECOMP] | STRONGLY SUPPORTED | S01 `round_spawning` → `ai_calculate_health` |
+| Speed base set at round end from the completed round (×4), before the increment | [DECOMP] | STRONGLY SUPPORTED | S01 `round_think` |
+| No per-round cap on count or health other than the integer overflow guard on health | [DECOMP] | STRONGLY SUPPORTED | S01; zombie-health.md |
 | "Max 70 zombies per round from round 30" | [COMMUNITY] | **Contradicted** by S01, S20, S21 — rejected | S24 |
 
 ## 4. Sources and URLs
-- S01 ate47/bo3-source @ fe040b1 — https://github.com/ate47/bo3-source
-- S20 Zombacus — https://www.zombacus.com
-- S21 jackhanke.github.io "The Math of COD Zombies" — https://jackhanke.github.io/posts/zombies
-- S24 (rejected) expertbeacon.com article
-- Not yet checked: S02 Mod Tools `share/raw` copy (needed for VERIFIED).
+- S01 ate47/bo3-source @ `fe040b1` — https://github.com/ate47/bo3-source (raw files re-fetched 2026-12-04 into git-ignored `ext/`)
+- S20 Zombacus — https://www.zombacus.com (calculator page fetched 2026-12-04: covers BO3 under "Normal"; values computed client-side, none shown in text)
+- S21 jackhanke.github.io "The Math of COD Zombies" — https://jackhanke.github.io/posts/zombies (ACCESSED 2026-12-04)
+- S24 (rejected) expertbeacon.com
+- Not yet checked: S02 Mod Tools `share/raw` (needed for VERIFIED).
 
 ## 5. Relevant code references
-All from S01, `scripts/zm/_zm.gsc` unless noted.
+`scripts/zm/_zm.gsc` unless noted.
 
-- `round_think` — main loop (structure in §3, first row).
-- `round_spawning` — sets `level.zombie_total = get_zombie_count_for_round(level.round_number, level.players.size)`, then spawns (see spawning doc).
-- `round_wait` — every 1 s: finish when `current live zombies == 0 AND zombie_total <= 0 AND not intermission`, or when flag `end_round_wait` is set.
-- `round_over` — waits `get_delay_between_rounds()` (default 10 s).
-- `get_zombie_count_for_round(n_round, n_players)` — pseudocode:
+- `round_think` — main loop; `round_one_up` — pre-spawn beat and round-start voice; `round_spawning` — health, budget, `zombie_speed_up` thread (round < 10), spawn loop; `round_wait`; `round_over`; `get_delay_between_rounds`; `award_grenades_for_survivors`; `end_game`.
+- `get_zombie_count_for_round(n_round, n_players)`:
   ```
-  total = 24                                   # zombie_max_ai
+  total = 24
   m = n_round / 5; if m < 1: m = 1
   if n_round >= 10: m = m * (n_round * 0.15)
   if n_players == 1: total += int(0.5 * 6 * m)
   else:              total += int((n_players - 1) * 6 * m)
-  return max_zombie_func(total, n_round)        # default below; maps may replace
+  return max_zombie_func(total, n_round)   # default: R1 x0.25, R2 x0.3, R3 x0.5, R4 x0.7, R5 x0.9 (int)
   ```
-- `scripts/shared/ai/zombie_utility.gsc :: default_max_zombie_func` — early-round scaling: R1 ×0.25, R2 ×0.3, R3 ×0.5, R4 ×0.7, R5 ×0.9 (each `int()`), R6+ unchanged.
-- Hooks a map can use: `level.max_zombie_func`, `level.zombie_total_set_func`, `level.func_get_delay_between_rounds`, `level.round_wait_func`, `level.round_spawn_func`, `level.round_end_custom_logic`.
+- Hooks: `level.max_zombie_func`, `level.zombie_total_set_func`, `level.func_get_delay_between_rounds`, `level.round_wait_func`, `level.round_spawn_func`, `level.round_end_custom_logic`, `level.zombie_round_change_custom` (replaces the pre-spawn beat), `level.round_start_custom_func`.
 
-Worked values (from `tests/reference-model/bo3_formulas.py`):
+Timeline of one round transition (default):
+```
+last zombie dies ─(≤1 s poll)→ round_end music ─ 10 s break ─ round number +1
+ → 2.5 s beat (round_start music) → health/budget set → first spawn → next spawn after spawn delay …
+```
+
+Worked counts (reference model):
 
 | Round | 1p | 2p | 3p | 4p |
 |---|---|---|---|---|
@@ -62,21 +75,34 @@ Worked values (from `tests/reference-model/bo3_formulas.py`):
 | 30 | 105 | 186 | 348 | 510 |
 
 ## 6. Verified behaviour
-None yet at VERIFIED level (policy: decompiled code needs S02 cross-check or observation).
+None at VERIFIED yet.
 
 ## 7. Assumptions
-- The decompiled control flow is faithful to the original.
-- Map-specific overrides are not active (we model the default/"stock template" behaviour).
-- `int()` truncates toward zero (all values here are positive, so equivalent to floor).
+- Decompiled control flow is faithful; `round_one_up` is called without `thread`, so its waits block the loop (as written in the dump).
+- Map overrides not active.
+- `int()` truncates toward zero.
 
 ## 8. Unknowns
-- UQ-002 float-precision boundary cases (does the engine compute `(r/5)*(r*0.15)` in 32-bit float? Our float32 re-check gave the same results as float64).
-- UQ-004 which stock maps override `max_zombie_func` or the between-round delay.
-- UQ-005 exact meaning of `zombie_intermission_time` (15 s).
+- UQ-002 float boundary cases (low priority).
+- UQ-004 which stock maps override count/delay/break.
+- Round music lengths (audio assets) — not needed; we use our own audio.
 
 ## 9. Roblox implementation considerations
-1. **BO3:** a level-wide thread (`round_think`) with global variables and events (`notify`/`waittill`).
-2. **Purpose:** pacing — rising pressure each round with breathing room in between; player-count scaling keeps co-op challenging.
-3. **Roblox differences:** no GSC-style threads/notify; use a server `RoundService` with an explicit state machine (`Intermission → Spawning → Clearing → BetweenRounds → …`) driven by `task` scheduling and signals. Players can join/leave mid-round more freely than in BO3 lobbies.
-4. **Proposal:** pure `RoundFormulas` module (count/health/delay, unit-tested against the reference model) + `RoundService` state machine on the server; replicate `round number` and `state` via attributes for the HUD.
-5. **Trade-offs:** Following BO3 exactly means a 4-player R30 round has 510 zombies — fine with a 24-alive cap, but late rounds get long. Keeping formula and cap as config lets us tune for Roblox session lengths. Decide how mid-round joins count (BO3 reads player count only when the budget is set).
+1. **BO3:** one level thread with notifies; fixed rhythm of break (10 s) + beat (2.5 s).
+2. **Purpose:** tension/release. The break gives time to buy and repair; the beat is a clear "here they come" signal; the exponential late game forces progression and eventually ends runs.
+3. **Roblox differences:** `RoundService` state machine with `task` waits; players join and leave mid-game; session lengths are shorter than BO3 high-round play.
+4. **Comparison with our implementation (read 2026-12-04, no code edited):**
+
+| # | Area | BO3 | Ours | Gap / recommendation | Fun impact |
+|---|---|---|---|---|---|
+| R1 | Pre-spawn beat | 2.5 s (8.25 s first round) with round-start music before spawning | `RoundService.runGame`: `START_DELAY` 5 s before R1 only; every round spawns the moment "Active" is set | Add a `ROUND_START_BEAT` (2.5 s; first round could reuse START_DELAY) with banner + stinger. Biggest cheap pacing win; pairs with backlog #13 | High |
+| R2 | Round-end cue | `round_end` music when the round clears | No round-end beat besides the state change | Fire a stinger on RoundEnded (audio backlog #1) | Medium |
+| R3 | Budget player count | `level.players.size` at round start | `#Players:GetPlayers()` incl. players still in the main menu | Count only players with `InGame` (or alive in game) so a menu idler does not raise the count | Low-medium |
+| R4 | Formulas | count / health / delay / speed | `RoundFormulas` matches the reference model | Parity | — |
+| R5 | Break length | 10 s | 10 s | Parity | — |
+| R6 | Game-over wait | 15 s | `GAME_OVER_TIME` 15 s | Parity; Config comment can drop "HYPOTHESIS" (UQ-005 resolved) | — |
+| R7 | Grenade top-up | 2/3/4 at round start | Not checked (no lethal-grenade system found in this review) | Only relevant if grenades are added | Low |
+| R8 | Special rounds | Optional dog rounds every 4-5 rounds (map opt-in) | None; we have variants (D-044) and a final boss at R25 (D-040) | Consider an original "pack round" every 4-6 rounds from R5: a short burst of fast weak enemies ending with a guaranteed reward. Gives mid-game climaxes the audit asks for (audit row 4/20). See dog-rounds.md | High |
+| R9 | Late game | Unbounded count + 10 %/round health | Same, final boss at R25, endless after | Session length risk is a design question (backlog #6), not a parity gap | Design |
+
+5. **Trade-offs:** exact BO3 numbers make R1-4 slow for Roblox players (6-10 walkers); the owner's "R1 one shot, R2 two shots" goal fits BO3 health exactly (150 / 250, see zombie-health.md). Any change to early pacing should be a Config tunable and recorded as a deliberate divergence in `decisions.md`.

@@ -1,6 +1,6 @@
 # Zombie spawning & zone management
 
-> Status: DRAFT · Last updated: 2026-12-01 · Agent: bo3-researcher + gsc-analyst
+> Status: DRAFT · Last updated: 2026-12-04 · Agent: bo3-researcher + gsc-analyst
 > Overall confidence: **STRONGLY SUPPORTED** for the default logic; map data (zone layouts) UNKNOWN per map
 
 ## 1. Subject
@@ -13,7 +13,7 @@ About once per second the zone manager marks as **active** every enabled zone th
 
 The round spawner loop then: waits while 24 zombies are alive or the budget is empty → picks a spawner → spawns → decrements the budget → waits the spawn delay. The delay shrinks 5% per round and is shorter with more players.
 
-A **failsafe** watches each zombie: if it is below the world, or hasn't moved much for a long time, it is killed and the budget is incremented so it respawns.
+A **failsafe** watches each zombie: if it is below the world, or hasn't moved much for a long time, it is killed (not teleported) and, by default, the budget is incremented so a replacement spawns 0.1 s later. Each spawn picks a **uniformly random** location from the active list.
 
 ## 3. Evidence
 | Claim | Origin | Confidence | Source |
@@ -27,8 +27,9 @@ A **failsafe** watches each zombie: if it is below the world, or hasn't moved mu
 | Fallback to the initial zone if no player is in an active spawning zone | [DECOMP] | STRONGLY SUPPORTED | S01 |
 | Spawn location types `spawn_location`, `riser_location`, `faller_location`, `custom_spawner_entry` all feed the generic `zombie_location` list; other tokens (e.g. dog locations) get their own lists | [DECOMP] | STRONGLY SUPPORTED | S01 |
 | Zone adjacency is created with flags (e.g. door opened) and can be one-way | [DECOMP] | STRONGLY SUPPORTED | S01 (`add_adjacent_zone(a, b, flag, one_way)`) |
-| Failsafe: checks every 30 s (`level.failsafe_waittime`); below-world check at z < −1000; "not moved" threshold 24 units (distance² < 576); re-adds the zombie to the budget | [DECOMP] | STRONGLY SUPPORTED (exact conditions partly read) | S01 |
-| How spawn points within the active list are chosen (random vs nearest) | — | UNKNOWN | spawner selection is `array::random` over *spawner entities*; location selection inside `spawn_zombie` not yet read |
+| Failsafe: every 30 s (`level.failsafe_waittime`), +10 s for crawlers; skipped within 8 s of the zombie tearing a board; below-world z < −1000 or moved < 24 units (distance² < 576) → zombie killed; budget +1 only when `level.put_timed_out_zombies_back_in_queue` (default 1) and not a special round; on the not-moved branch crawlers, nuked, marked-for-death and `ignoreall` zombies are not re-queued; map hook `level.move_failsafe_override` replaces the kill | [DECOMP] | STRONGLY SUPPORTED (re-read in full 2026-12-04) | S01 `zombie_utility.gsc :: round_spawn_failsafe`; `_zm.gsc` init |
+| Spawner loop also waits while total actors (alive + corpses) ≥ 31, clearing corpses; pauses while flag `world_is_paused`; runs `run_custom_ai_spawn_checks` (special enemies) each pass | [DECOMP] | STRONGLY SUPPORTED | S01 `_zm.gsc :: round_spawning` |
+| Spawn location = `array::random` over the active `zombie_location` list (no distance weighting); hook `level.zm_custom_spawn_location_selection`; a dev dvar can force an in-view spot | [DECOMP] | STRONGLY SUPPORTED (resolves UQ-007, 2026-12-04) | S01 `_zm_spawner.gsc :: do_zombie_spawn` |
 
 ## 4. Sources and URLs
 - S01 https://github.com/ate47/bo3-source @ fe040b1
@@ -44,7 +45,8 @@ A **failsafe** watches each zombie: if it is below the world, or hasn't moved mu
   return d
   ```
 - `scripts/zm/_zm_zonemgr.gsc :: manage_zones(initial_zone)` — 1 s update loop; `zone_init`, `enable_zone`, `add_adjacent_zone`, `create_spawner_list(zkeys)`, `get_active_zone_names`.
-- `scripts/shared/ai/zombie_utility.gsc :: round_spawn_failsafe`, `spawn_zombie`, `get_current_zombie_count`.
+- `scripts/shared/ai/zombie_utility.gsc :: round_spawn_failsafe`, `spawn_zombie`, `get_current_zombie_count`, `get_current_actor_count`.
+- `scripts/zm/_zm_spawner.gsc :: do_zombie_spawn` (location choice).
 - Hooks: `level.fn_custom_round_ai_spawn`, `level.fn_custom_zombie_spawner_selection`, `level.zone_occupied_func`, `level.create_spawner_list_func`, `level.move_failsafe_override`, `register_custom_ai_spawn_check` (special enemies).
 
 ## 6. Verified behaviour
@@ -55,7 +57,7 @@ None at VERIFIED yet.
 - Map designers place spawn locations at windows/barricades or as risers; the code doesn't care which.
 
 ## 8. Unknowns
-- UQ-007 How `spawn_zombie` picks a location among active `zombie_location`s.
+- UQ-007 RESOLVED 2026-12-04: uniform random among active locations.
 - UQ-008 Special enemy (dogs etc.) scheduling — handled through custom spawn checks; not yet researched.
 - UQ-006 Unit conversion.
 
@@ -65,3 +67,4 @@ None at VERIFIED yet.
 3. **Roblox differences:** no zone primitive. We can use tagged invisible parts (`CollectionService` tag `Zone`) with attributes (`ZoneId`, `Adjacent`, `Flag`) and spawn points tagged `ZombieSpawn` with a `Zone` attribute. Occupancy via spatial queries (`GetPartBoundsInBox`) or by checking which zone part contains each player's root.
 4. **Proposal:** `ZoneService` (server): graph of zones + flags; recompute active set every 1 s (cheap: only players × zones). `SpawnService`: the BO3 loop using the active spawn list, alive cap and delay from `RoundFormulas`. Failsafe as a periodic sweep in a central NPC manager, not one thread per zombie.
 5. **Trade-offs:** a 24-alive cap is probably too many *Humanoid* NPCs for a Roblox server with pathfinding; the cap must be benchmarked (risk R2 in roadmap). Keep cap configurable; a lower cap with faster spawn delay keeps similar pacing.
+6. **Comparison with ours (2026-12-04, read only):** `SpawnService.trySpawn` already picks uniformly at random (its header calls this HYPOTHESIS; now STRONGLY SUPPORTED, UQ-007). Lost zombies are credited back with the 0.1 s respawn delay (parity). The BO3 periodic sweep is replaced by our faster stuck detector in `ZombieAIService` (3 s repath / 12 s despawn) — acceptable divergence; see `research/ai/zombie-ai.md` §9 A5.

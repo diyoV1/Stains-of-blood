@@ -11,7 +11,7 @@ Last full review: 2026-12-01.
 
 | # | Source | Origin | Status | Use | Reliability notes |
 |---|---|---|---|---|---|
-| S01 | **ate47/bo3-source** — decompiled BO3 GSC/CSC dump. https://github.com/ate47/bo3-source (commit `fe040b1`) | [DECOMP] | ACCESSED 2026-12-01 (shallow blob-filtered clone; read `_zm.gsc`, `_zm_score.gsc`, `_zm_spawner.gsc`, `_zm_zonemgr.gsc`, `_zm_laststand.gsc`, `_zm_blockers.gsc`, `_zm_behavior.gsc`, `_zm_utility.gsc`, `shared/ai/zombie.gsc`, `shared/ai/zombie_utility.gsc`). 2026-12-01 (barricades): individual raw fetches @ `fe040b1` into `ext/bo3-source/` of `_zm_blockers.gsc` (window parts read in full), `_zm_behavior.gsc`, `_zm_spawner.gsc`, `_zm_utility.gsc`, `_zm.gsc`, `_zm_score.gsc`, `_zm_powerup_carpenter.gsc`, `_zm_powerups.gsc`, `_zm_pers_upgrades.gsc`, `shared/util_shared.gsc`). 2026-12-02 (perks): raw fetches of `_zm_perk_juggernaut.gsc`, `_zm_perk_quick_revive.gsc`, `_zm_perk_sleight_of_hand.gsc`, `_zm_perk_doubletap2.gsc`, `_zm_perks.gsc` (read through a summarising fetch tool) | Core formulas and logic | Produced with Atian COD Tools. Decompiler output, dev strings stripped. The author says it is "a simple port" and better dumps may exist. No licence file for the code (it is Activision's). **Do not copy into repo.** Max confidence STRONGLY SUPPORTED until cross-checked with S02. |
+| S01 | **ate47/bo3-source** — decompiled BO3 GSC/CSC dump. https://github.com/ate47/bo3-source (commit `fe040b1`) | [DECOMP] | ACCESSED 2026-12-01 (shallow blob-filtered clone; read `_zm.gsc`, `_zm_score.gsc`, `_zm_spawner.gsc`, `_zm_zonemgr.gsc`, `_zm_laststand.gsc`, `_zm_blockers.gsc`, `_zm_behavior.gsc`, `_zm_utility.gsc`, `shared/ai/zombie.gsc`, `shared/ai/zombie_utility.gsc`). 2026-12-01 (barricades): individual raw fetches @ `fe040b1` into `ext/bo3-source/` of `_zm_blockers.gsc` (window parts read in full), `_zm_behavior.gsc`, `_zm_spawner.gsc`, `_zm_utility.gsc`, `_zm.gsc`, `_zm_score.gsc`, `_zm_powerup_carpenter.gsc`, `_zm_powerups.gsc`, `_zm_pers_upgrades.gsc`, `shared/util_shared.gsc`). 2026-12-02 (perks): raw fetches of `_zm_perk_juggernaut.gsc`, `_zm_perk_quick_revive.gsc`, `_zm_perk_sleight_of_hand.gsc`, `_zm_perk_doubletap2.gsc`, `_zm_perks.gsc` (read through a summarising fetch tool) 2026-12-03 (power-ups): raw fetches @ `fe040b1` of `_zm_powerups.gsc`, `_zm_powerup_double_points.gsc`, `_zm_powerup_insta_kill.gsc`, `_zm_powerup_nuke.gsc`, `_zm_powerup_full_ammo.gsc`, `_zm_score.gsc` (research/zombies/powerups.md). 2026-12-04 (AI + rounds): raw fetches @ `fe040b1` of `_zm.gsc`, `_zm_behavior.gsc`, `_zm_spawner.gsc`, `_zm_utility.gsc`, `_zm_ai_dogs.gsc`, `_zm_zonemgr.gsc`, `_zm_blockers.gsc`, `shared/ai/zombie.gsc`, `shared/ai/zombie_utility.gsc`, read directly with grep/sed (research/ai/zombie-ai.md, research/zombies/round-management.md, dog-rounds.md). | Core formulas and logic | Produced with Atian COD Tools. Decompiler output, dev strings stripped. The author says it is "a simple port" and better dumps may exist. No licence file for the code (it is Activision's). **Do not copy into repo.** Max confidence STRONGLY SUPPORTED until cross-checked with S02. |
 | S02 | **BO3 Mod Tools `share/raw/scripts`** — stock scripts shipped with the official Mod Tools (Steam, Windows) | [MODTOOLS] | NOT YET CHECKED (needs owner's install) | Upgrade S01 findings to VERIFIED | Existence strongly supported: Resxt/T7-Scripts README tells modders to look in `share\raw\scripts` and to load it into VS Code for searching; Modme tutorials resolve `#using` paths from `Share\Raw`. Whether *every* zm script is included raw is UNKNOWN. |
 | S03 | **Black Ops III game (retail)** — direct observation | [STOCK] | NOT YET CHECKED | Resolve contradictions (UQ-001 etc.) | Owner owns? → ask. Observation needs a method (e.g. counting hits with a known-damage weapon). |
 
@@ -33,8 +33,8 @@ Last full review: 2026-12-01.
 
 | # | Source | Origin | Status | Notes |
 |---|---|---|---|---|
-| S20 | Zombacus calculator https://www.zombacus.com | [COMMUNITY] | PARTIAL (about page) | Supports BO3 round stats; author says counts come from released formula data/code. |
-| S21 | "The Math of COD Zombies" https://jackhanke.github.io/posts/zombies | [COMMUNITY] | PARTIAL | Reproduces Zombacus R1–9 count table and R≥10 closed form. Matches our model except float-precision off-by-one (UQ-002). |
+| S20 | Zombacus calculator https://www.zombacus.com | [COMMUNITY] | PARTIAL (about page; calculator page https://www.zombacus.com/zombiecalculator fetched 2026-12-04: lists BO3 under "Normal"; numbers computed client-side, none in page text) | Supports BO3 round stats; author says counts come from released formula data/code. |
+| S21 | "The Math of COD Zombies" https://jackhanke.github.io/posts/zombies | [COMMUNITY] | ACCESSED 2026-12-04 (count table R1 6-10, R2 8-12; R≥10 closed forms; no health/speed/delay content) | Reproduces Zombacus R1–9 count table and R≥10 closed form. Matches our model except float-precision off-by-one (UQ-002). |
 | S22 | Call of Duty Fandom wiki — zombie health | [COMMUNITY] | PARTIAL | 150 +100/round to R9, +10%/round from R10. Mentions a reset to R1 health "around round 200" — that is from older games; BO3 decompiled code instead keeps the previous value on overflow (UQ-003). |
 | S23 | Health tables (gamingreality.com 2011; callofdutyzombies.com zombie charts) | [COMMUNITY] | PARTIAL | BO1-era guides; table values diverge slightly from BO3 truncation from R11 (UQ-001). |
 | S24 | expertbeacon.com "How many zombies are in each round of Black Ops 3" | [COMMUNITY] | PARTIAL | **Unreliable** — claims a 70-per-round cap from R30, contradicted by code (S01) and S20/S21. Do not use. |
@@ -43,6 +43,7 @@ Last full review: 2026-12-01.
 | S27 | Call of Duty Fandom wiki — "Barrier" https://callofduty.fandom.com/wiki/Barrier | [COMMUNITY] | INACCESSIBLE: HTTP 402 (2026-12-01); search snippets only | Snippets were about BO1 (6 planks, 10 pts) / BO2 — not BO3 evidence. |
 | S28 | Call of Duty Fandom wiki — Speed Cola | [COMMUNITY] | PARTIAL (search snippet only, 2026-12-01) | Says the perk greatly increases barrier rebuild rate, except the BO2 variant. Contradicts S01 code reading (UQ-022). |
 | S29 | GameSkinny "Black Ops 3 official zombies mode guide" https://www.gameskinny.com/tips/black-ops-3-official-zombies-mode-guide/ | [COMMUNITY] | INACCESSIBLE: HTTP 403 (2026-12-01); search snippet only | Snippet: "10 extra points per board" for BO3. Weak corroboration only. |
+| S80 | very-inky/Cod-Zombie-Health-Calculator https://github.com/very-inky/Cod-Zombie-Health-Calculator | [COMMUNITY] | ACCESSED 2026-12-04 (README only) | Fan tool; says all Black Ops games share default health values; formula +flat increase per round to R9, ×1.1 per round from R10; no defaults or truncation stated. Weak independent support for the health curve. |
 
 ## Tier 4 — Reverse-engineering tools (not yet evaluated)
 
@@ -61,6 +62,29 @@ Last full review: 2026-12-01.
 | S42 | Rokit https://github.com/rojo-rbx/rokit | [COMMUNITY] | PARTIAL | Linux install via script in README. |
 | S43 | Tool versions via `git ls-remote --tags` | — | ACCESSED 2026-12-01 | rojo 7.7.1, StyLua 2.6.0, selene 0.33.0, lune 0.11.2 |
 
+## Tier 6 — Game design, Roblox platform and competitors (game-design-researcher, `research/game-design/`)
+
+| # | Source | Origin | Status | Confidence / notes |
+|---|---|---|---|---|
+| S60 | Roblox Creator Docs — Onboarding https://create.roblox.com/docs/production/game-design/onboarding | [ROBLOX] | ACCESSED 2026-12-04 | Official. Three principles, D1/funnel framing, starter items, goals, "moments of joy". No numeric targets. |
+| S61 | Roblox Creator Docs — Onboarding techniques https://create.roblox.com/docs/production/game-design/onboarding-techniques | [ROBLOX] | ACCESSED 2026-12-04 | Official. Visual elements, contextual tutorials, timed hints; don't front-load. |
+| S62 | Roblox Creator Docs — Recommended strategies https://create.roblox.com/docs/get-started/strategies | [ROBLOX] | ACCESSED 2026-12-04 | Official. Core loop, goals, social play, cross-platform, monetization tips. |
+| S63 | Roblox Creator Docs — Retention analytics https://create.roblox.com/docs/production/analytics/retention | [ROBLOX] | PARTIAL (search snippet only, 2026-12-04) | D1/D7/D30 definitions; D1 + session time first metrics. |
+| S64 | Roblox Creator Docs — Funnel events https://create.roblox.com/docs/production/analytics/funnel-events | [ROBLOX] | ACCESSED 2026-12-04 | Official. `LogOnboardingFunnelStepEvent`, server-only, published places only. |
+| S65 | Roblox Creator Docs — Content maturity https://create.roblox.com/docs/production/promotion/content-maturity | [ROBLOX] | ACCESSED 2026-12-04 | Official. Label eligibility (Moderate → Select 9–15 + 16+; Restricted → 18+ verified); unrated games restricted. Label descriptors read only in localised snippets. |
+| S66 | Roblox Creator Docs — Paid random items https://create.roblox.com/docs/production/monetization/paid-random-items | [ROBLOX] | PARTIAL (search snippets, 2026-12-04) | Odds disclosure, PolicyService restriction. Re-read in full before any shop design. |
+| S67 | Roblox Creator Docs — Invite prompts https://create.roblox.com/docs/production/promotion/invite-prompts | [ROBLOX] | ACCESSED 2026-12-04 | Official. `PromptGameInvite`, `LaunchData` ≤ 200 chars. |
+| S68 | PocketGamer.biz, "80% of Roblox users are on mobile…" (2025-04-23) https://www.pocketgamer.biz/80-of-roblox-users-are-on-mobile-contributing-46-of-robux-revenue/ | [ROBLOX] (secondary) | ACCESSED 2026-12-04 | Cites Roblox annual report: 2024 DAU mobile 80 % / PC 17 % / console 3 %. Primary report not read → STRONGLY SUPPORTED, not VERIFIED. |
+| S69 | Roblox Q2 2025 press release / Q4 2025 shareholder letter (s27.q4cdn.com) | [ROBLOX] | PARTIAL (search snippets only) | DAU figures only; no 2025 device split found. |
+| S70 | Mike Booth, "The AI Systems of Left 4 Dead", GDC 2009 (Valve). PDF https://cdn.fastly.steamstatic.com/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf; text mirror https://www.readkong.com/page/the-ai-systems-of-left-4-dead-michael-booth-valve-9664541 | [COMMUNITY] | ACCESSED 2026-12-04 via text mirror (Valve PDF downloaded but not text-extractable here) | Adaptive dramatic pacing: intensity, Build Up / Sustain Peak / Peak Fade / Relax. STRONGLY SUPPORTED (mirror of primary slides). |
+| S71 | Valve, "Replayable Cooperative Game Design: Left 4 Dead", GDC 2009 https://cdn.fastly.steamstatic.com/apps/valve/2009/GDC2009_ReplayableCooperativeGameDesign_Left4Dead.pdf | [COMMUNITY] | INACCESSIBLE (binary PDF, no text extraction available, 2026-12-04) | Not used as evidence. |
+| S72 | Jonasson & Purho, "Juice It or Lose It", GDC Europe 2012 (GDC Vault https://gdcvault.com/play/1016487 ; YouTube Fy0aCDmgnxg) | [COMMUNITY] | PARTIAL (search snippets only; video not watched) | Background for juice only; no claims cited from it. |
+| S73 | Ryan, Rigby & Przybylski (2006), self-determination theory / PENS (selfdeterminationtheory.org summary) | [COMMUNITY] | PARTIAL (search snippets only; paper not read) | Competence / autonomy / relatedness predict enjoyment and future play. HYPOTHESIS until read. |
+| S74 | Roblox game page — Project Lazarus: Zombies https://www.roblox.com/games/443406476 | [COMMUNITY] | ACCESSED 2026-12-04 | Observed page text only (description, platforms incl. controller/console). |
+| S75 | Roblox game page — Zombie Attack https://www.roblox.com/games/1240123653 | [COMMUNITY] | ACCESSED 2026-12-04 | Observed page text only (friends, boss, rare zombies, group perk). |
+| S76 | Roblox game page — Zombie Uprising https://www.roblox.com/games/4972091010 | [COMMUNITY] | ACCESSED 2026-12-04 | Observed: 150+ weapons, battle pass with cases / income boosts, Premium/group +10 % cash and +1,500 start points. |
+| S77 | Third-party roundups (thegamer.com, pocketgamer.com, sportskeeda.com, earnaldo.com) | [COMMUNITY] | PARTIAL (search snippets, 2026-12-04) | Low reliability; earnaldo.com (Robux-rewards site) unreliable. Mode / player-count / boss-cadence claims HYPOTHESIS only. |
+
 ## Inaccessible / limitations log
 
 | Date | What | Why |
@@ -70,3 +94,6 @@ Last full review: 2026-12-01.
 | 2026-12-01 | Modme wiki pages | Only search snippets read so far; full pages not yet fetched. |
 | 2026-12-01 | Fandom wiki Barrier page (S27) | HTTP 402 to automated fetch. |
 | 2026-12-01 | GameSkinny BO3 guide (S29) | HTTP 403 to automated fetch. |
+| 2026-12-04 | nazizombies.fandom.com/wiki/Zombie | HTTP 402 to automated fetch (same as S27). Not used. |
+| 2026-12-04 | Valve GDC 2009 PDFs (S70, S71) | Downloaded as binary; no PDF text extraction available in this environment. S70 read via a text mirror; S71 not read. |
+| 2026-12-04 | Roblox game pages (S74–S76) | Fetched pages showed "no running experiences" and no player counts / maturity / server size; nothing inferred from that. |

@@ -1,6 +1,6 @@
 # Zombie health scaling & damage
 
-> Status: DRAFT · Last updated: 2026-12-01 · Agent: bo3-researcher + gsc-analyst
+> Status: DRAFT · Last updated: 2026-12-04 · Agent: bo3-researcher + gsc-analyst
 > Overall confidence: base scaling **STRONGLY SUPPORTED**; damage multipliers **UNKNOWN**
 
 ## 1. Subject
@@ -14,7 +14,11 @@ Headshot multipliers and per-weapon damage are **not** in these scripts. They ar
 ## 3. Evidence
 | Claim | Origin | Confidence | Source |
 |---|---|---|---|
-| Start 150, +100 per round until R9, ×1.1 per round from R10 | [DECOMP] + [COMMUNITY] | STRONGLY SUPPORTED | S01; S22; S23 |
+| Start 150, +100 per round until R9, ×1.1 per round from R10 | [DECOMP] + [COMMUNITY] | STRONGLY SUPPORTED (S01 re-read 2026-12-04: `ai_calculate_health` and the `zombie_health_start` 150 / `zombie_health_increase` 100 / multiplier 0.1 defaults; R1 = 150, R2 = 250, R3 = 350) | S01; S22; S23; S80 |
+| Every zombie spawned in a round gets `maxhealth = health = level.zombie_health` (except failsafe respawns that reuse a stored health, `a_zombie_respawn_health`) | [DECOMP] | STRONGLY SUPPORTED | S01 `_zm_spawner.gsc :: zombie_spawn_init` |
+| Health is not changed by player count | [DECOMP] | STRONGLY SUPPORTED (no player term in `ai_calculate_health`) | S01 |
+| Crawlers: decompiled code scales a local copy to 10 % (no effect as written) | [DECOMP] | HYPOTHESIS, UQ-037 | S01 `zombie_gib_on_damage` |
+| Dog health 400/900/1300/1600 × dvar 4.0 | [DECOMP] | see `dog-rounds.md`, UQ-034 | S01 `_zm_ai_dogs.gsc` |
 | Each step from R10 adds `int(health × 0.1)` (truncation every round) | [DECOMP] | STRONGLY SUPPORTED | S01 |
 | Community tables give slightly higher values from R11 (e.g. R20: 2710 vs our 2701) | [COMMUNITY] | Contradiction — UQ-001 | S23 |
 | On overflow, health stays at the previous value (no reset) | [DECOMP] | STRONGLY SUPPORTED | S01 |
@@ -29,6 +33,7 @@ Headshot multipliers and per-weapon damage are **not** in these scripts. They ar
 - S01 https://github.com/ate47/bo3-source @ fe040b1
 - S22 Call of Duty Fandom wiki (zombie health) — partial
 - S23 gamingreality.com (2011), callofdutyzombies.com "zombie charts" — partial, BO1-era
+- S80 very-inky/Cod-Zombie-Health-Calculator (GitHub README, read 2026-12-04) — community; says all Black Ops games share the default values; formula "+increase per round, ×1.1 per round from R10" without stating 150/100 defaults or truncation. Weak, but independent of S01.
 
 ## 5. Relevant code references
 - `scripts/shared/ai/zombie_utility.gsc :: ai_calculate_health(round_number)` — pseudocode:
@@ -59,6 +64,8 @@ None at VERIFIED yet.
 - UQ-009 headshot & per-weapon multipliers; where engine applies damage.
 
 ## 9. Roblox implementation considerations
+**Check for the starter-revolver goal (owner, 2026-12-04):** BO3 base health is R1 = 150, R2 = 250, R3 = 350 ([DECOMP] STRONGLY SUPPORTED, S01 re-read; community S22/S80 agree on the curve). A starter revolver doing exactly 150 per body hit gives 1 hit at R1 (150 ≥ 150) and 2 hits at R2 (300 ≥ 250), 3 at R3 (450 ≥ 350), 3 at R4 (health 450), 4 at R5 (550), 7 at R9 (950), 7 at R10 (1045 → 7 × 150 = 1050). Our arithmetic. Note BO3 health is the same for every player count. Caveats for the implementer, from our own code (read only): `WeaponConfig` damage falloff (`FALLOFF_START` / `FALLOFF_MIN_MULT` placeholders) would drop a long-range hit below 150, so R1 one-shots hold only inside the falloff start distance; the D-044 Sprinter variant (×0.7 health, from R3) and Bloater/Ironhide (from R5/R8) do not affect R1-R2. The headshot multiplier only makes it easier.
+
 1. **BO3:** one shared health value per round, assigned to every zombie at spawn.
 2. **Purpose:** steadily require more damage (better weapons/upgrades) over time; exponential growth from R10 forces progression.
 3. **Roblox differences:** Humanoid health is a float with default max 100; we can set `MaxHealth`/`Health` to any number, or track health ourselves in the NPC manager (recommended — keeps damage server-side and avoids Humanoid overhead).
