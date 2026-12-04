@@ -455,7 +455,7 @@ local function popHead(copy: Model, at: Vector3)
 	for _, d in copy:GetChildren() do
 		local weld = d:FindFirstChildOfClass("WeldConstraint")
 		local onHead = weld ~= nil and (weld.Part0 == headPart or weld.Part1 == headPart)
-		if d.Name == "ZombieEye" or (d.Name == "BloodWound" and onHead) then
+		if d.Name == "ZombieEye" or (d.Name == "BloodWound" or d.Name == "LookGear") and onHead then
 			d:Destroy()
 		end
 	end

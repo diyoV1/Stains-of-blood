@@ -54,6 +54,7 @@ local Signal = require(Shared:WaitForChild("Signal"))
 local Presentation = require(Shared:WaitForChild("ZombiePresentationLogic"))
 local ZombieHealth = require(Shared:WaitForChild("ZombieHealth"))
 local ZombieBodyConfig = require(Shared:WaitForChild("ZombieBodyConfig"))
+local ZombieLookConfig = require(Shared:WaitForChild("ZombieLookConfig"))
 
 export type ZombieHandle = {
 	id: number,
@@ -282,7 +283,150 @@ end
 -- welded in front of the head. Parts (not a SurfaceGui) so they scale with ScaleTo, hide with the body
 -- (LocalTransparencyModifier) and come off with the head on a head pop (client, name "ZombieEye").
 local EYE_COLOR = Color3.fromRGB(255, 70, 40)
+-- Owner request 2026-12-04 ("style more than 3 or 4 zombies"): per-spawn look from ZombieLookConfig.pick(id): skin,
+-- shirt, pants, sleeves and small welded gear parts (hard hat, helmet, cap, hood, gas mask, bandage, vest, lab coat).
+-- Gear never collides or answers raycasts (hitboxes do the hit detection) and is massless. Old gear is removed on reuse.
+local GEAR_NAME = "LookGear"
+local function rgb(c: { number }): Color3
+	return Color3.fromRGB(c[1], c[2], c[3])
+end
+local function gearPart(model: Model, attach: BasePart, size: Vector3, cf: CFrame, color: Color3, shape: Enum.PartType?)
+	local p = Instance.new("Part")
+	p.Name = GEAR_NAME
+	p.Size = size
+	p.Shape = shape or Enum.PartType.Block
+	p.Color = color
+	p.Material = Enum.Material.SmoothPlastic
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Massless = true
+	p.CFrame = cf
+	local w = Instance.new("WeldConstraint")
+	w.Part0 = attach
+	w.Part1 = p
+	w.Parent = p
+	p.Parent = model
+end
+local UPRIGHT = CFrame.Angles(0, 0, math.rad(90)) -- cylinder axis (X) pointing up
+local function applyLook(model: Model, id: number)
+	for _, d in model:GetChildren() do
+		if d.Name == GEAR_NAME then
+			d:Destroy()
+		end
+	end
+	local look = ZombieLookConfig.pick(id)
+	model:SetAttribute("Look", look.outfit)
+	local skin, shirt, pants = rgb(look.skin), rgb(look.shirt), rgb(look.pants)
+	local colors: { [string]: Color3 } = {
+		Head = skin,
+		Torso = shirt,
+		["Left Arm"] = if look.sleeves then shirt else skin,
+		["Right Arm"] = if look.sleeves then shirt else skin,
+		["Left Leg"] = pants,
+		["Right Leg"] = pants,
+	}
+	for name, color in colors do
+		local part = model:FindFirstChild(name)
+		if part and part:IsA("BasePart") then
+			part.Color = color
+		end
+	end
+	local head = model:FindFirstChild("Head")
+	local torso = model:FindFirstChild("Torso")
+	if head == nil or torso == nil or not head:IsA("BasePart") or not torso:IsA("BasePart") then
+		return
+	end
+	local u = torso.Size.X / 2 -- 1 stud at scale 1
+	local gc = rgb(look.gearColor)
+	local h = head.CFrame
+	local t = torso.CFrame
+	for _, g in look.gear do
+		if g == "hardhat" or g == "helmet" then
+			local brim = if g == "hardhat" then 1.55 else 1.3
+			gearPart(
+				model,
+				head,
+				Vector3.new(0.1 * u, brim * u, brim * u),
+				h * CFrame.new(0, 0.5 * u, 0) * UPRIGHT,
+				gc,
+				Enum.PartType.Cylinder
+			)
+			gearPart(
+				model,
+				head,
+				Vector3.new(0.5 * u, 1.2 * u, 1.2 * u),
+				h * CFrame.new(0, 0.72 * u, 0) * UPRIGHT,
+				gc,
+				Enum.PartType.Cylinder
+			)
+		elseif g == "cap" then
+			gearPart(
+				model,
+				head,
+				Vector3.new(0.4 * u, 1.18 * u, 1.18 * u),
+				h * CFrame.new(0, 0.62 * u, 0) * UPRIGHT,
+				gc,
+				Enum.PartType.Cylinder
+			)
+			gearPart(model, head, Vector3.new(0.9 * u, 0.08 * u, 0.55 * u), h * CFrame.new(0, 0.48 * u, -0.75 * u), gc)
+		elseif g == "hood" then
+			gearPart(model, head, Vector3.new(1.45 * u, 1.45 * u, 1.3 * u), h * CFrame.new(0, 0.12 * u, 0.22 * u), gc)
+			gearPart(
+				model,
+				head,
+				Vector3.new(0.5 * u, 0.5 * u, 0.5 * u),
+				h * CFrame.new(0, 0.75 * u, 0.55 * u) * CFrame.Angles(math.rad(45), 0, 0),
+				gc
+			)
+		elseif g == "gasmask" then
+			gearPart(model, head, Vector3.new(0.85 * u, 0.5 * u, 0.3 * u), h * CFrame.new(0, -0.18 * u, -0.55 * u), gc)
+			gearPart(
+				model,
+				head,
+				Vector3.new(0.3 * u, 0.36 * u, 0.36 * u),
+				h * CFrame.new(0, -0.24 * u, -0.78 * u) * CFrame.Angles(0, math.rad(90), 0),
+				gc,
+				Enum.PartType.Cylinder
+			)
+		elseif g == "bandage" then
+			gearPart(
+				model,
+				head,
+				Vector3.new(1.24 * u, 0.2 * u, 1.24 * u),
+				h * CFrame.new(0, 0.36 * u, 0) * CFrame.Angles(0, 0, math.rad(8)),
+				gc
+			)
+		elseif g == "vest" then
+			local vc = rgb(ZombieLookConfig.GEAR_COLORS.vest[1])
+			local col = if look.outfit == "soldier" then Color3.fromRGB(56, 60, 42) else vc
+			gearPart(
+				model,
+				torso,
+				Vector3.new(torso.Size.X + 0.1 * u, torso.Size.Y * 0.62, torso.Size.Z + 0.14 * u),
+				t * CFrame.new(0, 0.12 * u, 0),
+				col
+			)
+		elseif g == "coat" then
+			gearPart(
+				model,
+				torso,
+				Vector3.new(torso.Size.X + 0.12 * u, 0.95 * u, torso.Size.Z + 0.12 * u),
+				t * CFrame.new(0, -torso.Size.Y / 2 - 0.42 * u, 0.04 * u),
+				gc
+			)
+		end
+	end
+end
+
 local function dressFace(model: Model)
+	for _, d in model:GetChildren() do
+		if d:IsA("BodyColors") or d:IsA("Shirt") or d:IsA("Pants") or d:IsA("ShirtGraphic") then
+			d:Destroy() -- part colours are set per spawn by applyLook
+		end
+	end
 	local head = model:FindFirstChild("Head")
 	if head == nil or not head:IsA("BasePart") then
 		return
@@ -803,6 +947,7 @@ function NPCService.spawn(cframe: CFrame, round: number): ZombieHandle?
 	model:SetAttribute("Dead", false)
 	unfreezeBody(entry)
 	model:PivotTo(placementFor(cframe))
+	applyLook(model, id) -- 2026-12-04: per-spawn skin, clothes and gear
 	for _, part in entry.parts do
 		-- Invisible-zombie fix: every reuse restores the template look and physics flags, whatever touched the part.
 		part.Transparency = entry.look[part] or 0

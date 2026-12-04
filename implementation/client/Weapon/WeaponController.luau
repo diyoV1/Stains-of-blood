@@ -653,9 +653,11 @@ local function onView(dtRaw: number)
 	-- bob (figure-8 from the movement bob phase): amplitude follows the actual speed, quieter in ADS
 	local bobTarget = if BOB_STATES[moveState] then math.clamp(feel.speed / F.BOB_SPEED_REF, 0, F.BOB_MAX_MULT) else 0
 	bobAmp += (bobTarget - bobAmp) * (1 - math.exp(-dt / F.BOB_FADE_TAU))
-	local bobScale = d.VM_BOB_SCALE * bobAmp * (1 - (1 - d.VM_BOB_ADS_MULT) * adsAlpha)
-	local bobX = math.sin(feel.bobPhase * 2 * math.pi) * d.VM_BOB_AMP_X * bobScale
-	local bobY = math.sin(feel.bobPhase * 4 * math.pi) * d.VM_BOB_AMP_Y * bobScale
+	local sprintBob = if moveState == "Sprint" then F.VM_BOB_SPRINT_MULT else 1
+	local bobScale = d.VM_BOB_SCALE * bobAmp * sprintBob * (1 - (1 - d.VM_BOB_ADS_MULT) * adsAlpha)
+	local gunPhase = feel.bobPhase * F.VM_BOB_PHASE_MULT -- slower than the footsteps (owner feedback 2026-12-04)
+	local bobX = math.sin(gunPhase * 2 * math.pi) * d.VM_BOB_AMP_X * bobScale
+	local bobY = math.sin(gunPhase * 4 * math.pi) * d.VM_BOB_AMP_Y * bobScale
 	local dip = feel.landingImpulse * F.LAND_DIP_SCALE
 
 	-- movement poses: lowered while sprinting / mantling, swung further on a tactical sprint, tucked in a slide

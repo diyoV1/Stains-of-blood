@@ -43,6 +43,8 @@ export type WeaponFeelConfig = {
 	BOB_FADE_TAU: number,
 	BOB_SPEED_REF: number,
 	BOB_MAX_MULT: number,
+	VM_BOB_PHASE_MULT: number,
+	VM_BOB_SPRINT_MULT: number,
 	LAND_DIP_SCALE: number,
 	SLIDE_ROLL_SCALE: number,
 	POSE_LOWER_TIME: number,
@@ -127,6 +129,11 @@ local WeaponFeelConfig: WeaponFeelConfig = {
 	BOB_SPEED_REF = 24,
 	-- 1.3 x — [ROBLOX] HYPOTHESIS: bob amplitude cap (tactical sprint / momentum bob a bit harder)
 	BOB_MAX_MULT = 1.3,
+	-- 0.55 x — owner feedback 2026-12-04 ("the gun bounces like a dwarf running"): the gun bobs at 55 % of the footstep
+	-- rate (sprint: ~2.6 Hz sideways / ~5.3 Hz vertical instead of ~4.8 / ~9.6). Camera bob unchanged. [ROBLOX] HYPOTHESIS
+	VM_BOB_PHASE_MULT = 0.55,
+	-- 0.55 x — owner feedback 2026-12-04: smaller gun bob while sprinting (walk / crouch unchanged). [ROBLOX] HYPOTHESIS
+	VM_BOB_SPRINT_MULT = 0.55,
 	-- 0.8 x — [ROBLOX] HYPOTHESIS: landing dip passed from the camera to the gun
 	LAND_DIP_SCALE = 0.8,
 	-- 0.6 x — [ROBLOX] HYPOTHESIS: share of the camera slide tilt added to the gun
