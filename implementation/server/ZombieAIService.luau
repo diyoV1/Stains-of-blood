@@ -498,6 +498,12 @@ local function tickChase(state: ZombieState, now: number, targets: { Target }, c
 		Logic.resetStuck(state.stuck, pos.X, pos.Z, now)
 		if fire then
 			local damage = Config.ZOMBIE_MELEE_DAMAGE * attrNumber(state, "DamageMult", 1) -- D-040
+			-- UI pass 2026-12-04: the client HitDirection arc points at the attacker
+			target.player:SetAttribute("HitFrom", root.Position)
+			target.player:SetAttribute(
+				"HitFromCount",
+				((target.player:GetAttribute("HitFromCount") :: number?) or 0) + 1
+			)
 			if damageHook then
 				damageHook(target.player, damage) -- PlayerStateService.damage: a fatal hit downs the player (D-024)
 			else
