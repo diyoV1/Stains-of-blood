@@ -52,7 +52,7 @@ Use one of these on every claim:
 ```
 CLAUDE.md                     this file
 README.md                     human overview
-.claude/agents/               7 specialised subagents
+.claude/agents/               8 specialised subagents
 .claude/skills/               12 reusable skills (update them as knowledge is verified)
 research/                     evidence-based research docs, one subject per file
   sources/source-registry.md  every source we use, with access status
@@ -70,7 +70,7 @@ rokit.toml · stylua.toml · selene.toml · .luaurc   toolchain + code style con
 .githooks/pre-commit          guard against committing game files and secrets (enable: git config core.hooksPath .githooks)
 ```
 
-Ownership (one owner per artefact): research docs, source registry, unresolved questions, `zombies-mechanics` skill → `bo3-researcher` · code references + `tests/reference-model/` → `gsc-analyst` · RE findings → `re-specialist` · `architecture/` + PROPOSED decisions → `roblox-architect` · `implementation/` → `luau-developer` · test reports → `qa-engineer` · `research/level-design/`, `maps/`, `content/` → `level-designer` · APPROVED decisions → owner only.
+Ownership (one owner per artefact): research docs, source registry, unresolved questions, `zombies-mechanics` skill → `bo3-researcher` · code references + `tests/reference-model/` → `gsc-analyst` · RE findings → `re-specialist` · `architecture/` + PROPOSED decisions → `roblox-architect` · `implementation/` → `luau-developer` · test reports → `qa-engineer` · `research/level-design/`, `maps/`, `content/` → `level-designer` · `research/game-design/`, `game-audit.md`, `design-backlog.md` → `game-design-researcher` · APPROVED decisions → owner only.
 
 ## Agents (in `.claude/agents/`)
 
@@ -85,6 +85,7 @@ Prefer the main session for small tasks; use subagents only for large, self-cont
 | `luau-developer` | Implementing approved designs in Luau. |
 | `qa-engineer` | Reviewing code against specs, finding bugs and exploits. |
 | `level-designer` | Original map research, paper plans, Rojo greybox maps, marker placement, lighting, asset list. |
+| `game-design-researcher` | Game-design fundamentals research, scored game audit, prioritized design backlog (what to build next). |
 
 Hand-offs: researcher/analyst → research doc → architect → design doc → (owner approval) → developer → qa-engineer. Maps: level-designer → plan/greybox → (owner approval) → rules questions to architect, spawn/route checks to qa-engineer.
 

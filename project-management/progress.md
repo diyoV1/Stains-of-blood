@@ -1,5 +1,9 @@
 # Progress log
 
+## 2026-12-04 — Game-design-researcher agent; Warzone-style weapon switch (D-051)
+- New subagent `.claude/agents/game-design-researcher.md`: researches design fundamentals, writes `research/game-design/`, `project-management/game-audit.md` (scored) and `design-backlog.md` (impact vs effort). CLAUDE.md agent table updated.
+- Weapon switch feel (D-051, owner request): faster drop (7 Hz), swap at 50 %, the new gun rises from the other side with a counter-roll, a small overshoot "landing" and a catch kick. Tests: 2 new WeaponSwitch specs pass (404/405; the 1 failure is the owner's `DEBUG_MOVEMENT_HUD = true`). Not yet felt in Studio.
+
 ## 2026-12-02 — First gun built (D-015, W-0..W-4)
 - Test Rifle (placeholder stats, UQ-009), built from Parts in code (D-016). Server: `WeaponService` (11-step shot validation, server raycast), `DamageService` (`ZombieDamaged` event), `ThirdPersonGun`. Client: `Weapon/` (viewmodel, recoil adapter, effects), `CameraFeelController.setZoom`. Pure `WeaponConfig`/`WeaponMath`/`WeaponAnim` with tests (TTK table vs RoundFormulas).
 - Checks: 270/271 unit tests (the 1 failure is the owner's local `DEBUG_MOVEMENT_HUD = true`), StyLua, Selene, both Rojo builds. Not run in Studio; owner W-0 checks pending (camera recoil, arm pose, ADS zoom/sensitivity, viewmodel alignment, ray collision group). QA (W-5) after owner pass.
