@@ -32,6 +32,7 @@ type Service = { init: () -> (), start: () -> () }
 -- MapMarkers first: its result decides which services exist.
 MapMarkers.init()
 local hasMap = MapMarkers.hasMap()
+local GumService: any = nil
 
 local SERVICES: { { name: string, service: Service } } = {
 	{ name = "MapMarkers", service = MapMarkers },
@@ -109,6 +110,9 @@ if hasMap then
 	-- Reliquary box + Blood Forge (D-041): needs InteractionService, EconomyService, WeaponService.
 	ArmoryService = require(script.Parent:WaitForChild("ArmoryService"))
 	table.insert(SERVICES, { name = "ArmoryService", service = ArmoryService })
+	-- 2026-12-04 Hexball machine: needs MapMarkers, EconomyService, WeaponService, PerkService, PowerupService.
+	GumService = require(script.Parent:WaitForChild("GumService"))
+	table.insert(SERVICES, { name = "GumService", service = GumService })
 	-- Round loop (D-022): needs SpawnService + NPCService; starts last so everything it drives is ready.
 	RoundService = require(script.Parent:WaitForChild("RoundService"))
 	table.insert(SERVICES, { name = "RoundService", service = RoundService })
@@ -149,6 +153,9 @@ if RoundService then
 		end
 		PowerupService.resetGame() -- D-043: thresholds, timers and pickups
 		GrenadeService.resetGame()
+		if GumService then
+			GumService.resetGame()
+		end
 		StatsService.resetGame() -- D-050
 		if QuestService then
 			QuestService.resetGame() -- D-046: new Storm Cells
@@ -161,6 +168,9 @@ if RoundService then
 			windows.resetRoundTotals()
 		end
 		GrenadeService.onRoundStarted(newRound)
+		if GumService then
+			GumService.onRoundStarted()
+		end
 		PowerupService.onRoundStarted() -- D-043: 4 drops per round
 	end)
 	RoundService.RoundEnded.connect(function()

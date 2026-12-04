@@ -31,6 +31,7 @@ local specs: { (typeof(T)) -> () } = {
 	require("./Credits.spec"),
 	require("./ZombieLook.spec"),
 	require("./Grenade.spec"),
+	require("./Gum.spec"),
 	require("./WeaponMath.spec"),
 	require("./WeaponAnim.spec"),
 	require("./WeaponSwitch.spec"),

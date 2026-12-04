@@ -22,6 +22,8 @@ local MenuState = require(script.Parent:WaitForChild("MenuState"))
 local SceneBuilder = require(script.Parent:WaitForChild("SceneBuilder"))
 local SettingsPanel = require(script.Parent:WaitForChild("SettingsPanel"))
 local CreditsPanel = require(script.Parent:WaitForChild("CreditsPanel"))
+local CardPanel = require(script.Parent:WaitForChild("CardPanel"))
+local GumConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GumConfig"))
 local UiEmbers = require(script.Parent:WaitForChild("UiEmbers"))
 
 local MenuController = {}
@@ -258,22 +260,32 @@ function MenuController.start()
 	local playButton = ButtonFx.create(scaled, "PLAY", UDim2.fromScale(playSize.X, playSize.Y), 1, deps)
 	playButton.AnchorPoint = Vector2.new(0.5, 0.5)
 	playButton.Position = UDim2.fromScale(0.5, 0.52)
-	local settingsButton = ButtonFx.create(scaled, "SETTINGS", UDim2.fromScale(settingsSize.X, settingsSize.Y), 2, deps)
+	local function rowY(i: number): number
+		return 0.52 + playSize.Y / 2 + 0.03 + (i - 1) * (settingsSize.Y + 0.02) + settingsSize.Y / 2
+	end
+	-- 2026-12-04: LOADOUT (hexball pack) under PLAY
+	local loadoutButton = ButtonFx.create(scaled, "LOADOUT", UDim2.fromScale(settingsSize.X, settingsSize.Y), 2, deps)
+	loadoutButton.AnchorPoint = Vector2.new(0.5, 0.5)
+	loadoutButton.Position = UDim2.fromScale(0.5, rowY(1))
+	local settingsButton = ButtonFx.create(scaled, "SETTINGS", UDim2.fromScale(settingsSize.X, settingsSize.Y), 3, deps)
 	settingsButton.AnchorPoint = Vector2.new(0.5, 0.5)
-	settingsButton.Position = UDim2.fromScale(0.5, 0.52 + playSize.Y / 2 + 0.03 + settingsSize.Y / 2)
+	settingsButton.Position = UDim2.fromScale(0.5, rowY(2))
 	-- next-steps #17: credits (CC BY licences) under SETTINGS, same size
-	local creditsButton = ButtonFx.create(scaled, "CREDITS", UDim2.fromScale(settingsSize.X, settingsSize.Y), 3, deps)
+	local creditsButton = ButtonFx.create(scaled, "CREDITS", UDim2.fromScale(settingsSize.X, settingsSize.Y), 4, deps)
 	creditsButton.AnchorPoint = Vector2.new(0.5, 0.5)
-	creditsButton.Position =
-		UDim2.fromScale(0.5, 0.52 + playSize.Y / 2 + 0.03 + settingsSize.Y + 0.02 + settingsSize.Y / 2)
+	creditsButton.Position = UDim2.fromScale(0.5, rowY(3))
+	local mainButtons = { playButton, loadoutButton, settingsButton, creditsButton }
+	local function setMainSelectable(on: boolean)
+		for _, b in mainButtons do
+			b.Selectable = on
+		end
+	end
 
 	---------------------------------------------------------------- settings panel
 	local panel: SettingsPanel.Panel
 	local function closeSettings()
 		panel.close()
-		playButton.Selectable = true
-		settingsButton.Selectable = true
-		creditsButton.Selectable = true
+		setMainSelectable(true)
 		if UserInputService.GamepadEnabled and not leaving then
 			GuiService.SelectedObject = settingsButton
 		end
@@ -283,18 +295,14 @@ function MenuController.start()
 		if leaving then
 			return
 		end
-		playButton.Selectable = false
-		settingsButton.Selectable = false
-		creditsButton.Selectable = false
+		setMainSelectable(false)
 		panel.open()
 	end)
 
 	local credits: CreditsPanel.Panel
 	local function closeCredits()
 		credits.close()
-		playButton.Selectable = true
-		settingsButton.Selectable = true
-		creditsButton.Selectable = true
+		setMainSelectable(true)
 		if UserInputService.GamepadEnabled and not leaving then
 			GuiService.SelectedObject = creditsButton
 		end
@@ -304,10 +312,126 @@ function MenuController.start()
 		if leaving or panel.isOpen() then
 			return
 		end
-		playButton.Selectable = false
-		settingsButton.Selectable = false
-		creditsButton.Selectable = false
+		setMainSelectable(false)
 		credits.open()
+	end)
+
+	---------------------------------------------------------------- 2026-12-04 LOADOUT: pick your hexball pack
+	local pack: { string } = table.clone(GumConfig.DEFAULT_PACK) :: { string }
+	local function sendPack()
+		task.spawn(function()
+			local folder = ReplicatedStorage:WaitForChild(GumConfig.REMOTES_FOLDER, 20)
+			local remote = folder and folder:FindFirstChild(GumConfig.SET_PACK_REMOTE)
+			if remote and remote:IsA("RemoteEvent") and #pack == GumConfig.PACK_SIZE then
+				remote:FireServer(pack)
+			end
+		end)
+	end
+	local gumCards: { CardPanel.Card } = {}
+	for _, g in GumConfig.GUMS do
+		local tag = if g.kind == "rounds"
+			then tostring(g.rounds) .. " ROUNDS"
+			elseif g.kind == "until_used" then "ONE USE"
+			else "INSTANT"
+		table.insert(gumCards, {
+			title = g.name,
+			body = g.blurb,
+			color = Color3.fromRGB(g.color[1], g.color[2], g.color[3]),
+			tag = tag,
+		})
+	end
+	local loadout: CardPanel.Panel
+	local function refreshLoadout()
+		for i, g in GumConfig.GUMS do
+			loadout.setSelected(i, table.find(pack, g.id) ~= nil)
+		end
+		loadout.setSubtitle(
+			string.format(
+				"Pick %d hexballs (%d/%d). The machine gives you a random one from your pack.",
+				GumConfig.PACK_SIZE,
+				#pack,
+				GumConfig.PACK_SIZE
+			)
+		)
+	end
+	local function closeLoadout()
+		if #pack ~= GumConfig.PACK_SIZE then
+			return -- a full pack is required before leaving
+		end
+		sendPack()
+		loadout.close()
+		setMainSelectable(true)
+		if UserInputService.GamepadEnabled and not leaving then
+			GuiService.SelectedObject = loadoutButton
+		end
+	end
+	loadout = CardPanel.new(scaled, deps, "HEXBALL LOADOUT", gumCards, 4, function(i: number)
+		local id = GumConfig.GUMS[i].id
+		local at = table.find(pack, id)
+		if at then
+			table.remove(pack, at)
+		elseif #pack < GumConfig.PACK_SIZE then
+			table.insert(pack, id)
+		end
+		refreshLoadout()
+	end, closeLoadout)
+	refreshLoadout()
+	loadoutButton.Activated:Connect(function()
+		if leaving or panel.isOpen() or credits.isOpen() then
+			return
+		end
+		setMainSelectable(false)
+		loadout.open()
+	end)
+
+	---------------------------------------------------------------- 2026-12-04 PLAY: choose a mode
+	local modes: CardPanel.Panel
+	local onPlay: () -> ()
+	local function closeModes()
+		modes.close()
+		setMainSelectable(true)
+		if UserInputService.GamepadEnabled and not leaving then
+			GuiService.SelectedObject = playButton
+		end
+	end
+	modes = CardPanel.new(
+		scaled,
+		deps,
+		"CHOOSE YOUR NIGHTMARE",
+		{
+			{
+				title = "Solo Zombies",
+				body = "You alone against the horde. Survive as many rounds as you can.",
+				color = Color3.fromRGB(200, 40, 30),
+			},
+			{
+				title = "Co-op Zombies",
+				body = "Up to 4 players on this server. Revive each other, share the doors.",
+				color = Color3.fromRGB(230, 140, 30),
+			},
+			{
+				title = "Versus",
+				body = "Player against player in the dark. Coming in a later update.",
+				color = Color3.fromRGB(90, 90, 110),
+				disabled = true,
+				tag = "SOON",
+			},
+		},
+		3,
+		function(i: number)
+			player:SetAttribute("ChosenMode", if i == 1 then "solo" else "coop")
+			modes.close()
+			onPlay()
+		end,
+		closeModes
+	)
+	modes.setSubtitle("Pick a mode. Your hexball pack goes with you.")
+	playButton.Activated:Connect(function()
+		if leaving or panel.isOpen() or credits.isOpen() or loadout.isOpen() then
+			return
+		end
+		setMainSelectable(false)
+		modes.open()
 	end)
 
 	---------------------------------------------------------------- live settings
@@ -367,6 +491,8 @@ function MenuController.start()
 		embers.destroy()
 		panel.destroy()
 		credits.destroy()
+		loadout.destroy()
+		modes.destroy()
 		sounds.destroy()
 		scene.destroy() -- restores Lighting, Atmosphere, FOV and the previous camera type
 		content:Destroy()
@@ -385,15 +511,14 @@ function MenuController.start()
 	end
 
 	---------------------------------------------------------------- PLAY: fire sweep, then tear down
-	local function onPlay()
+	onPlay = function()
 		if leaving then
 			return
 		end
 		leaving = true
+		sendPack()
 		GuiService.SelectedObject = nil
-		playButton.Selectable = false
-		settingsButton.Selectable = false
-		creditsButton.Selectable = false
+		setMainSelectable(false)
 		sounds.play("sweep")
 
 		local overlay = newGui("MainMenuTransition", 110, false)
@@ -442,7 +567,6 @@ function MenuController.start()
 		end)
 		run:Play()
 	end
-	playButton.Activated:Connect(onPlay)
 
 	backdrop.Parent = playerGui
 	content.Parent = playerGui

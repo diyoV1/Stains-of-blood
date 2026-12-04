@@ -96,8 +96,11 @@ function PowerupService.isActive(id: string): boolean
 end
 
 -- EconomyService point scalar (Bounty).
-function PowerupService.pointScalar(_player: Player): number
-	return PowerupLogic.pointScalar(now(), ends.double_points or 0, PowerupConfig)
+function PowerupService.pointScalar(player: Player): number
+	-- 2026-12-04: Hexball "Blood Money" (GumService writes Player attribute GumPointMult) stacks with Bounty
+	local gum = player:GetAttribute("GumPointMult")
+	local g = if type(gum) == "number" and gum > 0 and gum <= 4 then gum else 1
+	return PowerupLogic.pointScalar(now(), ends.double_points or 0, PowerupConfig) * g
 end
 
 -- DamageService modifier (Deathtouch): any player damage becomes the zombie's remaining health (the boss is spared).
@@ -403,6 +406,11 @@ function PowerupService.start()
 			acc = 0
 		end
 	end)
+end
+
+-- 2026-12-04: Hexball "Last Rites" uses the same purge as the power-up.
+function PowerupService.triggerPurge()
+	runPurge()
 end
 
 return PowerupService

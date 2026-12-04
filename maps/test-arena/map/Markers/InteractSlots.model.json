@@ -1119,6 +1119,64 @@
         "Kind": "upgrade",
         "CostKey": "UPGRADE_COST_TEST"
       }
+    },
+    {
+      "name": "GUM-T1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4,
+          7,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              46,
+              3.5,
+              102.5
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.6,
+          0.1,
+          0.5
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "GUM-T1",
+        "ZoneId": "zone_start",
+        "Kind": "gum",
+        "CostKey": "GUM_COST"
+      }
     }
   ]
 }

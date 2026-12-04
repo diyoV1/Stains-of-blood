@@ -100,6 +100,7 @@ export type Config = {
 	WALLBUY_COST_TEST_WB6: number,
 	WALLBUY_COST_RARITY: number,
 	BOX_COST_TEST: number,
+	GUM_COST: number,
 	UPGRADE_COST_TEST: number,
 	PERK_COST_HEALTH: number,
 	PERK_COST_REVIVE: number,
@@ -332,6 +333,8 @@ local Config: Config = {
 	WALLBUY_COST_RARITY = 0,
 	-- 950 / 5000 - test-arena Reliquary box and Blood Forge slots (D-039); same values as Zone-7 - [ROBLOX] HYPOTHESIS
 	BOX_COST_TEST = 950,
+	-- 500 — Hexball machine first buy of a round (then x2, x4; GumConfig) — [COMMUNITY] HYPOTHESIS (BO3 gum machine)
+	GUM_COST = 500,
 	UPGRADE_COST_TEST = 5000,
 	-- Perk prices (D-028, research/zombies/perks.md) — `register_perk_basic_info` / `revive_cost_override` — [DECOMP]
 	-- STRONGLY SUPPORTED. Second Wind costs PerkConfig.REVIVE_SOLO_COST (500) in solo.

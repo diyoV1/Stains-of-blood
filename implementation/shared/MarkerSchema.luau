@@ -86,7 +86,8 @@ MarkerSchema.TAGS = table.freeze({
 local SPAWN_KINDS: { [string]: boolean } = { window = true, riser = true, open = true }
 local DOOR_KINDS: { [string]: boolean } = { door = true, debris = true }
 -- D-027: perk / box / power / upgrade added (architect answers to the Zone-7 plan, section 14 question 3).
-local SLOT_KINDS: { [string]: boolean } = { wallbuy = true, perk = true, box = true, power = true, upgrade = true }
+local SLOT_KINDS: { [string]: boolean } =
+	{ wallbuy = true, perk = true, box = true, power = true, upgrade = true, gum = true }
 local HAZARD_KINDS: { [string]: boolean } = { radiation = true, fire = true }
 local BASE_PART_CLASSES: { [string]: boolean } = {
 	Part = true,
@@ -368,7 +369,13 @@ function MarkerSchema.validate(markers: { RawMarker }, config: Tunables): Result
 			end
 		elseif m.tag == "InteractSlot" then
 			if not SLOT_KINDS[a.Kind] then
-				fail(string.format("%s: Kind must be wallbuy, perk, box, power or upgrade, got '%s'", label(m), a.Kind))
+				fail(
+					string.format(
+						"%s: Kind must be wallbuy, perk, box, power, upgrade or gum, got '%s'",
+						label(m),
+						a.Kind
+					)
+				)
 			elseif (a.Kind == "wallbuy" or a.Kind == "perk") and a.ItemId == nil then
 				fail(string.format("%s: Kind %s requires ItemId", label(m), a.Kind))
 			elseif type(config[a.CostKey]) ~= "number" then

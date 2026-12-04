@@ -48,9 +48,20 @@ local function isSolo(): boolean
 	return #Players:GetPlayers() == 1
 end
 
+-- 2026-12-04 Hexball gums (GumService): extra multipliers / health stacked on top of the perks, per player.
+export type GumBoost = { reload: number, rate: number, health: number }
+local gumBoost: { [Player]: GumBoost } = {}
+local extraSelfRevive: ((player: Player) -> number?)? = nil
+
 local function apply(player: Player)
 	local perks = owned[player] or {}
 	local bonus, reload, rate, revive = PerkLogic.effects(perks, PerkConfig)
+	local gb = gumBoost[player]
+	if gb then
+		bonus += gb.health
+		reload *= gb.reload
+		rate *= gb.rate
+	end
 	player:SetAttribute("Perks", PerkLogic.encode(perks))
 	player:SetAttribute("ReloadMult", reload)
 	player:SetAttribute("FireRateMult", rate)
@@ -181,8 +192,51 @@ local function buildMachine(anchor: BasePart, def: PerkConfig.PerkDef): Model
 	return model
 end
 
+-- Hexball gums: set (or clear with nil) a player's gum boost; perks are re-applied at once.
+function PerkService.setGumBoost(player: Player, boost: GumBoost?)
+	gumBoost[player] = boost
+	if player.Parent then
+		apply(player)
+	end
+end
+
+-- Hexball "Free Sample": gives one random perk the player does not have (inside the perk limit, no solo-revive cap
+-- bypass). Returns the perk id or nil when none can be given.
+function PerkService.grantRandom(player: Player, r: number): string?
+	local perks = owned[player] or {}
+	local candidates: { string } = {}
+	for id in PerkConfig.PERKS :: any do
+		if
+			PerkLogic.refusal(id, perks, PerkConfig.LIMIT, isSolo(), soloRevivesBought, PerkConfig.REVIVE_SOLO_MAX)
+			== nil
+		then
+			table.insert(candidates, id)
+		end
+	end
+	if #candidates == 0 then
+		return nil
+	end
+	table.sort(candidates)
+	local id = candidates[math.min(#candidates, math.floor(r * #candidates) + 1)]
+	table.insert(perks, id)
+	owned[player] = perks
+	apply(player)
+	return id
+end
+
+-- Hexball "Second Chance": a check asked first when a player goes down (returns a self-revive time to use, or nil).
+function PerkService.setExtraSelfRevive(fn: ((player: Player) -> number?)?)
+	extraSelfRevive = fn
+end
+
 -- Second Wind in solo: PlayerStateService asks this when the player goes down. Returns the self-revive time or nil.
 function PerkService.selfReviveTime(player: Player): number?
+	if extraSelfRevive then
+		local t = extraSelfRevive(player)
+		if t then
+			return t
+		end
+	end
 	if isSolo() and PerkService.hasPerk(player, "perk_revive") then
 		return PerkConfig.SELF_REVIVE_TIME
 	end

@@ -20,6 +20,7 @@ local MenuState = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForC
 local CenterFx = require(script.Parent:WaitForChild("CenterFx"))
 local DamageVignette = require(script.Parent:WaitForChild("DamageVignette"))
 local HitDirection = require(script.Parent:WaitForChild("HitDirection"))
+local GumToast = require(script.Parent:WaitForChild("GumToast"))
 local GunPanel = require(script.Parent:WaitForChild("GunPanel"))
 local HudConfig = require(script.Parent:WaitForChild("HudConfig"))
 local HudUi = require(script.Parent:WaitForChild("HudUi"))
@@ -97,6 +98,7 @@ function HudController.start()
 	local round = RoundBanner.new(shake, ctx, startShake)
 	local vignette = DamageVignette.new(overlayRoot)
 	HitDirection.new(overlayRoot) -- UI pass 2026-12-04: red arc toward the zombie that hit you
+	GumToast.new(scaled) -- 2026-12-04 hexball pick-up card + active list
 	local status = StatusPanel.new(shake, ctx, vignette.hit)
 	GunPanel.new(shake, ctx) -- attribute-driven, no per-frame work
 	local fx = CenterFx.new(shake, ctx)
