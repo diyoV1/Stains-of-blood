@@ -16,6 +16,7 @@ local CreditsPanel = {}
 export type Panel = {
 	open: () -> (),
 	close: () -> (),
+	isOpen: () -> boolean,
 	destroy: () -> (),
 }
 
@@ -127,6 +128,9 @@ function CreditsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> 
 	end
 
 	local api = {} :: Panel
+	function api.isOpen()
+		return open
+	end
 	function api.open()
 		if open then
 			return
