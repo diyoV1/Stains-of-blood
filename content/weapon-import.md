@@ -1,8 +1,13 @@
 # Importing the weapon and zombie models (D-039)
 
-Your asset drop is sorted into `D:\Stains-of-blood-assets\import\` (outside the repo, so nothing gets committed). Each
+Your asset drop is sorted into `C:\Users\Sonia\Desktop\Stains-of-blood-assets\import\` (outside the repo, so nothing gets committed). Each
 folder has the model file, its textures and a `LICENCE.txt` with the credit line. The game works without any import:
 every weapon has a simple built-in stand-in model until you add the real one.
+
+**Weapon source rule (owner, 2026-12-04): Sketchfab only.** Download the gun (`.glb` preferred, else `.fbx`) into
+`import\weapons\<weapon_id>\` and put its Sketchfab page link in a `LINK.txt` next to it. Skip anything ripped from a
+commercial game (Call of Duty and similar). Status on 2026-12-04: only `ridgeback_ar\ridgeback_ar.glb` and
+`wasp_mp\wasp_mp.glb` are on disk. The other eight weapon folders are empty.
 
 Studio facts below are `[ROBLOX]` from the Creator Hub 3D Importer docs. Check the current docs if a menu name
 differs: UNVERIFIED on your Studio build.
@@ -64,7 +69,7 @@ Its licence is **unknown** (I couldn't find its Sketchfab page). Paste me the li
 
 ## Sounds (next-10-steps item 2)
 
-`D:\Stains-of-blood-assets\import\sounds\` has one picked file for every game sound slot (45 files, 8 MB). Each file is
+`C:\Users\Sonia\Desktop\Stains-of-blood-assets\import\sounds\` has one picked file for every game sound slot (45 files, 8 MB). Each file is
 named after the slot its id goes to: `WEAPON_SETS__rifle__FIRE.wav` goes in `SoundConfig.WEAPON_SETS.rifle.FIRE`.
 `MANIFEST.csv` lists each upload file, its slot and the source file (credits are in `content/asset-register.md`).
 

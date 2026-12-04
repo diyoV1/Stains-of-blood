@@ -8,11 +8,11 @@ Last updated: 2026-12-02. Status: **candidate assets, not yet imported into Robl
   go into the in-game credits (see [Credits](#credits)). **Not allowed:** CC-BY-NC, CC-BY-SA/GPL-only items (copyleft),
   "free for personal use", unclear or conflicting licences, ripped game assets, and real gun brand names or logos.
 - The licence was checked **on each asset's own page** on 2026-12-02. A short note per pack (URL, licence, date) is in
-  `D:\Stains-of-blood-assets\licences\<folder-name>.txt`.
-- **Files live outside the repo** in `D:\Stains-of-blood-assets\` (`sounds/`, `models/characters/`, `models/weapons/`,
+  `C:\Users\Sonia\Desktop\Stains-of-blood-assets\licences\<folder-name>.txt`.
+- **Files live outside the repo** in `C:\Users\Sonia\Desktop\Stains-of-blood-assets\` (`sounds/`, `models/characters/`, `models/weapons/`,
   `licences/`; the original archives are kept in `_dl/` as provenance). Never commit them. The repo only stores this register
   and the `rbxassetid://` ids.
-- All paths below are relative to `D:\Stains-of-blood-assets\`.
+- All paths below are relative to `C:\Users\Sonia\Desktop\Stains-of-blood-assets\`.
 - "Key" is the name used in the config files (`implementation/shared/SoundConfig.luau`, character and weapon configs). Several
   rows can be candidates for the same key: pick one when you audition them in Studio.
 - Status: **DOWNLOADED** means the file is on disk. **TO DOWNLOAD BY OWNER** means it needs a login (Freesound) or was skipped
@@ -171,9 +171,9 @@ How to download: log in to Sketchfab → open the model → Download 3D Model �
 
 ### 6c. Owner asset drop 2026-12-02 (D-039)
 
-The owner dropped 12 zips into the repo; they were moved out to `D:\Stains-of-blood-assets\inbox\` (originals in
+The owner dropped 12 zips into the repo; they were moved out to `C:\Users\Sonia\Desktop\Stains-of-blood-assets\inbox\` (originals in
 `inbox\_original\`), unpacked, checked in Blender 4.5 (background mode, file scripts disabled), converted where
-needed and sorted into `D:\Stains-of-blood-assets\import\` (one folder per game item, each with a `LICENCE.txt`).
+needed and sorted into `C:\Users\Sonia\Desktop\Stains-of-blood-assets\import\` (one folder per game item, each with a `LICENCE.txt`).
 Sources were found on the Sketchfab search API by title and triangle count; owner approved non-CC "Free Standard"
 models on 2026-12-02. Import steps: `content/weapon-import.md`.
 

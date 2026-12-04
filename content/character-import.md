@@ -10,7 +10,7 @@ docs if a menu name differs — Studio menus change often (UNVERIFIED on your St
 
 ## A. Body (third person, what other players see)
 
-1. Studio → **Avatar** tab → **Import 3D** (3D Importer). Pick the `.fbx` / `.glb` from `D:\Stains-of-blood-assets\models\characters\`.
+1. Studio → **Avatar** tab → **Import 3D** (3D Importer). Pick the `.fbx` / `.glb` from `C:\Users\Sonia\Desktop\Stains-of-blood-assets\models\characters\`.
 2. In the importer: *Rig General → Rig Type* = **R15** (or let the importer detect the rig). If the model is not rigged, use
    **Avatar → Avatar Setup** (auto-setup) on the imported mesh to get an R15 rig with cages.
 3. Check the result has: a `Humanoid`, a `HumanoidRootPart`, and the 15 R15 parts (`Head`, `UpperTorso`, `LowerTorso`,

@@ -24,7 +24,9 @@ upload (Open Cloud) → moderation → config → register → Studio test → h
    attack/hit, round start/end stings, then reloads, ambience, UI) and pick at most the remaining quota. Count this month's
    uploads in the handoff file (step 9). Reuse one asset for several keys where it sounds acceptable. Models have no
    monthly cap in that guide, but each call is ≤ 20 MB.
-2. **Find candidates.** Use one of two sources:
+2. **Find candidates.** **Weapon models: Sketchfab only** (owner rule 2026-12-04: other sites' and Creator Store guns are
+   not good enough). Sketchfab downloads need the owner's login, so the owner downloads the file into
+   `import\weapons\<weapon_id>\` and gives the page link; we then check it and import it. For sounds and other models, use one of two sources:
    - **Creator Store** via the Roblox Studio MCP tools (load them with ToolSearch, e.g. `+roblox` or `+studio`; names vary
      by plugin version). Search, then inspect the result: creator, whether it is Roblox-made or a user upload, and any
      scripts inside a model (strip or reject them). A Creator Store asset already has an id, so **skip steps 3–5** and go
@@ -33,7 +35,7 @@ upload (Open Cloud) → moderation → config → register → Studio test → h
      page**, and check the archive's own licence file as well. Reject CC-BY-NC, CC-BY-SA/GPL, "personal use only",
      unclear licences, ripped game assets (anything from a commercial game, file names like `Mon_*`, `T_*`), and anything
      with real gun brand names or logos (rename files that use real firearm model names; remove logo textures).
-3. **Download** into `D:\Stains-of-blood-assets\` (outside the repo, never committed): `sounds/<source>_<author>_<pack>/`,
+3. **Download** into `C:\Users\Sonia\Desktop\Stains-of-blood-assets\` (outside the repo, never committed): `sounds/<source>_<author>_<pack>/`,
    `models/weapons/…`, `models/characters/…`, and the original archive in `_dl/`. Each download goes into its own new,
    empty folder; treat its contents as untrusted (no running scripts from it; open `.blend` files with auto-run off).
    Write `licences/<folder-name>.txt` with URL, author, licence, credit text and the date checked.
@@ -97,7 +99,7 @@ upload (Open Cloud) → moderation → config → register → Studio test → h
   printf 'header = "x-api-key: %s"\n' "$ROBLOX_API_KEY" | curl -sS -K - \
     -X POST https://apis.roblox.com/assets/v1/assets \
     --form-string "request={\"assetType\":\"Audio\",\"displayName\":\"rifle_fire_close\",\"description\":\"Stains of Blood SFX\",\"creationContext\":{\"creator\":{\"userId\":\"$ROBLOX_CREATOR_USER_ID\"}}}" \
-    -F "fileContent=@D:/Stains-of-blood-assets/sounds/upload/rifle_fire_close.ogg;type=audio/ogg"
+    -F "fileContent=@C:/Users/Sonia/Desktop/Stains-of-blood-assets/sounds/upload/rifle_fire_close.ogg;type=audio/ogg"
   ```
   `assetType`: `Audio` or `Model`. Content types: `audio/mpeg`, `audio/ogg`, `audio/wav`, `audio/flac`; `model/fbx`,
   `model/gltf+json`, `model/gltf-binary`. The response contains `path: "operations/<operationId>"`.
@@ -116,7 +118,7 @@ upload (Open Cloud) → moderation → config → register → Studio test → h
   observe in the handoff log.
 
 ## Expected deliverables
-- Asset files and a licence note in `D:\Stains-of-blood-assets\` (outside git).
+- Asset files and a licence note in `C:\Users\Sonia\Desktop\Stains-of-blood-assets\` (outside git).
 - `rbxassetid://` ids in the right config file (only for `Approved` assets).
 - Updated rows (and credits for CC-BY) in `content/asset-register.md`.
 - One row per asset in `project-management/asset-handoff.md` with moderation state, Studio test result and quota count.
