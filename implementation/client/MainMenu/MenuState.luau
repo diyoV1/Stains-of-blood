@@ -1,6 +1,6 @@
 --!strict
--- MenuState: local-only settings store. NOT saved between sessions (limitation until a data step exists).
--- Values are validated by the pure MenuSettings module on every write.
+-- MenuState: the player's settings. Values are validated by the pure MenuSettings module on every write.
+-- D-049: SettingsSync loads the saved copy from the server on join (MenuState.load) and saves every change.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -39,7 +39,19 @@ function MenuState.get(): MenuSettings.Settings
 		fov = current.fov,
 		blood = current.blood,
 		hitStop = current.hitStop,
+		peekMode = current.peekMode,
 	}
+end
+
+-- D-049: replaces every value at once (the saved copy from the server). Fires `changed` once.
+function MenuState.load(raw: any)
+	current = MenuSettings.sanitize(raw)
+	changed.fire()
+end
+
+function MenuState.setPeekMode(value: any)
+	current.peekMode = MenuSettings.normalizePeekMode(value)
+	changed.fire()
 end
 
 function MenuState.setSensitivity(value: any)

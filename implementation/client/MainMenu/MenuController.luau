@@ -21,6 +21,7 @@ local MenuSounds = require(script.Parent:WaitForChild("MenuSounds"))
 local MenuState = require(script.Parent:WaitForChild("MenuState"))
 local SceneBuilder = require(script.Parent:WaitForChild("SceneBuilder"))
 local SettingsPanel = require(script.Parent:WaitForChild("SettingsPanel"))
+local CreditsPanel = require(script.Parent:WaitForChild("CreditsPanel"))
 local UiEmbers = require(script.Parent:WaitForChild("UiEmbers"))
 
 local MenuController = {}
@@ -260,6 +261,11 @@ function MenuController.start()
 	local settingsButton = ButtonFx.create(scaled, "SETTINGS", UDim2.fromScale(settingsSize.X, settingsSize.Y), 2, deps)
 	settingsButton.AnchorPoint = Vector2.new(0.5, 0.5)
 	settingsButton.Position = UDim2.fromScale(0.5, 0.52 + playSize.Y / 2 + 0.03 + settingsSize.Y / 2)
+	-- next-steps #17: credits (CC BY licences) under SETTINGS, same size
+	local creditsButton = ButtonFx.create(scaled, "CREDITS", UDim2.fromScale(settingsSize.X, settingsSize.Y), 3, deps)
+	creditsButton.AnchorPoint = Vector2.new(0.5, 0.5)
+	creditsButton.Position =
+		UDim2.fromScale(0.5, 0.52 + playSize.Y / 2 + 0.03 + settingsSize.Y + 0.02 + settingsSize.Y / 2)
 
 	---------------------------------------------------------------- settings panel
 	local panel: SettingsPanel.Panel
@@ -267,6 +273,7 @@ function MenuController.start()
 		panel.close()
 		playButton.Selectable = true
 		settingsButton.Selectable = true
+		creditsButton.Selectable = true
 		if UserInputService.GamepadEnabled and not leaving then
 			GuiService.SelectedObject = settingsButton
 		end
@@ -278,7 +285,29 @@ function MenuController.start()
 		end
 		playButton.Selectable = false
 		settingsButton.Selectable = false
+		creditsButton.Selectable = false
 		panel.open()
+	end)
+
+	local credits: CreditsPanel.Panel
+	local function closeCredits()
+		credits.close()
+		playButton.Selectable = true
+		settingsButton.Selectable = true
+		creditsButton.Selectable = true
+		if UserInputService.GamepadEnabled and not leaving then
+			GuiService.SelectedObject = creditsButton
+		end
+	end
+	credits = CreditsPanel.new(scaled, deps, closeCredits)
+	creditsButton.Activated:Connect(function()
+		if leaving or panel.isOpen() then
+			return
+		end
+		playButton.Selectable = false
+		settingsButton.Selectable = false
+		creditsButton.Selectable = false
+		credits.open()
 	end)
 
 	---------------------------------------------------------------- live settings
@@ -337,6 +366,7 @@ function MenuController.start()
 		GuiService.SelectedObject = nil
 		embers.destroy()
 		panel.destroy()
+		credits.destroy()
 		sounds.destroy()
 		scene.destroy() -- restores Lighting, Atmosphere, FOV and the previous camera type
 		content:Destroy()
@@ -363,6 +393,7 @@ function MenuController.start()
 		GuiService.SelectedObject = nil
 		playButton.Selectable = false
 		settingsButton.Selectable = false
+		creditsButton.Selectable = false
 		sounds.play("sweep")
 
 		local overlay = newGui("MainMenuTransition", 110, false)

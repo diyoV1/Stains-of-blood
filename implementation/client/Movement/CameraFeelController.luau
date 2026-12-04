@@ -45,6 +45,7 @@ local fovOffset = 0 -- extra degrees from setFovOffset (Adrenaline Shot boost), 
 local peekAlpha = 0
 local peekToggle = 0 -- current lean in toggle mode
 local peekPressed: string? = nil -- key pressed since the last frame (toggle mode)
+local touchLeft, touchRight = false, false -- D-049: on-screen lean buttons held (touch screens)
 local peekRayParams = RaycastParams.new()
 peekRayParams.FilterType = Enum.RaycastFilterType.Exclude
 
@@ -189,9 +190,10 @@ local function onFrame(dtRaw: number)
 	-- shoulder peek (D-042): Q / E slide the camera sideways and roll it; the gun follows the camera
 	local peekTarget = 0
 	if peekAllowed(mode) then
-		local left = keyHeld(PeekConfig.KEY_LEFT, PeekConfig.GAMEPAD_LEFT)
-		local right = keyHeld(PeekConfig.KEY_RIGHT, PeekConfig.GAMEPAD_RIGHT)
-		peekToggle = PeekLogic.target(PeekConfig.MODE, left, right, peekPressed, peekToggle)
+		local left = touchLeft or keyHeld(PeekConfig.KEY_LEFT, PeekConfig.GAMEPAD_LEFT)
+		local right = touchRight or keyHeld(PeekConfig.KEY_RIGHT, PeekConfig.GAMEPAD_RIGHT)
+		local peekMode = string.lower(MenuState.get().peekMode) -- D-049 setting: "hold" | "toggle"
+		peekToggle = PeekLogic.target(peekMode, left, right, peekPressed, peekToggle)
 		peekTarget = peekToggle
 	else
 		peekToggle = 0
@@ -199,6 +201,8 @@ local function onFrame(dtRaw: number)
 	peekPressed = nil
 	peekAlpha = PeekLogic.step(peekAlpha, peekTarget, PeekConfig.SPEED, dt)
 	local leanX = peekOffset(camera, peekAlpha)
+	-- D-049: you walk slower while leaning
+	MovementController.setLeanSpeedMult(1 - math.abs(peekAlpha) * (1 - PeekConfig.LEAN_SPEED_MULT))
 
 	camera.CFrame = camera.CFrame
 		* CFrame.new(bobX + leanX, bobY - dropCurrent - feel.landingImpulse, 0)
@@ -240,6 +244,64 @@ function CameraFeelController.getPeek(): number
 	return peekAlpha
 end
 
+-- D-049: two on-screen lean buttons for touch screens (hold = lean in Hold mode, tap = switch in Toggle mode).
+-- Plain GUI buttons, not ContextActionService, so Q / E on a keyboard keep working untouched.
+local function buildTouchButtons()
+	local player = Players.LocalPlayer
+	local playerGui = player and player:WaitForChild("PlayerGui", 10)
+	if playerGui == nil then
+		return
+	end
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "SoB_PeekTouch"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.Parent = playerGui
+	local function button(text: string, pos: { number }, side: string)
+		local b = Instance.new("TextButton")
+		b.Name = "Peek" .. side
+		b.Text = text
+		b.AnchorPoint = Vector2.new(0.5, 0.5)
+		b.Size = UDim2.fromOffset(PeekConfig.TOUCH_SIZE, PeekConfig.TOUCH_SIZE)
+		b.Position = UDim2.new(1, pos[1], 1, pos[2])
+		b.BackgroundColor3 = Color3.fromRGB(20, 12, 12)
+		b.BackgroundTransparency = 0.35
+		b.TextColor3 = Color3.fromRGB(235, 220, 210)
+		b.TextScaled = true
+		b.AutoButtonColor = false
+		b.Parent = gui
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(1, 0)
+		corner.Parent = b
+		local function set(held: boolean)
+			if side == "Left" then
+				touchLeft = held
+			else
+				touchRight = held
+			end
+			b.BackgroundTransparency = if held then 0.1 else 0.35
+		end
+		b.InputBegan:Connect(function(input: InputObject)
+			if input.UserInputType == Enum.UserInputType.Touch then
+				set(true)
+				peekPressed = string.lower(side)
+			end
+		end)
+		b.InputEnded:Connect(function(input: InputObject)
+			if input.UserInputType == Enum.UserInputType.Touch then
+				set(false)
+			end
+		end)
+	end
+	button("<", PeekConfig.TOUCH_LEFT_POSITION, "Left")
+	button(">", PeekConfig.TOUCH_RIGHT_POSITION, "Right")
+	local function refresh()
+		gui.Enabled = player:GetAttribute("MenuOpen") ~= true and not UserInputService.KeyboardEnabled
+	end
+	player:GetAttributeChangedSignal("MenuOpen"):Connect(refresh)
+	refresh()
+end
+
 -- Start after the main menu has closed (Main.client): it takes the camera FOV back from the menu scene.
 function CameraFeelController.start()
 	if started then
@@ -264,6 +326,9 @@ function CameraFeelController.start()
 		end
 	end)
 	RunService:BindToRenderStep(RENDER_STEP_NAME, Enum.RenderPriority.Camera.Value + 1, onFrame)
+	if UserInputService.TouchEnabled then
+		buildTouchButtons()
+	end
 end
 
 return CameraFeelController

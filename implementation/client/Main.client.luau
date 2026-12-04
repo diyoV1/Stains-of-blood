@@ -9,10 +9,25 @@ local MenuController = require(script.Parent:WaitForChild("MainMenu"):WaitForChi
 
 local player = Players.LocalPlayer
 
+-- next-steps #14: tell the server this player left the menu, so round 1 can start (RoundConfig.START_AFTER_PLAY).
+local function sendReady()
+	task.spawn(function()
+		local remotes = game:GetService("ReplicatedStorage"):WaitForChild("RoundRemotes", 30)
+		local ready = remotes and remotes:WaitForChild("PlayerReady", 30)
+		if ready and ready:IsA("RemoteEvent") then
+			ready:FireServer()
+		end
+	end)
+end
+
 local function startMovement()
+	sendReady()
 	local movement = script.Parent:WaitForChild("Movement")
 	require(movement:WaitForChild("MovementController")).start()
-	require(movement:WaitForChild("CameraFeelController")).start()
+	local cameraFeel = require(movement:WaitForChild("CameraFeelController"))
+	cameraFeel.start()
+	-- D-048: send my peek, show other players' leans
+	task.spawn(require(movement:WaitForChild("LeanReplicator")).start, cameraFeel.getPeek)
 	-- The weapon system reads movement state and drives the camera zoom, so it starts after both (architecture/weapons.md).
 	require(script.Parent:WaitForChild("Weapon"):WaitForChild("WeaponController")).start()
 	-- Adrenaline Shot (D-021) drives the weapon holster, camera FOV and stamina, so it starts last.
@@ -20,6 +35,8 @@ local function startMovement()
 end
 
 MenuController.start() -- sets MenuOpen = true synchronously
+-- D-049: load the saved settings and save every change
+require(script.Parent:WaitForChild("MainMenu"):WaitForChild("SettingsSync")).start()
 -- HUD hides itself while MenuOpen is true, so it can start right away.
 local HudController = require(script.Parent:WaitForChild("Hud"):WaitForChild("HudController"))
 HudController.start()
@@ -43,6 +60,8 @@ require(script.Parent:WaitForChild("Hud"):WaitForChild("VitalsHud")).start()
 require(script.Parent:WaitForChild("Hud"):WaitForChild("GameOverScreen")).start()
 -- D-040: final-round boss bar + victory vote, slam / roar effects
 require(script.Parent:WaitForChild("Hud"):WaitForChild("BossHud")).start()
+-- D-043 / D-046 / D-047: power-up timers + banner, quest line, combo popups
+require(script.Parent:WaitForChild("Hud"):WaitForChild("FunHud")).start()
 require(script.Parent:WaitForChild("Zombies"):WaitForChild("BossFx")).start()
 -- Zombie hit reactions, ragdolls and headshot mist (D-020): presentation only, independent of the menu.
 require(script.Parent:WaitForChild("Zombies"):WaitForChild("ZombieFxController")).start()

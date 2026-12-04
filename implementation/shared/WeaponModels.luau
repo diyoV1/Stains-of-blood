@@ -391,6 +391,19 @@ local LANCE_EXTRAS = ring("Coil", 3, 0.2, Vector3.new(1.2, 0.1, 0.1), -1.6, Colo
 for _, e in LANCE_EXTRAS do
 	e.material = Enum.Material.Neon
 end
+-- D-045 Arc Caster: three blue coils along the barrel and a glowing cell on top. Original design.
+local ARC_EXTRAS = ring("ArcCoil", 3, 0.28, Vector3.new(1.35, 0.14, 0.14), -1.2, Color3.fromRGB(120, 200, 255))
+table.insert(ARC_EXTRAS, {
+	name = "ArcCell",
+	size = Vector3.new(0.35, 0.35, 0.9),
+	offset = Vector3.new(0, 0.45, -0.3),
+	color = Color3.fromRGB(150, 220, 255),
+	material = Enum.Material.Neon,
+	cylinder = false,
+})
+for _, e in ARC_EXTRAS do
+	e.material = Enum.Material.Neon
+end
 
 -- Katana stand-in: grip, guard and a long thin blade along -Z. Same contract as the guns (Handle = grip; Magazine and Bolt
 -- are tiny hidden parts so the reload / bolt animations have something to move; Muzzle = blade tip).
@@ -427,6 +440,7 @@ local BUILDERS: { [string]: () -> Model } = {
 	test_rifle = WeaponModels.buildTestRifle,
 	test_pistol = WeaponModels.buildTestPistol,
 	cinder_p9 = variantOf(WeaponModels.buildTestPistol, "CinderP9", 1, Color3.fromRGB(70, 40, 32)),
+	ember_38 = variantOf(WeaponModels.buildTestPistol, "Ember38", 1, Color3.fromRGB(60, 58, 56)),
 	harrow_smg = variantOf(WeaponModels.buildTestRifle, "HarrowSMG", 0.8, Color3.fromRGB(45, 52, 40)),
 	bastion_ar = variantOf(WeaponModels.buildTestRifle, "BastionAR", 1, Color3.fromRGB(88, 74, 52)),
 	gravel_12 = variantOf(WeaponModels.buildTestRifle, "Gravel12", 1.05, Color3.fromRGB(92, 58, 34), SHOTGUN_EXTRAS),
@@ -446,6 +460,7 @@ local BUILDERS: { [string]: () -> Model } = {
 	sunder_rl = variantOf(WeaponModels.buildTestRifle, "SunderRL", 1.1, Color3.fromRGB(70, 76, 58), LAUNCHER_EXTRAS),
 	nightcleaver = WeaponModels.buildBlade,
 	lumen_lance = variantOf(WeaponModels.buildTestRifle, "LumenLance", 1.1, Color3.fromRGB(40, 48, 46), LANCE_EXTRAS),
+	arc_caster = variantOf(WeaponModels.buildTestRifle, "ArcCaster", 1.05, Color3.fromRGB(34, 40, 58), ARC_EXTRAS),
 }
 
 -- D-039 imported models. The owner imports a model in Studio (3D Importer), names it after the weapon id and puts it
@@ -457,18 +472,70 @@ local BUILDERS: { [string]: () -> Model } = {
 --             flip = true turns it round if the barrel ends up backwards; roll = degrees if it comes in on its side.
 -- [ROBLOX] HYPOTHESIS: auto-fit guesses; check every gun in Studio and set flip / roll / length here.
 WeaponModels.IMPORT_FOLDER = "SoBWeapons"
+-- Sketchfab models uploaded through Open Cloud (2026-12-04, all moderation "Approved"; sources and CC BY credits in
+-- content/asset-register.md). The server's WeaponAssetLoader inserts them into ReplicatedStorage.SoBWeapons at start-up,
+-- so nothing has to be imported by hand and Rojo rebuilds keep them. A model the owner put in that folder by hand wins.
+WeaponModels.IMPORT_ASSET_IDS = table.freeze({
+	ember_38 = 90106725419234, -- "GameReady: Colt Python Revolver" HYQQM CC BY 4.0
+	wasp_mp = 91228148302588,
+	harrow_smg = 86315399478693,
+	bastion_ar = 81411866016150,
+	gravel_12 = 114674729484657,
+	hushline_pdw = 112439411722025,
+	quartet_sg = 105662605350448,
+	sunder_rl = 76902454889843,
+	lumen_lance = 73928306953246,
+	nightcleaver = 139300556948299,
+	ridgeback_ar = 133757841950955,
+}) :: { [string]: number }
 WeaponModels.IMPORT_FIT = {
 	harrow_smg = { length = 2.6, flip = false, roll = 0 },
 	bastion_ar = { length = 3.1, flip = false, roll = 0 },
-	gravel_12 = { length = 3.4, flip = false, roll = 0 },
-	hushline_pdw = { length = 2.7, flip = false, roll = 0 },
-	ridgeback_ar = { length = 3.1, flip = false, roll = 0 },
+	gravel_12 = { length = 3.4, flip = true, roll = 0, gripL = -0.12 },
+	hushline_pdw = { length = 2.7, flip = true, roll = 0 },
+	ridgeback_ar = { length = 3.1, flip = true, roll = 0 },
 	wasp_mp = { length = 1.4, flip = false, roll = 0 },
-	quartet_sg = { length = 3.0, flip = false, roll = 0 },
+	ember_38 = { length = 1.3, flip = true, roll = 0 },
+	quartet_sg = { length = 3.0, flip = true, roll = 0 },
 	sunder_rl = { length = 4.0, flip = false, roll = 0 },
-	nightcleaver = { length = 3.8, flip = false, roll = 0 },
+	nightcleaver = { length = 3.8, flip = true, roll = 0, grip = 0.36, gripL = 0.24 },
 	lumen_lance = { length = 3.2, flip = false, roll = 0 },
-} :: { [string]: { length: number, flip: boolean, roll: number } }
+} :: { [string]: { length: number, flip: boolean, roll: number, grip: number?, gripL: number? } }
+-- grip = where the right hand goes, as a fraction of the length behind the centre (default 0.12; the katana handle is at the back);
+-- gripL = the same for the left hand (default grip - 0.37, i.e. under the barrel).
+-- flip values checked in Studio 2026-12-04 (muzzle marker vs barrel) on the uploaded Sketchfab models.
+
+-- Parts removed from an imported model before it is fitted (exact part names from the uploaded file):
+-- sunder_rl ships a spare rocket floating above the tube; nightcleaver ships a sheathed and a bare katana (the bare one,
+-- with the pointed tip, is kept; checked in Studio 2026-12-04).
+-- Moving parts of each imported model (exact part names from the uploaded file, picked in Studio 2026-12-04 by position
+-- and size): Magazine drops out on a reload, Bolt slides back (charging handle; pump forend on gravel_12; the
+-- break-open latch on quartet_sg). gravel_12's "Magazine" is its loose shell, so the shell-by-shell reload shows it.
+-- Models with no separate part keep a hidden stand-in, so only the hands and the gun move. pumpHand = the left hand
+-- holds the Bolt part (pump forend) and rides with it (model attribute PumpHand, read by the client Viewmodel).
+WeaponModels.IMPORT_PARTS = table.freeze({
+	ember_38 = { Magazine = "wheel_low.001_M_WP_Revolver_0", Bolt = "Hammer_low.001_M_WP_Revolver_0" },
+	wasp_mp = { Magazine = "Object_8", Bolt = "Object_3" },
+	harrow_smg = { Magazine = "Cube.013_Cartridge_0" },
+	hushline_pdw = { Magazine = "Object_24" },
+	ridgeback_ar = { Magazine = "Cube_Material.011_0" },
+	bastion_ar = { Magazine = "clip_lo_Scope_0", Bolt = "charge_lo_ADD_0" },
+	gravel_12 = { Magazine = "12ge_low_12ge_0", Bolt = "action_low_remington_0", pumpHand = true },
+	quartet_sg = { Bolt = "release_low_realese_low_0" },
+}) :: { [string]: { Magazine: string?, Bolt: string?, pumpHand: boolean? } }
+
+-- Imported models whose file has no colour texture come in pale grey: their MeshParts get this colour instead.
+WeaponModels.IMPORT_TINT = table.freeze({
+	wasp_mp = Color3.fromRGB(48, 48, 52),
+	ember_38 = Color3.fromRGB(58, 58, 62), -- textures did not come through the upload
+	hushline_pdw = Color3.fromRGB(52, 50, 46),
+	ridgeback_ar = Color3.fromRGB(50, 50, 48),
+}) :: { [string]: Color3 }
+
+WeaponModels.IMPORT_DROP = table.freeze({
+	sunder_rl = { "pCylinder8_rocket_0" },
+	nightcleaver = { "Cube.005_0", "Cube.010_0", "Cube.011_0", "Cube.012_0", "Cube.013_0", "Cylinder.001_0" },
+}) :: { [string]: { string } }
 
 local function setupImportedPart(part: BasePart)
 	part.Anchored = false
@@ -505,9 +572,13 @@ local function autoFit(src: Model, weaponId: string): Model
 	local up = axes[2].v
 	local right = front:Cross(up).Unit
 	up = right:Cross(front).Unit
-	-- frame whose LookVector = front: object space of it puts the barrel on -Z, up on +Y
-	local frame = CFrame.fromMatrix(bbCF.Position, right, up, -front) * CFrame.Angles(0, 0, math.rad(fit.roll))
 	local k = fit.length / math.max(axes[1].len, 1e-3)
+	-- Scale with Model:ScaleTo, not by writing each MeshPart's Size: on some uploaded GLB models (ridgeback_ar, checked
+	-- in Studio 2026-12-04) a hand-written Size leaves the mesh invisible, while ScaleTo renders correctly.
+	src:ScaleTo(src:GetScale() * k)
+	local center = src:GetBoundingBox().Position
+	-- frame whose LookVector = front: object space of it puts the barrel on -Z, up on +Y
+	local frame = CFrame.fromMatrix(center, right, up, -front) * CFrame.Angles(0, 0, math.rad(fit.roll))
 
 	local model = Instance.new("Model")
 	model.Name = src.Name
@@ -520,24 +591,35 @@ local function autoFit(src: Model, weaponId: string): Model
 	handle.Parent = model
 	model.PrimaryPart = handle
 	local foundMag, foundBolt = false, false
+	local named = WeaponModels.IMPORT_PARTS[weaponId]
 	for _, d in src:GetDescendants() do
 		if d:IsA("BasePart") then
 			local rel = frame:ToObjectSpace(d.CFrame)
 			d.Parent = model
-			d.Size *= k
-			d.CFrame = CFrame.new(rel.Position * k) * rel.Rotation
+			d.CFrame = rel
 			setupImportedPart(d)
 			local lower = string.lower(d.Name)
-			if not foundMag and string.find(lower, "mag") and not string.find(lower, "empty") then
+			-- IMPORT_PARTS names win; models without an entry fall back to guessing from the part name
+			local isMag, isBolt
+			if named then
+				isMag, isBolt = d.Name == named.Magazine, d.Name == named.Bolt
+			else
+				isMag = string.find(lower, "mag") ~= nil and string.find(lower, "empty") == nil
+				isBolt = string.find(lower, "bolt") ~= nil or string.find(lower, "pump") ~= nil
+			end
+			if isMag and not foundMag then
 				d.Name = "Magazine"
 				foundMag = true
-			elseif not foundBolt and (string.find(lower, "bolt") or string.find(lower, "pump")) then
+			elseif isBolt and not foundBolt then
 				d.Name = "Bolt"
 				foundBolt = true
 			end
 		elseif d:IsA("Script") or d:IsA("LocalScript") then
 			d:Destroy() -- never run code that came with a model
 		end
+	end
+	if named and named.pumpHand then
+		model:SetAttribute("PumpHand", true)
 	end
 	if not foundMag then
 		hiddenPart(model, "Magazine", CFrame.new(0, -0.3, -0.2))
@@ -558,8 +640,9 @@ local function autoFit(src: Model, weaponId: string): Model
 	attach("Muzzle", Vector3.new(0, H * 0.15, -L / 2))
 	attach("Ejection", Vector3.new(W / 2, H * 0.15, 0))
 	attach("AimPoint", Vector3.new(0, H / 2 + 0.05, L * 0.1))
-	attach("GripR", Vector3.new(0, -H * 0.35, L * 0.12))
-	attach("GripL", Vector3.new(0, -H * 0.15, -L * 0.25))
+	local grip = fit.grip or 0.12
+	attach("GripR", Vector3.new(0, -H * 0.35, L * grip))
+	attach("GripL", Vector3.new(0, -H * 0.15, L * (fit.gripL or (grip - 0.37))))
 	return WeaponModels._weld(model, handle)
 end
 
@@ -574,6 +657,24 @@ function WeaponModels.importedFor(weaponId: string): Model?
 		return nil
 	end
 	local copy = (found :: Model):Clone()
+	local drop = WeaponModels.IMPORT_DROP[weaponId]
+	if drop then
+		for _, d in copy:GetDescendants() do
+			if d:IsA("BasePart") and table.find(drop, d.Name) then
+				d:Destroy()
+			end
+		end
+	end
+	local tint = WeaponModels.IMPORT_TINT[weaponId]
+	if tint then
+		for _, d in copy:GetDescendants() do
+			if d:IsA("MeshPart") then
+				d.Color = tint
+			elseif d:IsA("SurfaceAppearance") then
+				d:Destroy() -- a broken / white texture would hide the tint
+			end
+		end
+	end
 	local handle = copy:FindFirstChild("Handle")
 	if handle and handle:IsA("BasePart") and handle:FindFirstChild("Muzzle") then
 		-- authored: only enforce the part rules and the hidden Magazine / Bolt fallbacks

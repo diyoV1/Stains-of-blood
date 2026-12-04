@@ -5,6 +5,7 @@
 local TestHarness = require("../TestHarness")
 local MenuSettings = require("../../implementation/shared/MenuSettings")
 local MovementConfig = require("../../implementation/shared/MovementConfig")
+local PeekConfig = require("../../implementation/shared/PeekConfig")
 
 return function(T: typeof(TestHarness))
 	local describe, it, expect = T.describe, T.it, T.expect
@@ -94,6 +95,60 @@ return function(T: typeof(TestHarness))
 				expect(MenuSettings.numberLabel(MenuSettings.normalizeSensitivity(o))).toBe(o)
 			end
 			expect(MenuSettings.effectDensity("Medium", nil)).toBe(0.65)
+		end)
+
+		it("D-049: peek mode Hold / Toggle, default matches PeekConfig.MODE", function()
+			expect(MenuSettings.normalizePeekMode("Toggle")).toBe("Toggle")
+			expect(MenuSettings.normalizePeekMode("toggle")).toBe("Hold")
+			expect(string.lower(MenuSettings.defaults().peekMode)).toBe(PeekConfig.MODE)
+		end)
+
+		it("D-049: sanitize turns any saved / client value into a complete valid table", function()
+			local d = MenuSettings.defaults()
+			expect(MenuSettings.equal(MenuSettings.sanitize(nil), d)).toBe(true)
+			expect(MenuSettings.equal(MenuSettings.sanitize("x"), d)).toBe(true)
+			local s = MenuSettings.sanitize({
+				volume = 5,
+				effects = "Ultra",
+				fov = "100",
+				peekMode = "Toggle",
+				sensitivity = 0 / 0,
+				hacked = true,
+				v = 1,
+			})
+			expect(s.volume).toBe(1)
+			expect(s.effects).toBe("High")
+			expect(s.fov).toBe(100)
+			expect(s.peekMode).toBe("Toggle")
+			expect(s.sensitivity).toBe(1)
+			expect((s :: any).hacked).toBe(nil)
+			expect((s :: any).v).toBe(nil)
+			local n = 0
+			for _ in s :: any do
+				n += 1
+			end
+			local m = 0
+			for _ in d :: any do
+				m += 1
+			end
+			expect(n).toBe(m)
+		end)
+
+		it("D-049: sanitize survives a table that errors on read", function()
+			local evil = setmetatable({}, {
+				__index = function()
+					error("boom")
+				end,
+			})
+			expect(MenuSettings.equal(MenuSettings.sanitize(evil), MenuSettings.defaults())).toBe(true)
+		end)
+
+		it("D-049: equal compares every field", function()
+			local a = MenuSettings.defaults()
+			local b = MenuSettings.defaults()
+			expect(MenuSettings.equal(a, b)).toBe(true)
+			b.fov = 90
+			expect(MenuSettings.equal(a, b)).toBe(false)
 		end)
 	end)
 end

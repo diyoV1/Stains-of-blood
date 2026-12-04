@@ -47,4 +47,20 @@ function PeekLogic.offset(alpha: number, maxOffset: number, wallDist: number?, g
 	return math.clamp(want, -room, room)
 end
 
+-- D-048 body lean seen by others. The client sends its lean as a whole number -steps..steps (only when it changes).
+function PeekLogic.quantize(alpha: number, steps: number): number
+	if alpha ~= alpha then
+		return 0
+	end
+	return math.clamp(math.floor(alpha * steps + 0.5), -steps, steps)
+end
+
+-- Server check of a client lean value: a finite whole number inside -steps..steps, else nil (rejected).
+function PeekLogic.sanitize(value: any, steps: number): number?
+	if type(value) ~= "number" or value ~= value or value % 1 ~= 0 or math.abs(value) > steps then
+		return nil
+	end
+	return value
+end
+
 return table.freeze(PeekLogic)

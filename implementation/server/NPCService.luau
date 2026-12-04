@@ -105,7 +105,7 @@ local DISABLED_STATES: { Enum.HumanoidStateType } = {
 }
 
 -- Placeholder look ([ROBLOX] original art, not BO3 content).
-local SKIN_COLOR = Color3.fromRGB(110, 140, 90)
+local SKIN_COLOR = Color3.fromRGB(104, 118, 86) -- 2026-12-04: greyer, sicker green
 local SHIRT_COLOR = Color3.fromRGB(70, 60, 55)
 local PANTS_COLOR = Color3.fromRGB(45, 45, 60)
 
@@ -278,6 +278,42 @@ local function addHitboxes(model: Model)
 	end
 end
 
+-- Owner request 2026-12-04 (zombie model): no default smiley. The face decal is removed and two small glowing eyes are
+-- welded in front of the head. Parts (not a SurfaceGui) so they scale with ScaleTo, hide with the body
+-- (LocalTransparencyModifier) and come off with the head on a head pop (client, name "ZombieEye").
+local EYE_COLOR = Color3.fromRGB(255, 70, 40)
+local function dressFace(model: Model)
+	local head = model:FindFirstChild("Head")
+	if head == nil or not head:IsA("BasePart") then
+		return
+	end
+	for _, d in head:GetChildren() do
+		if d:IsA("Decal") then
+			d:Destroy()
+		end
+	end
+	for _, side in { -1, 1 } do
+		local eye = Instance.new("Part")
+		eye.Name = "ZombieEye"
+		eye.Size = Vector3.new(0.22, 0.12, 0.05)
+		eye.Material = Enum.Material.Neon
+		eye.Color = EYE_COLOR
+		eye.CanCollide = false
+		eye.CanTouch = false
+		eye.CanQuery = false
+		eye.Massless = true
+		eye.CastShadow = false
+		eye.CFrame = head.CFrame
+			* CFrame.new(side * 0.22, 0.12, -head.Size.Z / 2 - 0.01)
+			* CFrame.Angles(0, 0, math.rad(side * -12))
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = head
+		weld.Part1 = eye
+		weld.Parent = eye
+		eye.Parent = model
+	end
+end
+
 -- Builds the zombie template. Primary: Players:CreateHumanoidModelFromDescriptionAsync (the non-Async form is
 -- deprecated, see benchmarks/npc NpcFactory notes); fallback: in-code R6. Yields.
 local function buildTemplate(): (Model, string)
@@ -323,6 +359,7 @@ local function buildTemplate(): (Model, string)
 	if humanoid:FindFirstChildOfClass("Animator") == nil then
 		Instance.new("Animator").Parent = humanoid
 	end
+	dressFace(model)
 	addHitboxes(model)
 	-- Run item 2: bigger zombies. ScaleTo scales parts, joints, meshes and the hitboxes together ([ROBLOX] Model:ScaleTo).
 	if ZombieBodyConfig.SCALE ~= 1 then
@@ -507,6 +544,7 @@ local function releaseModel(entry: PooledModel)
 		or not isIntact(entry)
 		or #pool >= Config.ZOMBIE_POOL_SIZE
 		or entry.model:GetAttribute("Boss")
+		or entry.model:GetAttribute("Variant") -- D-044: scaled / tinted special zombies are not reused
 	then
 		destroyPooledModel(entry)
 		return
@@ -895,6 +933,52 @@ function NPCService.makeBoss(id: number, maxHealth: number, scale: number, attrs
 	aura.OutlineTransparency = 0.2
 	aura.DepthMode = Enum.HighlightDepthMode.Occluded
 	aura.Parent = model
+	return true
+end
+
+-- D-044: turns a freshly spawned zombie into a special type: health x healthMult, body scale (feet kept on the floor),
+-- a coloured Highlight and the attributes the AI reads (SpeedMult, DamageMult) plus Variant = id. Not pooled afterwards.
+function NPCService.applyVariant(
+	id: number,
+	variantId: string,
+	healthMult: number,
+	scale: number,
+	color: Color3,
+	attrs: { [string]: any }
+): boolean
+	local record = records[id]
+	if record == nil or not record.alive or healthMult ~= healthMult or healthMult <= 0 then
+		return false
+	end
+	local model = record.handle.model
+	local maxHealth = math.max(1, math.floor(record.handle.maxHealth * healthMult + 0.5))
+	record.health = ZombieHealth.new(maxHealth)
+	model:SetAttribute("MaxHealth", maxHealth)
+	model:SetAttribute("Health", maxHealth)
+	model:SetAttribute("Variant", variantId)
+	for k, v in attrs do
+		model:SetAttribute(k, v)
+	end
+	if scale ~= 1 and scale == scale and scale > 0 then
+		local _, sizeBefore = model:GetBoundingBox()
+		local bottomBefore = model:GetBoundingBox().Position.Y - sizeBefore.Y / 2
+		local ok, err = pcall(function()
+			model:ScaleTo(model:GetScale() * scale)
+		end)
+		if not ok then
+			warn("[NPCService] variant scale failed: " .. tostring(err))
+		end
+		local cf, sizeAfter = model:GetBoundingBox()
+		model:PivotTo(model:GetPivot() + Vector3.new(0, bottomBefore - (cf.Position.Y - sizeAfter.Y / 2), 0))
+	end
+	local glow = Instance.new("Highlight")
+	glow.Name = "VariantGlow"
+	glow.FillColor = color
+	glow.FillTransparency = 0.7
+	glow.OutlineColor = color
+	glow.OutlineTransparency = 0.35
+	glow.DepthMode = Enum.HighlightDepthMode.Occluded
+	glow.Parent = model
 	return true
 end
 

@@ -64,6 +64,12 @@ local function spawnCFrame(marker: BasePart): CFrame
 	return marker.CFrame * CFrame.new(0, -marker.Size.Y / 2, 0)
 end
 
+-- D-044: called for every regular horde spawn (not spawnSpecial) before Spawned fires (VariantService, set by Main).
+local decorator: ((handle: NPCService.ZombieHandle) -> ())? = nil
+function SpawnService.setSpawnDecorator(fn: ((handle: NPCService.ZombieHandle) -> ())?)
+	decorator = fn
+end
+
 local function trySpawn(round: number): boolean
 	local list = ZoneService.getActiveSpawns()
 	if #list == 0 then
@@ -76,6 +82,9 @@ local function trySpawn(round: number): boolean
 	end
 	setZombieCollisionGroup(handle.model)
 	tracker.track(handle.id)
+	if decorator then
+		decorator(handle) -- D-044: special zombie types, before the AI registers it through Spawned
+	end
 	SpawnService.Spawned.fire(handle, choice)
 	return true
 end

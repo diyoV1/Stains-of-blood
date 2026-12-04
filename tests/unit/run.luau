@@ -28,6 +28,7 @@ local specs: { (typeof(T)) -> () } = {
 	require("./ZombiePresentationLogic.spec"),
 	require("./HudMath.spec"),
 	require("./WeaponConfig.spec"),
+	require("./Credits.spec"),
 	require("./WeaponMath.spec"),
 	require("./WeaponAnim.spec"),
 	require("./WeaponSwitch.spec"),
@@ -41,6 +42,8 @@ local specs: { (typeof(T)) -> () } = {
 	require("./BarricadeLogic.spec"),
 	require("./PerkLogic.spec"),
 	require("./HazardLogic.spec"),
+	require("./PowerupLogic.spec"),
+	require("./FunPack.spec"),
 }
 
 for _, register in specs do

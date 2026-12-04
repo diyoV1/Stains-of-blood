@@ -4,7 +4,7 @@
 -- (polled every 1 s) -> 10 s break -> next round. Budget / health / delay come from RoundFormulas through SpawnService.
 --
 -- States (ReplicatedStorage.GameState attribute "RoundState"):
---   "Waiting"      no game running (no players yet)
+--   "Waiting"      no game running (no players yet, or with START_AFTER_PLAY nobody has pressed PLAY yet)
 --   "Starting"     START_DELAY before round 1
 --   "Active"       a round is running (SpawnService loop)
 --   "Intermission" BETWEEN_ROUND_TIME break after a cleared round
@@ -124,9 +124,21 @@ local function runGame(token: number)
 	end
 	while gameToken == token do
 		round += 1
-		local players = RoundLogic.budgetPlayers(#Players:GetPlayers(), Config.MIN_PLAYERS, Config.MAX_PLAYERS)
 		stateFolder:SetAttribute("Round", round)
 		setState("Active")
+		-- research/zombies/round-management.md (S01 round_one_up, [DECOMP] STRONGLY SUPPORTED): a short beat after the round
+		-- number goes up before the first zombie spawns (round 1 already waited START_DELAY).
+		if round > 1 and not waitFor(RoundConfig.ROUND_START_BEAT, token) then
+			return
+		end
+		-- only players who pressed PLAY count for the zombie budget (people still in the menu do not)
+		local inGame = 0
+		for _, p in Players:GetPlayers() do
+			if not RoundConfig.START_AFTER_PLAY or p:GetAttribute(RoundConfig.IN_GAME_ATTRIBUTE) == true then
+				inGame += 1
+			end
+		end
+		local players = RoundLogic.budgetPlayers(math.max(1, inGame), Config.MIN_PLAYERS, Config.MAX_PLAYERS)
 		local hooks = bossHooks
 		local bossRound = hooks ~= nil and hooks.isBossRound(round, endless)
 		SpawnService.startRound(round, players, if bossRound and hooks then hooks.budgetShare else nil)
@@ -274,10 +286,42 @@ function RoundService.start()
 	if not RoundConfig.AUTO_START then
 		return
 	end
+	-- next-steps #14: with START_AFTER_PLAY the game waits for a player who left the main menu (server-set InGame).
+	local function anyReady(): boolean
+		for _, p in Players:GetPlayers() do
+			if not RoundConfig.START_AFTER_PLAY or p:GetAttribute(RoundConfig.IN_GAME_ATTRIBUTE) == true then
+				return true
+			end
+		end
+		return false
+	end
 	local function maybeStart()
-		if state == "Waiting" and #Players:GetPlayers() > 0 then
+		if state == "Waiting" and anyReady() then
 			RoundService.newGame()
 		end
+	end
+	if RoundConfig.START_AFTER_PLAY then
+		local folder = ReplicatedStorage:FindFirstChild(RoundConfig.REMOTES_FOLDER)
+		if folder == nil then
+			local f = Instance.new("Folder")
+			f.Name = RoundConfig.REMOTES_FOLDER
+			f.Parent = ReplicatedStorage
+			folder = f
+		end
+		local remote = Instance.new("RemoteEvent")
+		remote.Name = RoundConfig.READY_REMOTE
+		remote.Parent = folder
+		-- No arguments are read. Only the first call per player does anything (idempotent, so no rate limit is needed).
+		table.insert(
+			connections,
+			remote.OnServerEvent:Connect(function(player: Player)
+				if player:GetAttribute(RoundConfig.IN_GAME_ATTRIBUTE) == true then
+					return
+				end
+				player:SetAttribute(RoundConfig.IN_GAME_ATTRIBUTE, true)
+				maybeStart()
+			end)
+		)
 	end
 	table.insert(connections, Players.PlayerAdded:Connect(maybeStart))
 	table.insert(

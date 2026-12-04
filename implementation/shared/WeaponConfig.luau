@@ -39,6 +39,7 @@ export type WeaponDef = {
 	-- Asset drop 2026-12-02 (D-039): rarity sets the wall price; ATTACK picks how a shot is resolved.
 	RARITY: string, -- key into WeaponConfig.RARITY ("common" .. "legendary"); legendary = Reliquary box only
 	ATTACK: string, -- "bullet" (hitscan) | "beam" (hitscan that pierces PIERCE zombies) | "explosive" (rocket) | "melee"
+	-- | "chain" (D-045: hitscan whose hit arcs on to CHAIN_JUMPS more zombies)
 	INFINITE_AMMO: boolean, -- melee: never spends or reloads
 	PIERCE: number, -- beam: zombies one shot can pass through (1 = stops at the first)
 	EXPLOSION_RADIUS: number, -- explosive: studs
@@ -48,6 +49,9 @@ export type WeaponDef = {
 	MELEE_RANGE: number, -- melee: studs from the eye
 	MELEE_ARC_DEG: number, -- melee: full width of the swing cone
 	MELEE_MAX_TARGETS: number, -- melee: zombies one swing can cut
+	CHAIN_JUMPS: number, -- D-045 chain: extra zombies the arc jumps to after the first hit (0 = none)
+	CHAIN_RADIUS: number, -- D-045 chain: studs from one victim to the next
+	CHAIN_FALLOFF: number, -- D-045 chain: damage multiplier per jump (0..1)
 	TRACER_COLOR: { number }, -- { r, g, b } 0-255; empty = default brass streak
 	FORGED: boolean, -- D-041: Blood Forge upgrade of BASE_ID
 	BASE_ID: string, -- D-041: the plain weapon a forged one came from ("" for plain weapons)
@@ -111,6 +115,12 @@ export type WeaponDef = {
 	TIMELINE_RELOAD: Timeline,
 	TIMELINE_RELOAD_EMPTY: Timeline,
 	POSE_SPRINT: Key,
+	-- Gun animations pass (2026-12-04): optional per-shot action (pump, swing) played for FIRE_ANIM_TIME s after each shot,
+	-- and optional reload sound cues { { t = 0..1, slot = "MAG_OUT" | "MAG_IN" | "BOLT" } } replacing the default 3 cues.
+	TIMELINE_FIRE: Timeline?,
+	FIRE_ANIM_TIME: number?,
+	RELOAD_SOUNDS: { { t: number, slot: string } }?,
+	RELOAD_EMPTY_SOUNDS: { { t: number, slot: string } }?,
 }
 
 local WeaponConfig = {}
@@ -123,7 +133,7 @@ WeaponConfig.DEFAULT_WEAPON_ID = "test_rifle" -- [ROBLOX] temporary
 WeaponConfig.DEFAULT_LOADOUT = { "test_rifle", "test_pistol" }
 -- What every player spawns with since wall guns exist (D-025): the starter sidearm only; slot 2 fills from a wall gun.
 -- [HYPOTHESIS] mirrors the "start with a pistol, buy the rest" loop; BO3 starting loadout not yet researched.
-WeaponConfig.START_LOADOUT = { "cinder_p9" }
+WeaponConfig.START_LOADOUT = { "ember_38" } -- owner 2026-12-04: revolver starter
 -- Ammo refill price at a wall gun you already own = this share of the gun's price, rounded up to 10 — [HYPOTHESIS]
 WeaponConfig.AMMO_COST_SHARE = 0.5
 
@@ -150,6 +160,9 @@ local TEST_RIFLE: WeaponDef = {
 	MELEE_RANGE = 0,
 	MELEE_ARC_DEG = 0,
 	MELEE_MAX_TARGETS = 0,
+	CHAIN_JUMPS = 0,
+	CHAIN_RADIUS = 0,
+	CHAIN_FALLOFF = 1,
 	TRACER_COLOR = {},
 	FORGED = false,
 	BASE_ID = "",
@@ -296,6 +309,9 @@ local TEST_PISTOL: WeaponDef = {
 	MELEE_RANGE = 0,
 	MELEE_ARC_DEG = 0,
 	MELEE_MAX_TARGETS = 0,
+	CHAIN_JUMPS = 0,
+	CHAIN_RADIUS = 0,
+	CHAIN_FALLOFF = 1,
 	TRACER_COLOR = {},
 	FORGED = false,
 	BASE_ID = "",
@@ -425,6 +441,148 @@ local function variant(base: WeaponDef, overrides: { [string]: any }): WeaponDef
 	return def :: WeaponDef
 end
 
+-- Class animations (gun animations pass, 2026-12-04). Procedural keyframes like the test guns (D-016), all
+-- [ROBLOX] HYPOTHESIS feel values. Signs: rx < 0 tips the muzzle down, rz < 0 rolls the gun left (toward the off hand),
+-- magY moves the Magazine part (for the pump shotgun that is the loose shell), boltZ > 0 pulls the Bolt part back.
+
+-- Pump shotgun: roll the loading port up, push three shells in one by one, pump on an empty reload.
+local function shellInserts(startT: number, step: number, count: number): { Key }
+	local out: { Key } = {}
+	for i = 0, count - 1 do
+		local t0 = startT + i * step
+		table.insert(out, { t = t0, magVis = 0, magY = -0.5, py = -0.06 })
+		table.insert(out, { t = t0 + 0.01, magVis = 1 })
+		table.insert(out, { t = t0 + step * 0.6, magY = 0, py = -0.02 })
+		table.insert(out, { t = t0 + step * 0.8, py = -0.06 })
+	end
+	return out
+end
+local function timeline(head: { Key }, middle: { Key }, tail: { Key }): Timeline
+	local keys: { Key } = {}
+	for _, list in { head, middle, tail } do
+		for _, k in list do
+			table.insert(keys, k)
+		end
+	end
+	return { keys = keys }
+end
+local PUMP_RELOAD = timeline(
+	{
+		{ t = 0, px = 0, py = 0, pz = 0, rx = 0, rz = 0, magY = 0, magVis = 1, boltZ = 0 },
+		{ t = 0.12, px = -0.05, py = -0.06, rx = 10, rz = -38 },
+	},
+	shellInserts(0.18, 0.2, 3),
+	{
+		{ t = 0.86, px = -0.05, py = -0.06, rx = 6, rz = -30 },
+		{ t = 1, px = 0, py = 0, rx = 0, rz = 0 },
+	}
+)
+local PUMP_RELOAD_EMPTY = timeline(
+	{
+		{ t = 0, px = 0, py = 0, pz = 0, rx = 0, rz = 0, magY = 0, magVis = 1, boltZ = 0 },
+		{ t = 0.1, px = -0.05, py = -0.06, rx = 10, rz = -38 },
+	},
+	shellInserts(0.15, 0.17, 3),
+	{
+		{ t = 0.68, px = 0, py = -0.04, rx = 4, rz = -6, boltZ = 0 },
+		{ t = 0.78, boltZ = 0.55, pz = 0.06 },
+		{ t = 0.88, boltZ = 0, pz = 0 },
+		{ t = 1, px = 0, py = 0, rx = 0, rz = 0 },
+	}
+)
+local PUMP_SOUNDS = { { t = 0.3, slot = "MAG_IN" }, { t = 0.5, slot = "MAG_IN" }, { t = 0.7, slot = "MAG_IN" } }
+local PUMP_EMPTY_SOUNDS = {
+	{ t = 0.25, slot = "MAG_IN" },
+	{ t = 0.42, slot = "MAG_IN" },
+	{ t = 0.59, slot = "MAG_IN" },
+	{ t = 0.78, slot = "BOLT" },
+}
+-- After every shot: the pump goes back and forward (the BOLT sound already plays 0.35 s after the shot).
+local PUMP_FIRE: Timeline = {
+	keys = {
+		{ t = 0, boltZ = 0, py = 0, rx = 0 },
+		{ t = 0.45, boltZ = 0, py = 0, rx = 0 },
+		{ t = 0.62, boltZ = 0.55, py = -0.04, rx = -3 },
+		{ t = 0.85, boltZ = 0, py = 0, rx = 0 },
+		{ t = 1, boltZ = 0 },
+	},
+}
+
+-- Break-action shotgun: muzzle drops (gun opens), new shells go in out of view, flick up to snap it shut.
+local BREAK_RELOAD: Timeline = {
+	keys = {
+		{ t = 0, px = 0, py = 0, pz = 0, rx = 0, rz = 0, magY = 0, magVis = 1, boltZ = 0 },
+		{ t = 0.08, boltZ = 0.12 },
+		{ t = 0.18, rx = -32, py = -0.2, rz = -12, boltZ = 0.12 },
+		{ t = 0.3, rx = -38, py = -0.28 },
+		{ t = 0.62, rx = -36, py = -0.26, pz = 0.04 },
+		{ t = 0.78, rx = 10, py = 0.02, rz = -4, pz = 0, boltZ = 0 },
+		{ t = 0.86, rx = 4, py = 0 },
+		{ t = 1, rx = 0, rz = 0, py = 0 },
+	},
+}
+local BREAK_SOUNDS = { { t = 0.15, slot = "MAG_OUT" }, { t = 0.55, slot = "MAG_IN" }, { t = 0.78, slot = "BOLT" } }
+-- Break-action: just a heavier rock back after each shot, no pump.
+local BREAK_FIRE: Timeline = {
+	keys = {
+		{ t = 0, rx = 0, pz = 0 },
+		{ t = 0.25, rx = 6, pz = 0.05 },
+		{ t = 1, rx = 0, pz = 0 },
+	},
+}
+
+-- Rocket launcher: lower and roll the tube, push the new rocket in at the front (forward shove), lift back up.
+local ROCKET_RELOAD: Timeline = {
+	keys = {
+		{ t = 0, px = 0, py = 0, pz = 0, rx = 0, rz = 0, magY = 0, magVis = 1, boltZ = 0 },
+		{ t = 0.2, px = 0.1, py = -0.35, rx = 14, rz = -22 },
+		{ t = 0.45, py = -0.38, pz = 0, rx = 16 },
+		{ t = 0.55, pz = 0.12, rx = 12 },
+		{ t = 0.6, pz = -0.04 },
+		{ t = 0.68, pz = 0 },
+		{ t = 0.86, px = 0.05, py = -0.15, rx = 6, rz = -10 },
+		{ t = 1, px = 0, py = 0, rx = 0, rz = 0 },
+	},
+}
+local ROCKET_SOUNDS = { { t = 0.25, slot = "MAG_OUT" }, { t = 0.56, slot = "MAG_IN" } }
+
+-- Energy weapons: tip the gun, eject the spent cell down, slap the new one in, then a short charge-up shudder.
+local CELL_RELOAD: Timeline = {
+	keys = {
+		{ t = 0, px = 0, py = 0, pz = 0, rx = 0, rz = 0, magY = 0, magVis = 1, boltZ = 0 },
+		{ t = 0.14, px = -0.08, py = -0.08, rx = 16, rz = -32 },
+		{ t = 0.24, magY = -0.1 },
+		{ t = 0.34, magY = -1.4 },
+		{ t = 0.35, magVis = 0 },
+		{ t = 0.46, magY = -1.4 },
+		{ t = 0.47, magVis = 1 },
+		{ t = 0.6, magY = 0, py = -0.12 },
+		{ t = 0.66, py = -0.06, rz = -28 },
+		{ t = 0.72, rz = -34 },
+		{ t = 0.76, rz = -29 },
+		{ t = 0.8, rz = -32 },
+		{ t = 1, px = 0, py = 0, rx = 0, rz = 0 },
+	},
+}
+
+-- Katana: draw from the hip, and a diagonal slash on every swing (FIRE_ANIM_TIME = one swing, RPM 100 = 0.6 s).
+local BLADE_EQUIP: Timeline = {
+	keys = {
+		{ t = 0, px = 0.4, py = -0.9, rx = -60, rz = 30 },
+		{ t = 0.6, px = -0.05, py = 0.05, rx = 8, rz = -6 },
+		{ t = 1, px = 0, py = 0, rx = 0, rz = 0 },
+	},
+}
+local BLADE_SWING: Timeline = {
+	keys = {
+		{ t = 0, px = 0, py = 0, pz = 0, rx = 0, ry = 0, rz = 0 },
+		{ t = 0.18, px = 0.25, py = 0.25, pz = 0.1, rx = 25, ry = 25, rz = 35 },
+		{ t = 0.45, px = -0.5, py = -0.12, pz = -0.4, rx = -22, ry = -45, rz = -40 },
+		{ t = 0.65, px = -0.4, py = -0.12, pz = -0.25, rx = -15, ry = -35, rz = -30 },
+		{ t = 1, px = 0, py = 0, pz = 0, rx = 0, ry = 0, rz = 0 },
+	},
+}
+
 -- Original manufacturers (run item 4). Names and logos are ours; LOGO = decal asset id once the owner uploads the SVGs in
 -- content/weapons/logos/ (empty = no decal).
 WeaponConfig.MAKERS = {
@@ -443,6 +601,8 @@ WeaponConfig.RARITY = {
 	rare = { order = 3, price = 1500, label = "Rare", color = { 78, 142, 214 } },
 	epic = { order = 4, price = 2500, label = "Epic", color = { 168, 92, 206 } },
 	legendary = { order = 5, price = 0, label = "Legendary", color = { 236, 156, 40 } },
+	-- D-045: quest-only wonder weapon. No box weight (ArmoryConfig.BOX_WEIGHTS has no "mythic"), never on a wall.
+	mythic = { order = 6, price = 0, label = "Mythic", color = { 90, 190, 255 } },
 }
 
 -- Roster (run item 4). Balance target (architecture/weapons-roster.md): against zombie health 150 (R1) / 550 (R5) /
@@ -459,6 +619,57 @@ local CINDER_P9 = variant(TEST_PISTOL, {
 	DAMAGE = 35, -- [ROBLOX] HYPOTHESIS: ~5 body shots on a round-1 zombie (150 hp)
 	MAG_SIZE = 10,
 	RESERVE_MAX = 60,
+})
+
+-- REVOLVER. The starter (owner 2026-12-04): round 1 zombies (150 hp) die in 1 body shot, round 2 (250 hp) in 2, then it
+-- falls off fast (R3 350 = 3 shots). Head x2. No distance falloff so the rule holds at any range. [ROBLOX] HYPOTHESIS feel.
+-- Reload: roll left, muzzle up (empties fall out), muzzle down (speed-load), cylinder snaps back with a flick.
+local REVOLVER_RELOAD: Timeline = {
+	keys = {
+		{ t = 0, px = 0, py = 0, pz = 0, rx = 0, rz = 0, magY = 0, magVis = 1, boltZ = 0 },
+		{ t = 0.14, px = -0.08, py = -0.06, rz = -55, magY = -0.05 },
+		{ t = 0.3, rx = 38, py = 0.02, rz = -60, magY = -0.06 },
+		{ t = 0.36, rx = 44, py = 0.06 },
+		{ t = 0.42, rx = 36 },
+		{ t = 0.58, rx = -28, py = -0.18, rz = -45, magY = -0.06 },
+		{ t = 0.72, rx = -24, py = -0.16, pz = 0.03 },
+		{ t = 0.8, rx = -4, py = -0.04, rz = -10, magY = 0 },
+		{ t = 0.86, rz = 12, rx = 2 },
+		{ t = 1, px = 0, py = 0, pz = 0, rx = 0, rz = 0 },
+	},
+}
+local REVOLVER_SOUNDS = { { t = 0.14, slot = "MAG_OUT" }, { t = 0.68, slot = "MAG_IN" }, { t = 0.8, slot = "BOLT" } }
+-- After each shot: a heavy kick up and the hammer cocks back again (Bolt = hammer).
+local REVOLVER_FIRE: Timeline = {
+	keys = {
+		{ t = 0, rx = 0, boltZ = 0 },
+		{ t = 0.18, rx = 9, boltZ = 0 },
+		{ t = 0.55, rx = 2, boltZ = 0.035 },
+		{ t = 0.75, boltZ = 0 },
+		{ t = 1, rx = 0, boltZ = 0 },
+	},
+}
+local EMBER_38 = variant(TEST_PISTOL, {
+	id = "ember_38",
+	RARITY = "common",
+	displayName = "Ember .38",
+	MAKER = "ashgrove",
+	WALL_PRICE = 500,
+	DAMAGE = 150, -- 1 body shot R1 (150), 2 shots R2 (250): owner rule; research/zombies/zombie-health.md
+	HEADSHOT_MULT = 2.0,
+	LIMB_MULT = 1.0,
+	FALLOFF_MIN_MULT = 1, -- no falloff: the round 1 / 2 rule holds at any range
+	RPM = 160,
+	MAG_SIZE = 6,
+	RESERVE_MAX = 48,
+	RELOAD_TIME = 2.2,
+	RELOAD_EMPTY_TIME = 2.2,
+	TIMELINE_RELOAD = REVOLVER_RELOAD,
+	TIMELINE_RELOAD_EMPTY = REVOLVER_RELOAD,
+	RELOAD_SOUNDS = REVOLVER_SOUNDS,
+	RELOAD_EMPTY_SOUNDS = REVOLVER_SOUNDS,
+	TIMELINE_FIRE = REVOLVER_FIRE,
+	FIRE_ANIM_TIME = 0.37,
 })
 
 -- SMG. Close-range wall gun: fast, light, weak at range.
@@ -573,6 +784,12 @@ local GRAVEL_12 = variant(TEST_RIFLE, {
 	SPRINT_OUT_TIME = 0.22,
 	EQUIP_TIME = 0.5,
 	TRACER_EVERY = 1,
+	TIMELINE_RELOAD = PUMP_RELOAD,
+	TIMELINE_RELOAD_EMPTY = PUMP_RELOAD_EMPTY,
+	RELOAD_SOUNDS = PUMP_SOUNDS,
+	RELOAD_EMPTY_SOUNDS = PUMP_EMPTY_SOUNDS,
+	TIMELINE_FIRE = PUMP_FIRE,
+	FIRE_ANIM_TIME = 0.75,
 })
 
 -- LMG. Big belt box, slow to handle, strong and steady once it is firing.
@@ -705,7 +922,7 @@ local THRESHER_RX = variant(TEST_RIFLE, {
 })
 
 -- Asset drop 2026-12-02 (D-039). Seven more weapons built for the models the owner supplied
--- (D:/Stains-of-blood-assets/import/weapons). Original names; the models' real-world names never appear in game.
+-- (C:/Users/Sonia/Desktop/Stains-of-blood-assets/import/weapons). Original names; the models' real-world names never appear in game.
 -- Every number is a [ROBLOX] HYPOTHESIS balance placeholder (BO3 stats UNKNOWN, UQ-009).
 
 -- MACHINE PISTOL (common). Secondary-slot bullet hose: huge rate, weak, short range.
@@ -830,6 +1047,12 @@ local QUARTET_SG = variant(GRAVEL_12, {
 		{ 5.8, -0.7 },
 	},
 	EQUIP_TIME = 0.6,
+	TIMELINE_RELOAD = BREAK_RELOAD,
+	TIMELINE_RELOAD_EMPTY = BREAK_RELOAD,
+	RELOAD_SOUNDS = BREAK_SOUNDS,
+	RELOAD_EMPTY_SOUNDS = BREAK_SOUNDS,
+	TIMELINE_FIRE = BREAK_FIRE,
+	FIRE_ANIM_TIME = 0.3,
 })
 
 -- ROCKET LAUNCHER (epic). One rocket, big blast. No friendly fire and no self-damage (D-039 HYPOTHESIS: keep the
@@ -875,6 +1098,10 @@ local SUNDER_RL = variant(TEST_RIFLE, {
 	SPRINT_OUT_TIME = 0.35,
 	EQUIP_TIME = 0.8,
 	VM_HIP_OFFSET = { x = 0.9, y = -0.7, z = -1.4 },
+	TIMELINE_RELOAD = ROCKET_RELOAD,
+	TIMELINE_RELOAD_EMPTY = ROCKET_RELOAD,
+	RELOAD_SOUNDS = ROCKET_SOUNDS,
+	RELOAD_EMPTY_SOUNDS = ROCKET_SOUNDS,
 })
 
 -- KATANA (rare). Melee weapon in a gun slot: hold to keep swinging, cuts up to 3 zombies in a 100 deg arc, never reloads.
@@ -923,6 +1150,9 @@ local NIGHTCLEAVER = variant(TEST_RIFLE, {
 	ADS_FOV = 70,
 	EQUIP_TIME = 0.35,
 	VM_HIP_OFFSET = { x = 0.8, y = -0.9, z = -1.4 },
+	TIMELINE_EQUIP = BLADE_EQUIP,
+	TIMELINE_FIRE = BLADE_SWING,
+	FIRE_ANIM_TIME = 0.5,
 })
 
 -- LASER RIFLE (legendary, box only). Green radiation beam that pierces 5 zombies; no falloff.
@@ -964,6 +1194,55 @@ local LUMEN_LANCE = variant(TEST_RIFLE, {
 		{ 0.6, 0.05 },
 		{ 0.6, -0.05 },
 	},
+	TIMELINE_RELOAD = CELL_RELOAD,
+	TIMELINE_RELOAD_EMPTY = CELL_RELOAD,
+})
+
+-- ARC CASTER (D-045, mythic, quest reward only: "The Conduit", D-046). Wonder weapon: a lightning bolt that hits like a
+-- truck and arcs on to 5 more zombies within 14 studs, each jump at 80 % of the last. Semi-auto, slow, small reserve so
+-- it stays a power tool rather than the only gun. [ROBLOX] HYPOTHESIS balance (no BO3 numbers used).
+local ARC_CASTER = variant(TEST_RIFLE, {
+	id = "arc_caster",
+	RARITY = "mythic",
+	displayName = "Arc Caster",
+	CLASS = "energy",
+	ATTACK = "chain",
+	MAKER = "redvane",
+	SOUND_SET = "energy",
+	FIRE_MODE = "semi",
+	RPM = 110,
+	MAG_SIZE = 6,
+	RESERVE_MAX = 42,
+	RELOAD_TIME = 2.8,
+	RELOAD_EMPTY_TIME = 2.8,
+	DAMAGE = 2400,
+	HEADSHOT_MULT = 1,
+	LIMB_MULT = 1,
+	CHAIN_JUMPS = 5,
+	CHAIN_RADIUS = 14,
+	CHAIN_FALLOFF = 0.8,
+	FALLOFF_START = 300,
+	FALLOFF_END = 400,
+	FALLOFF_MIN_MULT = 1,
+	MAX_RANGE = 300,
+	SPREAD_HIP = 0.4,
+	SPREAD_ADS = 0.05,
+	TRACER_EVERY = 1,
+	TRACER_COLOR = { 120, 200, 255 },
+	RECOIL_PATTERN = {
+		{ 3.5, 0.4 },
+		{ 3.5, -0.4 },
+		{ 3.5, 0.4 },
+		{ 3.5, -0.4 },
+		{ 3.5, 0.4 },
+		{ 3.5, -0.4 },
+		{ 3.5, 0.4 },
+		{ 3.5, -0.4 },
+		{ 3.5, 0.4 },
+		{ 3.5, -0.4 },
+	},
+	TIMELINE_RELOAD = CELL_RELOAD,
+	TIMELINE_RELOAD_EMPTY = CELL_RELOAD,
 })
 
 local DEFS: { [string]: WeaponDef } = {}
@@ -972,6 +1251,7 @@ for _, def in
 		TEST_RIFLE,
 		TEST_PISTOL,
 		CINDER_P9,
+		EMBER_38,
 		HARROW_SMG,
 		BASTION_AR,
 		GRAVEL_12,
@@ -985,6 +1265,7 @@ for _, def in
 		SUNDER_RL,
 		NIGHTCLEAVER,
 		LUMEN_LANCE,
+		ARC_CASTER,
 	}
 do
 	-- D-039: the wall price comes from the rarity tier (test guns stay 0: never on a wall)
@@ -1009,6 +1290,7 @@ local function forge(def: WeaponDef): WeaponDef
 	f.EXPLOSION_DAMAGE = def.EXPLOSION_DAMAGE * 2
 	f.EXPLOSION_RADIUS = if def.EXPLOSION_RADIUS > 0 then def.EXPLOSION_RADIUS + 4 else 0
 	f.PIERCE = if def.ATTACK == "beam" then def.PIERCE + 3 else def.PIERCE
+	f.CHAIN_JUMPS = if def.ATTACK == "chain" then def.CHAIN_JUMPS + 3 else def.CHAIN_JUMPS -- D-045
 	if not def.INFINITE_AMMO then
 		f.MAG_SIZE = math.max(def.MAG_SIZE + 1, math.ceil(def.MAG_SIZE * 1.5))
 		f.RESERVE_MAX = math.max(def.RESERVE_MAX * 2, f.MAG_SIZE * 2)

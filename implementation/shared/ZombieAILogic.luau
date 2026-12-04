@@ -59,8 +59,18 @@ function ZombieAILogic.exhaustedNeedsRepath(hasLineOfSight: boolean, preferDirec
 	return not (hasLineOfSight and preferDirectWhenLos)
 end
 
--- UQ-027 PROVISIONAL: inside the round window and with at most remainingMax zombies still to spawn.
-function ZombieAILogic.shouldForceSprint(round: number, remainingToSpawn: number, p: SprintParams): boolean
+-- Last-zombie sprint (UQ-027 RESOLVED, research/ai/zombie-ai.md, [DECOMP] STRONGLY SUPPORTED, S01 zombie_speed_up):
+-- inside the round window, at most remainingMax zombies still to spawn, and only when exactly ONE zombie is alive (the
+-- last one sprints, not the horde). aliveCount nil = old behaviour (no alive check), kept for callers / tests.
+function ZombieAILogic.shouldForceSprint(
+	round: number,
+	remainingToSpawn: number,
+	p: SprintParams,
+	aliveCount: number?
+): boolean
+	if aliveCount ~= nil and aliveCount ~= 1 then
+		return false
+	end
 	return round >= p.minRound and round <= p.maxRound and remainingToSpawn <= p.remainingMax
 end
 

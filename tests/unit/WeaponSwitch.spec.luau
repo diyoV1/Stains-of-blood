@@ -155,6 +155,29 @@ return function(T: typeof(TestHarness))
 			end
 		)
 
+		it("D-051: the new gun overshoots a little (lands) and then settles", function()
+			local s = sw.request(sw.initial(1), 2, 0)
+			local t = 0
+			local minH = math.huge
+			for _ = 1, 120 do
+				t += DT
+				s = sw.step(s, DT, t)
+				minH = math.min(minH, s.h)
+			end
+			expect(minH < 0).toBeTruthy() -- overshoot past fully up
+			expect(minH > -0.2).toBeTruthy() -- but only a little
+			expect(math.abs(s.h) < 0.02).toBeTruthy()
+			expect(sw.canFire(s)).toBeTruthy()
+		end)
+
+		it("D-051: a switch (lower + raise) is ready in under 0.45 s", function()
+			local s = sw.request(sw.initial(1), 2, 0)
+			local _, frames = stepUntil(s, 0, 120, function(x)
+				return sw.canFire(x)
+			end)
+			expect(frames * DT < 0.45).toBeTruthy()
+		end)
+
 		it("is stable with a long frame", function()
 			local s = sw.request(sw.initial(1), 2, 0)
 			s = sw.step(s, 0.1, 0.1)

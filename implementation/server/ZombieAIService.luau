@@ -395,9 +395,19 @@ local function faceTarget(root: BasePart, target: Vector3)
 	end
 end
 
-local function tickEntry(state: ZombieState, entry: EntryState, now: number)
+local function tickEntry(state: ZombieState, entry: EntryState, now: number, candidates: { Logic.Candidate })
 	local root = state.handle.root
 	local pos = root.Position
+	-- Map pass 2026-12-04 (stuck-zombie fix): once through the window, a player standing at the repair point blocked the
+	-- zombie (it had to reach that point before it could attack) and it was despawned after 12 s. Now the climb-in ends
+	-- as soon as a player is within melee range, so the zombie attacks.
+	if entry.stage == "through" then
+		local index, distance = Logic.nearestTarget(pos.X, pos.Y, pos.Z, candidates)
+		if index and distance and distance <= Config.ZOMBIE_MELEE_RANGE_STUDS + 1 then
+			finishEntry(state, now, false)
+			return
+		end
+	end
 	if now - entry.startedAt > Config.ZOMBIE_ENTRY_TIMEOUT then
 		finishEntry(state, now, true)
 		return
@@ -428,9 +438,10 @@ local function tickEntry(state: ZombieState, entry: EntryState, now: number)
 			entry.spot = claimSpot(entry.barricadeId, state.id)
 		end
 		if entry.spot == nil then
-			-- every attack spot taken: wait where we are
+			-- every attack spot taken: wait where we are (waiting in line is not a timeout: keep the entry timer fresh)
 			stopMoving(state)
 			Logic.resetStuck(state.stuck, pos.X, pos.Z, now)
+			entry.startedAt = now
 			return
 		end
 		goal = info.spots[entry.spot].WorldPosition
@@ -536,8 +547,14 @@ local function runTick()
 	local now = os.clock()
 	stats.ticks += 1
 
+	local aliveCount = 0
+	for id in states do
+		if NPCService.isAlive(id) then
+			aliveCount += 1
+		end
+	end
 	local forceSprint = SpawnService.isRoundActive()
-		and Logic.shouldForceSprint(SpawnService.getRound(), SpawnService.getRemaining(), sprintParams)
+		and Logic.shouldForceSprint(SpawnService.getRound(), SpawnService.getRemaining(), sprintParams, aliveCount)
 	local targets, candidates = gatherTargets()
 
 	for id, state in states do
@@ -553,7 +570,7 @@ local function runTick()
 		end
 		local entry = state.entry
 		if entry then
-			tickEntry(state, entry, now)
+			tickEntry(state, entry, now, candidates)
 		else
 			tickChase(state, now, targets, candidates)
 		end
@@ -625,7 +642,7 @@ local function register(handle: NPCService.ZombieHandle, spawn: any)
 		id = id,
 		handle = handle,
 		rolledTier = tier,
-		forcedSprint = false,
+		forcedSprint = handle.model:GetAttribute("ForceSprint") == true, -- D-044 Sprinter (set by VariantService)
 		speed = 0,
 		entry = nil,
 		path = path,

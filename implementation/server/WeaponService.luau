@@ -324,6 +324,19 @@ function WeaponService.refillAmmo(player: Player, weaponId: string): boolean
 	return true
 end
 
+-- D-043 Resupply: every owned gun's reserve back to max; magazines untouched (BO3 givemaxammo = stock only).
+function WeaponService.refillAllReserves(player: Player): boolean
+	local loadout = loadouts[player]
+	if loadout == nil then
+		return false
+	end
+	for _, state in loadout.slots do
+		state.reserve = state.def.RESERVE_MAX
+	end
+	publish(player, loadout)
+	return true
+end
+
 -- Puts a new gun in the first empty slot, otherwise in place of the EQUIPPED gun, and equips it (full ammo).
 -- Returns false for an unknown id, a gun already owned or a player without a loadout.
 function WeaponService.giveWeapon(player: Player, weaponId: string): boolean
@@ -693,7 +706,8 @@ function WeaponService.init()
 	local confirm = makeRemote(f, "RemoteEvent", "HitConfirm") :: RemoteEvent
 	local fx = makeRemote(f, "UnreliableRemoteEvent", "WeaponFx") :: UnreliableRemoteEvent
 	local explosion = makeRemote(f, "RemoteEvent", "ExplosionFx") :: RemoteEvent -- D-039 rockets
-	DamageService.bindRemotes(confirm, fx, explosion)
+	local chain = makeRemote(f, "RemoteEvent", "ChainFx") :: RemoteEvent -- D-045 Arc Caster arcs
+	DamageService.bindRemotes(confirm, fx, explosion, chain)
 end
 
 -- Disconnects every listener (teardown / tests). Loadouts already given stay until take().

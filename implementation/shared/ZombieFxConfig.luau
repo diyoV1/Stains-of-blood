@@ -41,6 +41,11 @@ export type ZombieFxConfig = {
 	MIST_POOL: number,
 	SOUND_HEADSHOT: string,
 	SOUND_HEADSHOT_VOLUME: number,
+	HEAD_POP: boolean,
+	HEAD_POP_BURST_MULT: number,
+	DEATH_ANIM: boolean,
+	DEATH_ANIM_TIME: number,
+	DEATH_ANIM_PUSH_MULT: number,
 }
 
 local ZombieFxConfig: ZombieFxConfig = {
@@ -112,6 +117,18 @@ local ZombieFxConfig: ZombieFxConfig = {
 	SOUND_HEADSHOT = "",
 	-- 0.8 — [ROBLOX] HYPOTHESIS
 	SOUND_HEADSHOT_VOLUME = 0.8,
+	-- true — owner request 2026-12-04: a headshot kill removes the head from the corpse (burst of red mist, no stump or
+	-- gore model; keeps the Moderate content target of D-038). false = heads stay on.
+	HEAD_POP = true,
+	-- 2.5 — [ROBLOX] HYPOTHESIS: extra mist on a head pop (x MIST_PARTICLES, scaled by the Blood & FX setting)
+	HEAD_POP_BURST_MULT = 2.5,
+	-- true — owner request 2026-12-04: body-shot kills play a short procedural death (stagger back or buckle forward:
+	-- torso drops, head and arms go limp) before the ragdoll takes over. Headshot kills drop at once.
+	DEATH_ANIM = true,
+	-- 0.32 s — [ROBLOX] HYPOTHESIS
+	DEATH_ANIM_TIME = 0.32,
+	-- 0.45 — [ROBLOX] HYPOTHESIS: the ragdoll push after the death animation is weaker (the body is already falling)
+	DEATH_ANIM_PUSH_MULT = 0.45,
 }
 
 local function deepFreeze<T>(value: T): T

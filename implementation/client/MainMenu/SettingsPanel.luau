@@ -1,6 +1,6 @@
 --!strict
 -- SettingsPanel: slide-in panel with Volume (slider plus +/- buttons for gamepad), Effects quality (Low/High), Sprint mode (Hold/Toggle/Auto),
--- UI size (Small/Normal/Large) and Back. Local only: values live in MenuState and are not saved between sessions.
+-- UI size (Small/Normal/Large), Peek (Hold/Toggle) and Back. Values live in MenuState; SettingsSync saves them (D-049).
 
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -61,7 +61,7 @@ local function row(parent: Instance, order: number, height: number): Frame
 	return f
 end
 
-local ROW_HEIGHT = 0.068 -- run item 5: ten rows (was 0.14 for five)
+local ROW_HEIGHT = 0.062 -- D-049: eleven rows (run item 5: 0.068 for ten)
 
 function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> ()): Panel
 	local panel = Instance.new("Frame")
@@ -154,6 +154,7 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 	local fovButtons: { [string]: { button: TextButton, mark: Frame } } = {}
 	local bloodButtons: { [string]: { button: TextButton, mark: Frame } } = {}
 	local hitStopButtons: { [string]: { button: TextButton, mark: Frame } } = {}
+	local peekButtons: { [string]: { button: TextButton, mark: Frame } } = {}
 
 	local function optionRow(
 		order: number,
@@ -199,11 +200,12 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 	optionRow(5, "SENSITIVITY", MenuSettings.SENSITIVITY_OPTIONS, sensButtons, MenuState.setSensitivity)
 	optionRow(6, "FIELD OF VIEW", MenuSettings.FOV_OPTIONS, fovButtons, MenuState.setFov)
 	optionRow(7, "SPRINT", MenuSettings.SPRINT_MODE_OPTIONS :: { string }, sprintButtons, MenuState.setSprintMode)
-	optionRow(8, "KILL HIT-STOP", MenuSettings.ON_OFF_OPTIONS :: { string }, hitStopButtons, MenuState.setHitStop)
-	optionRow(9, "UI SIZE", MenuSettings.UI_SIZE_OPTIONS :: { string }, sizeButtons, MenuState.setUiSize)
+	optionRow(8, "PEEK Q / E", MenuSettings.PEEK_MODE_OPTIONS :: { string }, peekButtons, MenuState.setPeekMode)
+	optionRow(9, "KILL HIT-STOP", MenuSettings.ON_OFF_OPTIONS :: { string }, hitStopButtons, MenuState.setHitStop)
+	optionRow(10, "UI SIZE", MenuSettings.UI_SIZE_OPTIONS :: { string }, sizeButtons, MenuState.setUiSize)
 
 	-- back
-	local backRow = row(panel, 10, ROW_HEIGHT)
+	local backRow = row(panel, 11, ROW_HEIGHT)
 	local back = ButtonFx.create(backRow, "BACK", UDim2.fromScale(0.5, 0.9), 1, deps)
 	back.AnchorPoint = Vector2.new(0.5, 0.5)
 	back.Position = UDim2.fromScale(0.5, 0.5)
@@ -233,6 +235,9 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 		end
 		for name, e in hitStopButtons do
 			e.mark.Visible = name == s.hitStop
+		end
+		for name, e in peekButtons do
+			e.mark.Visible = name == s.peekMode
 		end
 	end
 	local changedConn = MenuState.changed.connect(refresh)

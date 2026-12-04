@@ -17,6 +17,7 @@ local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local C = require(Shared:WaitForChild("ZombieFxConfig"))
 local Presentation = require(Shared:WaitForChild("ZombiePresentationLogic"))
@@ -428,6 +429,74 @@ local function ragdollCopy(copy: Model)
 	end
 end
 
+-- Owner request 2026-12-04: headshot kill = the head comes off the corpse in a red burst. Removes the copy's Head with its
+-- face decal and any hat / hair welded to it, and makes the neck joint go away so the ragdoll has no head.
+local function popHead(copy: Model, at: Vector3)
+	local headPart = copy:FindFirstChild("Head")
+	if headPart == nil or not headPart:IsA("BasePart") then
+		return
+	end
+	for _, acc in copy:GetChildren() do
+		if acc:IsA("Accessory") then
+			local handle = acc:FindFirstChild("Handle")
+			local weld = handle and handle:FindFirstChildWhichIsA("JointInstance")
+			if weld and ((weld :: any).Part0 == headPart or (weld :: any).Part1 == headPart) then
+				acc:Destroy()
+			end
+		end
+	end
+	for _, d in copy:GetChildren() do
+		if d.Name == "ZombieEye" then
+			d:Destroy()
+		end
+	end
+	headPart:Destroy() -- also removes the Neck motor's Part1 (ragdollCopy skips joints without both parts)
+	if #mistParts > 0 then
+		local p = mistParts[mistNext]
+		mistNext = mistNext % #mistParts + 1
+		p.CFrame = CFrame.new(at)
+		local emitter = p:FindFirstChildOfClass("ParticleEmitter")
+		if emitter then
+			emitter:Emit(math.max(1, math.round(C.MIST_PARTICLES * C.HEAD_POP_BURST_MULT * MenuState.effectDensity())))
+		end
+	end
+	BloodFx.hit(at, Vector3.new(0, 1, 0), true)
+end
+
+-- Owner request 2026-12-04: short procedural death before the ragdoll (body-shot kills). The torso is held (anchored) and
+-- moved along a little arc while the joints go limp: style 1 staggers back, style 2 buckles forward to the knees.
+local function playDeathPose(copy: Model, back: boolean): BasePart?
+	local torso = copy:FindFirstChild("Torso") or copy:FindFirstChild("UpperTorso")
+	if torso == nil or not torso:IsA("BasePart") then
+		return nil
+	end
+	torso.Anchored = true
+	local info = TweenInfo.new(C.DEATH_ANIM_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	local pitch = if back then math.rad(-24) else math.rad(30)
+	local drop = if back then 0.5 else 1.4
+	local slide = if back then 0.9 else -0.3 -- along the torso's back (+Z)
+	local goal = torso.CFrame
+		* CFrame.new(0, -drop, slide)
+		* CFrame.Angles(pitch, math.rad(random:NextNumber(-12, 12)), 0)
+	TweenService:Create(torso, info, { CFrame = goal }):Play()
+	local poses: { [string]: CFrame } = {
+		Neck = CFrame.Angles(math.rad(if back then -30 else 35), 0, 0),
+		["Right Shoulder"] = CFrame.Angles(0, 0, math.rad(if back then 40 else -25)),
+		["Left Shoulder"] = CFrame.Angles(0, 0, math.rad(if back then -40 else 25)),
+		["Right Hip"] = CFrame.Angles(0, 0, math.rad(if back then 10 else 45)),
+		["Left Hip"] = CFrame.Angles(0, 0, math.rad(if back then -10 else -45)),
+	}
+	for _, d in copy:GetDescendants() do
+		if d:IsA("Motor6D") then
+			local pose = poses[d.Name]
+			if pose then
+				TweenService:Create(d, info, { C0 = d.C0 * pose }):Play()
+			end
+		end
+	end
+	return torso
+end
+
 local function onDeath(model: Model)
 	if handled[model] or folder == nil then
 		return
@@ -496,24 +565,32 @@ local function onDeath(model: Model)
 			table.insert(decals, d)
 		end
 	end
-	if not low then
+	local head = model:GetAttribute("HitHead") == true
+	local headWorld = (function(): Vector3?
+		local h = c:FindFirstChild("Head")
+		return if h and h:IsA("BasePart") then h.Position else nil
+	end)()
+	local animate = C.DEATH_ANIM and not low and not head
+	if not low and not animate then
 		ragdollCopy(c)
 	end
 	c.Name = "Corpse"
 	c.Parent = folder
 	setHidden(model, true)
+	if head and C.HEAD_POP and headWorld then
+		popHead(c, headWorld)
+	end
 
-	if not low then
+	local function launch(pushMult: number)
 		local dir = model:GetAttribute("HitDir")
 		local distance = model:GetAttribute("HitDist")
-		local head = model:GetAttribute("HitHead") == true
 		local torso = c:FindFirstChild("Torso")
 		local center = if torso and torso:IsA("BasePart") then torso.Position else c:GetPivot().Position
 		local flat = if typeof(dir) == "Vector3" then dir else Vector3.new(0, 0, 0)
 		local dx, dy, dz =
 			Presentation.impulseDirection(center.X - flat.X, center.Z - flat.Z, center.X, center.Z, C.RAGDOLL_UPWARD)
 		local speed = Presentation.deathPushSpeed(C, if type(distance) == "number" then distance else math.huge, head)
-		local push = Vector3.new(dx, dy, dz) * speed
+		local push = Vector3.new(dx, dy, dz) * speed * pushMult
 		for _, part in parts do
 			part.AssemblyLinearVelocity = push
 		end
@@ -528,6 +605,21 @@ local function onDeath(model: Model)
 		if head and headPart and headPart:IsA("BasePart") then
 			headPart.AssemblyLinearVelocity = push + Vector3.new(dx, 0.2, dz).Unit * C.RAGDOLL_HEAD_SNAP_SPEED
 		end
+	end
+	if animate then
+		local torsoHeld = playDeathPose(c, random:NextNumber() < 0.5)
+		task.delay(C.DEATH_ANIM_TIME, function()
+			if c.Parent == nil then
+				return -- corpse already removed (cap)
+			end
+			ragdollCopy(c)
+			if torsoHeld then
+				torsoHeld.Anchored = false
+			end
+			launch(C.DEATH_ANIM_PUSH_MULT)
+		end)
+	elseif not low then
+		launch(1)
 	end
 
 	table.insert(corpses, {

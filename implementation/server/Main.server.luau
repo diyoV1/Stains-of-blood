@@ -33,9 +33,13 @@ type Service = { init: () -> (), start: () -> () }
 MapMarkers.init()
 local hasMap = MapMarkers.hasMap()
 
-local SERVICES: { { name: string, service: Service } } = { { name = "MapMarkers", service = MapMarkers } }
+local SERVICES: { { name: string, service: Service } } = {
+	{ name = "MapMarkers", service = MapMarkers },
+	-- Uploaded weapon models into ReplicatedStorage.SoBWeapons before anything builds a gun (waits in init).
+	{ name = "WeaponAssetLoader", service = require(script.Parent:WaitForChild("WeaponAssetLoader")) },
+}
 local ZoneService, SpawnService, ZombieAIService, InteractionService, RoundService, PlayerStateService
-local BarricadeService, PerkService, BossService, ArmoryService
+local BarricadeService, PerkService, BossService, ArmoryService, VariantService, QuestService
 if hasMap then
 	ZoneService = require(script.Parent:WaitForChild("ZoneService"))
 	table.insert(SERVICES, { name = "ZoneService", service = ZoneService })
@@ -43,12 +47,24 @@ end
 table.insert(SERVICES, { name = "NPCService", service = NPCService })
 -- MovementGuard needs no map (it only samples character positions); PlayerPlacement below calls grantTeleport on it.
 table.insert(SERVICES, { name = "MovementGuard", service = MovementGuard })
+-- D-048: shoulder peek seen by others (character attribute Lean). No map needed.
+table.insert(SERVICES, { name = "LeanService", service = require(script.Parent:WaitForChild("LeanService")) })
+-- D-049: settings saved between sessions (DataStore). No map needed.
+table.insert(SERVICES, { name = "SettingsService", service = require(script.Parent:WaitForChild("SettingsService")) })
 -- Gun (D-015): DamageService needs only NPCService; WeaponService needs DamageService. No map needed.
 table.insert(SERVICES, { name = "DamageService", service = DamageService })
 table.insert(SERVICES, { name = "WeaponService", service = WeaponService })
 -- Points (D-023): needs DamageService (ZombieDamaged). No map needed.
 local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
 table.insert(SERVICES, { name = "EconomyService", service = EconomyService })
+-- D-043 power-up drops (needs NPCService, EconomyService, WeaponService; map zones optional) and D-047 combos.
+local PowerupService = require(script.Parent:WaitForChild("PowerupService"))
+table.insert(SERVICES, { name = "PowerupService", service = PowerupService })
+local ComboService = require(script.Parent:WaitForChild("ComboService"))
+table.insert(SERVICES, { name = "ComboService", service = ComboService })
+-- D-050: per-game stats (kills, headshots, earned, downs, revives) for the player list and the game-over card.
+local StatsService = require(script.Parent:WaitForChild("StatsService"))
+table.insert(SERVICES, { name = "StatsService", service = StatsService })
 -- Adrenaline Shot (D-021): needs no other service; WeaponService reads its server-written AdrenalinePhase attribute.
 table.insert(
 	SERVICES,
@@ -73,6 +89,9 @@ if hasMap then
 	table.insert(SERVICES, { name = "BarricadeService", service = BarricadeService })
 	SpawnService = require(script.Parent:WaitForChild("SpawnService"))
 	table.insert(SERVICES, { name = "SpawnService", service = SpawnService })
+	-- D-044 special zombies: SpawnService calls VariantService.decorate (hook below).
+	VariantService = require(script.Parent:WaitForChild("VariantService"))
+	table.insert(SERVICES, { name = "VariantService", service = VariantService })
 	ZombieAIService = require(script.Parent:WaitForChild("ZombieAIService"))
 	table.insert(SERVICES, { name = "ZombieAIService", service = ZombieAIService })
 	table.insert(
@@ -82,6 +101,9 @@ if hasMap then
 	-- Buyable doors (D-023): needs MapMarkers, ZoneService, EconomyService.
 	InteractionService = require(script.Parent:WaitForChild("InteractionService"))
 	table.insert(SERVICES, { name = "InteractionService", service = InteractionService })
+	-- D-046 side quest "The Conduit": needs MapMarkers, WeaponService; drops a power-up through a hook.
+	QuestService = require(script.Parent:WaitForChild("QuestService"))
+	table.insert(SERVICES, { name = "QuestService", service = QuestService })
 	-- Reliquary box + Blood Forge (D-041): needs InteractionService, EconomyService, WeaponService.
 	ArmoryService = require(script.Parent:WaitForChild("ArmoryService"))
 	table.insert(SERVICES, { name = "ArmoryService", service = ArmoryService })
@@ -123,6 +145,11 @@ if RoundService then
 		if ArmoryService then
 			ArmoryService.resetBox() -- D-041: the box starts each game at a random spot
 		end
+		PowerupService.resetGame() -- D-043: thresholds, timers and pickups
+		StatsService.resetGame() -- D-050
+		if QuestService then
+			QuestService.resetGame() -- D-046: new Storm Cells
+		end
 	end)
 	-- D-024: dead players come back at the end of every round (co-op rule).
 	-- D-026: repair point totals restart every round (cap min(50 x round, 500)).
@@ -130,6 +157,7 @@ if RoundService then
 		if windows then
 			windows.resetRoundTotals()
 		end
+		PowerupService.onRoundStarted() -- D-043: 4 drops per round
 	end)
 	RoundService.RoundEnded.connect(function()
 		if states then
@@ -147,6 +175,51 @@ if RoundService and BossService and SpawnService then
 	})
 	RoundService.setBossHooks(BossService.hooks())
 end
+-- D-043: Bounty doubles every award; Deathtouch makes any player damage lethal (boss spared).
+EconomyService.setPointScalar(PowerupService.pointScalar)
+DamageService.setDamageModifier(PowerupService.damageModifier)
+if BarricadeService then
+	local windows = BarricadeService
+	PowerupService.setHooks({
+		destroyedWindows = function(): number
+			local n = 0
+			for _, b in MapMarkers.getBarricades() do
+				if windows.closedCount(b.barricadeId) == 0 then
+					n += 1
+				end
+			end
+			return n
+		end,
+		rebuildAll = windows.resetAll,
+	})
+end
+-- D-044: special zombies on regular spawns; a Bloater burst hurts through last stand.
+if SpawnService and VariantService then
+	SpawnService.setSpawnDecorator(VariantService.decorate)
+	if PlayerStateService then
+		VariantService.setDamageHook(PlayerStateService.damage)
+	end
+end
+-- D-046: the charged Conduit drops a power-up.
+if QuestService then
+	QuestService.setDropHook(function(position: Vector3): boolean
+		return PowerupService.dropAt(position)
+	end)
+end
+-- D-047: going down ends your kill streak.
+if PlayerStateService then
+	PlayerStateService.Downed.connect(ComboService.resetPlayer)
+	-- D-050: downs and revives for the stats
+	PlayerStateService.Downed.connect(function(player: Player)
+		StatsService.add(player, "Downs")
+	end)
+	PlayerStateService.Revived.connect(function(player: Player, reviver: any)
+		if typeof(reviver) == "Instance" and reviver:IsA("Player") and reviver ~= player then
+			StatsService.add(reviver, "Revives")
+		end
+	end)
+end
+
 -- D-028: solo Second Wind lets a downed player get back up.
 if PlayerStateService and PerkService then
 	PlayerStateService.setSelfReviveCheck(PerkService.selfReviveTime)

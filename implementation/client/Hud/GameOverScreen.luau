@@ -2,6 +2,7 @@
 -- GameOverScreen (client, run item 5): full-screen end card when GameState.RoundState == "GameOver" (RoundService, D-022).
 --   Ash-black backdrop with a blood-red burn gradient sweeping up from the bottom, title "THE ZONE TAKES YOU", rounds
 --   survived (GameOverRound), the player's Blood at the end, and the countdown to the next game (RoundStateEnd).
+--   D-050: plus this game's stats (Stat_Kills / Stat_Headshots / Stat_Revives / Stat_Downs / Stat_Earned, StatsService).
 --   Fades out when the state changes. Presentation only; original design (no copied layouts or fonts).
 
 local Players = game:GetService("Players")
@@ -96,6 +97,8 @@ function GameOverScreen.start()
 	)
 	local blood =
 		text(back, "", UDim2.fromScale(0.5, 0.57), UDim2.fromScale(0.4, 0.04), HudConfig.COLOR_GOLD, Enum.Font.Gotham)
+	local stats =
+		text(back, "", UDim2.fromScale(0.5, 0.65), UDim2.fromScale(0.6, 0.035), HudConfig.COLOR_BONE, Enum.Font.Gotham)
 	local next =
 		text(back, "", UDim2.fromScale(0.5, 0.8), UDim2.fromScale(0.4, 0.035), HudConfig.COLOR_ASH, Enum.Font.Gotham)
 	gui.Parent = player:WaitForChild("PlayerGui")
@@ -124,6 +127,18 @@ function GameOverScreen.start()
 			rounds.Text = string.format("YOU SURVIVED %d ROUND%s", n, if n == 1 then "" else "S")
 			local pts = player:GetAttribute("Points")
 			blood.Text = if type(pts) == "number" then string.format("%d BLOOD LEFT IN YOUR VEINS", pts) else ""
+			local function stat(name: string): number
+				local v = player:GetAttribute("Stat_" .. name)
+				return if type(v) == "number" then math.floor(v) else 0
+			end
+			stats.Text = string.format(
+				"KILLS %d   ·   HEADSHOTS %d   ·   REVIVES %d   ·   DOWNS %d   ·   EARNED %d",
+				stat("Kills"),
+				stat("Headshots"),
+				stat("Revives"),
+				stat("Downs"),
+				stat("Earned")
+			)
 			TweenService:Create(back, info, { BackgroundTransparency = 0.15 }):Play()
 			TweenService:Create(burn, TweenInfo.new(1.6, Enum.EasingStyle.Sine), { Size = UDim2.fromScale(1, 0.55) })
 				:Play()

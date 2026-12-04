@@ -7,6 +7,17 @@ local RoundConfig = table.freeze({
 	STATE_FOLDER = "GameState",
 	-- true — [ROBLOX] (D-022): the game starts by itself when the first player joins (no lobby / ready-up yet)
 	AUTO_START = true,
+	-- true — [ROBLOX] (owner, 2026-12-04, next-steps #14): round 1 waits until a player has pressed PLAY (left the main
+	-- menu), so nobody is downed behind the menu. The client fires READY_REMOTE once when its menu closes.
+	START_AFTER_PLAY = true,
+	-- 2.5 s — research/zombies/round-management.md (S01 round_one_up, [DECOMP] STRONGLY SUPPORTED): pause between the round
+	-- number going up and the first spawn, rounds 2+
+	ROUND_START_BEAT = 2.5,
+	-- "RoundRemotes" / "PlayerReady" — [ROBLOX]: ReplicatedStorage folder + RemoteEvent (client -> server, no arguments)
+	REMOTES_FOLDER = "RoundRemotes",
+	READY_REMOTE = "PlayerReady",
+	-- "InGame" — [ROBLOX]: server-set Player attribute, true once that player pressed PLAY
+	IN_GAME_ATTRIBUTE = "InGame",
 	-- 5 s — [ROBLOX] HYPOTHESIS: delay before round 1 after the first player joins (was Config.DEBUG_AUTOSTART_DELAY)
 	START_DELAY = 5,
 	-- 10 s — round-management.md `zombie_between_round_time` — [DECOMP] STRONGLY SUPPORTED

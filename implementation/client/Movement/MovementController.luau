@@ -71,6 +71,7 @@ local pressSprint, pressCrouch, pressJump, pressTac = false, false, false, false
 local lastSprintPressAt = -10
 local sprintBlocked = false
 local sprintMode: string = Config.SPRINT_MODE
+local leanSpeedMult = 1 -- D-049: set by CameraFeelController while peeking
 local refillPending = false -- refillStamina(): applied next frame with the then-current MoveStaminaMult
 
 -- movement bookkeeping
@@ -413,7 +414,7 @@ local function onFrame(dtRaw: number)
 		jumpHeld = jumpHeld,
 		locked = isLocked(r.humanoid),
 		sprintBlocked = sprintBlocked,
-		speedMult = numberAttribute("MoveSpeedMult", 1),
+		speedMult = numberAttribute("MoveSpeedMult", 1) * leanSpeedMult,
 		staminaMult = numberAttribute("MoveStaminaMult", 1),
 	}
 	if pushOffZombies(r, flatLook) then
@@ -721,6 +722,11 @@ end
 -- Refills stamina to the maximum on the next frame (Adrenaline Shot boost, D-021). Uses MoveStaminaMult as it is then.
 function MovementController.refillStamina()
 	refillPending = true
+end
+
+-- CameraFeelController hook (D-049): extra speed multiplier while leaning (1 = none, client-side slowdown only).
+function MovementController.setLeanSpeedMult(mult: number)
+	leanSpeedMult = if mult == mult then math.clamp(mult, 0.1, 1) else 1
 end
 
 -- WeaponController hook: true while firing / aiming down sights (sprint is refused).

@@ -42,9 +42,13 @@ return function(T: typeof(TestHarness))
 			expect(ArmoryLogic.cycleInterval(1) > ArmoryLogic.cycleInterval(0)).toBeTruthy()
 		end)
 
-		it("box weights cover every rarity tier", function()
+		it("box weights cover every rarity tier except the quest-only mythic tier (D-045)", function()
 			for tier in WeaponConfig.RARITY :: any do
-				expect(((ArmoryConfig.BOX_WEIGHTS :: any)[tier] or 0) > 0).toBeTruthy()
+				if tier == "mythic" then
+					expect((ArmoryConfig.BOX_WEIGHTS :: any)[tier]).toBeNil()
+				else
+					expect(((ArmoryConfig.BOX_WEIGHTS :: any)[tier] or 0) > 0).toBeTruthy()
+				end
 			end
 		end)
 

@@ -7,6 +7,7 @@ export type UiSize = "Small" | "Normal" | "Large"
 export type SprintMode = "Hold" | "Toggle" | "Auto"
 export type Blood = "Off" | "Reduced" | "Full"
 export type OnOff = "On" | "Off"
+export type PeekMode = "Hold" | "Toggle"
 -- Run item 5: sensitivity (mouse multiplier), fov (degrees, base camera), blood (Blood & effects, item 8), hitStop (kill
 -- camera kick / hit-stop, item 8). Graphics quality = `effects` (Low / Medium / High).
 export type Settings = {
@@ -18,6 +19,7 @@ export type Settings = {
 	fov: number,
 	blood: Blood,
 	hitStop: OnOff,
+	peekMode: PeekMode, -- D-049: shoulder peek Q / E held or toggled
 }
 
 local MenuSettings = {}
@@ -39,6 +41,11 @@ MenuSettings.UI_SIZE_OPTIONS = { "Small", "Normal", "Large" } :: { UiSize }
 MenuSettings.SPRINT_MODE_OPTIONS = { "Hold", "Toggle", "Auto" } :: { SprintMode }
 -- "Toggle" — must equal MovementConfig.SPRINT_MODE (checked by tests/unit/MenuSettings.spec.luau) — [ROBLOX] owner choice
 MenuSettings.DEFAULT_SPRINT_MODE = "Toggle" :: SprintMode
+-- D-049: "Hold" — must equal PeekConfig.MODE (lower case there) — [ROBLOX] owner choice D-042
+MenuSettings.PEEK_MODE_OPTIONS = { "Hold", "Toggle" } :: { PeekMode }
+MenuSettings.DEFAULT_PEEK_MODE = "Hold" :: PeekMode
+-- D-049: saved settings format version (DataStore value `v`) — [ROBLOX]
+MenuSettings.SAVE_VERSION = 1
 
 local UI_SCALES: { [string]: number } = { Small = 0.85, Normal = 1, Large = 1.2 } -- [ROBLOX] presentation
 local EFFECT_DENSITY: { [string]: number } = { Low = 0.35, Medium = 0.65, High = 1 } -- particle/ember multiplier — [ROBLOX]
@@ -118,6 +125,13 @@ function MenuSettings.normalizeSprintMode(value: any): SprintMode
 	return MenuSettings.DEFAULT_SPRINT_MODE
 end
 
+function MenuSettings.normalizePeekMode(value: any): PeekMode
+	if value == "Hold" or value == "Toggle" then
+		return value
+	end
+	return MenuSettings.DEFAULT_PEEK_MODE
+end
+
 function MenuSettings.uiScale(size: any): number
 	return UI_SCALES[MenuSettings.normalizeUiSize(size)]
 end
@@ -141,7 +155,48 @@ function MenuSettings.defaults(): Settings
 		fov = MenuSettings.DEFAULT_FOV,
 		blood = MenuSettings.DEFAULT_BLOOD,
 		hitStop = "On",
+		peekMode = MenuSettings.DEFAULT_PEEK_MODE,
 	}
+end
+
+-- D-049: any value (a client message or a DataStore record) -> a complete, valid Settings table. Only known keys are
+-- read; anything wrong falls back to the default. The server runs this on every save, the client on every load.
+function MenuSettings.sanitize(raw: any): Settings
+	if type(raw) ~= "table" then
+		return MenuSettings.defaults()
+	end
+	local function field(key: string): any
+		local ok, v = pcall(function()
+			return raw[key]
+		end)
+		return if ok then v else nil
+	end
+	return {
+		volume = MenuSettings.clampVolume(field("volume")),
+		effects = MenuSettings.normalizeEffects(field("effects")),
+		uiSize = MenuSettings.normalizeUiSize(field("uiSize")),
+		sprintMode = MenuSettings.normalizeSprintMode(field("sprintMode")),
+		sensitivity = MenuSettings.normalizeSensitivity(field("sensitivity")),
+		fov = MenuSettings.normalizeFov(field("fov")),
+		blood = MenuSettings.normalizeBlood(field("blood")),
+		hitStop = MenuSettings.normalizeOnOff(field("hitStop")),
+		peekMode = MenuSettings.normalizePeekMode(field("peekMode")),
+	}
+end
+
+-- D-049: true when two settings tables hold the same values (the server skips a DataStore write when nothing changed).
+function MenuSettings.equal(a: Settings, b: Settings): boolean
+	for key, value in a :: any do
+		if (b :: any)[key] ~= value then
+			return false
+		end
+	end
+	for key in b :: any do
+		if (a :: any)[key] == nil then
+			return false
+		end
+	end
+	return true
 end
 
 return MenuSettings

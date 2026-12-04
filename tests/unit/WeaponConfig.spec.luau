@@ -166,7 +166,7 @@ return function(T: typeof(TestHarness))
 			expect(#lance.TRACER_COLOR).toBe(3)
 			for _, id in WeaponConfig.ids() do
 				local d = WeaponConfig.get(id) :: any
-				expect(table.find({ "bullet", "beam", "explosive", "melee" }, d.ATTACK) ~= nil).toBeTruthy()
+				expect(table.find({ "bullet", "beam", "explosive", "melee", "chain" }, d.ATTACK) ~= nil).toBeTruthy()
 				expect(#d.RECOIL_PATTERN >= 4).toBeTruthy()
 			end
 			expect((WeaponConfig.get("quartet_sg") :: any).PELLETS).toBe(12)

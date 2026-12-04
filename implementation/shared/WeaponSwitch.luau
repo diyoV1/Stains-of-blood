@@ -6,6 +6,7 @@
 --   Lowering  -> request(shown)  -> Raising the same gun again (cancel, whip back; no swap, no raise delay)
 --   Raising   -> request(other)  -> instant swap from wherever h is, with a big whip kick (never queues a long animation)
 --   Raising   -> h <= READY_EPS and SWITCH_RAISE_TIME since the swap -> Ready (may fire)
+-- D-051: the raise spring may be underdamped (SWITCH_RAISE_DAMPING) so h overshoots below 0 briefly (the gun "lands").
 -- Events (valid for one call): "Swap" (shown slot changed: caller swaps the model and tells the server), "Whip".
 -- Config is injected: WeaponSwitch.new(WeaponFeelConfig).
 
@@ -99,7 +100,7 @@ function WeaponSwitch.new(cfg: any): Switcher
 			s.hv,
 			if lowering then 1 else 0,
 			if lowering then cfg.SWITCH_LOWER_FREQ else cfg.SWITCH_RAISE_FREQ,
-			cfg.SWITCH_DAMPING,
+			if lowering then cfg.SWITCH_DAMPING else (cfg.SWITCH_RAISE_DAMPING or cfg.SWITCH_DAMPING),
 			dt
 		)
 		s.whip, s.whipVel = spring(s.whip, s.whipVel, 0, cfg.WHIP_FREQ, cfg.WHIP_DAMPING, dt)

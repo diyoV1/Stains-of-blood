@@ -409,4 +409,41 @@ function WeaponMath.springStep(
 	return pos, vel
 end
 
+-- D-045 chain lightning. From the first victim at `start`, jumps greedily to the nearest unused candidate within
+-- `radius` of the LAST victim, up to `jumps` times. candidates = { { id, pos } } (the first victim excluded by the caller).
+-- Returns the ids in jump order.
+export type ChainCandidate = { id: number, pos: Vec }
+function WeaponMath.chainTargets(start: Vec, candidates: { ChainCandidate }, radius: number, jumps: number): { number }
+	local out: { number } = {}
+	local used: { [number]: boolean } = {}
+	local from = start
+	local r2 = radius * radius
+	for _ = 1, math.max(0, math.floor(jumps)) do
+		local best: ChainCandidate? = nil
+		local bestD = math.huge
+		for _, c in candidates do
+			if not used[c.id] then
+				local dx, dy, dz = c.pos.x - from.x, c.pos.y - from.y, c.pos.z - from.z
+				local d = dx * dx + dy * dy + dz * dz
+				if d <= r2 and d < bestD then
+					best = c
+					bestD = d
+				end
+			end
+		end
+		if best == nil then
+			break
+		end
+		used[best.id] = true
+		table.insert(out, best.id)
+		from = best.pos
+	end
+	return out
+end
+
+-- D-045 damage of jump `k` (1 = the first jump after the direct hit): base x falloff^k, at least 1.
+function WeaponMath.chainDamage(def: Def, k: number): number
+	return math.max(1, math.floor(def.DAMAGE * def.CHAIN_FALLOFF ^ k + 0.5))
+end
+
 return table.freeze(WeaponMath)

@@ -429,6 +429,9 @@ local function applySwap(slot: number, now: number)
 	-- run item 4: each gun its own sound set; play the raise / switch sound
 	Fx.setSounds(SoundConfig.weaponSounds(newDef.SOUND_SET))
 	Fx.playSlot("RAISE")
+	-- D-051: "catch" kick, the new gun's weight lands in the hands (reuses the fire-kick springs)
+	punchZ = math.min(F.KICK_BACK_MAX, punchZ + F.SWITCH_CATCH_KICK_Z)
+	punchPitch += F.SWITCH_CATCH_KICK_PITCH
 	spinStart = 0
 	needReconcile = true
 	sendSlot(slot, now)
@@ -673,11 +676,15 @@ local function onView(dtRaw: number)
 	holsterAlpha = WeaponMath.approachAlpha(holsterAlpha, holstered, dt, 0.12)
 	local lowered = math.max(switch.h, holsterAlpha * 0.9)
 	local whip = switch.whip
-	local switchCF = CFrame.new(F.SWITCH_SIDE * lowered, -F.SWITCH_DROP * lowered, 0)
+	-- D-051: the old gun leaves down-right, the new one rises from down-left rolling the other way (cross-over swap)
+	local entering = switch.phase == "Raising" and switch.swapAt > -math.huge and holsterAlpha < 0.1
+	local side = if entering then F.SWITCH_ENTER_SIDE else F.SWITCH_SIDE
+	local roll = if entering then F.SWITCH_ENTER_ROLL_DEG else F.SWITCH_ROLL_DEG
+	local switchCF = CFrame.new(side * lowered, -F.SWITCH_DROP * lowered, 0)
 		* CFrame.Angles(
 			math.rad(-F.SWITCH_PITCH_DEG * lowered),
 			math.rad(whip),
-			math.rad(F.SWITCH_ROLL_DEG * lowered + whip * F.WHIP_ROLL_RATIO)
+			math.rad(roll * lowered + whip * F.WHIP_ROLL_RATIO)
 		)
 
 	-- equip / reload animation
@@ -687,7 +694,15 @@ local function onView(dtRaw: number)
 		local timeline = if reloadWasEmpty then d.TIMELINE_RELOAD_EMPTY else d.TIMELINE_RELOAD
 		action = WeaponAnim.sample(timeline, u)
 		local magOutAt, magInAt = if reloadWasEmpty then 0.24 else 0.30, if reloadWasEmpty then 0.46 else 0.56
-		if reloadSoundStage < 1 and u >= magOutAt then
+		local cues = if reloadWasEmpty then d.RELOAD_EMPTY_SOUNDS else d.RELOAD_SOUNDS
+		if cues then
+			-- gun animations pass: per-weapon cues (shell by shell, break-open, rocket); stage = cues already played
+			local nextCue = cues[reloadSoundStage + 1]
+			if nextCue and u >= nextCue.t then
+				reloadSoundStage += 1
+				Fx.playSlot(nextCue.slot)
+			end
+		elseif reloadSoundStage < 1 and u >= magOutAt then
 			reloadSoundStage = 1
 			Fx.playSlot("MAG_OUT")
 		elseif reloadSoundStage < 2 and u >= magInAt then
@@ -699,6 +714,9 @@ local function onView(dtRaw: number)
 		end
 	elseif now < equipStart + d.EQUIP_TIME and switch.swapAt < equipStart then
 		action = WeaponAnim.sample(d.TIMELINE_EQUIP, (now - equipStart) / d.EQUIP_TIME)
+	elseif d.TIMELINE_FIRE and d.FIRE_ANIM_TIME and now - lastShotAt < d.FIRE_ANIM_TIME then
+		-- gun animations pass: pump after each shot, katana slash
+		action = WeaponAnim.sample(d.TIMELINE_FIRE, (now - lastShotAt) / d.FIRE_ANIM_TIME)
 	end
 
 	-- hip -> ADS: AimPoint ends up centred, VM_ADS_DEPTH in front of the camera
@@ -1014,6 +1032,46 @@ local function connectRemotes()
 				end
 			end
 			Fx.rocket(from, impact, math.clamp(flight, 0, 5), math.clamp(radius, 0, 60), os.clock())
+		end)
+	end
+	-- D-045 Arc Caster: the server sends the bolt's points (first hit, then each jump); every client draws jagged arcs
+	local chain = folder:WaitForChild("ChainFx", 5)
+	if chain and chain:IsA("RemoteEvent") then
+		local ARC_COLOR = Color3.fromRGB(140, 210, 255)
+		local ARC_SEGMENTS = 4
+		local ARC_JITTER = 0.6 -- studs
+		local function arc(a: Vector3, b: Vector3, now: number)
+			local prev = a
+			for i = 1, ARC_SEGMENTS do
+				local t = i / ARC_SEGMENTS
+				local p = a:Lerp(b, t)
+				if i < ARC_SEGMENTS then
+					p += Vector3.new(
+						(math.random() - 0.5) * 2 * ARC_JITTER,
+						(math.random() - 0.5) * 2 * ARC_JITTER,
+						(math.random() - 0.5) * 2 * ARC_JITTER
+					)
+				end
+				Fx.tracer(prev, p, now, ARC_COLOR, true)
+				prev = p
+			end
+		end
+		chain.OnClientEvent:Connect(function(shooter: any, origin: any, points: any)
+			if typeof(origin) ~= "Vector3" or type(points) ~= "table" or #points > 16 then
+				return
+			end
+			local from = origin
+			if shooter == player and vm then
+				from = (vm :: any).muzzle.WorldPosition
+			end
+			local now = os.clock()
+			for _, p in points do
+				if typeof(p) ~= "Vector3" then
+					return
+				end
+				arc(from, p, now)
+				from = p
+			end
 		end)
 	end
 	-- camera shake from nearby blasts (any source: rockets, the boss slam)

@@ -40,10 +40,22 @@ function EconomyService.getPoints(player: Player): number
 	return points[player] or 0
 end
 
+-- D-043: point multiplier hook (PowerupService: Bounty = x2 on every award, like BO3's zombie_point_scalar).
+local pointScalar: ((player: Player) -> number)? = nil
+function EconomyService.setPointScalar(fn: ((player: Player) -> number)?)
+	pointScalar = fn
+end
+
 -- Adds points (positive amounts only; anything else is ignored). Returns the new total.
 function EconomyService.award(player: Player, amount: number, reason: string?, headshot: boolean?): number
 	if player.Parent == nil or type(amount) ~= "number" or amount ~= amount or amount <= 0 or amount == math.huge then
 		return EconomyService.getPoints(player)
+	end
+	if pointScalar then
+		local k = pointScalar(player)
+		if type(k) == "number" and k == k and k > 0 and k < math.huge then
+			amount = math.floor(amount * k + 0.5)
+		end
 	end
 	local total = EconomyService.getPoints(player) + amount
 	set(player, total, amount, reason or "award")

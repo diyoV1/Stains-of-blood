@@ -18,6 +18,8 @@ export type VM = {
 	bolt: BasePart,
 	restMag: CFrame,
 	restBolt: CFrame,
+	pumpHand: boolean, -- left hand rides the Bolt (pump forend), model attribute PumpHand
+	magBaseT: number, -- the magazine's own transparency (1 = hidden stand-in, never shown)
 	muzzle: Attachment,
 	ejection: Attachment,
 	aimLocal: Vector3, -- AimPoint position in handle space
@@ -152,6 +154,8 @@ function Viewmodel.create(parent: Instance, weaponId: string): VM
 		bolt = bolt,
 		restMag = handle.CFrame:ToObjectSpace(magazine.CFrame),
 		restBolt = handle.CFrame:ToObjectSpace(bolt.CFrame),
+		magBaseT = magazine.Transparency,
+		pumpHand = model:GetAttribute("PumpHand") == true,
 		muzzle = muzzle,
 		ejection = handle:FindFirstChild("Ejection") :: Attachment,
 		aimLocal = aim.Position,
@@ -197,12 +201,22 @@ end
 -- Places everything. gunCF = the handle's world CFrame (camera x local pose); pose = animation pose (magazine / bolt channels).
 function Viewmodel.update(vm: VM, cameraCF: CFrame, gunCF: CFrame, pose: WeaponAnim.Pose, now: number)
 	vm.model:PivotTo(gunCF)
-	vm.magazine.CFrame = gunCF * vm.restMag * CFrame.new(0, pose.magY, 0)
-	vm.magazine.Transparency = if pose.magVis < 0.5 then 1 else 0
-	vm.bolt.CFrame = gunCF * vm.restBolt * CFrame.new(0, 0, pose.boltZ)
+	-- offsets in the gun's own axes (down / back), not the part's: imported meshes have arbitrary part axes
+	vm.magazine.CFrame = gunCF * CFrame.new(0, pose.magY, 0) * vm.restMag
+	vm.magazine.Transparency = if pose.magVis < 0.5 then 1 else vm.magBaseT
+	vm.bolt.CFrame = gunCF * CFrame.new(0, 0, pose.boltZ) * vm.restBolt
 
 	reach(vm.armR, vm.handR, vm.armThick, cameraCF:PointToWorldSpace(ARM_ANCHOR_R), vm.gripR.WorldPosition)
-	reach(vm.armL, vm.handL, vm.armThick, cameraCF:PointToWorldSpace(ARM_ANCHOR_L), vm.gripL.WorldPosition)
+	-- gun animations pass: while the magazine is pulled (magY below rest) the left hand rides on it
+	local leftTarget = vm.gripL.WorldPosition
+	if vm.pumpHand and pose.boltZ ~= 0 then
+		leftTarget += gunCF:VectorToWorldSpace(Vector3.new(0, 0, pose.boltZ))
+	end
+	local onMag = math.clamp(-pose.magY / 0.25, 0, 1)
+	if onMag > 0 then
+		leftTarget = leftTarget:Lerp(vm.magazine.Position, onMag)
+	end
+	reach(vm.armL, vm.handL, vm.armThick, cameraCF:PointToWorldSpace(ARM_ANCHOR_L), leftTarget)
 
 	if vm.flashUntil > 0 then
 		if now >= vm.flashUntil then

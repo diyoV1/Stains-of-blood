@@ -14,6 +14,10 @@
 -- needed) and "explosive" (a rocket: the ray finds the impact, the blast goes off distance / PROJECTILE_SPEED later and
 -- hurts every zombie inside EXPLOSION_RADIUS with line of sight to the centre; never hurts players). Every damaged zombie
 -- goes through the same applyHit -> NPCService.damage -> ZombieDamaged path, so points work for every type.
+-- D-045 "chain" (Arc Caster): a bullet ray; the zombie it hits passes the bolt on to up to CHAIN_JUMPS more zombies
+-- (nearest within CHAIN_RADIUS of the last victim, line of sight needed), each at CHAIN_FALLOFF x the previous damage.
+-- Every client draws the arc from the ChainFx remote (shooter, points).
+-- D-043 damage modifier hook (PowerupService: Deathtouch turns any player damage into a kill; set by Main).
 
 local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
@@ -114,11 +118,24 @@ function DamageService.setStaggerHook(hook: ((zombieId: number) -> ())?)
 	staggerHook = hook
 end
 
+-- D-043: (player, zombieId, damage) -> damage. Used for Deathtouch (insta-kill). nil = unchanged.
+local damageModifier: ((player: Player, zombieId: number, damage: number) -> number)? = nil
+function DamageService.setDamageModifier(fn: ((player: Player, zombieId: number, damage: number) -> number)?)
+	damageModifier = fn
+end
+
 -- Called by WeaponService.init once it has created the remotes.
-function DamageService.bindRemotes(confirm: RemoteEvent, fx: UnreliableRemoteEvent, explosion: RemoteEvent?)
+local chainFx: RemoteEvent? = nil
+function DamageService.bindRemotes(
+	confirm: RemoteEvent,
+	fx: UnreliableRemoteEvent,
+	explosion: RemoteEvent?,
+	chain: RemoteEvent?
+)
 	hitConfirm = confirm
 	weaponFx = fx
 	explosionFx = explosion
+	chainFx = chain
 end
 
 -- Sends the cosmetic shot to every other player within def.FX_MAX_DIST of the shot origin.
@@ -164,6 +181,12 @@ local function applyHit(
 		model:SetAttribute("HitClass", hitClass)
 		model:SetAttribute("HitDist", distance)
 		model:SetAttribute("HitCount", ((model:GetAttribute("HitCount") :: number?) or 0) + 1)
+	end
+	if damageModifier then
+		local modified = damageModifier(player, zombieId, damage)
+		if type(modified) == "number" and modified == modified and modified >= 0 then
+			damage = modified
+		end
 	end
 	local healthBefore = NPCService.getHealth(zombieId)
 	local applied = if healthBefore then math.min(damage, healthBefore) else damage
@@ -483,6 +506,68 @@ function DamageService.broadcastExplosion(
 	end
 end
 
+-- D-045 chain: one bullet ray, then the arc jumps on from the victim. HitConfirm carries the best kind of the whole bolt.
+local function resolveChain(player: Player, def: any, origin: Vector3, dir: Vector3, shotId: number): ShotResult
+	local first, firstKind = resolveRay(player, def, origin, dir, shotId, false, true)
+	local points: { Vector3 } = { first.position }
+	local kinds: { string } = {}
+	if firstKind then
+		table.insert(kinds, firstKind)
+	end
+	if first.kind == "zombie" and first.zombieId then
+		local startHandle = NPCService.getHandle(first.zombieId)
+		local start = if startHandle then startHandle.root.Position else first.position
+		local candidates: { WeaponMath.ChainCandidate } = {}
+		local byId: { [number]: any } = {}
+		for _, handle in NPCService.getAlive() do
+			if handle.id ~= first.zombieId then
+				local p = handle.root.Position
+				table.insert(candidates, { id = handle.id, pos = { x = p.X, y = p.Y, z = p.Z } })
+				byId[handle.id] = handle
+			end
+		end
+		local order = WeaponMath.chainTargets(
+			{ x = start.X, y = start.Y, z = start.Z },
+			candidates,
+			def.CHAIN_RADIUS,
+			def.CHAIN_JUMPS
+		)
+		local from = start
+		for k, id in order do
+			local handle = byId[id]
+			local pos = handle.root.Position
+			if not clearLine(from, pos) then
+				break -- a wall stops the arc
+			end
+			local step = pos - from
+			local _, _, kind = applyHit(
+				player,
+				def,
+				handle.model,
+				id,
+				"torso_upper",
+				WeaponMath.chainDamage(def, k),
+				pos,
+				if step.Magnitude > 1e-3 then step.Unit else dir,
+				first.distance + (pos - start).Magnitude,
+				"Hitbox_Torso",
+				shotId,
+				"chain",
+				"energy"
+			)
+			table.insert(kinds, kind)
+			table.insert(points, pos)
+			from = pos
+		end
+	end
+	sendCombined(player, shotId, kinds)
+	local remote = chainFx
+	if remote and first.kind ~= "none" then
+		remote:FireAllClients(player, origin, points)
+	end
+	return first
+end
+
 -- D-039 explosive: ray to the impact (zombies stop the rocket too), then the blast after the flight time.
 local function resolveExplosive(player: Player, def: any, origin: Vector3, dir: Vector3, shotId: number): ShotResult
 	local result = Workspace:Raycast(origin, dir * def.MAX_RANGE, rayParams)
@@ -521,6 +606,8 @@ function DamageService.resolveShot(
 		return resolveBeam(player, def, origin, dir, shotId)
 	elseif attack == "explosive" then
 		return resolveExplosive(player, def, origin, dir, shotId)
+	elseif attack == "chain" then
+		return resolveChain(player, def, origin, dir, shotId)
 	end
 	local pellets = math.max(1, math.floor(def.PELLETS or 1))
 	if pellets == 1 then

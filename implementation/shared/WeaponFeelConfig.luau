@@ -13,6 +13,11 @@ export type WeaponFeelConfig = {
 	SWITCH_LOWER_FREQ: number,
 	SWITCH_RAISE_FREQ: number,
 	SWITCH_DAMPING: number,
+	SWITCH_RAISE_DAMPING: number,
+	SWITCH_ENTER_SIDE: number,
+	SWITCH_ENTER_ROLL_DEG: number,
+	SWITCH_CATCH_KICK_Z: number,
+	SWITCH_CATCH_KICK_PITCH: number,
 	SWITCH_SWAP_AT: number,
 	SWITCH_READY_EPS: number,
 	SWITCH_RAISE_TIME: number,
@@ -57,14 +62,24 @@ local WeaponFeelConfig: WeaponFeelConfig = {
 	-- 2 slots (primary / secondary) — owner request 2026-12-02 — [ROBLOX]
 	SLOT_COUNT = 2,
 
-	-- 5 Hz — [ROBLOX] HYPOTHESIS: lower spring (critically damped: reaches SWAP_AT in about 0.07 s)
-	SWITCH_LOWER_FREQ = 5,
+	-- 7 Hz — [ROBLOX] HYPOTHESIS: lower spring (D-051: was 5; snappier drop, "Warzone-fast" spam switching)
+	SWITCH_LOWER_FREQ = 7,
 	-- 4 Hz — [ROBLOX] HYPOTHESIS: raise spring
 	SWITCH_RAISE_FREQ = 4,
-	-- 1.0 — [ROBLOX] HYPOTHESIS: damping ratio of the lower / raise spring (1 = no bounce)
+	-- 1.0 — [ROBLOX] HYPOTHESIS: damping ratio of the lower spring (1 = no bounce)
 	SWITCH_DAMPING = 1.0,
-	-- 0.6 — [ROBLOX] HYPOTHESIS: lowered fraction at which the model swaps to the other gun
-	SWITCH_SWAP_AT = 0.6,
+	-- 0.55 — [ROBLOX] HYPOTHESIS (D-051): raise spring damping; < 1 so the new gun overshoots a little and "lands" in the hands
+	SWITCH_RAISE_DAMPING = 0.55,
+	-- -0.45 studs — [ROBLOX] HYPOTHESIS (D-051): the new gun rises from this side (old gun leaves to +SWITCH_SIDE)
+	SWITCH_ENTER_SIDE = -0.45,
+	-- -30 deg — [ROBLOX] HYPOTHESIS (D-051): counter-roll of the incoming gun (it rolls into place the other way)
+	SWITCH_ENTER_ROLL_DEG = -30,
+	-- 0.12 studs — [ROBLOX] HYPOTHESIS (D-051): backward "catch" kick when the new gun appears (weight in the hands)
+	SWITCH_CATCH_KICK_Z = 0.12,
+	-- -4 deg — [ROBLOX] HYPOTHESIS (D-051): muzzle dip on the catch (springs back up with the kick spring)
+	SWITCH_CATCH_KICK_PITCH = -4,
+	-- 0.5 — [ROBLOX] HYPOTHESIS: lowered fraction at which the model swaps to the other gun (D-051: was 0.6)
+	SWITCH_SWAP_AT = 0.5,
 	-- 0.08 — [ROBLOX] HYPOTHESIS: lowered fraction below which the gun counts as up
 	SWITCH_READY_EPS = 0.08,
 	-- 0.25 s — [ROBLOX] HYPOTHESIS: time from the swap until the new gun may fire (client and server)
