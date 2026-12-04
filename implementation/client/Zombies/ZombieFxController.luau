@@ -25,6 +25,7 @@ local MenuState = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForC
 local HitReactionLogic = require(Shared:WaitForChild("HitReactionLogic"))
 local FxSettings = require(Shared:WaitForChild("FxSettings"))
 local BloodFx = require(script.Parent:WaitForChild("BloodFx"))
+local ZombieGait = require(script.Parent:WaitForChild("ZombieGait"))
 
 local CORPSE_GROUP = "ZombieCorpses" -- registered by the server (NPCService)
 local MAX_FRAME_DT = 0.1
@@ -132,6 +133,12 @@ end
 
 -- Un-hides every model that is not the same dead zombie it was hidden for (see hiddenFor).
 local function reconcileHidden()
+	-- 2026-12-04: keep the zombie posture on living zombies (not while a flinch / limp owns the joints)
+	for model in watched do
+		if model:GetAttribute("Dead") ~= true and reactions[model] == nil and limps[model] == nil then
+			ZombieGait.ensure(model)
+		end
+	end
 	for model, id in hiddenFor do
 		local stillDead = model.Parent ~= nil
 			and model.Parent == zombiesFolder
@@ -446,7 +453,9 @@ local function popHead(copy: Model, at: Vector3)
 		end
 	end
 	for _, d in copy:GetChildren() do
-		if d.Name == "ZombieEye" then
+		local weld = d:FindFirstChildOfClass("WeldConstraint")
+		local onHead = weld ~= nil and (weld.Part0 == headPart or weld.Part1 == headPart)
+		if d.Name == "ZombieEye" or (d.Name == "BloodWound" and onHead) then
 			d:Destroy()
 		end
 	end
@@ -460,7 +469,7 @@ local function popHead(copy: Model, at: Vector3)
 			emitter:Emit(math.max(1, math.round(C.MIST_PARTICLES * C.HEAD_POP_BURST_MULT * MenuState.effectDensity())))
 		end
 	end
-	BloodFx.hit(at, Vector3.new(0, 1, 0), true)
+	BloodFx.burst(at)
 end
 
 -- Owner request 2026-12-04: short procedural death before the ragdoll (body-shot kills). The torso is held (anchored) and
@@ -661,6 +670,7 @@ end
 ---------------------------------------------------------------------------------------------------- watching
 
 local function unwatch(model: Model)
+	ZombieGait.forget(model)
 	local conns = watched[model]
 	if conns then
 		for _, c in conns do
@@ -692,6 +702,7 @@ local function watch(model: Instance)
 	-- a pooled model coming back: undo our local hiding
 	setHidden(m, false)
 	handled[m] = nil
+	ZombieGait.apply(m) -- 2026-12-04: zombie posture (arms forward, hunch, head tilt)
 	local conns: { RBXScriptConnection } = {}
 	table.insert(
 		conns,
@@ -710,6 +721,10 @@ local function watch(model: Instance)
 				setHidden(m, false)
 				handled[m] = nil
 			end
+			if reactions[m] == nil and limps[m] == nil then
+				ZombieGait.apply(m) -- new life, new posture
+			end
+			BloodFx.clearWounds(m)
 		end)
 	)
 	table.insert(
@@ -723,6 +738,7 @@ local function watch(model: Instance)
 			local pos, dir = m:GetAttribute("HitPos"), m:GetAttribute("HitDir")
 			if typeof(pos) == "Vector3" and typeof(dir) == "Vector3" then
 				BloodFx.hit(pos, dir, headHit)
+				BloodFx.wound(m, pos) -- 2026-12-04: the hit leaves a mark on the body
 			end
 			if m:GetAttribute("Dead") ~= true then
 				react(m)

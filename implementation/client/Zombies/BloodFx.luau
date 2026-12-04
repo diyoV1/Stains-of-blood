@@ -6,7 +6,12 @@
 --              and faded after SPLAT_LIFETIME
 --   pool       slowly growing pool under a corpse — ONLY when FxSettings.bloodPools() (heavy blood allowed AND Full);
 --              off for the Moderate label
--- No textures (in-house primitives, D-016 art rule); no dismemberment anywhere.
+--   wound      (2026-12-04 blood pass) dark-red mark stuck on the zombie's body where it was hit, up to WOUND_MAX per
+--              zombie; it stays for the zombie's life (and on its corpse), cleared when the pooled model is reused
+--   droplets   (2026-12-04) each splat gets 1-3 small satellite drops so it is not a perfect disc
+--   burst      (2026-12-04) the head-pop spray: a ring of spray from the neck, no gore model
+-- No textures (in-house primitives, D-016 art rule). The only removal is the head pop (D-057): the head vanishes in a
+-- burst, no stump or gore mesh.
 
 local Workspace = game:GetService("Workspace")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,6 +30,9 @@ local POOL_GROW = 2.5
 local POOL_SIZE = 3.2
 local BLOOD = Color3.fromRGB(96, 8, 8)
 local BLOOD_DARK = Color3.fromRGB(58, 4, 4)
+local WOUND_MAX = 4 -- per zombie
+local WOUND_NAME = "BloodWound"
+local DROPLETS_MAX = 3
 
 type Splat = { part: Part, born: number, base: number }
 
@@ -97,7 +105,7 @@ local function ignoreList(): { Instance }
 	return list
 end
 
-local function addSplat(pos: Vector3, normal: Vector3, size: number)
+local function addSplat(pos: Vector3, normal: Vector3, size: number, droplets: boolean?)
 	local cap = FxSettings.bloodDecalCap()
 	if cap <= 0 or folder == nil then
 		return
@@ -119,6 +127,17 @@ local function addSplat(pos: Vector3, normal: Vector3, size: number)
 		* CFrame.Angles(random:NextNumber() * math.pi, 0, 0)
 	p.Parent = folder
 	table.insert(splats, { part = p, born = os.clock(), base = base })
+	if droplets and FxSettings.blood() == "Full" then
+		-- satellite drops around the main splat, on the same surface
+		local right = normal:Cross(if math.abs(normal.Y) > 0.9 then Vector3.xAxis else Vector3.yAxis).Unit
+		local up = normal:Cross(right).Unit
+		for _ = 1, random:NextInteger(1, DROPLETS_MAX) do
+			local angle = random:NextNumber() * math.pi * 2
+			local dist = size * (0.55 + random:NextNumber() * 0.6)
+			local at = pos + (right * math.cos(angle) + up * math.sin(angle)) * dist
+			addSplat(at, normal, size * (0.12 + random:NextNumber() * 0.18), false)
+		end
+	end
 end
 
 -- One hit: spray at `pos` along `dir` (unit), splat on what is behind / below.
@@ -143,12 +162,111 @@ function BloodFx.hit(pos: Vector3, dir: Vector3, head: boolean)
 	local scale = if FxSettings.blood() == "Full" then 1 else 0.6
 	local behind = Workspace:Raycast(pos, dir.Unit * SPLAT_REACH, rayParams)
 	if behind then
-		addSplat(behind.Position, behind.Normal, (0.7 + random:NextNumber() * 0.8) * scale * (if head then 1.3 else 1))
+		addSplat(
+			behind.Position,
+			behind.Normal,
+			(0.7 + random:NextNumber() * 0.8) * scale * (if head then 1.3 else 1),
+			true
+		)
 	else
 		local floor = Workspace:Raycast(pos, Vector3.new(0, -8, 0), rayParams)
 		if floor then
-			addSplat(floor.Position, floor.Normal, (0.6 + random:NextNumber() * 0.6) * scale)
+			addSplat(floor.Position, floor.Normal, (0.6 + random:NextNumber() * 0.6) * scale, true)
 		end
+	end
+end
+
+-- A wound mark on the zombie: a flat dark disc on the surface of the body part closest to `hitPos`, welded to it. Parented
+-- to the zombie model (local only), so it hides with the model, is copied onto the corpse and follows the ragdoll.
+function BloodFx.wound(model: Model, hitPos: Vector3)
+	if FxSettings.blood() == "Off" then
+		return
+	end
+	local count = 0
+	for _, c in model:GetChildren() do
+		if c.Name == WOUND_NAME then
+			count += 1
+		end
+	end
+	if count >= WOUND_MAX then
+		return
+	end
+	local best: BasePart? = nil
+	local bestDist = math.huge
+	for _, name in { "Head", "Torso", "Left Arm", "Right Arm", "Left Leg", "Right Leg" } do
+		local part = model:FindFirstChild(name)
+		if part and part:IsA("BasePart") then
+			local d = (part.Position - hitPos).Magnitude
+			if d < bestDist then
+				best, bestDist = part, d
+			end
+		end
+	end
+	if best == nil then
+		return
+	end
+	local part = best :: BasePart
+	-- push the hit point onto the box surface: clamp inside, then snap the most-outward axis to its face
+	local half = part.Size / 2
+	local l = part.CFrame:PointToObjectSpace(hitPos)
+	l = Vector3.new(
+		math.clamp(l.X, -half.X, half.X),
+		math.clamp(l.Y, -half.Y, half.Y),
+		math.clamp(l.Z, -half.Z, half.Z)
+	)
+	local rx, ry, rz = math.abs(l.X) / half.X, math.abs(l.Y) / half.Y, math.abs(l.Z) / half.Z
+	local n: Vector3
+	if rx >= ry and rx >= rz then
+		n = Vector3.new(math.sign(l.X), 0, 0)
+		l = Vector3.new(n.X * half.X, l.Y, l.Z)
+	elseif ry >= rz then
+		n = Vector3.new(0, math.sign(l.Y), 0)
+		l = Vector3.new(l.X, n.Y * half.Y, l.Z)
+	else
+		n = Vector3.new(0, 0, math.sign(l.Z))
+		l = Vector3.new(l.X, l.Y, n.Z * half.Z)
+	end
+	if n.Magnitude < 0.5 then
+		n = Vector3.new(0, 0, -1)
+	end
+	local worldPos = part.CFrame:PointToWorldSpace(l)
+	local worldN = part.CFrame:VectorToWorldSpace(n)
+	local w = fxPart(WOUND_NAME)
+	w.Shape = Enum.PartType.Cylinder
+	w.Material = Enum.Material.SmoothPlastic
+	w.Color = BLOOD_DARK:Lerp(BLOOD, random:NextNumber() * 0.6)
+	w.Transparency = 0.05
+	w.Massless = true
+	local d = 0.3 + random:NextNumber() * 0.3
+	w.Size = Vector3.new(0.02, d, d * (0.7 + random:NextNumber() * 0.5))
+	w.CFrame = CFrame.lookAt(worldPos + worldN * 0.012, worldPos + worldN)
+		* CFrame.Angles(0, math.rad(90), 0)
+		* CFrame.Angles(random:NextNumber() * math.pi, 0, 0)
+	w.Anchored = false
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = part
+	weld.Part1 = w
+	weld.Parent = w
+	w.Parent = model
+end
+
+-- Removes the wound marks (a pooled model starting a new life).
+function BloodFx.clearWounds(model: Model)
+	for _, c in model:GetChildren() do
+		if c.Name == WOUND_NAME then
+			c:Destroy()
+		end
+	end
+end
+
+-- Head pop: a ring of spray thrown up and out from the neck (no gore model).
+function BloodFx.burst(pos: Vector3)
+	if folder == nil or FxSettings.blood() == "Off" then
+		return
+	end
+	for i = 1, 3 do
+		local a = (i / 3) * math.pi * 2 + random:NextNumber()
+		BloodFx.hit(pos, Vector3.new(math.cos(a), 1.3, math.sin(a)).Unit, true)
 	end
 end
 

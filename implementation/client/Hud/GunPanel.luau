@@ -12,6 +12,7 @@ local TweenService = game:GetService("TweenService")
 
 local HudMath = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HudMath"))
 local WeaponConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("WeaponConfig"))
+local WeaponModels = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("WeaponModels"))
 local HudConfig = require(script.Parent:WaitForChild("HudConfig"))
 local HudUi = require(script.Parent:WaitForChild("HudUi"))
 
@@ -32,7 +33,7 @@ local function number(name: string): number?
 	return nil
 end
 
-local function buildSilhouette(parent: Instance)
+local function buildSilhouette(parent: Instance): Frame
 	local box = HudUi.frame({
 		name = "Silhouette",
 		parent = parent,
@@ -61,6 +62,75 @@ local function buildSilhouette(parent: Instance)
 	part("Grip", UDim2.fromScale(0.1, 0.34), UDim2.fromScale(0.24, 0.36), 14)
 	part("Mag", UDim2.fromScale(0.1, 0.4), UDim2.fromScale(0.42, 0.36), -8)
 	part("Sight", UDim2.fromScale(0.08, 0.07), UDim2.fromScale(0.5, 0.07))
+	return box
+end
+
+-- UI pass 2026-12-04: the real gun in a ViewportFrame (side view, barrel to the right, slow sway), built with the same
+-- WeaponModels.build the viewmodel uses, so imported models and built-in stand-ins both show. The Frames silhouette
+-- stays as the fallback when a model cannot be built.
+local function buildViewport(parent: Instance): (ViewportFrame, (weaponId: string?) -> boolean, (dt: number) -> ())
+	local vp = Instance.new("ViewportFrame")
+	vp.Name = "GunView"
+	vp.BackgroundTransparency = 1
+	vp.Size = UDim2.fromScale(0.5, 0.86)
+	vp.Position = UDim2.fromScale(0.01, 0.12)
+	vp.Ambient = Color3.fromRGB(150, 140, 135)
+	vp.LightColor = Color3.fromRGB(255, 225, 200)
+	vp.LightDirection = Vector3.new(-0.4, -1, -0.6)
+	vp.ZIndex = 5
+	vp.Parent = parent
+	local cam = Instance.new("Camera")
+	cam.FieldOfView = 22
+	cam.Parent = vp
+	vp.CurrentCamera = cam
+	local current: Model? = nil
+	local shownId: string? = nil
+	local center = Vector3.zero
+	local dist = 6
+	local t = 0
+	local function show(weaponId: string?): boolean
+		if weaponId == shownId then
+			return current ~= nil
+		end
+		shownId = weaponId
+		if current then
+			current:Destroy()
+			current = nil
+		end
+		if weaponId == nil or weaponId == "" then
+			return false
+		end
+		local ok, model = pcall(WeaponModels.build, weaponId)
+		if not ok or model == nil then
+			return false
+		end
+		local m = model :: Model
+		for _, d in m:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Anchored = true
+			elseif d:IsA("LuaSourceContainer") or d:IsA("ParticleEmitter") or d:IsA("Light") then
+				d:Destroy()
+			end
+		end
+		m:PivotTo(CFrame.identity)
+		local cf, size = m:GetBoundingBox()
+		center = cf.Position
+		local longest = math.max(size.X, size.Y, size.Z)
+		dist = longest / (2 * math.tan(math.rad(cam.FieldOfView / 2))) * 0.62
+		m.Parent = vp
+		current = m
+		return true
+	end
+	local function step(dt: number)
+		if current == nil then
+			return
+		end
+		t += dt
+		local yaw = math.sin(t * 0.6) * math.rad(14) -- slow sway so the model reads as 3D
+		local eye = center + CFrame.Angles(0, yaw, 0):VectorToWorldSpace(Vector3.new(dist, dist * 0.12, 0))
+		cam.CFrame = CFrame.lookAt(eye, center)
+	end
+	return vp, show, step
 end
 
 function GunPanel.new(root: Frame, ctx: HudUi.Ctx): Instance_
@@ -74,7 +144,8 @@ function GunPanel.new(root: Frame, ctx: HudUi.Ctx): Instance_
 		transparency = 0.3,
 		zindex = 2,
 	})
-	buildSilhouette(holder)
+	local silhouette = buildSilhouette(holder)
+	local _gunView, showGun, stepGun = buildViewport(holder)
 
 	local nameLabel = HudUi.label({
 		name = "WeaponName",
@@ -162,6 +233,7 @@ function GunPanel.new(root: Frame, ctx: HudUi.Ctx): Instance_
 		nameLabel.Text = if type(weapon) == "string" and weapon ~= "" then weapon else HudConfig.MISSING_TEXT
 		-- run item 5: original maker under the gun's name ("HARROW SMG | ASHGROVE ARMS")
 		local id = player:GetAttribute("WeaponId")
+		silhouette.Visible = not showGun(if type(id) == "string" then id else nil)
 		local def = if type(id) == "string" then WeaponConfig.get(id) else nil
 		local maker = def and (WeaponConfig.MAKERS :: any)[def.MAKER]
 		if maker and nameLabel.Text ~= HudConfig.MISSING_TEXT then
@@ -192,10 +264,28 @@ function GunPanel.new(root: Frame, ctx: HudUi.Ctx): Instance_
 			HudConfig.AMMO_MAG_ATTRIBUTE,
 			HudConfig.AMMO_RESERVE_ATTRIBUTE,
 			HudConfig.AMMO_MAG_MAX_ATTRIBUTE,
+			"WeaponId",
 		}
 	do
 		table.insert(conns, player:GetAttributeChangedSignal(attr):Connect(refresh))
 	end
+	table.insert(conns, game:GetService("RunService").RenderStepped:Connect(stepGun))
+	-- imported models arrive a few seconds after join (WeaponAssetLoader): rebuild when one lands (waits off the HUD build)
+	task.spawn(function()
+		local importFolder = game:GetService("ReplicatedStorage"):WaitForChild(WeaponModels.IMPORT_FOLDER, 30)
+		if importFolder == nil or holder.Parent == nil then
+			return
+		end
+		table.insert(
+			conns,
+			importFolder.ChildAdded:Connect(function(child: Instance)
+				if child.Name == player:GetAttribute("WeaponId") then
+					showGun(nil)
+					refresh()
+				end
+			end)
+		)
+	end)
 	refresh()
 
 	return {
