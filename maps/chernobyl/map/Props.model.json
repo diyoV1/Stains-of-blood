@@ -658,7 +658,9 @@
               0.5333,
               0.4078
             ],
-            "Material": "Fabric"
+            "Material": "Fabric",
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -702,7 +704,9 @@
               0.5333,
               0.4078
             ],
-            "Material": "Fabric"
+            "Material": "Fabric",
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -746,7 +750,9 @@
               0.5333,
               0.4078
             ],
-            "Material": "Fabric"
+            "Material": "Fabric",
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -762,9 +768,9 @@
             "CFrame": {
               "CFrame": {
                 "position": [
-                  228.0,
+                  214.0,
                   0.7,
-                  366.0
+                  368.0
                 ],
                 "orientation": [
                   [
@@ -790,7 +796,9 @@
               0.5333,
               0.4078
             ],
-            "Material": "Fabric"
+            "Material": "Fabric",
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -806,9 +814,9 @@
             "CFrame": {
               "CFrame": {
                 "position": [
-                  240.0,
+                  250.0,
                   0.7,
-                  366.0
+                  352.0
                 ],
                 "orientation": [
                   [
@@ -834,7 +842,9 @@
               0.5333,
               0.4078
             ],
-            "Material": "Fabric"
+            "Material": "Fabric",
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -924,7 +934,8 @@
             ],
             "Material": "Glass",
             "Transparency": 0.3,
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -1053,7 +1064,8 @@
             ],
             "Material": "Metal",
             "Shape": "Cylinder",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -1099,6 +1111,276 @@
             ],
             "Material": "Metal",
             "Shape": "Cylinder",
+            "CastShadow": false,
+            "CanCollide": false
+          }
+        },
+        {
+          "name": "Sign_D2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              14,
+              2.5,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  120.0,
+                  14.25,
+                  342.15
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.8627,
+              0.7843,
+              0.2353
+            ],
+            "Material": "SmoothPlastic",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "Text",
+              "className": "SurfaceGui",
+              "properties": {
+                "Face": "Back"
+              },
+              "children": [
+                {
+                  "name": "Label",
+                  "className": "TextLabel",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          1,
+                          0
+                        ]
+                      ]
+                    },
+                    "BackgroundTransparency": 1,
+                    "Text": "ADMIN BLOCK",
+                    "TextScaled": true,
+                    "Font": "GothamBlack",
+                    "TextColor3": [
+                      0.1,
+                      0.08,
+                      0.06
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "BarbedWire_S",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              160,
+              0.3,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  180.0,
+                  12.45,
+                  399.75
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2745,
+              0.2588
+            ],
+            "Material": "Metal",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        },
+        {
+          "name": "BarbedWire_W",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.3,
+              0.3,
+              60
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  100.25,
+                  12.45,
+                  370.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2745,
+              0.2588
+            ],
+            "Material": "Metal",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        },
+        {
+          "name": "BarbedWire_E",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.3,
+              0.3,
+              60
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  259.75,
+                  12.45,
+                  370.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2745,
+              0.2588
+            ],
+            "Material": "Metal",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        },
+        {
+          "name": "D1_Gantry",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              24,
+              0.6,
+              0.8
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  210.0,
+                  12.3,
+                  342.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.3608,
+              0.3843,
+              0.4078
+            ],
+            "Material": "Metal",
+            "CanCollide": false,
             "CastShadow": false
           }
         }
@@ -2622,7 +2904,8 @@
             ],
             "Material": "Metal",
             "Shape": "Cylinder",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -2668,7 +2951,8 @@
             ],
             "Material": "Metal",
             "Shape": "Cylinder",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -2803,6 +3087,580 @@
             "Material": "SmoothPlastic",
             "CastShadow": false
           }
+        },
+        {
+          "name": "Sign_D3",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.3,
+              2.5,
+              14
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  162.15,
+                  14.25,
+                  255.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.8627,
+              0.7843,
+              0.2353
+            ],
+            "Material": "SmoothPlastic",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "Text",
+              "className": "SurfaceGui",
+              "properties": {
+                "Face": "Right"
+              },
+              "children": [
+                {
+                  "name": "Label",
+                  "className": "TextLabel",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          1,
+                          0
+                        ]
+                      ]
+                    },
+                    "BackgroundTransparency": 1,
+                    "Text": "ADMIN BLOCK",
+                    "TextScaled": true,
+                    "Font": "GothamBlack",
+                    "TextColor3": [
+                      0.1,
+                      0.08,
+                      0.06
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Sign_D4",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.3,
+              2.5,
+              10
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  257.85,
+                  16.25,
+                  230.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.8627,
+              0.7843,
+              0.2353
+            ],
+            "Material": "SmoothPlastic",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "Text",
+              "className": "SurfaceGui",
+              "properties": {
+                "Face": "Left"
+              },
+              "children": [
+                {
+                  "name": "Label",
+                  "className": "TextLabel",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          1,
+                          0
+                        ]
+                      ]
+                    },
+                    "BackgroundTransparency": 1,
+                    "Text": "COOLING POND",
+                    "TextScaled": true,
+                    "Font": "GothamBlack",
+                    "TextColor3": [
+                      0.1,
+                      0.08,
+                      0.06
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Sign_HZR1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              14,
+              2.5,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  233.0,
+                  8.25,
+                  182.15
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.1569,
+              0.1804,
+              0.1725
+            ],
+            "Material": "SmoothPlastic",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "Text",
+              "className": "SurfaceGui",
+              "properties": {
+                "Face": "Back"
+              },
+              "children": [
+                {
+                  "name": "Label",
+                  "className": "TextLabel",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          1,
+                          0
+                        ]
+                      ]
+                    },
+                    "BackgroundTransparency": 1,
+                    "Text": "DANGER  RADIATION",
+                    "TextScaled": true,
+                    "Font": "GothamBlack",
+                    "TextColor3": [
+                      0.2745,
+                      1.0,
+                      0.7059
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "PowerPole_Arm_0",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              7,
+              0.5,
+              1
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  256.5,
+                  20.75,
+                  190.5
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.3137,
+              0.251,
+              0.1961
+            ],
+            "Material": "Wood",
+            "CastShadow": false
+          }
+        },
+        {
+          "name": "PowerPole_Arm_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              7,
+              0.5,
+              1
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  256.5,
+                  20.75,
+                  250.5
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.3137,
+              0.251,
+              0.1961
+            ],
+            "Material": "Wood",
+            "CastShadow": false
+          }
+        },
+        {
+          "name": "PowerPole_Arm_2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              7,
+              0.5,
+              1
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  256.5,
+                  20.75,
+                  310.5
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.3137,
+              0.251,
+              0.1961
+            ],
+            "Material": "Wood",
+            "CastShadow": false
+          }
+        },
+        {
+          "name": "Wire_0_0",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.12,
+              0.12,
+              60.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  254.0,
+                  20.96,
+                  220.5
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.0784,
+              0.0784,
+              0.0784
+            ],
+            "Material": "SmoothPlastic",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        },
+        {
+          "name": "Wire_0_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.12,
+              0.12,
+              60.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  259.0,
+                  20.96,
+                  220.5
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.0784,
+              0.0784,
+              0.0784
+            ],
+            "Material": "SmoothPlastic",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        },
+        {
+          "name": "Wire_1_0",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.12,
+              0.12,
+              60.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  254.0,
+                  20.96,
+                  280.5
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.0784,
+              0.0784,
+              0.0784
+            ],
+            "Material": "SmoothPlastic",
+            "CanCollide": false,
+            "CastShadow": false
+          }
+        },
+        {
+          "name": "Wire_1_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.12,
+              0.12,
+              60.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  259.0,
+                  20.96,
+                  280.5
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.0784,
+              0.0784,
+              0.0784
+            ],
+            "Material": "SmoothPlastic",
+            "CanCollide": false,
+            "CastShadow": false
+          }
         }
       ],
       "name": "Street"
@@ -2852,7 +3710,8 @@
               0.3529
             ],
             "Material": "Wood",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -2897,7 +3756,8 @@
               0.3529
             ],
             "Material": "Wood",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -2942,7 +3802,8 @@
               0.3529
             ],
             "Material": "Wood",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -2987,7 +3848,8 @@
               0.3529
             ],
             "Material": "Wood",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -3032,7 +3894,8 @@
               0.3529
             ],
             "Material": "Wood",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -3077,7 +3940,8 @@
               0.3529
             ],
             "Material": "Wood",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -3318,7 +4182,7 @@
             "CFrame": {
               "CFrame": {
                 "position": [
-                  70.0,
+                  72.0,
                   3.5,
                   205.0
                 ],
@@ -3363,7 +4227,7 @@
             "CFrame": {
               "CFrame": {
                 "position": [
-                  76.0,
+                  80.0,
                   3.5,
                   205.0
                 ],
@@ -3503,7 +4367,8 @@
             ],
             "Material": "Metal",
             "Shape": "Cylinder",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -3549,7 +4414,8 @@
             ],
             "Material": "Metal",
             "Shape": "Cylinder",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -3643,6 +4509,455 @@
             "Shape": "Cylinder",
             "CastShadow": false
           }
+        },
+        {
+          "name": "Sign_D3_Admin",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.3,
+              2.5,
+              14
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  157.85,
+                  14.25,
+                  255.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.8627,
+              0.7843,
+              0.2353
+            ],
+            "Material": "SmoothPlastic",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "Text",
+              "className": "SurfaceGui",
+              "properties": {
+                "Face": "Left"
+              },
+              "children": [
+                {
+                  "name": "Label",
+                  "className": "TextLabel",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          1,
+                          0
+                        ]
+                      ]
+                    },
+                    "BackgroundTransparency": 1,
+                    "Text": "TOWN STREET",
+                    "TextScaled": true,
+                    "Font": "GothamBlack",
+                    "TextColor3": [
+                      0.1,
+                      0.08,
+                      0.06
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Sign_D5",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              14,
+              2.5,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  110.0,
+                  14.25,
+                  202.15
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.8627,
+              0.7843,
+              0.2353
+            ],
+            "Material": "SmoothPlastic",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "Text",
+              "className": "SurfaceGui",
+              "properties": {
+                "Face": "Back"
+              },
+              "children": [
+                {
+                  "name": "Label",
+                  "className": "TextLabel",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          1,
+                          0
+                        ]
+                      ]
+                    },
+                    "BackgroundTransparency": 1,
+                    "Text": "TURBINE HALL",
+                    "TextScaled": true,
+                    "Font": "GothamBlack",
+                    "TextColor3": [
+                      0.1,
+                      0.08,
+                      0.06
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Poster_0",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.3,
+              5,
+              6
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  95.85,
+                  7.5,
+                  265.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.549,
+              0.1569,
+              0.1333
+            ],
+            "Material": "SmoothPlastic",
+            "CanCollide": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "Art",
+              "className": "SurfaceGui",
+              "properties": {
+                "Face": "Left"
+              },
+              "children": [
+                {
+                  "name": "Emblem",
+                  "className": "Frame",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          0.5,
+                          0
+                        ],
+                        [
+                          0.4,
+                          0
+                        ]
+                      ]
+                    },
+                    "Position": {
+                      "UDim2": [
+                        [
+                          0.25,
+                          0
+                        ],
+                        [
+                          0.2,
+                          0
+                        ]
+                      ]
+                    },
+                    "BackgroundColor3": [
+                      0.92,
+                      0.88,
+                      0.8
+                    ],
+                    "BorderSizePixel": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Poster_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.3,
+              5,
+              6
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  136.15,
+                  7.5,
+                  273.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.1569,
+              0.2745,
+              0.4314
+            ],
+            "Material": "SmoothPlastic",
+            "CanCollide": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "Art",
+              "className": "SurfaceGui",
+              "properties": {
+                "Face": "Right"
+              },
+              "children": [
+                {
+                  "name": "Emblem",
+                  "className": "Frame",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          0.5,
+                          0
+                        ],
+                        [
+                          0.4,
+                          0
+                        ]
+                      ]
+                    },
+                    "Position": {
+                      "UDim2": [
+                        [
+                          0.25,
+                          0
+                        ],
+                        [
+                          0.2,
+                          0
+                        ]
+                      ]
+                    },
+                    "BackgroundColor3": [
+                      0.92,
+                      0.88,
+                      0.8
+                    ],
+                    "BorderSizePixel": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Poster_2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              6,
+              5,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  115.0,
+                  7.5,
+                  300.15
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.5882,
+              0.4706,
+              0.1569
+            ],
+            "Material": "SmoothPlastic",
+            "CanCollide": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "Art",
+              "className": "SurfaceGui",
+              "properties": {
+                "Face": "Back"
+              },
+              "children": [
+                {
+                  "name": "Emblem",
+                  "className": "Frame",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          0.5,
+                          0
+                        ],
+                        [
+                          0.4,
+                          0
+                        ]
+                      ]
+                    },
+                    "Position": {
+                      "UDim2": [
+                        [
+                          0.25,
+                          0
+                        ],
+                        [
+                          0.2,
+                          0
+                        ]
+                      ]
+                    },
+                    "BackgroundColor3": [
+                      0.92,
+                      0.88,
+                      0.8
+                    ],
+                    "BorderSizePixel": 0
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "name": "Admin"
@@ -5504,7 +6819,9 @@
               0.2118
             ],
             "Material": "CorrodedMetal",
-            "Shape": "Cylinder"
+            "Shape": "Cylinder",
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -5549,7 +6866,9 @@
               0.2118
             ],
             "Material": "CorrodedMetal",
-            "Shape": "Cylinder"
+            "Shape": "Cylinder",
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -5640,7 +6959,8 @@
             ],
             "Material": "Metal",
             "Shape": "Cylinder",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -5686,7 +7006,8 @@
             ],
             "Material": "Metal",
             "Shape": "Cylinder",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -5732,7 +7053,8 @@
             ],
             "Material": "Metal",
             "Shape": "Cylinder",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -5960,7 +7282,8 @@
               0.3529
             ],
             "Material": "Slate",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -6275,7 +7598,8 @@
               0.4863
             ],
             "Material": "Concrete",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -6320,7 +7644,8 @@
               0.4863
             ],
             "Material": "Concrete",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -6365,7 +7690,8 @@
               0.4863
             ],
             "Material": "Concrete",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -6411,7 +7737,8 @@
             ],
             "Material": "Metal",
             "Shape": "Cylinder",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -6457,8 +7784,179 @@
             ],
             "Material": "Metal",
             "Shape": "Cylinder",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
+        },
+        {
+          "name": "Sign_D6",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.3,
+              2.5,
+              14
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  262.15,
+                  14.25,
+                  140.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.8627,
+              0.7843,
+              0.2353
+            ],
+            "Material": "SmoothPlastic",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "Text",
+              "className": "SurfaceGui",
+              "properties": {
+                "Face": "Right"
+              },
+              "children": [
+                {
+                  "name": "Label",
+                  "className": "TextLabel",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          1,
+                          0
+                        ]
+                      ]
+                    },
+                    "BackgroundTransparency": 1,
+                    "Text": "TURBINE HALL",
+                    "TextScaled": true,
+                    "Font": "GothamBlack",
+                    "TextColor3": [
+                      0.1,
+                      0.08,
+                      0.06
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Sign_HZR2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              14,
+              2.5,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  407.0,
+                  7.25,
+                  298.85
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.1569,
+              0.1804,
+              0.1725
+            ],
+            "Material": "SmoothPlastic",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "Text",
+              "className": "SurfaceGui",
+              "properties": {
+                "Face": "Front"
+              },
+              "children": [
+                {
+                  "name": "Label",
+                  "className": "TextLabel",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          1,
+                          0
+                        ]
+                      ]
+                    },
+                    "BackgroundTransparency": 1,
+                    "Text": "DANGER  RADIATION",
+                    "TextScaled": true,
+                    "Font": "GothamBlack",
+                    "TextColor3": [
+                      0.2745,
+                      1.0,
+                      0.7059
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "name": "Pond"
@@ -8270,7 +9768,8 @@
             ],
             "Material": "Metal",
             "Shape": "Cylinder",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -8361,7 +9860,8 @@
             ],
             "Material": "Metal",
             "Shape": "Cylinder",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -8452,7 +9952,8 @@
             ],
             "Material": "Metal",
             "Shape": "Cylinder",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -8543,7 +10044,8 @@
             ],
             "Material": "Metal",
             "Shape": "Cylinder",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -9829,7 +11331,8 @@
             ],
             "Material": "Metal",
             "Shape": "Cylinder",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -9875,7 +11378,8 @@
             ],
             "Material": "Metal",
             "Shape": "Cylinder",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -9921,7 +11425,8 @@
             ],
             "Material": "Metal",
             "Shape": "Cylinder",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -9967,7 +11472,8 @@
             ],
             "Material": "Metal",
             "Shape": "Cylinder",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -10012,7 +11518,8 @@
               0.3529
             ],
             "Material": "Slate",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -10057,7 +11564,8 @@
               0.3529
             ],
             "Material": "Slate",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -10102,7 +11610,8 @@
               0.3529
             ],
             "Material": "Slate",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -10147,7 +11656,8 @@
               0.3529
             ],
             "Material": "Slate",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -10289,6 +11799,91 @@
             "Transparency": 0.3,
             "CastShadow": false
           }
+        },
+        {
+          "name": "Sign_D7",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              7.5,
+              2.5,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  84.75,
+                  7.25,
+                  102.15
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.8627,
+              0.7843,
+              0.2353
+            ],
+            "Material": "SmoothPlastic",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "Text",
+              "className": "SurfaceGui",
+              "properties": {
+                "Face": "Back"
+              },
+              "children": [
+                {
+                  "name": "Label",
+                  "className": "TextLabel",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          1,
+                          0
+                        ]
+                      ]
+                    },
+                    "BackgroundTransparency": 1,
+                    "Text": "CONTROL ROOM",
+                    "TextScaled": true,
+                    "Font": "GothamBlack",
+                    "TextColor3": [
+                      0.1,
+                      0.08,
+                      0.06
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "name": "Turbine"
@@ -11288,7 +12883,8 @@
               0.1725
             ],
             "Material": "Fabric",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -11333,7 +12929,8 @@
               0.1725
             ],
             "Material": "Fabric",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -11378,7 +12975,8 @@
               0.1725
             ],
             "Material": "Fabric",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -11423,7 +13021,8 @@
               0.1725
             ],
             "Material": "Fabric",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -11700,6 +13299,176 @@
             "Shape": "Cylinder",
             "CastShadow": false
           }
+        },
+        {
+          "name": "Sign_D8",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.3,
+              1.6,
+              16
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  117.85,
+                  15.0,
+                  50.0
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.5882,
+              0.1412,
+              0.1176
+            ],
+            "Material": "SmoothPlastic",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "Text",
+              "className": "SurfaceGui",
+              "properties": {
+                "Face": "Left"
+              },
+              "children": [
+                {
+                  "name": "Label",
+                  "className": "TextLabel",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          1,
+                          0
+                        ]
+                      ]
+                    },
+                    "BackgroundTransparency": 1,
+                    "Text": "REACTOR - POWER REQUIRED",
+                    "TextScaled": true,
+                    "Font": "GothamBlack",
+                    "TextColor3": [
+                      1,
+                      0.92,
+                      0.85
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Sign_PWR1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              8,
+              2,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  105.0,
+                  12.0,
+                  22.75
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.8627,
+              0.7843,
+              0.2353
+            ],
+            "Material": "SmoothPlastic",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "Text",
+              "className": "SurfaceGui",
+              "properties": {
+                "Face": "Back"
+              },
+              "children": [
+                {
+                  "name": "Label",
+                  "className": "TextLabel",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          1,
+                          0
+                        ],
+                        [
+                          1,
+                          0
+                        ]
+                      ]
+                    },
+                    "BackgroundTransparency": 1,
+                    "Text": "MAIN POWER",
+                    "TextScaled": true,
+                    "Font": "GothamBlack",
+                    "TextColor3": [
+                      0.1,
+                      0.08,
+                      0.06
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "name": "Control"
@@ -14017,7 +15786,8 @@
               0.3529
             ],
             "Material": "Slate",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -14062,7 +15832,8 @@
               0.3529
             ],
             "Material": "Slate",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -14107,7 +15878,8 @@
               0.3529
             ],
             "Material": "Slate",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -14152,7 +15924,8 @@
               0.3529
             ],
             "Material": "Slate",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -14198,7 +15971,8 @@
             ],
             "Material": "Metal",
             "Shape": "Cylinder",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         },
         {
@@ -14244,7 +16018,8 @@
             ],
             "Material": "Metal",
             "Shape": "Cylinder",
-            "CastShadow": false
+            "CastShadow": false,
+            "CanCollide": false
           }
         }
       ],

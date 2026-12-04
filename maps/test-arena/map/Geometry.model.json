@@ -416,6 +416,38 @@
         "Color": [0.45, 0.42, 0.38],
         "Material": "CorrodedMetal"
       }
+    },
+    {
+      "name": "Funnel_BAR-1_1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [12.824, 16, 1.0],
+        "CFrame": {
+          "CFrame": {
+            "position": [14.401, 8.0, 106.835],
+            "orientation": [[-0.906183, 0, 0.422885], [0, 1, 0], [-0.422885, 0, -0.906183]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Funnel_BAR-1_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [17.553, 16, 1.0],
+        "CFrame": {
+          "CFrame": {
+            "position": [12.258, 8.0, 124.165],
+            "orientation": [[-0.906183, 0, -0.422885], [0, 1, 0], [0.422885, 0, -0.906183]]
+          }
+        },
+        "Color": [0.75, 0.75, 0.75],
+        "Material": "Brick"
+      }
     }
   ]
 }

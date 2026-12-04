@@ -933,6 +933,182 @@
             ],
             "Material": "Concrete"
           }
+        },
+        {
+          "name": "Funnel_BAR-G1_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              19.76,
+              12,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  90.258,
+                  6.0,
+                  374.631
+                ],
+                "orientation": [
+                  [
+                    -0.906183,
+                    0,
+                    -0.422885
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0.422885,
+                    0,
+                    -0.906183
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2824,
+              0.2745
+            ],
+            "Material": "Concrete"
+          }
+        },
+        {
+          "name": "Funnel_BAR-G1_2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              19.76,
+              12,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  90.258,
+                  6.0,
+                  355.369
+                ],
+                "orientation": [
+                  [
+                    -0.906183,
+                    0,
+                    0.422885
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.422885,
+                    0,
+                    -0.906183
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2824,
+              0.2745
+            ],
+            "Material": "Concrete"
+          }
+        },
+        {
+          "name": "Funnel_BAR-G2_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              21.967,
+              12,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  270.742,
+                  6.0,
+                  380.098
+                ],
+                "orientation": [
+                  [
+                    0.906183,
+                    0,
+                    -0.422885
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0.422885,
+                    0,
+                    0.906183
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2824,
+              0.2745
+            ],
+            "Material": "Concrete"
+          }
+        },
+        {
+          "name": "Funnel_BAR-G2_2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              17.553,
+              12,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  268.742,
+                  6.0,
+                  360.835
+                ],
+                "orientation": [
+                  [
+                    0.906183,
+                    0,
+                    0.422885
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.422885,
+                    0,
+                    0.906183
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2824,
+              0.2745
+            ],
+            "Material": "Concrete"
+          }
         }
       ],
       "name": "Checkpoint"
@@ -1545,6 +1721,94 @@
                     0,
                     0,
                     1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2824,
+              0.2745
+            ],
+            "Material": "Concrete"
+          }
+        },
+        {
+          "name": "Funnel_BAR-S1_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              23.071,
+              12,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  272.242,
+                  6.0,
+                  330.331
+                ],
+                "orientation": [
+                  [
+                    0.906183,
+                    0,
+                    -0.422885
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0.422885,
+                    0,
+                    0.906183
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2824,
+              0.2745
+            ],
+            "Material": "Concrete"
+          }
+        },
+        {
+          "name": "Funnel_BAR-S1_2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              23.071,
+              12,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  272.242,
+                  6.0,
+                  309.669
+                ],
+                "orientation": [
+                  [
+                    0.906183,
+                    0,
+                    0.422885
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.422885,
+                    0,
+                    0.906183
                   ]
                 ]
               }
@@ -3014,6 +3278,182 @@
             ],
             "Material": "Concrete"
           }
+        },
+        {
+          "name": "Funnel_BAR-A1_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              20.864,
+              12,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  48.758,
+                  6.0,
+                  259.865
+                ],
+                "orientation": [
+                  [
+                    -0.906183,
+                    0,
+                    -0.422885
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0.422885,
+                    0,
+                    -0.906183
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2824,
+              0.2745
+            ],
+            "Material": "Concrete"
+          }
+        },
+        {
+          "name": "Funnel_BAR-A1_2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              17.553,
+              12,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  50.258,
+                  6.0,
+                  240.835
+                ],
+                "orientation": [
+                  [
+                    -0.906183,
+                    0,
+                    0.422885
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.422885,
+                    0,
+                    -0.906183
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2824,
+              0.2745
+            ],
+            "Material": "Concrete"
+          }
+        },
+        {
+          "name": "Funnel_BAR-A2_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              17.553,
+              12,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  50.258,
+                  6.0,
+                  319.165
+                ],
+                "orientation": [
+                  [
+                    -0.906183,
+                    0,
+                    -0.422885
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0.422885,
+                    0,
+                    -0.906183
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2824,
+              0.2745
+            ],
+            "Material": "Concrete"
+          }
+        },
+        {
+          "name": "Funnel_BAR-A2_2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              20.864,
+              12,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  48.758,
+                  6.0,
+                  300.135
+                ],
+                "orientation": [
+                  [
+                    -0.906183,
+                    0,
+                    0.422885
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.422885,
+                    0,
+                    -0.906183
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2824,
+              0.2745
+            ],
+            "Material": "Concrete"
+          }
         }
       ],
       "name": "Admin"
@@ -4301,6 +4741,94 @@
                     0,
                     0,
                     1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2824,
+              0.2745
+            ],
+            "Material": "Concrete"
+          }
+        },
+        {
+          "name": "Funnel_BAR-P1_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              19.76,
+              14,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  349.631,
+                  7.0,
+                  70.258
+                ],
+                "orientation": [
+                  [
+                    0.422885,
+                    0,
+                    0.906183
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.906183,
+                    0,
+                    0.422885
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2824,
+              0.2745
+            ],
+            "Material": "Concrete"
+          }
+        },
+        {
+          "name": "Funnel_BAR-P1_2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              19.76,
+              14,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  330.369,
+                  7.0,
+                  70.258
+                ],
+                "orientation": [
+                  [
+                    -0.422885,
+                    0,
+                    0.906183
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.906183,
+                    0,
+                    -0.422885
                   ]
                 ]
               }
@@ -5955,6 +6483,182 @@
             ],
             "Material": "Concrete"
           }
+        },
+        {
+          "name": "Funnel_BAR-T1_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              20.864,
+              12,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  28.758,
+                  6.0,
+                  149.865
+                ],
+                "orientation": [
+                  [
+                    -0.906183,
+                    0,
+                    -0.422885
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0.422885,
+                    0,
+                    -0.906183
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2824,
+              0.2745
+            ],
+            "Material": "Concrete"
+          }
+        },
+        {
+          "name": "Funnel_BAR-T1_2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              20.864,
+              12,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  28.758,
+                  6.0,
+                  130.135
+                ],
+                "orientation": [
+                  [
+                    -0.906183,
+                    0,
+                    0.422885
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.422885,
+                    0,
+                    -0.906183
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2824,
+              0.2745
+            ],
+            "Material": "Concrete"
+          }
+        },
+        {
+          "name": "Funnel_BAR-T2_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              12.824,
+              12,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  78.165,
+                  6.0,
+                  187.599
+                ],
+                "orientation": [
+                  [
+                    0.422885,
+                    0,
+                    -0.906183
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0.906183,
+                    0,
+                    0.422885
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2824,
+              0.2745
+            ],
+            "Material": "Concrete"
+          }
+        },
+        {
+          "name": "Funnel_BAR-T2_2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              12.824,
+              12,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  61.835,
+                  6.0,
+                  187.599
+                ],
+                "orientation": [
+                  [
+                    -0.422885,
+                    0,
+                    -0.906183
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0.906183,
+                    0,
+                    -0.422885
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2824,
+              0.2745
+            ],
+            "Material": "Concrete"
+          }
         }
       ],
       "name": "Turbine"
@@ -6434,6 +7138,94 @@
                     0,
                     0,
                     1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2824,
+              0.2745
+            ],
+            "Material": "Concrete"
+          }
+        },
+        {
+          "name": "Funnel_BAR-K1_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              18.656,
+              12,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  89.398,
+                  6.0,
+                  9.758
+                ],
+                "orientation": [
+                  [
+                    0.422885,
+                    0,
+                    0.906183
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.906183,
+                    0,
+                    0.422885
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2824,
+              0.2745
+            ],
+            "Material": "Concrete"
+          }
+        },
+        {
+          "name": "Funnel_BAR-K1_2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              18.656,
+              12,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  70.602,
+                  6.0,
+                  9.758
+                ],
+                "orientation": [
+                  [
+                    -0.422885,
+                    0,
+                    0.906183
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.906183,
+                    0,
+                    -0.422885
                   ]
                 ]
               }
@@ -7852,6 +8644,182 @@
                     0,
                     0,
                     1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2824,
+              0.2745
+            ],
+            "Material": "Concrete"
+          }
+        },
+        {
+          "name": "Funnel_BAR-R1_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              23.071,
+              12,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  272.242,
+                  6.0,
+                  50.331
+                ],
+                "orientation": [
+                  [
+                    0.906183,
+                    0,
+                    -0.422885
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0.422885,
+                    0,
+                    0.906183
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2824,
+              0.2745
+            ],
+            "Material": "Concrete"
+          }
+        },
+        {
+          "name": "Funnel_BAR-R1_2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              23.071,
+              12,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  272.242,
+                  6.0,
+                  29.669
+                ],
+                "orientation": [
+                  [
+                    0.906183,
+                    0,
+                    0.422885
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.422885,
+                    0,
+                    0.906183
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2824,
+              0.2745
+            ],
+            "Material": "Concrete"
+          }
+        },
+        {
+          "name": "Funnel_BAR-R2_1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              18.656,
+              12,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  149.398,
+                  6.0,
+                  -10.242
+                ],
+                "orientation": [
+                  [
+                    0.422885,
+                    0,
+                    0.906183
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.906183,
+                    0,
+                    0.422885
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              0.2745,
+              0.2824,
+              0.2745
+            ],
+            "Material": "Concrete"
+          }
+        },
+        {
+          "name": "Funnel_BAR-R2_2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              18.656,
+              12,
+              1.0
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  130.602,
+                  6.0,
+                  -10.242
+                ],
+                "orientation": [
+                  [
+                    -0.422885,
+                    0,
+                    0.906183
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -0.906183,
+                    0,
+                    -0.422885
                   ]
                 ]
               }

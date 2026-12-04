@@ -76,6 +76,11 @@ COLD = rgb(200, 215, 235)
 WARM = rgb(255, 235, 200)  # plan section 8: interactable warm white
 MOON = rgb(140, 160, 190)
 CLUTTER = dict(CastShadow=False)
+# Floor clutter <= 1.5 tall: no collision (2026-12-04 stuck pass). A zombie that steers straight at a player it can see
+# (ZombieAIService direct steering, no jump) stalls against a 1.4-stud drum or sandbag and is despawned after 12 s;
+# a 4-stud gap between two of them is wide enough for the pathfinder (agent radius 2) but not for a 1.18-scaled zombie
+# (~4.7 across, D-032). Visual only until the architect agrees a "players-only" collision group (plan section 13c).
+LOW = dict(CastShadow=False, CanCollide=False)
 
 
 def part(name, pos, size, color=CONCRETE, material="Concrete", rot=None, **props):
@@ -323,6 +328,74 @@ g += pocket("PumpHouse", 320, 360, 62, 79, "S", h=14)
 g.append(part("PumpHouse_RoofPitch", [340, 16.5, 70.5], [44, 1, 14], color=RUST, material="CorrodedMetal", rot=pitch(-12)))
 g += pocket("Pocket_P5", 421, 440, 185, 215, "W")
 
+# ---------------------------------------------------------------------------------------------------------------
+# 1h. WINDOW POCKET FUNNELS (2026-12-04 stuck pass, plan section 13c)
+# A window zombie whose scripted entry times out falls back to chase, but no path leads out of a pocket (the
+# barricade's PathfindingModifier costs math.huge), so it steers straight at the player and slides along the walls.
+# In a square pocket it ends in a corner beside the window and is despawned after 12 s. Two angled walls from the
+# window jambs to the back of the pocket turn every corner into a slope that slides the body into the opening.
+# ---------------------------------------------------------------------------------------------------------------
+# bid: (zone, wall centre x, z, inside side, wall thickness, pocket interior (x0, x1, z0, z1), pocket height, bucket)
+WINDOWS = {
+    "BAR-G1": ("zone_checkpoint", 100, 365, "E", 2, (82, 99, 352, 380), 12, "Checkpoint"),
+    "BAR-G2": ("zone_checkpoint", 260, 370, "W", 2, (261, 280, 358, 384), 12, "Checkpoint"),
+    "BAR-S1": ("zone_street", 260, 320, "W", 4, (262, 282, 304, 336), 12, "Street"),
+    "BAR-A1": ("zone_admin", 60, 250, "E", 4, (40, 58, 238, 266), 12, "Admin"),
+    "BAR-A2": ("zone_admin", 60, 310, "E", 4, (40, 58, 296, 322), 12, "Admin"),
+    "BAR-P1": ("zone_pond", 340, 80, "S", 2, (320, 360, 62, 79), 14, "Pond"),
+    "BAR-T1": ("zone_turbine", 40, 140, "E", 4, (20, 38, 122, 158), 12, "Turbine"),
+    "BAR-T2": ("zone_turbine", 70, 180, "N", 4, (60, 80, 182, 198), 12, "Turbine"),
+    "BAR-K1": ("zone_control", 80, 20, "S", 4, (62, 98, 2, 18), 12, "Control"),
+    "BAR-R1": ("zone_core", 260, 40, "W", 4, (262, 282, 24, 56), 12, "Core"),
+    "BAR-R2": ("zone_core", 140, 0, "S", 4, (126, 154, -18, -2), 12, "Core"),
+}
+INSIDE_VEC = {"E": (1, 0), "W": (-1, 0), "S": (0, 1), "N": (0, -1)}
+SPAWN_FACING = {"E": LOOK_E, "W": LOOK_W, "S": FLIP, "N": IDENT}
+FUNNEL_SLOPE = 7 / 15  # sideways per stud of depth (~25 degrees off the wall normal); keeps attack spots 2.6+ clear
+WINDOW_HALF = 5  # every window opening is 10 wide
+
+
+def _window_frame(bid):
+    _zone, cx, cz, ins, t, box_, h, _bucket = WINDOWS[bid]
+    dx, dz = INSIDE_VEC[ins]
+    lx, lz = (0, 1) if dx else (1, 0)
+    return cx - dx * t / 2, cz - dz * t / 2, -dx, -dz, lx, lz, box_, h  # outer face centre, outward, lateral
+
+
+def funnel_parts(bid):
+    fx, fz, ox, oz, lx, lz, (x0, x1, z0, z1), h = _window_frame(bid)
+    out = []
+    for k, sg in enumerate((1, -1)):
+        jx, jz = fx + lx * sg * WINDOW_HALF, fz + lz * sg * WINDOW_HALF  # jamb corner on the pocket side
+        ux, uz = ox + lx * sg * FUNNEL_SLOPE, oz + lz * sg * FUNNEL_SLOPE
+        n = math.hypot(ux, uz)
+        ux, uz = ux / n, uz / n
+        exits = []
+        for u, j, lo, hi in ((ux, jx, x0, x1), (uz, jz, z0, z1)):
+            if u > 1e-9:
+                exits.append((hi - j) / u)
+            elif u < -1e-9:
+                exits.append((lo - j) / u)
+        length = min(exits) + 1.0  # bury the end in the pocket wall
+        nx_, nz_ = -uz, ux  # normal pointing away from the window centre line
+        if nx_ * lx * sg + nz_ * lz * sg < 0:
+            nx_, nz_ = uz, -ux
+        th = 1.0
+        out.append(part(f"Funnel_{bid}_{k + 1}", [jx + ux * length / 2 + nx_ * th / 2, h / 2, jz + uz * length / 2 + nz_ * th / 2],
+                        [length, h, th], rot=yaw(math.degrees(math.atan2(-uz, ux))), **POCKET))
+    return out
+
+
+def window_spawn(bid, k, n, depth=10, spread=3.5):
+    """k-th of n spawns behind a window: on the window axis, `depth` studs behind the outer face, +-spread sideways."""
+    fx, fz, ox, oz, lx, lz, _box, _h = _window_frame(bid)
+    side = 0 if n == 1 else (-spread if k == 0 else spread)
+    return fx + ox * depth + lx * side, fz + oz * depth + lz * side, SPAWN_FACING[WINDOWS[bid][3]]
+
+
+for _bid, _w in WINDOWS.items():
+    GEO[_w[7]] += funnel_parts(_bid)
+
 # ================================================================================================================
 # 2. MARKERS (map-markers.md + D-027)
 # ================================================================================================================
@@ -359,35 +432,38 @@ zones = [
 write("Markers/Zones.model.json", folder(zones))
 
 RED = [1.0, 0.15, 0.15]
+# window spawns sit on the window axis 10 studs behind it (inside the funnel), see window_spawn
 spawn_defs = [
     # id, zone, kind, barricade, x, z, facing
-    ("ZS-G1", "zone_checkpoint", "window", "BAR-G1", 90, 358, LOOK_E),
-    ("ZS-G2", "zone_checkpoint", "window", "BAR-G1", 90, 375, LOOK_E),
-    ("ZS-G3", "zone_checkpoint", "window", "BAR-G2", 272, 372, LOOK_W),
+    ("ZS-G1", "zone_checkpoint", "window", "BAR-G1", *window_spawn("BAR-G1", 0, 1)),
+    # ZS-G2 moved from BAR-G1 to BAR-G2 (2026-12-04 onboarding): half of the start-zone spawns now come through the
+    # window the player sees from the spawn, so the first repair is learned there
+    ("ZS-G2", "zone_checkpoint", "window", "BAR-G2", *window_spawn("BAR-G2", 0, 2)),
+    ("ZS-G3", "zone_checkpoint", "window", "BAR-G2", *window_spawn("BAR-G2", 1, 2)),
     ("ZS-G4", "zone_checkpoint", "riser", None, 125, 385, IDENT),
-    ("ZS-S1", "zone_street", "window", "BAR-S1", 272, 313, LOOK_W),
-    ("ZS-S2", "zone_street", "window", "BAR-S1", 272, 328, LOOK_W),
+    ("ZS-S1", "zone_street", "window", "BAR-S1", *window_spawn("BAR-S1", 0, 2)),
+    ("ZS-S2", "zone_street", "window", "BAR-S1", *window_spawn("BAR-S1", 1, 2)),
     ("ZS-S3", "zone_street", "riser", None, 180, 230, IDENT),
     ("ZS-S4", "zone_street", "riser", None, 250, 220, IDENT),
-    ("ZS-A1", "zone_admin", "window", "BAR-A1", 48, 245, LOOK_E),
-    ("ZS-A2", "zone_admin", "window", "BAR-A1", 48, 258, LOOK_E),
-    ("ZS-A3", "zone_admin", "window", "BAR-A2", 48, 310, LOOK_E),
+    ("ZS-A1", "zone_admin", "window", "BAR-A1", *window_spawn("BAR-A1", 0, 2)),
+    ("ZS-A2", "zone_admin", "window", "BAR-A1", *window_spawn("BAR-A1", 1, 2)),
+    ("ZS-A3", "zone_admin", "window", "BAR-A2", *window_spawn("BAR-A2", 0, 1)),
     ("ZS-A4", "zone_admin", "riser", None, 120, 215, IDENT),
-    ("ZS-P1", "zone_pond", "window", "BAR-P1", 330, 68, FLIP),
-    ("ZS-P2", "zone_pond", "window", "BAR-P1", 350, 68, FLIP),
+    ("ZS-P1", "zone_pond", "window", "BAR-P1", *window_spawn("BAR-P1", 0, 2)),
+    ("ZS-P2", "zone_pond", "window", "BAR-P1", *window_spawn("BAR-P1", 1, 2)),
     ("ZS-P3", "zone_pond", "riser", None, 285, 270, IDENT),
     ("ZS-P4", "zone_pond", "riser", None, 400, 110, LOOK_W),
     ("ZS-P5", "zone_pond", "open", None, 432, 200, LOOK_W),
-    ("ZS-T1", "zone_turbine", "window", "BAR-T1", 28, 130, LOOK_E),
-    ("ZS-T2", "zone_turbine", "window", "BAR-T1", 28, 150, LOOK_E),
-    ("ZS-T3", "zone_turbine", "window", "BAR-T2", 70, 192, IDENT),
+    ("ZS-T1", "zone_turbine", "window", "BAR-T1", *window_spawn("BAR-T1", 0, 2)),
+    ("ZS-T2", "zone_turbine", "window", "BAR-T1", *window_spawn("BAR-T1", 1, 2)),
+    ("ZS-T3", "zone_turbine", "window", "BAR-T2", *window_spawn("BAR-T2", 0, 1)),
     ("ZS-T4", "zone_turbine", "riser", None, 160, 110, FLIP),
-    ("ZS-K1", "zone_control", "window", "BAR-K1", 70, 8, FLIP),
-    ("ZS-K2", "zone_control", "window", "BAR-K1", 90, 8, FLIP),
+    ("ZS-K1", "zone_control", "window", "BAR-K1", *window_spawn("BAR-K1", 0, 2)),
+    ("ZS-K2", "zone_control", "window", "BAR-K1", *window_spawn("BAR-K1", 1, 2)),
     ("ZS-K3", "zone_control", "riser", None, 50, 90, IDENT),
-    ("ZS-R1", "zone_core", "window", "BAR-R1", 272, 30, LOOK_W),
-    ("ZS-R2", "zone_core", "window", "BAR-R1", 272, 50, LOOK_W),
-    ("ZS-R3", "zone_core", "window", "BAR-R2", 140, -12, FLIP),
+    ("ZS-R1", "zone_core", "window", "BAR-R1", *window_spawn("BAR-R1", 0, 2)),
+    ("ZS-R2", "zone_core", "window", "BAR-R1", *window_spawn("BAR-R1", 1, 2)),
+    ("ZS-R3", "zone_core", "window", "BAR-R2", *window_spawn("BAR-R2", 0, 1)),
     ("ZS-R4", "zone_core", "riser", None, 128, 72, LOOK_E),
     ("ZS-R5", "zone_core", "riser", None, 245, 85, LOOK_W),
 ]
@@ -400,9 +476,25 @@ for sid, zone, kind, bar, x, z, rot in spawn_defs:
 write("Markers/ZombieSpawns.model.json", folder(spawns))
 
 GREEN = [0.1, 0.8, 0.2]
+# Onboarding (2026-12-04, research/game-design/onboarding-first-five-minutes.md): every player spawn looks at the middle
+# between the D1 debris (left) and the BAR-G2 window (right), so the first screen holds the first door + sign, the first
+# wall gun WB-G1 under a warm light (between them, on the north fence) and the window where round-1 zombies climb in.
+# The two ends are at most ~39 degrees off centre: inside a 70-degree vertical FOV (about +-51 degrees across at 16:9).
+# PS-4 moved beside the row so it does not stand in front of PS-2.
+D1_POINT, BAR_G2_POINT = (210, 340), (260, 370)
+
+
+def spawn_view(x, z):
+    def bearing(px, pz):  # degrees east of north
+        return math.degrees(math.atan2(px - x, -(pz - z)))
+    return yaw(-round((bearing(*D1_POINT) + bearing(*BAR_G2_POINT)) / 2, 1))
+
+
+SPAWN_VIEW = spawn_view(232, 386)
 ps = [
-    marker(f"PS-{i}", [x, 0.5, z], [2, 1, 2], GREEN, "PlayerSpawn", {"SpawnId": f"PS-{i}", "ZoneId": "zone_checkpoint", "Order": i})
-    for i, (x, z) in enumerate([(220, 390), (232, 390), (244, 390), (232, 380)], start=1)
+    marker(f"PS-{i}", [x, 0.5, z], [2, 1, 2], GREEN, "PlayerSpawn", {"SpawnId": f"PS-{i}", "ZoneId": "zone_checkpoint", "Order": i},
+           rot=spawn_view(x, z))
+    for i, (x, z) in enumerate([(220, 390), (232, 390), (244, 390), (208, 390)], start=1)
 ]
 write("Markers/PlayerSpawns.model.json", folder(ps))
 
@@ -434,6 +526,13 @@ doors[5]["children"] = [  # D6 collapsed pipe rack
     cyl("FallenPipe_1", [260, 3, 140], 12, 2.2, axis="Z", color=RUST, material="CorrodedMetal"),
 ]
 doors[5]["children"].append(part("FallenRack", [260, 8, 138], [3, 0.6, 12], color=METAL, material="CorrodedMetal", rot=roll(20)))
+doors[0]["children"] = [  # D1 debris (onboarding 2026-12-04): read as "a pile you clear", not a wall
+    part("D1_Chunk_1", [207.5, 1.5, 342.2], [4, 3, 2.5], color=rgb(110, 104, 96), material="Slate", rot=yaw(12), CanCollide=False),
+    part("D1_Chunk_2", [213, 1, 342], [3, 2, 2], color=rgb(96, 90, 84), material="Slate", rot=yaw(-20), CanCollide=False),
+    part("D1_Plank_1", [209, 5, 342.1], [0.4, 9, 1.2], color=WOOD, material="WoodPlanks", rot=roll(28), CanCollide=False),
+    part("D1_Plank_2", [212.5, 4.5, 342.3], [0.4, 8, 1.2], color=WOOD, material="WoodPlanks", rot=roll(-35), CanCollide=False),
+    box("D1_Stripe", 205, 215, 11.3, 12, 341.5, 341.8, color=HAZARD_YELLOW, material="SmoothPlastic", CanCollide=False),
+]
 doors[7]["children"] = [  # D8 blast door: alarm-red frame stripes (plan section 8)
     box("D8_Stripe_Top", 117.6, 122.4, 13.4, 14, 43, 57, color=ALARM_RED, material="Neon", CanCollide=False),
     box("D8_Seam", 117.6, 122.4, 0, 14, 49.8, 50.2, color=rgb(40, 30, 30), material="Metal", CanCollide=False),
@@ -442,7 +541,8 @@ write("Markers/Doors.model.json", folder(doors))
 
 YELLOW = [1.0, 0.85, 0.0]
 slot_defs = [
-    ("WB-G1", "zone_checkpoint", "wallbuy", "harrow_smg", "WALLBUY_COST_CHB_G1", [170, 4, 377.5], [5, 4, 1], FLIP),
+    # onboarding: on the north fence straight ahead of the spawn (was the guard hut's south wall, out of view)
+    ("WB-G1", "zone_checkpoint", "wallbuy", "harrow_smg", "WALLBUY_COST_CHB_G1", [236, 4, 341.5], [5, 4, 1], FLIP),
     ("WB-S1", "zone_street", "wallbuy", "bastion_ar", "WALLBUY_COST_CHB_S1", [257.5, 4, 290], [5, 4, 1], LOOK_W),
     ("WB-A1", "zone_admin", "wallbuy", "warden_dmr", "WALLBUY_COST_CHB_A1", [80, 4, 337.5], [5, 4, 1], IDENT),
     ("WB-P1", "zone_pond", "wallbuy", "gravel_12", "WALLBUY_COST_CHB_P1", [310, 4, 81.5], [5, 4, 1], FLIP),
@@ -516,19 +616,7 @@ def barricade(bid, zone, cx, cz, inside):
     }
 
 
-BARRICADES = [
-    ("BAR-G1", "zone_checkpoint", 100, 365, "E"),
-    ("BAR-G2", "zone_checkpoint", 260, 370, "W"),
-    ("BAR-S1", "zone_street", 260, 320, "W"),
-    ("BAR-A1", "zone_admin", 60, 250, "E"),
-    ("BAR-A2", "zone_admin", 60, 310, "E"),
-    ("BAR-P1", "zone_pond", 340, 80, "S"),
-    ("BAR-T1", "zone_turbine", 40, 140, "E"),
-    ("BAR-T2", "zone_turbine", 70, 180, "N"),
-    ("BAR-K1", "zone_control", 80, 20, "S"),
-    ("BAR-R1", "zone_core", 260, 40, "W"),
-    ("BAR-R2", "zone_core", 140, 0, "S"),
-]
+BARRICADES = [(bid, w[0], w[1], w[2], w[3]) for bid, w in WINDOWS.items()]
 for bid, zone, cx, cz, inside in BARRICADES:
     # One folder per barricade like the test arena (init.meta.json + one file per child): Rojo resolves the
     # Rojo_Target_PrimaryPart reference in this layout (checked in the built place; the single-file form did not).
@@ -544,7 +632,7 @@ write("SpawnLocation.model.json", {
     "properties": {
         "Anchored": True, "CanCollide": False, "CanTouch": False, "CanQuery": False, "Transparency": 1,
         "Neutral": True, "Duration": 0, "Size": [6, 0.2, 6],
-        "CFrame": {"CFrame": {"position": [232, 0.1, 386], "orientation": IDENT}},
+        "CFrame": {"CFrame": {"position": [232, 0.1, 386], "orientation": SPAWN_VIEW}},
     },
 })
 
@@ -596,14 +684,17 @@ for i, (x, z) in enumerate([(112, 348), (250, 392)], start=1):
     l.append(box(f"Flood_Pole_{i}", x - 0.4, x + 0.4, 0, 16, z - 0.4, z + 0.4, color=METAL, material="Metal"))
     l.append(lamp(f"Flood_{i}", [x, 16.5, z], [2.5, 1.2, 1.5], COLD, "SpotLight",
                   {"Brightness": 3, "Range": 60, "Angle": 70, "Face": "Bottom", "Color": COLD, "Shadows": True}))
-l.append(lamp("Hut_Lamp", [170, 11, 378.2], [1.2, 0.6, 0.6], WARM, "PointLight", point(1.2, 18, WARM)))
+# onboarding (2026-12-04): the hut lamp lit WB-G1's old spot; it now marks the first door (D1, warm = buyable) and a
+# second warm lamp marks the first window to repair (BAR-G2). Checkpoint stays at 6 lights / 2 shadowed.
+l.append(lamp("Door_Lamp_D1", [210, 13.2, 342], [3, 0.4, 0.6], WARM, "PointLight", point(1.4, 20, WARM)))
+l.append(lamp("Window_Lamp_BAR-G2", [258.6, 9.6, 370], [0.6, 0.4, 3], WARM, "PointLight", point(1.2, 16, WARM)))
 # --- street: 3 lamps, green leak glow at HZ-R1 ---
 l = LIT["Street"]
 for i, (x, z) in enumerate([(166, 220), (254, 260), (166, 320)], start=1):
     l.append(box(f"StreetLamp_Pole_{i}", x - 0.3, x + 0.3, 0, 14, z - 0.3, z + 0.3, color=METAL, material="Metal"))
     l.append(lamp(f"StreetLamp_{i}", [x, 14.3, z], [1.6, 0.6, 1.6], rgb(230, 225, 200), "SpotLight",
                   {"Brightness": 2, "Range": 40, "Angle": 80, "Face": "Bottom", "Color": rgb(230, 225, 200),
-                   "Shadows": i == 2}))
+                   "Shadows": i in (1, 2)}))  # lamp 1 shadowed since 2026-12-04 (budget 8 / 2)
 l.append(lamp("Leak_Glow_HZR1", [233, 1.2, 198], [1.5, 1.5, 1.5], RAD_GREEN, "PointLight", point(2, 22, RAD_GREEN)))
 # --- admin: ceiling panels (half dead), fire light HZ-F1, exit sign glow ---
 l = LIT["Admin"]
@@ -671,10 +762,13 @@ l.append(lamp("Core_KeyLight", [190, 49.5, 90], [4, 0.4, 4], rgb(200, 220, 235),
               {"Brightness": 1.6, "Range": 60, "Angle": 70, "Face": "Bottom", "Color": rgb(200, 220, 235), "Shadows": True}))
 # --- warm white over every interactable (plan section 8: buyables are warm, hazards are green/orange) ---
 BUY_LIGHTS = [
-    ("Checkpoint", "WB-G1", (170, 7.5, 378.6)), ("Street", "WB-S1", (256.4, 7.5, 290)), ("Admin", "WB-A1", (80, 7.5, 336.4)),
+    ("Checkpoint", "WB-G1", (236, 7.5, 342.6)), ("Street", "WB-S1", (256.4, 7.5, 290)), ("Admin", "WB-A1", (80, 7.5, 336.4)),
     ("Checkpoint", "PK-1", (195, 8.5, 395)), ("Street", "PK-2", (254.5, 8.5, 270)), ("Admin", "PK-3", (150, 8.5, 205.5)),
     ("Pond", "WB-P1", (310, 7.5, 82.6)), ("Turbine", "WB-T1", (43.6, 7.5, 115)), ("Control", "WB-K1", (95, 7.5, 96.4)),
     ("Turbine", "PK-4", (130, 8.5, 174.5)), ("Core", "FORGE-1", (140, 9, 93)), ("Control", "PWR-1", (105, 8, 23.6)),
+    # 2026-12-04 lighting pass: the Reliquary slots in street and admin get their warm light (pond / turbine are at
+    # their light budget; their box slots rely on the hall / bank lamps)
+    ("Street", "BOX-1", (166, 7.6, 300)), ("Admin", "BOX-2", (140, 17.6, 214)),
 ]
 for zone, sid, (x, y, z) in BUY_LIGHTS:
     LIT[zone].append(lamp(f"Buy_Light_{sid}", [x, y, z], [1.2, 0.3, 0.3], WARM, "PointLight", point(0.8, 9, WARM)))
@@ -696,11 +790,11 @@ def car(name, x, z, rot_deg, color, wrecked=True):
 
 def drum(name, x, z, color, deg=0):
     """Toppled drum: lies on its side so it stays under the 1.5-stud low-cover limit."""
-    return part(name, [x, 0.7, z], [3.2, 1.4, 1.4], color=color, material="Metal", Shape="Cylinder", rot=yaw(deg), **CLUTTER)
+    return part(name, [x, 0.7, z], [3.2, 1.4, 1.4], color=color, material="Metal", Shape="Cylinder", rot=yaw(deg), **LOW)
 
 
 def rubble(name, x, z, w, d, deg, h=1.2, color=rgb(96, 94, 90)):
-    return part(name, [x, h / 2, z], [w, h, d], color=color, material="Slate", rot=yaw(deg), **CLUTTER)
+    return part(name, [x, h / 2, z], [w, h, d], color=color, material="Slate", rot=yaw(deg), **LOW)
 
 
 def panel_bank(name, x0, x1, z, face, color=rgb(60, 66, 70)):
@@ -736,10 +830,11 @@ def catwalk(name, x0, x1, z0, z1, y, posts_along="X", step=24):
 p = PROP["Checkpoint"]
 p.append(box("Boom_Post_D1", 199, 200, 0, 3.5, 343, 344, color=rgb(200, 200, 200), material="Metal", CanCollide=False))
 p.append(part("Boom_Arm_D1", [204, 3.2, 344.5], [12, 0.4, 0.4], color=rgb(230, 60, 50), material="SmoothPlastic", rot=yaw(-8), CanCollide=False))
-for i, (x, z) in enumerate([(140, 352), (152, 352), (196, 360), (228, 366), (240, 366)]):
-    p.append(box(f"Sandbags_{i}", x - 4, x + 4, 0, 1.4, z - 1, z + 1, color=rgb(150, 136, 104), material="Fabric"))
+# sandbags 3 / 4 moved out of the spawn -> wall gun walk line (2026-12-04); all sandbags are LOW (no collision)
+for i, (x, z) in enumerate([(140, 352), (152, 352), (196, 360), (214, 368), (250, 352)]):
+    p.append(box(f"Sandbags_{i}", x - 4, x + 4, 0, 1.4, z - 1, z + 1, color=rgb(150, 136, 104), material="Fabric", **LOW))
 p.append(box("DeadBus_Body", 118, 150, 0.5, 9, 391, 398, color=rgb(150, 120, 60), material="CorrodedMetal"))
-p.append(box("DeadBus_Windows", 120, 148, 5, 8, 390.9, 391.1, color=rgb(30, 34, 38), material="Glass", Transparency=0.3, **CLUTTER))
+p.append(box("DeadBus_Windows", 120, 148, 5, 8, 390.9, 391.1, color=rgb(30, 34, 38), material="Glass", Transparency=0.3, **LOW))
 sign = box("Sign_Restricted", 200, 220, 8, 11.5, 341.2, 341.6, color=rgb(220, 200, 60), material="SmoothPlastic", CanCollide=False)
 sign["children"] = [{"name": "Text", "className": "SurfaceGui", "properties": {"Face": "Back"}, "children": [
     {"name": "Label", "className": "TextLabel", "properties": {
@@ -781,10 +876,10 @@ p.append(box("Gate_D4_Header", 257.5, 262.5, 12, 14, 225, 235, color=HAZARD_YELL
 # --- admin (D-030) ---
 p = PROP["Admin"]
 for i, (x, z, r) in enumerate([(70, 290, 0), (84, 290, 90), (146, 236, 15), (150, 312, 0), (72, 330, 0), (142, 326, -20)]):
-    p.append(part(f"Desk_{i}", [x, 0.7, z], [6, 1.4, 3], color=WOOD, material="Wood", rot=yaw(r), **CLUTTER))
+    p.append(part(f"Desk_{i}", [x, 0.7, z], [6, 1.4, 3], color=WOOD, material="Wood", rot=yaw(r), **LOW))
 for i, (x, z) in enumerate([(62, 270), (62, 280), (158, 300), (158, 310)]):
     p.append(box(f"Cabinet_{i}", x - 1, x + 1, 0, 6, z - 1.5, z + 1.5, color=METAL, material="Metal", **CLUTTER))
-for i, x in enumerate([64, 70, 76]):
+for i, x in enumerate([64, 72, 80]):  # gaps 6 (were 4: path fits, a scaled zombie does not)
     p.append(box(f"RecordsShelf_{i}", x - 1, x + 1, 0, 7, 202, 208, color=rgb(90, 70, 50), material="Wood", **CLUTTER))
 fire_a = part("Fire_HZF1", [72, 0.5, 212], [10, 1, 8], color=rgb(40, 30, 24), material="Slate", CanCollide=False)
 fire_a["children"] = [fire(9, 12)]
@@ -809,7 +904,7 @@ for i, (y, col) in enumerate([(12, PIPE_GREEN), (14.5, RUST), (17, STEEL_BLUE)])
 # vertical risers from floor to roof against the walls (poles, not ledges) + valve wheels above mantle height
 for i, (x, z) in enumerate([(90, 103), (170, 103), (90, 177), (210, 177)]):
     p.append(cyl(f"Riser_{i}", [x, 20, z], 40, 2, axis="Y", color=PIPE_GREEN, material="Metal"))
-    p.append(cyl(f"Valve_{i}", [x, 7, z + (1.2 if z < 140 else -1.2)], 0.3, 2.6, axis="Z", color=ALARM_RED, material="Metal", **CLUTTER))
+    p.append(cyl(f"Valve_{i}", [x, 7, z + (1.2 if z < 140 else -1.2)], 0.3, 2.6, axis="Z", color=ALARM_RED, material="Metal", **LOW))  # head height
 # turbine casings: exhaust ducts from the casings up into the roof, flanges, gauge plates on the plinth
 for i, x in enumerate([100, 150, 200]):
     p.append(cyl(f"Exhaust_{i}", [x, 37, 140], 8, 6, axis="Y", color=STEEL_BLUE, material="CorrodedMetal"))
@@ -867,7 +962,7 @@ p.append(part("PowerLever", [105, 5.5, 23.4], [0.5, 4, 0.5], color=ALARM_RED, ma
 # cable trench (ZS-K3), toppled chairs, papers, ceiling ducts
 p.append(box("CableTrench", 46, 54, 0, 0.06, 80, 98, color=rgb(30, 32, 30), material="DiamondPlate", **CLUTTER))
 for i, (x, z, r) in enumerate([(56, 44, 30), (102, 70, 110), (88, 84, 200), (60, 72, 75)]):
-    p.append(part(f"ChairToppled_{i}", [x, 0.6, z], [2.2, 1.2, 3.2], color=rgb(60, 50, 44), material="Fabric", rot=yaw(r), **CLUTTER))
+    p.append(part(f"ChairToppled_{i}", [x, 0.6, z], [2.2, 1.2, 3.2], color=rgb(60, 50, 44), material="Fabric", rot=yaw(r), **LOW))
 for i, (x, z, r) in enumerate([(70, 40, 10), (100, 50, 60), (52, 60, 120), (96, 88, 0)]):
     p.append(part(f"Papers_{i}", [x, 0.03, z], [3, 0.05, 2], color=rgb(200, 196, 180), material="SmoothPlastic", rot=yaw(r),
                   CanCollide=False, **CLUTTER))
@@ -938,11 +1033,12 @@ p.append(part("SunkenBoat_Cabin", [351, 0.5, 199], [4, 3, 5], color=rgb(150, 150
               rot=[[0.9397, -0.342, 0], [0.342, 0.9397, 0], [0, 0, 1]], **CLUTTER))
 # intake pipes from the pump house into the pond, half sunk in the north bank (top at 1.2: low cover only)
 for i, x in enumerate([326, 354]):
-    p.append(cyl(f"IntakePipe_{i}", [x, 0, 100], 40, 2.4, axis="Z", color=RUST, material="CorrodedMetal"))
+    # no collision: with the pond blocker they boxed in the BAR-P1 exit (route check 2026-12-04)
+    p.append(cyl(f"IntakePipe_{i}", [x, 0, 100], 40, 2.4, axis="Z", color=RUST, material="CorrodedMetal", **LOW))
 p.append(box("PumpHouse_Sign", 330, 350, 10, 12, 81.1, 81.3, color=HAZARD_YELLOW, material="SmoothPlastic", **CLUTTER))
 # HZ-R2: toppled casks + a glowing puddle + particles in the south-east corner
 for i, (x, z, d) in enumerate([(404, 286, 20), (412, 294, 100), (416, 284, 60)]):
-    p.append(part(f"Cask_P{i}", [x, 0.7, z], [3, 1.4, 1.4], color=HAZARD_YELLOW, material="Metal", Shape="Cylinder", rot=yaw(d), **CLUTTER))
+    p.append(part(f"Cask_P{i}", [x, 0.7, z], [3, 1.4, 1.4], color=HAZARD_YELLOW, material="Metal", Shape="Cylinder", rot=yaw(d), **LOW))
 puddle = box("RadPuddle_HZR2", 400, 418, 0, 0.06, 282, 298, color=rgb(40, 150, 110), material="Neon", Transparency=0.4,
              CanCollide=False, **CLUTTER)
 puddle["children"] = [glow_particles(RAD_GREEN, rate=8)]
@@ -957,9 +1053,63 @@ for i, (x, z) in enumerate([(275, 120), (405, 250), (285, 296)]):
     p.append(part(f"DeadTree_P{i}_Branch", [x - 1.5, 9.5, z], [5, 0.6, 0.6], color=rgb(60, 48, 40), material="Wood",
                   rot=yaw(50 * i + 10), **CLUTTER))
 for i, (x, z, r) in enumerate([(280, 150, 90), (395, 140, 90), (340, 280, 0)]):
-    p.append(part(f"Curb_{i}", [x, 0.6, z], [10, 1.2, 1.6], color=rgb(130, 130, 124), material="Concrete", rot=yaw(r), **CLUTTER))
+    p.append(part(f"Curb_{i}", [x, 0.6, z], [10, 1.2, 1.6], color=rgb(130, 130, 124), material="Concrete", rot=yaw(r), **LOW))
 p.append(drum("Drum_P0", 270, 90, RUST, 30))
 p.append(drum("Drum_P1", 414, 100, RUST, 100))
+
+# --- 2026-12-04 detail pass: wayfinding / warning signs (in-game text, no image assets), wires, barbed wire, posters ---
+SIGN_BG = rgb(220, 200, 60)
+SIGN_INK = [0.1, 0.08, 0.06]
+
+
+def sign(name, x0, x1, y0, y1, z0, z1, text, face, bg=SIGN_BG, ink=SIGN_INK):
+    """Flat non-colliding sign; `face` is the SurfaceGui face that looks at the reader (Front -Z, Back +Z, Right +X,
+    Left -X). Original wording only (CLAUDE.md rule 6)."""
+    s_ = box(name, x0, x1, y0, y1, z0, z1, color=bg, material="SmoothPlastic", CanCollide=False, CanQuery=False, **CLUTTER)
+    s_["children"] = [{"name": "Text", "className": "SurfaceGui", "properties": {"Face": face}, "children": [
+        {"name": "Label", "className": "TextLabel", "properties": {
+            "Size": {"UDim2": [[1, 0], [1, 0]]}, "BackgroundTransparency": 1, "Text": text,
+            "TextScaled": True, "Font": "GothamBlack", "TextColor3": ink}}]}]
+    return s_
+
+
+# door signs on the side a player first reaches (readable doors: where does this lead?)
+PROP["Checkpoint"].append(sign("Sign_D2", 113, 127, 13, 15.5, 342, 342.3, "ADMIN BLOCK", "Back"))
+PROP["Street"].append(sign("Sign_D3", 162, 162.3, 13, 15.5, 248, 262, "ADMIN BLOCK", "Right"))
+PROP["Admin"].append(sign("Sign_D3_Admin", 157.7, 158, 13, 15.5, 248, 262, "TOWN STREET", "Left"))
+PROP["Street"].append(sign("Sign_D4", 257.7, 258, 15, 17.5, 225, 235, "COOLING POND", "Left"))
+PROP["Admin"].append(sign("Sign_D5", 103, 117, 13, 15.5, 202, 202.3, "TURBINE HALL", "Back"))
+PROP["Pond"].append(sign("Sign_D6", 262, 262.3, 13, 15.5, 133, 147, "TURBINE HALL", "Right"))
+PROP["Turbine"].append(sign("Sign_D7", 81, 88.5, 6, 8.5, 102, 102.3, "CONTROL ROOM", "Back"))
+PROP["Control"].append(sign("Sign_D8", 117.7, 118, 14.2, 15.8, 42, 58, "REACTOR - POWER REQUIRED", "Left",
+                            bg=rgb(150, 36, 30), ink=[1, 0.92, 0.85]))
+# hazard warnings (cyan-green = danger, plan section 8) and the power panel
+RAD_SIGN = dict(bg=rgb(40, 46, 44), ink=RAD_GREEN)
+PROP["Street"].append(sign("Sign_HZR1", 226, 240, 7, 9.5, 182, 182.3, "DANGER  RADIATION", "Back", **RAD_SIGN))
+PROP["Pond"].append(sign("Sign_HZR2", 400, 414, 6, 8.5, 298.7, 299, "DANGER  RADIATION", "Front", **RAD_SIGN))
+PROP["Control"].append(sign("Sign_PWR1", 101, 109, 11, 13, 22.6, 22.9, "MAIN POWER", "Back"))
+# checkpoint: barbed wire on the fence tops, a gantry carrying the D1 lamp
+for nm, args in [("S", (100, 260, 12.3, 12.6, 399.6, 399.9)), ("W", (100.1, 100.4, 12.3, 12.6, 340, 400)),
+                 ("E", (259.6, 259.9, 12.3, 12.6, 340, 400))]:
+    PROP["Checkpoint"].append(box(f"BarbedWire_{nm}", *args, color=rgb(70, 70, 66), material="Metal", CanCollide=False, **CLUTTER))
+PROP["Checkpoint"].append(box("D1_Gantry", 198, 222, 12, 12.6, 341.6, 342.4, color=METAL, material="Metal", CanCollide=False, **CLUTTER))
+# street: cross-arms and two overhead wire spans on the power poles (plan section 10 "power pole + wires")
+for i, z in enumerate([190, 250, 310]):
+    PROP["Street"].append(box(f"PowerPole_Arm_{i}", 253, 260, 20.5, 21, z, z + 1, color=rgb(80, 64, 50), material="Wood", **CLUTTER))
+for i, (za, zb) in enumerate([(190.5, 250.5), (250.5, 310.5)]):
+    for k, x in enumerate([254, 259]):
+        PROP["Street"].append(box(f"Wire_{i}_{k}", x - 0.06, x + 0.06, 20.9, 21.02, za, zb, color=rgb(20, 20, 20),
+                                  material="SmoothPlastic", CanCollide=False, **CLUTTER))
+# admin: three original posters on the core walls (plain shapes, no slogans)
+for i, (x0, x1, z0, z1, face, col) in enumerate([(95.7, 96, 262, 268, "Left", rgb(140, 40, 34)),
+                                                    (136, 136.3, 270, 276, "Right", rgb(40, 70, 110)),
+                                                    (112, 118, 300, 300.3, "Back", rgb(150, 120, 40))]):
+    poster = box(f"Poster_{i}", x0, x1, 5, 10, z0, z1, color=col, material="SmoothPlastic", CanCollide=False, **CLUTTER)
+    poster["children"] = [{"name": "Art", "className": "SurfaceGui", "properties": {"Face": face}, "children": [
+        {"name": "Emblem", "className": "Frame", "properties": {
+            "Size": {"UDim2": [[0.5, 0], [0.4, 0]]}, "Position": {"UDim2": [[0.25, 0], [0.2, 0]]},
+            "BackgroundColor3": [0.92, 0.88, 0.8], "BorderSizePixel": 0}}]}]
+    PROP["Admin"].append(poster)
 
 # --- backdrop: two cooling towers north-east, outside the play space (moved off the new pond) ---
 p = PROP["Shared"]

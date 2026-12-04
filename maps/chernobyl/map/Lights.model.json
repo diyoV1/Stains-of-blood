@@ -225,21 +225,85 @@
           ]
         },
         {
-          "name": "Hut_Lamp",
+          "name": "Door_Lamp_D1",
           "className": "Part",
           "properties": {
             "Anchored": true,
             "Size": [
-              1.2,
-              0.6,
+              3,
+              0.4,
               0.6
             ],
             "CFrame": {
               "CFrame": {
                 "position": [
-                  170,
-                  11,
-                  378.2
+                  210,
+                  13.2,
+                  342
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 1.4,
+                "Range": 20,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "Window_Lamp_BAR-G2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              0.6,
+              0.4,
+              3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  258.6,
+                  9.6,
+                  370
                 ],
                 "orientation": [
                   [
@@ -277,7 +341,7 @@
               "className": "PointLight",
               "properties": {
                 "Brightness": 1.2,
-                "Range": 18,
+                "Range": 16,
                 "Color": [
                   1.0,
                   0.9216,
@@ -301,9 +365,9 @@
             "CFrame": {
               "CFrame": {
                 "position": [
-                  170,
+                  236,
                   7.5,
-                  378.6
+                  342.6
                 ],
                 "orientation": [
                   [
@@ -527,7 +591,7 @@
                   0.8824,
                   0.7843
                 ],
-                "Shadows": false
+                "Shadows": true
               }
             }
           ]
@@ -896,6 +960,70 @@
                   254.5,
                   8.5,
                   270
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 0.8,
+                "Range": 9,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buy_Light_BOX-1",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              0.3,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  166,
+                  7.6,
+                  300
                 ],
                 "orientation": [
                   [
@@ -1579,6 +1707,70 @@
                   150,
                   8.5,
                   205.5
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            },
+            "Color": [
+              1.0,
+              0.9216,
+              0.7843
+            ],
+            "Material": "Neon",
+            "CanCollide": false,
+            "CanQuery": false,
+            "CanTouch": false,
+            "CastShadow": false
+          },
+          "children": [
+            {
+              "name": "PointLight",
+              "className": "PointLight",
+              "properties": {
+                "Brightness": 0.8,
+                "Range": 9,
+                "Color": [
+                  1.0,
+                  0.9216,
+                  0.7843
+                ],
+                "Shadows": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buy_Light_BOX-2",
+          "className": "Part",
+          "properties": {
+            "Anchored": true,
+            "Size": [
+              1.2,
+              0.3,
+              0.3
+            ],
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  140,
+                  17.6,
+                  214
                 ],
                 "orientation": [
                   [

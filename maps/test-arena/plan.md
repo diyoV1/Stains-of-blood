@@ -1,6 +1,6 @@
 # Map plan — `test-arena` (Content track C2)
 
-> Status: **APPROVED** by owner 2026-12-01 (paper plan; marker overrides in `architecture/map-markers.md` §9) · Stage: **greybox** (built 2026-12-01; greybox itself PROPOSED until owner walk-through and QA route check) · Last updated: 2026-12-01 · Agent: level-designer
+> Status: **APPROVED** by owner 2026-12-01 (paper plan; marker overrides in `architecture/map-markers.md` §9) · Stage: **greybox** (built 2026-12-01; greybox itself PROPOSED until owner walk-through and QA route check) · Last updated: 2026-12-04 · Agent: level-designer
 > Purpose: a small test map for Phase 4 steps 3–8 (ZoneService + SpawnService, AI chase/melee, round loop, one hitscan gun, one wall-buy, player down/game over).
 > Owner approval is required before any greybox (Rojo files) is built.
 
@@ -321,6 +321,22 @@ Build choices (all [ROBLOX] HYPOTHESIS, change after playtest):
 
 Rojo notes (verified by building and decoding the `.rbxlx`): `Tags` as a property array (`"Tags": ["Zone"]`) and the `attributes` field both serialize; `PrimaryPart` is set with Rojo 7.5+ ref linking (`"id"` at the root of `Frame.model.json` + attribute `Rojo_Target_PrimaryPart` on the Model). Side effect: the attribute `Rojo_Target_PrimaryPart = "bar1_frame"` stays on the `BAR-1` Model at runtime. A child-level `"id"` inside one model file did **not** resolve in 7.7.1, so the frame has its own file.
 
+## 9b. Stuck-zombie pass (2026-12-04, next-10-steps #13)
+
+Report: zombies "stuck for 12 s" in round 1 (that is `ZombieAIService`'s despawn after `ZOMBIE_STUCK_DESPAWN_SECONDS`).
+Round 1 only uses `zone_start` spawns: ZS-A1..A3 behind BAR-1 and the riser ZS-A4. Traced with the new offline tool
+`python -I maps/tools/route_check.py maps/test-arena/map` (method in its header; geometric model, [ROBLOX] HYPOTHESIS):
+
+| Finding | Evidence | Fix |
+|---|---|---|
+| A window zombie that drops to chase while still in the pocket cannot path out (the barricade's PathfindingModifier costs `math.huge`), steers straight at the player and gets pinned in the square pocket's corners beside the window. It drops to chase when its scripted entry times out after 20 s, which happens to the 4th+ zombie waiting for a free attack spot (the wait does not refresh the entry timer) | pocket-escape check: 67 % of start/target pairs got out before, 100 % after | two funnel walls `Funnel_BAR-1_1/2` from the window jambs (X 20, Z 110 / 120) to the pocket's back corners, 25° off the wall normal; attack spots keep ≥ 2.4 studs clear |
+| ZS-A1 / ZS-A3 stood 2.5 studs from the pocket walls (a 1.18-scaled zombie is ~4.7 across) | spawn-clearance check, borderline | ZS-A1..A3 moved onto the window band at X 10, Z 110 / 115 / 120 |
+| ZS-A4 riser 2.5 studs from the north wall | same | moved to X 35, Z 105 |
+| **Not a map fault, most likely the round-1 case:** a zombie that has come through the window walks to the RepairPoint and only leaves its entry within 2.5 studs of it; it does not melee in that stage. The repair prompt is on the same RepairPoint, so a player repairing there blocks it → no progress → despawned after 12 s | `ZombieAIService.tickEntry` (read, not run) | handed to `roblox-architect` / `luau-developer`: finish the entry when a player is in melee range or the zombie is past the wall plane; refresh the entry timer while queued |
+
+Two parts added (the funnels). `lune run tests/tools/validate_map.luau maps/test-arena/map` passes. Place file rebuilt:
+`rojo build maps/test-arena/game+test-arena.project.json -o builds/test-arena.rbxlx`. Needs an owner playtest of round 1.
+
 ## 10. Questions for other agents
 
 - **roblox-architect:** (1) confirm or change the marker tags/attributes in section 7; (2) how players are kept out of the window while zombies can pass (collision groups?); (3) should zombies path *to* attack spots and only through the window once all boards are gone (BO3 blocks nav until then, barricades.md §3.2); (4) door cost and wall-buy cost values or declared test values; (5) player spawns as plain marker parts placed by PlayerStateService vs Roblox `SpawnLocation`; (6) adjacency declared on `Door` vs a separate map data file.
@@ -343,3 +359,4 @@ Rojo notes (verified by building and decoding the `.rbxlx`): `Tags` as a propert
 | 2026-12-01 | First paper plan | Roadmap C2 |
 | 2026-12-01 | Paper plan APPROVED by owner. Open items in §0, §7, §8.1 and §10 answered by `roblox-architect` in [`architecture/map-markers.md`](../../architecture/map-markers.md) §9 (PROPOSED): marker attribute changes (door `ZoneA`/`ZoneB` instead of `Links`, no `Links` on `Barricade`, `CanQuery = false`, `PlayerBlocker` child, `OneWay`), collision-group player blocker at the window, window zombies wait at attack spots until all boards are open, player spawns via `PlayerSpawn` markers with `CharacterAutoLoads = false`, test placeholder values (door 750, wall-buy 500, attack spots 3). The plan body above is not rewritten; where it differs, `map-markers.md` wins. | Owner approval; C1 marker convention |
 | 2026-12-01 | Greybox built (Stage paper → greybox): Rojo files under `maps/test-arena/`, markers per `map-markers.md` (18 tagged instances: Zone 3, ZombieSpawn 8, PlayerSpawn 4, Barricade 1, Door 1, InteractSlot 1), 55 parts vs about 60–65 estimated (one floor slab instead of 5). See §9a. | Owner go-ahead for greybox; D-011/D-013 |
+| 2026-12-04 | Stuck-zombie pass (§9b): pocket funnel walls, window spawns ZS-A1..A3 moved onto the window band, riser ZS-A4 moved off the wall; code-side cause (entry "through" stage vs a player at the RepairPoint) handed on. | next-10-steps #13 |
