@@ -275,7 +275,21 @@ function MenuController.start()
 	local creditsButton = ButtonFx.create(scaled, "CREDITS", UDim2.fromScale(settingsSize.X, settingsSize.Y), 4, deps)
 	creditsButton.AnchorPoint = Vector2.new(0.5, 0.5)
 	creditsButton.Position = UDim2.fromScale(0.5, rowY(3))
-	local mainButtons = { playButton, loadoutButton, settingsButton, creditsButton }
+	-- gap step 19 (2026-12-05): invite friends (Roblox invite prompt), top-right corner
+	local inviteButton =
+		ButtonFx.create(scaled, "INVITE", UDim2.fromScale(settingsSize.X * 0.75, settingsSize.Y * 0.75), 5, deps)
+	inviteButton.AnchorPoint = Vector2.new(1, 0)
+	inviteButton.Position = UDim2.fromScale(0.98, 0.03)
+	inviteButton.Activated:Connect(function()
+		if not leaving then
+			local hud = script.Parent.Parent:FindFirstChild("Hud")
+			local mod = hud and hud:FindFirstChild("TeamHud")
+			if mod and mod:IsA("ModuleScript") then
+				(require(mod) :: any).invite()
+			end
+		end
+	end)
+	local mainButtons = { playButton, loadoutButton, settingsButton, creditsButton, inviteButton }
 	local function setMainSelectable(on: boolean)
 		for _, b in mainButtons do
 			b.Selectable = on

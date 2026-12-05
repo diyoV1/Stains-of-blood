@@ -21,6 +21,7 @@ local ACTIONS: { Action } = {
 	{ id = "bandage", label = "Use bandage", default = "Three" },
 	{ id = "medkit", label = "Use medkit", default = "Four" },
 	{ id = "inventory", label = "Inventory", default = "B" },
+	{ id = "scoreboard", label = "Team scoreboard (hold)", default = "Tab" },
 	{ id = "peekLeft", label = "Peek left", default = "Q" },
 	{ id = "peekRight", label = "Peek right", default = "E" },
 }
