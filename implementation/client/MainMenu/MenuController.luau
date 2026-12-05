@@ -7,6 +7,7 @@
 -- Both are undone in teardown(). Anchoring a locally owned character replicates, so it is safe on the server too.
 
 local GuiService = game:GetService("GuiService")
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -320,8 +321,8 @@ function MenuController.start()
 	local pack: { string } = table.clone(GumConfig.DEFAULT_PACK) :: { string }
 	local function sendPack()
 		task.spawn(function()
-			local folder = ReplicatedStorage:WaitForChild(GumConfig.REMOTES_FOLDER, 20)
-			local remote = folder and folder:FindFirstChild(GumConfig.SET_PACK_REMOTE)
+			local folder = ReplicatedStorage:WaitForChild(GumConfig.REMOTES_FOLDER, 300)
+			local remote = folder and folder:WaitForChild(GumConfig.SET_PACK_REMOTE, 10)
 			if remote and remote:IsA("RemoteEvent") and #pack == GumConfig.PACK_SIZE then
 				remote:FireServer(pack)
 			end
@@ -387,6 +388,90 @@ function MenuController.start()
 	---------------------------------------------------------------- 2026-12-04 PLAY: choose a mode
 	local modes: CardPanel.Panel
 	local onPlay: () -> ()
+
+	---------------------------------------------------------------- D-065 map step (all-maps place only)
+	local function waitServerReady()
+		while ReplicatedStorage:GetAttribute("ServerReady") ~= true do
+			ReplicatedStorage:GetAttributeChangedSignal("ServerReady"):Wait()
+		end
+	end
+	local mapsPanel: CardPanel.Panel? = nil
+	local mapIds: { string } = {}
+	local starting = false
+	local function startWhenReady(text: string?)
+		if starting then
+			return
+		end
+		starting = true
+		if mapsPanel and text then
+			mapsPanel.setSubtitle(text)
+		end
+		task.spawn(function()
+			waitServerReady()
+			if mapsPanel then
+				mapsPanel.close()
+			end
+			onPlay()
+		end)
+	end
+	local function openMaps()
+		local select = ReplicatedStorage:FindFirstChild("MapSelect")
+		if select == nil or select:GetAttribute("Pending") ~= true then
+			startWhenReady(nil) -- fixed-map place, or someone already picked the map for this server
+			return
+		end
+		if mapsPanel == nil then
+			local ok, list = pcall(HttpService.JSONDecode, HttpService, select:GetAttribute("Maps") :: any)
+			local cards: { CardPanel.Card } = {}
+			local palette = {
+				Color3.fromRGB(150, 30, 30),
+				Color3.fromRGB(70, 150, 90),
+				Color3.fromRGB(120, 70, 170),
+				Color3.fromRGB(200, 140, 40),
+			}
+			if ok and type(list) == "table" then
+				for i, info in list do
+					if type(info) == "table" and type(info.id) == "string" then
+						table.insert(mapIds, info.id)
+						table.insert(cards, {
+							title = tostring(info.name),
+							body = tostring(info.blurb or ""),
+							color = palette[(i - 1) % #palette + 1],
+						})
+					end
+				end
+			end
+			if #cards == 0 then
+				startWhenReady(nil)
+				return
+			end
+			local remote = select:FindFirstChild("Choose")
+			mapsPanel = CardPanel.new(scaled, deps, "CHOOSE THE MAP", cards, math.min(#cards, 3), function(i: number)
+				if starting then
+					return
+				end
+				if remote and remote:IsA("RemoteEvent") then
+					remote:FireServer(mapIds[i])
+				end
+				startWhenReady("Loading " .. cards[i].title .. "...")
+			end, function()
+				if starting then
+					return
+				end
+				(mapsPanel :: CardPanel.Panel).close()
+				setMainSelectable(true)
+			end)
+		end
+		local panelNow = mapsPanel :: CardPanel.Panel
+		panelNow.setSubtitle("You are the first one here: pick where tonight happens.")
+		panelNow.open()
+		-- someone else picked first: follow them in
+		select:GetAttributeChangedSignal("Pending"):Connect(function()
+			if select:GetAttribute("Pending") == false and not starting then
+				startWhenReady("Another player picked the map. Loading...")
+			end
+		end)
+	end
 	local function closeModes()
 		modes.close()
 		setMainSelectable(true)
@@ -421,7 +506,7 @@ function MenuController.start()
 		function(i: number)
 			player:SetAttribute("ChosenMode", if i == 1 then "solo" else "coop")
 			modes.close()
-			onPlay()
+			openMaps()
 		end,
 		closeModes
 	)
@@ -493,6 +578,9 @@ function MenuController.start()
 		credits.destroy()
 		loadout.destroy()
 		modes.destroy()
+		if mapsPanel then
+			mapsPanel.destroy()
+		end
 		sounds.destroy()
 		scene.destroy() -- restores Lighting, Atmosphere, FOV and the previous camera type
 		content:Destroy()

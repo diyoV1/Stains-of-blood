@@ -1,0 +1,145 @@
+--!strict
+-- MapSelect (owner request 2026-12-05: "select the map I'm on"; owner chose "all maps in one place", D-065).
+-- A place built from maps/all-maps.project.json holds every map in ServerStorage.Maps.<MapId>:
+--   Map (the map folder), LightingFx (Atmosphere / Bloom / ColorCorrection / Sky ... to move into Lighting),
+--   LightingProps (StringValue: JSON of Lighting properties), attributes DisplayName, Blurb, Order.
+-- When that folder exists and Workspace.Map does not, Main.server calls MapSelect.resolve() BEFORE any service:
+--   * it publishes ReplicatedStorage.MapSelect (attribute Maps = JSON list, Pending = true) + RemoteEvent Choose,
+--   * waits for the first valid Choose(mapId) from any player (validated: string, known id, rate-limited),
+--   * moves that map to Workspace.Map, applies its lighting, destroys the other maps, sets Pending = false and
+--     ReplicatedStorage attribute CurrentMap.
+-- A place with a fixed Workspace.Map (the single-map builds) skips all this. Main.server sets ReplicatedStorage
+-- attribute ServerReady once every service has started; clients wait for it before starting the game HUD.
+
+local HttpService = game:GetService("HttpService")
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+local Workspace = game:GetService("Workspace")
+
+local MapSelect = {}
+
+type Entry = { id: string, name: string, blurb: string, order: number }
+
+local function entries(maps: Instance): { Entry }
+	local list: { Entry } = {}
+	for _, f in maps:GetChildren() do
+		if f:FindFirstChild("Map") then
+			local name = f:GetAttribute("DisplayName")
+			local blurb = f:GetAttribute("Blurb")
+			local order = f:GetAttribute("Order")
+			table.insert(list, {
+				id = f.Name,
+				name = if type(name) == "string" then name else f.Name,
+				blurb = if type(blurb) == "string" then blurb else "",
+				order = if type(order) == "number" then order else 99,
+			})
+		end
+	end
+	table.sort(list, function(a, b)
+		return a.order < b.order
+	end)
+	return list
+end
+
+local function toValue(prop: string, v: any): any
+	if type(v) == "table" and #v == 3 and type(v[1]) == "number" then
+		return Color3.new(v[1], v[2], v[3])
+	end
+	if type(v) == "string" and prop == "Technology" then
+		return (Enum.Technology :: any)[v]
+	end
+	return v
+end
+
+local function applyLighting(entry: Instance)
+	local props = entry:FindFirstChild("LightingProps")
+	if props and props:IsA("StringValue") then
+		local ok, decoded = pcall(HttpService.JSONDecode, HttpService, props.Value)
+		if ok and type(decoded) == "table" then
+			for prop, v in decoded do
+				local set, err = pcall(function()
+					(Lighting :: any)[prop] = toValue(prop, v)
+				end)
+				if not set then
+					-- e.g. Technology is not settable from scripts: the place's own Lighting keeps its value
+					warn(string.format("[MapSelect] Lighting.%s not applied (%s)", tostring(prop), tostring(err)))
+				end
+			end
+		end
+	end
+	local fx = entry:FindFirstChild("LightingFx")
+	if fx then
+		for _, old in Lighting:GetChildren() do
+			if old:IsA("PostEffect") or old:IsA("Atmosphere") or old:IsA("Sky") or old:IsA("Clouds") then
+				old:Destroy()
+			end
+		end
+		for _, child in fx:GetChildren() do
+			child.Parent = Lighting
+		end
+	end
+end
+
+-- Blocks until a map is chosen (only when the place holds ServerStorage.Maps and no Workspace.Map).
+-- Returns the chosen map id, or nil when this place has a fixed map.
+function MapSelect.resolve(): string?
+	local maps = ServerStorage:FindFirstChild("Maps")
+	if maps == nil or Workspace:FindFirstChild("Map") then
+		return nil
+	end
+	local list = entries(maps)
+	if #list == 0 then
+		return nil
+	end
+	-- no map yet: nobody spawns (they would fall into the void); PlayerStateService loads characters after
+	Players.CharacterAutoLoads = false
+	local folder = Instance.new("Folder")
+	folder.Name = "MapSelect"
+	folder:SetAttribute("Maps", HttpService:JSONEncode(list))
+	folder:SetAttribute("Pending", true)
+	local choose = Instance.new("RemoteEvent")
+	choose.Name = "Choose"
+	choose.Parent = folder
+	folder.Parent = ReplicatedStorage
+
+	local chosen: string? = nil
+	local lastTry: { [Player]: number } = {}
+	local signal = Instance.new("BindableEvent")
+	local conn = choose.OnServerEvent:Connect(function(player: Player, id: any)
+		if chosen ~= nil or type(id) ~= "string" or #id > 64 then
+			return
+		end
+		local now = os.clock()
+		if now - (lastTry[player] or -math.huge) < 0.5 then
+			return
+		end
+		lastTry[player] = now
+		local entry = maps:FindFirstChild(id)
+		if entry == nil or entry:FindFirstChild("Map") == nil then
+			return
+		end
+		chosen = id
+		signal:Fire()
+	end)
+	print(string.format("[MapSelect] waiting for a map choice (%d maps)", #list))
+	if chosen == nil then
+		signal.Event:Wait()
+	end
+	conn:Disconnect()
+	signal:Destroy()
+
+	local id = chosen :: string
+	local entry = maps:FindFirstChild(id) :: Instance
+	local map = entry:FindFirstChild("Map") :: Instance
+	map.Parent = Workspace
+	applyLighting(entry)
+	maps:Destroy() -- the other maps' tagged markers must not reach MapMarkers
+	folder:SetAttribute("Pending", false)
+	ReplicatedStorage:SetAttribute("CurrentMap", id)
+	print("[MapSelect] map: " .. id)
+	return id
+end
+
+return MapSelect

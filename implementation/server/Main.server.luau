@@ -29,6 +29,9 @@ local NPCService = require(script.Parent:WaitForChild("NPCService"))
 
 type Service = { init: () -> (), start: () -> () }
 
+-- D-065: an all-maps place waits here for the first player's map choice (moves it to Workspace.Map).
+require(script.Parent:WaitForChild("MapSelect")).resolve()
+
 -- MapMarkers first: its result decides which services exist.
 MapMarkers.init()
 local hasMap = MapMarkers.hasMap()
@@ -137,6 +140,8 @@ for _, entry in SERVICES do
 	entry.service.start()
 end
 print("[Main] services started; NPC rig source: " .. NPCService.getTemplateSource())
+-- D-065: clients wait for this before starting the game HUD and controllers (their remotes now exist).
+ReplicatedStorage:SetAttribute("ServerReady", true)
 
 -- D-023: every new game resets points to the start value and closes the doors.
 if RoundService then

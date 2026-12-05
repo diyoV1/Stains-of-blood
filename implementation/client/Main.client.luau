@@ -35,6 +35,12 @@ local function startMovement()
 end
 
 MenuController.start() -- sets MenuOpen = true synchronously
+-- D-065: an all-maps place loads its map (and creates every remote) only after the first player picks it, so the
+-- game HUD and controllers start once the server says ServerReady (their remote waits have timeouts).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+while ReplicatedStorage:GetAttribute("ServerReady") ~= true do
+	ReplicatedStorage:GetAttributeChangedSignal("ServerReady"):Wait()
+end
 -- D-049: load the saved settings and save every change
 require(script.Parent:WaitForChild("MainMenu"):WaitForChild("SettingsSync")).start()
 -- HUD hides itself while MenuOpen is true, so it can start right away.

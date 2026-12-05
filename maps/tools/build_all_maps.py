@@ -1,0 +1,53 @@
+"""Build maps/all-maps.project.json: one place with every map in ServerStorage.Maps (D-065, owner: map select).
+
+Each map becomes ServerStorage.Maps.<Id> = Folder {Map, LightingFx (the map's lighting children), LightingProps
+(StringValue: JSON of its Lighting properties)} with DisplayName / Blurb / Order attributes. The server's MapSelect
+moves the chosen one into Workspace.Map at game start. Run from the repo root:
+
+    python -I maps/tools/build_all_maps.py
+    rojo build maps/all-maps.project.json -o builds/all-maps.rbxlx
+"""
+import json
+import os
+
+MAPS = [
+    # (id, folder, display name, blurb, order)
+    ("Hollowmere", "hollowmere", "Hollowmere",
+     "A fog-bound chapel on a hill and the bone tunnels under it. Dark, tight, and loud with bells.", 1),
+    ("Zone7", "chernobyl", "Zone-7",
+     "A dead power plant behind the fence. Radiation, fire and long open yards.", 2),
+    ("TestArena", "test-arena", "Test Arena",
+     "The small practice yard. Every machine close together; good for trying things out.", 3),
+]
+
+root = os.path.join(os.path.dirname(__file__), "..")
+maps_node = {"$className": "Folder"}
+for map_id, folder, name, blurb, order in MAPS:
+    light = json.load(open(os.path.join(root, folder, "lighting.project.json"), encoding="utf-8"))["tree"]
+    props = dict(light.get("$properties", {}))
+    props.pop("Technology", None)  # not settable from scripts; the place uses Future (below)
+    fx = {"$className": "Folder"}
+    for key, child in light.items():
+        if not key.startswith("$"):
+            fx[key] = child
+    maps_node[map_id] = {
+        "$className": "Folder",
+        "$attributes": {"DisplayName": name, "Blurb": blurb, "Order": order},
+        "Map": {"$path": f"{folder}/map"},
+        "LightingFx": fx,
+        "LightingProps": {"$className": "StringValue", "$properties": {"Value": json.dumps(props)}},
+    }
+
+project = {
+    "name": "stains-of-blood+all-maps",
+    "tree": {
+        "$path": "../default.project.json",
+        "ServerStorage": {"$className": "ServerStorage", "Maps": maps_node},
+        "Lighting": {"$className": "Lighting", "$properties": {"Technology": "Future", "ClockTime": 0, "Brightness": 0}},
+    },
+}
+out = os.path.join(root, "all-maps.project.json")
+with open(out, "w", encoding="utf-8", newline="\n") as f:
+    json.dump(project, f, indent=2)
+    f.write("\n")
+print("wrote", os.path.normpath(out), "with", len(MAPS), "maps")
