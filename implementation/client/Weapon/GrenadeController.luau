@@ -255,6 +255,31 @@ local function makeThrower(spec: Spec)
 	local phaseStart = 0
 	local releaseQueued = false
 	local sent = false
+	-- gap step 24 (2026-12-05): cooking (frag only). The fuse runs from the moment the pin is out; the time held is
+	-- sent with the throw; held for the whole fuse it goes off in the hand. A small countdown shows under the crosshair.
+	local cooks = spec.kind == nil
+	local cookStart: number? = nil
+	local cookGui = Instance.new("ScreenGui")
+	cookGui.Name = spec.name .. "_Cook"
+	cookGui.ResetOnSpawn = false
+	cookGui.IgnoreGuiInset = true
+	cookGui.DisplayOrder = 6
+	local cookLabel = Instance.new("TextLabel")
+	cookLabel.AnchorPoint = Vector2.new(0.5, 0)
+	cookLabel.Position = UDim2.fromScale(0.5, 0.56)
+	cookLabel.Size = UDim2.fromScale(0.1, 0.03)
+	cookLabel.BackgroundTransparency = 1
+	cookLabel.FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Bold)
+	cookLabel.TextScaled = true
+	cookLabel.TextStrokeTransparency = 0.3
+	cookLabel.Visible = false
+	cookLabel.Parent = cookGui
+	if cooks then
+		cookGui.Parent = player:WaitForChild("PlayerGui")
+	end
+	local function cooked(): number
+		return if cookStart then os.clock() - (cookStart :: number) else 0
+	end
 
 	local function alive(): boolean
 		local life = player:GetAttribute("LifeState")
@@ -264,6 +289,11 @@ local function makeThrower(spec: Spec)
 	local function setPhase(p: "idle" | "pull" | "hold" | "throw")
 		phase = p
 		phaseStart = os.clock()
+		if p == "hold" and cookStart == nil then
+			cookStart = os.clock()
+		elseif p == "idle" or p == "pull" then
+			cookStart = nil
+		end
 		if p == "idle" then
 			if holding == spec.name then
 				holding = nil
@@ -276,6 +306,7 @@ local function makeThrower(spec: Spec)
 	local function cancel()
 		setPhase("idle")
 		releaseQueued = false
+		cookLabel.Visible = false
 	end
 
 	RunService:BindToRenderStep(spec.name, Enum.RenderPriority.Camera.Value + 4, function()
@@ -322,6 +353,15 @@ local function makeThrower(spec: Spec)
 				end
 			end
 		elseif phase == "hold" then
+			if cooks and cooked() >= C.FUSE then
+				-- held too long: it goes off in the hand
+				if remote then
+					remote:FireServer(cam.CFrame.Position, cam.CFrame.LookVector, spec.kind, C.FUSE)
+				end
+				cookLabel.Visible = false
+				cancel()
+				return
+			end
 			local u = math.min(1, t / 0.18)
 			local_ = lerpPose(UP_P, UP_R, BACK_P, BACK_R, u) * CFrame.new(0, math.sin(os.clock() * 3) * 0.01, 0)
 			ringOffset = nil
@@ -332,7 +372,12 @@ local function makeThrower(spec: Spec)
 			if not sent and t >= C.RELEASE_AT then
 				sent = true
 				if remote then
-					remote:FireServer(cam.CFrame.Position, cam.CFrame.LookVector, spec.kind)
+					remote:FireServer(
+						cam.CFrame.Position,
+						cam.CFrame.LookVector,
+						spec.kind,
+						if cooks then cooked() else nil
+					)
 				end
 			end
 			if t >= C.RELEASE_AT then
@@ -354,6 +399,10 @@ local function makeThrower(spec: Spec)
 			ring.Parent = nil
 		end
 		drawArc(phase == "hold", cam)
+		local left = C.FUSE - cooked()
+		cookLabel.Visible = cooks and phase == "hold" and cookStart ~= nil
+		cookLabel.Text = string.format("%.1f", math.max(0, left))
+		cookLabel.TextColor3 = if left < 0.7 then Color3.fromRGB(255, 70, 40) else Color3.fromRGB(255, 220, 160)
 	end)
 
 	KeyBind.bind(

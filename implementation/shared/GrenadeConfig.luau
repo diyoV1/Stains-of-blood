@@ -12,7 +12,13 @@ local GrenadeConfig = table.freeze({
 	GAMEPAD_KEY = "ButtonR1",
 	START_COUNT = 2,
 	MAX_COUNT = 4,
-	REFILL_PER_ROUND = 2,
+	-- Gap step 24 (2026-12-05): BO3 refill (S01 `_zm.gsc :: award_grenades_for_survivors`, local dump read 2026-12-05 —
+	-- [DECOMP] STRONGLY SUPPORTED): at each new round every player who is not downed gets 2 if they hold under 25 % of
+	-- the max, 3 if under 50 %, else 4 (Logic.refill). Max 4 frags is BO3's usual count [HYPOTHESIS, asset data].
+	-- Cooking [HYPOTHESIS genre rule]: the fuse starts when the pin is out; held longer, the grenade flies with less
+	-- fuse left (never under COOK_MIN_FUSE); held for the whole FUSE it goes off in your hand (IN_HAND_DAMAGE to you).
+	COOK_MIN_FUSE = 0.25, -- s
+	IN_HAND_DAMAGE = 60, -- [HYPOTHESIS]
 	COOLDOWN = 0.9, -- s between throws (server rate limit)
 	FUSE = 2.0, -- s from throw to blast
 	THROW_SPEED = 62, -- studs/s along the aim
@@ -41,9 +47,24 @@ local GrenadeConfig = table.freeze({
 
 local Logic = {}
 
--- Grenades after a new round starts.
+-- Grenades after a new round starts (BO3 table; the caller skips downed players).
 function Logic.refill(current: number): number
-	return math.min(GrenadeConfig.MAX_COUNT, math.max(0, current) + GrenadeConfig.REFILL_PER_ROUND)
+	local frac = math.max(0, current) / GrenadeConfig.MAX_COUNT
+	if frac < 0.25 then
+		return math.max(current, 2)
+	elseif frac < 0.5 then
+		return math.max(current, 3)
+	end
+	return math.max(current, GrenadeConfig.MAX_COUNT)
+end
+
+-- Fuse left after cooking for `cooked` s; and whether it went off in the hand.
+function Logic.fuseAfterCook(cooked: number): (number, boolean)
+	local c = if cooked == cooked then math.clamp(cooked, 0, GrenadeConfig.FUSE) else 0
+	if c >= GrenadeConfig.FUSE - 0.05 then
+		return 0, true
+	end
+	return math.max(GrenadeConfig.COOK_MIN_FUSE, GrenadeConfig.FUSE - c), false
 end
 
 -- Centre damage of a grenade thrown on `round`.

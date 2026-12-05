@@ -69,6 +69,11 @@ table.insert(SERVICES, { name = "DamageService", service = DamageService })
 table.insert(SERVICES, { name = "WeaponService", service = WeaponService })
 local GrenadeService = require(script.Parent:WaitForChild("GrenadeService")) -- 2026-12-04 frag grenades
 table.insert(SERVICES, { name = "GrenadeService", service = GrenadeService })
+GrenadeService.setSelfDamage(function(player: Player, amount: number)
+	if PlayerStateService then -- set further down when a map exists
+		PlayerStateService.damage(player, amount) -- gap step 24: cooked too long
+	end
+end)
 local SpecialistService = require(script.Parent:WaitForChild("SpecialistService")) -- gap step 17: Wrath meter
 table.insert(SERVICES, { name = "SpecialistService", service = SpecialistService })
 local ProfileService = require(script.Parent:WaitForChild("ProfileService")) -- gap step 20: saved stats, leaderboard

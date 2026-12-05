@@ -5,7 +5,7 @@
 --   The server spawns a ball (server-owned physics, visible to everyone), and after FUSE seconds blows it up through
 --   DamageService.explode (zombies only, line of sight, falloff; players are never hurt, like the rocket) and draws the
 --   blast on every client through DamageService.broadcastExplosion.
---   Count: Player attribute "Grenades": START_COUNT on a new game, + REFILL_PER_ROUND each round (max MAX_COUNT).
+--   Count: Player attribute "Grenades": START_COUNT on a new game, BO3 refill table each round (not when downed).
 -- Gap step 8 (2026-12-05): the same remote throws the Wailing Doll lure when the 3rd argument is "lure" (LureConfig):
 --   count in attribute "Lures" (from the box only, GrenadeService.giveLures); once it lands it wails for ACTIVE_TIME,
 --   registered with the zombie AI as a point of interest (lure hooks, set by Main), then blows up.
@@ -33,6 +33,11 @@ local LC = Lure.config
 
 type LureHooks = { add: (key: number, position: Vector3) -> (), remove: (key: number) -> () }
 local lureHooks: LureHooks? = nil
+-- Gap step 24: a grenade that goes off in the thrower's hand hurts them (Main sets PlayerStateService.damage).
+local selfDamage: ((player: Player, amount: number) -> ())? = nil
+function GrenadeService.setSelfDamage(fn: ((player: Player, amount: number) -> ())?)
+	selfDamage = fn
+end
 local nextLureKey = 0
 local activeLures: { [number]: boolean } = {}
 
@@ -169,7 +174,7 @@ function GrenadeService.hasMaxLures(player: Player): boolean
 	return type(c) == "number" and c >= LC.MAX_COUNT
 end
 
-local function onThrow(player: Player, origin: any, direction: any, kind: any)
+local function onThrow(player: Player, origin: any, direction: any, kind: any, cooked: any)
 	if typeof(origin) ~= "Vector3" or typeof(direction) ~= "Vector3" then
 		return
 	end
@@ -233,7 +238,20 @@ local function onThrow(player: Player, origin: any, direction: any, kind: any)
 		task.spawn(runLure, player, ball)
 		return
 	end
-	task.delay(C.FUSE, function()
+	local fuse, inHand = Logic.fuseAfterCook(if type(cooked) == "number" then cooked else 0)
+	if inHand then
+		-- held too long: it goes off where the thrower stands
+		ball.Anchored = true
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		ball.CFrame = CFrame.new(if root and root:IsA("BasePart") then root.Position else start)
+		detonate(player, ball)
+		local hurt = selfDamage
+		if hurt and player.Parent then
+			hurt(player, C.IN_HAND_DAMAGE)
+		end
+		return
+	end
+	task.delay(fuse, function()
 		if ball.Parent then
 			detonate(player, ball)
 		end
@@ -304,8 +322,11 @@ function GrenadeService.onRoundStarted(newRound: number)
 		return
 	end
 	for _, p in Players:GetPlayers() do
-		local c = p:GetAttribute(C.ATTRIBUTE)
-		p:SetAttribute(C.ATTRIBUTE, Logic.refill(if type(c) == "number" then c else 0))
+		local life = p:GetAttribute("LifeState")
+		if life == nil or life == "Alive" then -- BO3: downed players get none
+			local c = p:GetAttribute(C.ATTRIBUTE)
+			p:SetAttribute(C.ATTRIBUTE, Logic.refill(if type(c) == "number" then c else 0))
+		end
 	end
 end
 
