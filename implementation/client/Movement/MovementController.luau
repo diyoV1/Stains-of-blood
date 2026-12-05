@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
+local KeyBind = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("KeyBind"))
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("MovementConfig"))
@@ -634,20 +635,11 @@ end
 local function bindInputs()
 	local b = Config.BINDINGS
 	local priority = Enum.ContextActionPriority.High.Value -- above the default controls so Shift etc. are ours
-	ContextActionService:BindActionAtPriority(
-		"SoB_Sprint",
-		onSprintAction,
-		true,
-		priority,
-		table.unpack(concat(keycodes(b.SPRINT_KEYS), keycodes(b.SPRINT_GAMEPAD)))
-	)
-	ContextActionService:BindActionAtPriority(
-		"SoB_Crouch",
-		onCrouchAction,
-		true,
-		priority,
-		table.unpack(concat(keycodes(b.CROUCH_KEYS), keycodes(b.CROUCH_GAMEPAD)))
-	)
+	-- 2026-12-05: the keyboard key comes from SETTINGS > KEY BINDS (KeyBind); gamepad buttons stay fixed
+	KeyBind.bind("SoB_Sprint", "sprint", onSprintAction, true, keycodes(b.SPRINT_GAMEPAD), priority, function()
+		ContextActionService:SetTitle("SoB_Sprint", b.MOBILE_SPRINT_TITLE)
+	end)
+	KeyBind.bind("SoB_Crouch", "crouch", onCrouchAction, true, keycodes(b.CROUCH_GAMEPAD), priority)
 	-- Jump has no CAS touch button: the default mobile jump button is used (see refreshRig).
 	ContextActionService:BindActionAtPriority(
 		"SoB_Jump",

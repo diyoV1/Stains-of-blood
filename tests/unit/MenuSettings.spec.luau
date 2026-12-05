@@ -4,6 +4,7 @@
 -- selene: allow(unused_variable) -- used only in typeof() annotations
 local TestHarness = require("../TestHarness")
 local MenuSettings = require("../../implementation/shared/MenuSettings")
+MenuSettings.useKeybinds(require("../../implementation/shared/KeybindConfig"))
 local MovementConfig = require("../../implementation/shared/MovementConfig")
 local PeekConfig = require("../../implementation/shared/PeekConfig")
 

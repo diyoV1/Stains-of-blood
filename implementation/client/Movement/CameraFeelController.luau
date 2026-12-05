@@ -11,6 +11,7 @@ local Players = game:GetService("Players")
 local SoundService = game:GetService("SoundService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
+local KeyBind = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("KeyBind"))
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("MovementConfig"))
@@ -190,8 +191,8 @@ local function onFrame(dtRaw: number)
 	-- shoulder peek (D-042): Q / E slide the camera sideways and roll it; the gun follows the camera
 	local peekTarget = 0
 	if peekAllowed(mode) then
-		local left = touchLeft or keyHeld(PeekConfig.KEY_LEFT, PeekConfig.GAMEPAD_LEFT)
-		local right = touchRight or keyHeld(PeekConfig.KEY_RIGHT, PeekConfig.GAMEPAD_RIGHT)
+		local left = touchLeft or keyHeld(KeyBind.key("peekLeft").Name, PeekConfig.GAMEPAD_LEFT)
+		local right = touchRight or keyHeld(KeyBind.key("peekRight").Name, PeekConfig.GAMEPAD_RIGHT)
 		local peekMode = string.lower(MenuState.get().peekMode) -- D-049 setting: "hold" | "toggle"
 		peekToggle = PeekLogic.target(peekMode, left, right, peekPressed, peekToggle)
 		peekTarget = peekToggle
@@ -319,9 +320,9 @@ function CameraFeelController.start()
 			return
 		end
 		local name = input.KeyCode.Name
-		if name == PeekConfig.KEY_LEFT or name == PeekConfig.GAMEPAD_LEFT then
+		if name == KeyBind.key("peekLeft").Name or name == PeekConfig.GAMEPAD_LEFT then
 			peekPressed = "left"
-		elseif name == PeekConfig.KEY_RIGHT or name == PeekConfig.GAMEPAD_RIGHT then
+		elseif name == KeyBind.key("peekRight").Name or name == PeekConfig.GAMEPAD_RIGHT then
 			peekPressed = "right"
 		end
 	end)

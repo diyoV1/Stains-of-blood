@@ -20,9 +20,18 @@ export type Settings = {
 	blood: Blood,
 	hitStop: OnOff,
 	peekMode: PeekMode, -- D-049: shoulder peek Q / E held or toggled
+	keys: { [string]: string }, -- 2026-12-05 rebindable keys (KeybindConfig: action id -> Enum.KeyCode name)
 }
 
 local MenuSettings = {}
+
+-- 2026-12-05: keybind rules (KeybindConfig) are handed in at startup, because shared modules do not require each
+-- other (Lune and Roblox resolve paths differently). Client MenuState, server SettingsService and the tests call it.
+type Keybinds = { defaults: () -> { [string]: string }, normalize: (raw: any) -> { [string]: string } }
+local keybinds: Keybinds? = nil
+function MenuSettings.useKeybinds(kc: Keybinds)
+	keybinds = kc
+end
 
 MenuSettings.DEFAULT_VOLUME = 0.8 -- fraction 0..1 — [ROBLOX] presentation
 MenuSettings.VOLUME_STEP = 0.1 -- step of the +/- buttons — [ROBLOX] presentation
@@ -156,6 +165,7 @@ function MenuSettings.defaults(): Settings
 		blood = MenuSettings.DEFAULT_BLOOD,
 		hitStop = "On",
 		peekMode = MenuSettings.DEFAULT_PEEK_MODE,
+		keys = if keybinds then keybinds.defaults() else {},
 	}
 end
 
@@ -181,13 +191,26 @@ function MenuSettings.sanitize(raw: any): Settings
 		blood = MenuSettings.normalizeBlood(field("blood")),
 		hitStop = MenuSettings.normalizeOnOff(field("hitStop")),
 		peekMode = MenuSettings.normalizePeekMode(field("peekMode")),
+		keys = if keybinds then keybinds.normalize(field("keys")) else {},
 	}
 end
 
 -- D-049: true when two settings tables hold the same values (the server skips a DataStore write when nothing changed).
 function MenuSettings.equal(a: Settings, b: Settings): boolean
 	for key, value in a :: any do
-		if (b :: any)[key] ~= value then
+		local other = (b :: any)[key]
+		if type(value) == "table" and type(other) == "table" then
+			for k, v in value do
+				if other[k] ~= v then
+					return false
+				end
+			end
+			for k in other do
+				if value[k] == nil then
+					return false
+				end
+			end
+		elseif other ~= value then
 			return false
 		end
 	end

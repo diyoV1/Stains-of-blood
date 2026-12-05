@@ -11,6 +11,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local MenuSettings = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MenuSettings"))
+MenuSettings.useKeybinds(require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("KeybindConfig")))
 
 local SettingsService = {}
 

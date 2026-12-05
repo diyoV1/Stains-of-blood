@@ -11,6 +11,7 @@ local MenuSettings = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChi
 local ButtonFx = require(script.Parent:WaitForChild("ButtonFx"))
 local MenuConfig = require(script.Parent:WaitForChild("MenuConfig"))
 local MenuState = require(script.Parent:WaitForChild("MenuState"))
+local KeybindPanel = require(script.Parent:WaitForChild("KeybindPanel"))
 
 local SettingsPanel = {}
 
@@ -206,9 +207,13 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 
 	-- back
 	local backRow = row(panel, 11, ROW_HEIGHT)
-	local back = ButtonFx.create(backRow, "BACK", UDim2.fromScale(0.5, 0.9), 1, deps)
+	local back = ButtonFx.create(backRow, "BACK", UDim2.fromScale(0.42, 0.9), 1, deps)
 	back.AnchorPoint = Vector2.new(0.5, 0.5)
-	back.Position = UDim2.fromScale(0.5, 0.5)
+	back.Position = UDim2.fromScale(0.74, 0.5)
+	-- 2026-12-05: KEY BINDS opens its own panel; its BACK returns here
+	local bindsButton = ButtonFx.create(backRow, "KEY BINDS", UDim2.fromScale(0.42, 0.9), 2, deps)
+	bindsButton.AnchorPoint = Vector2.new(0.5, 0.5)
+	bindsButton.Position = UDim2.fromScale(0.26, 0.5)
 
 	local function refresh()
 		local s = MenuState.get()
@@ -332,6 +337,18 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 	end
 
 	track(back.Activated:Connect(onBack))
+	local binds: KeybindPanel.Panel
+	binds = KeybindPanel.new(parent, deps, function()
+		binds.close()
+		task.defer(api.open) -- deferred: the same gamepad B press must not also close SETTINGS
+	end)
+	track(bindsButton.Activated:Connect(function()
+		if not open then
+			return
+		end
+		api.close()
+		binds.open()
+	end))
 	track(UserInputService.InputBegan:Connect(function(input: InputObject)
 		if open and input.KeyCode == Enum.KeyCode.ButtonB then
 			onBack()
@@ -344,6 +361,7 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 		end
 		connections = {}
 		changedConn.disconnect()
+		binds.destroy()
 		if slide then
 			slide:Cancel()
 		end

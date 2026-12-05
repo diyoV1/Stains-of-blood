@@ -26,6 +26,10 @@ local RoundConfig = table.freeze({
 	ROUND_END_POLL = 1,
 	-- 15 s — round-management.md `zombie_intermission_time` — [DECOMP] HYPOTHESIS that it is the game-over wait (UQ-005)
 	GAME_OVER_TIME = 15,
+	-- Owner request 2026-12-05 "more zombies each round": OUR tuning on top of the BO3 count (RoundFormulas stays the
+	-- research oracle). total = floor(bo3 * COUNT_MULT) + COUNT_PER_ROUND * round — [ROBLOX] HYPOTHESIS, tune in playtest
+	COUNT_MULT = 1.5,
+	COUNT_PER_ROUND = 2,
 })
 
 return RoundConfig

@@ -39,7 +39,15 @@ local function loadOne(folder: Folder, weaponId: string, assetId: number)
 	container:Destroy()
 end
 
-function WeaponAssetLoader.init()
+local pending = 0
+local kicked = false
+
+-- Starts every model download (no waiting). Main calls it at server start, before the map pick (D-065).
+function WeaponAssetLoader.preload()
+	if kicked then
+		return
+	end
+	kicked = true
 	local folder = ReplicatedStorage:FindFirstChild(WeaponModels.IMPORT_FOLDER)
 	if folder == nil then
 		folder = Instance.new("Folder")
@@ -47,7 +55,6 @@ function WeaponAssetLoader.init()
 		folder.Parent = ReplicatedStorage
 	end
 	local target = folder :: Folder
-	local pending = 0
 	for weaponId, assetId in WeaponModels.IMPORT_ASSET_IDS do
 		if target:FindFirstChild(weaponId) == nil then
 			pending += 1
@@ -57,6 +64,11 @@ function WeaponAssetLoader.init()
 			end)
 		end
 	end
+end
+
+-- Waits (up to LOAD_TIMEOUT) for the downloads preload() started.
+function WeaponAssetLoader.init()
+	WeaponAssetLoader.preload()
 	local t0 = os.clock()
 	while pending > 0 and os.clock() - t0 < LOAD_TIMEOUT do
 		task.wait(0.1)

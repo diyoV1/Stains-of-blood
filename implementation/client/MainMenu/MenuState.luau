@@ -6,6 +6,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local MenuSettings = require(Shared:WaitForChild("MenuSettings"))
+local KeybindConfig = require(Shared:WaitForChild("KeybindConfig"))
+MenuSettings.useKeybinds(KeybindConfig)
 local Signal = require(Shared:WaitForChild("Signal"))
 local FxSettings = require(Shared:WaitForChild("FxSettings"))
 
@@ -40,7 +42,32 @@ function MenuState.get(): MenuSettings.Settings
 		blood = current.blood,
 		hitStop = current.hitStop,
 		peekMode = current.peekMode,
+		keys = table.clone(current.keys),
 	}
+end
+
+-- 2026-12-05 keybinds: bind `keyName` (Enum.KeyCode name) to `actionId`; a key already used elsewhere is swapped.
+function MenuState.setKey(actionId: string, keyName: string): boolean
+	local nextKeys = KeybindConfig.assign(current.keys, actionId, keyName)
+	if nextKeys == nil then
+		return false
+	end
+	current.keys = nextKeys
+	changed.fire()
+	return true
+end
+
+function MenuState.resetKeys()
+	current.keys = KeybindConfig.defaults()
+	changed.fire()
+end
+
+-- The Enum.KeyCode bound to an action (default when unknown).
+function MenuState.key(actionId: string): Enum.KeyCode
+	local name = current.keys[actionId]
+	local a = KeybindConfig.get(actionId)
+	local code = (Enum.KeyCode :: any)[name or (a and a.default) or "Unknown"]
+	return code or Enum.KeyCode.None
 end
 
 -- D-049: replaces every value at once (the saved copy from the server). Fires `changed` once.

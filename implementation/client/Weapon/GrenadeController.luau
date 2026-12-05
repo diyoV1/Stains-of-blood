@@ -3,13 +3,13 @@
 -- (camera position + look direction); GrenadeService checks everything and runs the grenade. Ignored in menus, while
 -- typing, or with no grenades left (the server re-checks anyway).
 
-local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Grenade = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GrenadeConfig"))
 local C = Grenade.config
+local KeyBind = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("KeyBind"))
 
 local GrenadeController = {}
 
@@ -30,8 +30,9 @@ function GrenadeController.start()
 		end
 		local throw = remote :: RemoteEvent
 		local lastLocal = 0
-		ContextActionService:BindAction(
+		KeyBind.bind(
 			"SoB_Grenade",
+			"grenade",
 			function(_name: string, state: Enum.UserInputState, _input: InputObject): Enum.ContextActionResult
 				if state ~= Enum.UserInputState.Begin then
 					return Enum.ContextActionResult.Pass
@@ -52,8 +53,7 @@ function GrenadeController.start()
 				return Enum.ContextActionResult.Sink
 			end,
 			false,
-			(Enum.KeyCode :: any)[C.KEY],
-			(Enum.KeyCode :: any)[C.GAMEPAD_KEY]
+			{ (Enum.KeyCode :: any)[C.GAMEPAD_KEY] }
 		)
 	end)
 end

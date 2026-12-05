@@ -909,11 +909,31 @@ function NPCService.start()
 	if started then
 		return
 	end
-	local model, source = buildTemplate()
-	template = model
-	templateSource = source
-	rootHeight = measureRootHeight(model, model.PrimaryPart :: BasePart)
+	NPCService.prepareTemplate()
 	started = true
+end
+
+-- Builds the zombie template once (yields). Main calls it early (in parallel with the map pick, D-065) so the slow
+-- character API work is done before the game starts; start() then finds it ready.
+local preparing = false
+function NPCService.prepareTemplate()
+	while preparing do
+		task.wait(0.05)
+	end
+	if template ~= nil then
+		return
+	end
+	preparing = true
+	local ok, err = pcall(function()
+		local model, source = buildTemplate()
+		template = model
+		templateSource = source
+		rootHeight = measureRootHeight(model, model.PrimaryPart :: BasePart)
+	end)
+	preparing = false
+	if not ok then
+		error(err)
+	end
 end
 
 -- "description" (engine-built R6) or "manual" (in-code fallback); "none" before start().

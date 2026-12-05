@@ -29,6 +29,10 @@ local NPCService = require(script.Parent:WaitForChild("NPCService"))
 
 type Service = { init: () -> (), start: () -> () }
 
+-- Loading speed (owner 2026-12-05): weapon downloads and the zombie template start now, while players are still in the
+-- menu, so they are ready (or nearly) when the map is picked.
+task.spawn(require(script.Parent:WaitForChild("WeaponAssetLoader")).preload)
+task.spawn(NPCService.prepareTemplate)
 -- D-065: an all-maps place waits here for the first player's map choice (moves it to Workspace.Map).
 require(script.Parent:WaitForChild("MapSelect")).resolve()
 

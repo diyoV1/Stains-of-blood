@@ -24,6 +24,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local RoundFormulas = require(Shared:WaitForChild("RoundFormulas"))
+local RoundConfig = require(Shared:WaitForChild("RoundConfig"))
 local Signal = require(Shared:WaitForChild("Signal"))
 local SpawnScheduler = require(Shared:WaitForChild("SpawnScheduler"))
 local MapMarkers = require(script.Parent:WaitForChild("MapMarkers"))
@@ -120,6 +121,8 @@ function SpawnService.startRound(round: number, players: number, budgetShare: nu
 	assert(started, "[SpawnService] startRound() called before start()")
 	local f = assert(formulas, "[SpawnService] used before init()")
 	local total = f.zombieCount(round, players) -- errors on invalid arguments
+	-- owner tuning (RoundConfig.COUNT_MULT / COUNT_PER_ROUND): more zombies every round than stock BO3
+	total = math.floor(total * RoundConfig.COUNT_MULT) + RoundConfig.COUNT_PER_ROUND * round
 	if budgetShare and budgetShare >= 0 and budgetShare < 1 then
 		total = math.max(1, math.floor(total * budgetShare + 0.5))
 	end

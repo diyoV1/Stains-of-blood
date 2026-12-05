@@ -7,7 +7,6 @@
 --   * B (bag) opens the inventory card: items, armor, grenades, flashlight key, active hexballs and how to get more.
 -- Presentation + intent only; counts, armor and healing are server-side (LootService).
 
-local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -17,6 +16,7 @@ local LootConfig = require(Shared:WaitForChild("LootConfig"))
 local GumConfig = require(Shared:WaitForChild("GumConfig"))
 local HudConfig = require(script.Parent:WaitForChild("HudConfig"))
 local HudUi = require(script.Parent:WaitForChild("HudUi"))
+local KeyBind = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("KeyBind"))
 
 local InventoryHud = {}
 
@@ -340,8 +340,9 @@ function InventoryHud.new(root: GuiObject, ctx: HudUi.Ctx)
 		end
 	end)
 	for _, id in LootConfig.USABLE do
-		ContextActionService:BindAction(
+		KeyBind.bind(
 			"SoB_Use_" .. id,
+			id,
 			function(_n: string, state: Enum.UserInputState, _i: InputObject): Enum.ContextActionResult
 				if state ~= Enum.UserInputState.Begin or player:GetAttribute("MenuOpen") == true then
 					return Enum.ContextActionResult.Pass
@@ -352,12 +353,12 @@ function InventoryHud.new(root: GuiObject, ctx: HudUi.Ctx)
 				return Enum.ContextActionResult.Sink
 			end,
 			false,
-			(Enum.KeyCode :: any)[LootConfig.KEYS[id]],
-			(Enum.KeyCode :: any)[LootConfig.PAD_KEYS[id]]
+			{ (Enum.KeyCode :: any)[LootConfig.PAD_KEYS[id]] }
 		)
 	end
-	ContextActionService:BindAction(
+	KeyBind.bind(
 		"SoB_Inventory",
+		"inventory",
 		function(_n: string, state: Enum.UserInputState, _i: InputObject): Enum.ContextActionResult
 			if state ~= Enum.UserInputState.Begin or player:GetAttribute("MenuOpen") == true then
 				return Enum.ContextActionResult.Pass
@@ -369,8 +370,7 @@ function InventoryHud.new(root: GuiObject, ctx: HudUi.Ctx)
 			return Enum.ContextActionResult.Sink
 		end,
 		false,
-		(Enum.KeyCode :: any)[LootConfig.INVENTORY_KEY],
-		Enum.KeyCode.ButtonSelect
+		{ Enum.KeyCode.ButtonSelect }
 	)
 
 	local function anyChanged()

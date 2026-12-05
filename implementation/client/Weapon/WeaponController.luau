@@ -24,6 +24,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
+local KeyBind = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("KeyBind"))
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local MovementConfig = require(Shared:WaitForChild("MovementConfig"))
@@ -955,14 +956,9 @@ local function bindInputs()
 		Enum.UserInputType.MouseButton2,
 		Enum.KeyCode.ButtonL2
 	)
-	ContextActionService:BindActionAtPriority(
-		"SoB_Reload",
-		onReloadAction,
-		true,
-		priority,
-		Enum.KeyCode.R,
-		Enum.KeyCode.ButtonX
-	)
+	KeyBind.bind("SoB_Reload", "reload", onReloadAction, true, { Enum.KeyCode.ButtonX }, priority, function()
+		ContextActionService:SetTitle("SoB_Reload", "Reload")
+	end)
 	ContextActionService:SetTitle("SoB_Fire", "Fire")
 	ContextActionService:SetTitle("SoB_Aim", "Aim")
 	ContextActionService:SetTitle("SoB_Reload", "Reload")

@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 local Workspace = game:GetService("Workspace")
+local KeyBind = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("KeyBind"))
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local C = require(Shared:WaitForChild("AdrenalineConfig"))
@@ -272,7 +273,7 @@ local function onFrame(dtRaw: number)
 			elseif count > 0 and wait > 0 then
 				l.Text = string.format("ADRENALINE x%d  %ds", count, math.ceil(wait))
 			else
-				l.Text = string.format("ADRENALINE x%d  [%s]", count, C.KEY)
+				l.Text = string.format("ADRENALINE x%d  [%s]", count, KeyBind.label("adrenaline"))
 			end
 			l.TextTransparency = if count > 0 then 0 else 0.5
 		end
@@ -320,18 +321,18 @@ function AdrenalineController.start()
 		heartbeat.Looped = true
 	end
 	buildHud()
-	local key = (Enum.KeyCode :: any)[C.KEY]
-	local pad = (Enum.KeyCode :: any)[C.GAMEPAD_KEY]
-	ContextActionService:BindActionAtPriority(
+	KeyBind.bind(
 		"SoB_Adrenaline",
+		"adrenaline",
 		onUseAction,
 		true,
+		{ (Enum.KeyCode :: any)[C.GAMEPAD_KEY] },
 		Enum.ContextActionPriority.High.Value,
-		key,
-		pad
+		function()
+			ContextActionService:SetTitle("SoB_Adrenaline", "Stim")
+			ContextActionService:SetPosition("SoB_Adrenaline", UDim2.new(1, -330, 1, -150))
+		end
 	)
-	ContextActionService:SetTitle("SoB_Adrenaline", "Stim")
-	ContextActionService:SetPosition("SoB_Adrenaline", UDim2.new(1, -330, 1, -150))
 	task.spawn(function()
 		local folder = ReplicatedStorage:WaitForChild(C.REMOTES_FOLDER, 15)
 		local r = folder and folder:WaitForChild("UseAdrenaline", 5)
