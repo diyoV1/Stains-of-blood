@@ -21,6 +21,7 @@ local GumConfig = require(Shared:WaitForChild("GumConfig"))
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
 local GrenadeConfig = require(Shared:WaitForChild("GrenadeConfig"))
 local LureConfig = require(Shared:WaitForChild("LureConfig")).config -- gap step 8: Wailing Doll
+local ShieldConfig = require(Shared:WaitForChild("ShieldConfig")).config -- gap step 14: Coffin Lid
 local MeleeConfig = require(Shared:WaitForChild("MeleeConfig"))
 local HudConfig = require(script.Parent:WaitForChild("HudConfig"))
 local HudUi = require(script.Parent:WaitForChild("HudUi"))
@@ -130,6 +131,10 @@ local function icon(kind: string, parent: GuiObject, color: Color3, pos: UDim2, 
 		bar(0.42, 0.3, 0.07, 0.08, Color3.new(0, 0, 0), 0, 0.5)
 		bar(0.58, 0.3, 0.07, 0.08, Color3.new(0, 0, 0), 0, 0.5)
 		bar(0.5, 0.08, 0.14, 0.14, color, 0, 0.5)
+	elseif kind == "shield" then
+		bar(0.5, 0.5, 0.55, 0.85, color, 0, 0.2)
+		bar(0.5, 0.35, 0.6, 0.08, Color3.fromRGB(60, 58, 56))
+		bar(0.5, 0.65, 0.6, 0.08, Color3.fromRGB(60, 58, 56))
 	elseif kind == "knife" then
 		bar(0.4, 0.62, 0.72, 0.13, color, -35, 0.5)
 		bar(0.75, 0.3, 0.3, 0.17, Color3.fromRGB(40, 36, 34), -35, 0.3)
@@ -282,6 +287,7 @@ function InventoryHud.new(root: GuiObject, ctx: HudUi.Ctx)
 	local frag = makeCard(row, 3, "grenade", COLOR_FRAG, "FRAG")
 	local doll = makeCard(row, 4, "doll", COLOR_DOLL, "DOLL") -- only while you carry dolls
 	local hex = makeCard(row, 5, "gum", COLOR_GUM, "HEX") -- gap step 16: activated hexball in hand
+	local lid = makeCard(row, 0, "shield", Color3.fromRGB(120, 80, 52), "LID %") -- gap step 14: shield health
 
 	local function setCard(c: Card, keyName: string, count: number)
 		c.key.Text = keyName
@@ -306,6 +312,11 @@ function InventoryHud.new(root: GuiObject, ctx: HudUi.Ctx)
 		local heldParts = if type(heldRaw) == "string" then string.split(heldRaw, "|") else {}
 		local heldGum = if heldParts[1] then GumConfig.get(heldParts[1]) else nil
 		hex.frame.Visible = heldGum ~= nil
+		local lidHealth = player:GetAttribute(ShieldConfig.HEALTH_ATTRIBUTE)
+		lid.frame.Visible = type(lidHealth) == "number" and lidHealth > 0
+		if type(lidHealth) == "number" then
+			setCard(lid, "", math.ceil(100 * lidHealth / ShieldConfig.MAX_HEALTH))
+		end
 		if heldGum then
 			hex.name.Text = string.upper(string.split(heldGum.name, " ")[1])
 			setCard(hex, KeyBind.label(GumConfig.KEY_ACTION), tonumber(heldParts[2]) or 0)
@@ -683,6 +694,7 @@ function InventoryHud.new(root: GuiObject, ctx: HudUi.Ctx)
 			GrenadeConfig.config.ATTRIBUTE,
 			LureConfig.ATTRIBUTE,
 			GumConfig.HELD_ATTRIBUTE,
+			ShieldConfig.HEALTH_ATTRIBUTE,
 			GumConfig.ACTIVE_ATTRIBUTE,
 			"WeaponSlot",
 			"Slot1Id",

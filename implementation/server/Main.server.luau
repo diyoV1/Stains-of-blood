@@ -41,6 +41,7 @@ MapMarkers.init()
 local hasMap = MapMarkers.hasMap()
 local GumService: any = nil
 local TrapService: any = nil -- gap step 13
+local ShieldService: any = nil -- gap step 14
 local LootService: any = nil
 
 local SERVICES: { { name: string, service: Service } } = {
@@ -140,6 +141,8 @@ if hasMap then
 	table.insert(SERVICES, { name = "GumService", service = GumService })
 	TrapService = require(script.Parent:WaitForChild("TrapService")) -- gap step 13: Shock Gate traps
 	table.insert(SERVICES, { name = "TrapService", service = TrapService })
+	ShieldService = require(script.Parent:WaitForChild("ShieldService")) -- gap step 14: Coffin Lid shield
+	table.insert(SERVICES, { name = "ShieldService", service = ShieldService })
 	-- Round loop (D-022): needs SpawnService + NPCService; starts last so everything it drives is ready.
 	RoundService = require(script.Parent:WaitForChild("RoundService"))
 	table.insert(SERVICES, { name = "RoundService", service = RoundService })
@@ -200,6 +203,9 @@ if RoundService then
 		end
 		if TrapService then
 			TrapService.resetGame() -- gap step 13
+		end
+		if ShieldService then
+			ShieldService.resetGame() -- gap step 14
 		end
 	end)
 	if HoundService then
