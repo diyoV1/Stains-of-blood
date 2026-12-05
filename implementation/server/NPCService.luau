@@ -1176,6 +1176,21 @@ function NPCService.makeCrawler(id: number, speedMult: number, legHeight: number
 			end
 		end
 	end
+	-- crawl pose (2026-12-05, no animation asset): the torso tips forward and drops near the floor, the arms reach
+	-- ahead; the walk animation's arm swing then reads as clawing along. Hitboxes are welded to the torso and follow.
+	local root = record.handle.root
+	local rootJoint = root:FindFirstChild("RootJoint")
+	if rootJoint and rootJoint:IsA("Motor6D") then
+		rootJoint.C0 = CFrame.new(0, -0.95, -0.5) * CFrame.Angles(math.rad(-72), 0, 0)
+	end
+	if torso then
+		for _, side in { "Left", "Right" } do
+			local shoulder = torso:FindFirstChild(side .. " Shoulder")
+			if shoulder and shoulder:IsA("Motor6D") then
+				shoulder.C0 = CFrame.new(shoulder.C0.Position) * CFrame.Angles(math.rad(160), 0, 0)
+			end
+		end
+	end
 	for _, spec in ZombieBodyConfig.HITBOXES do
 		if string.find(spec.attach, "Leg", 1, true) then
 			local box = model:FindFirstChild(spec.name)
