@@ -77,6 +77,7 @@ require(script.Parent:WaitForChild("Weapon"):WaitForChild("MeleeController")).st
 require(script.Parent:WaitForChild("Hud"):WaitForChild("SpectateController")).start() -- 2026-12-05 gap step 6
 require(script.Parent:WaitForChild("Zombies"):WaitForChild("HoundFx")).start() -- 2026-12-05 gap step 7
 require(script.Parent:WaitForChild("Hud"):WaitForChild("HexballKey")).start() -- 2026-12-05 gap step 16
+require(script.Parent:WaitForChild("Hud"):WaitForChild("NoticeToast")).start() -- 2026-12-05 one-line notices
 -- Run item 1: Studio-only zombie counter (F7 / "/zombies"): server alive vs client visible.
 require(script.Parent:WaitForChild("Debug"):WaitForChild("ZombieDebug")).start()
 if player:GetAttribute("MenuOpen") == false then

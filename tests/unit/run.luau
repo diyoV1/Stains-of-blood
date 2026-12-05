@@ -38,6 +38,7 @@ local specs: { (typeof(T)) -> () } = {
 	require("./Lure.spec"),
 	require("./Trap.spec"),
 	require("./Shield.spec"),
+	require("./Rite.spec"),
 	require("./Keybind.spec"),
 	require("./WeaponMath.spec"),
 	require("./WeaponAnim.spec"),

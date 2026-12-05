@@ -42,6 +42,7 @@ local hasMap = MapMarkers.hasMap()
 local GumService: any = nil
 local TrapService: any = nil -- gap step 13
 local ShieldService: any = nil -- gap step 14
+local RiteService: any = nil -- gap step 15
 local LootService: any = nil
 
 local SERVICES: { { name: string, service: Service } } = {
@@ -143,6 +144,8 @@ if hasMap then
 	table.insert(SERVICES, { name = "TrapService", service = TrapService })
 	ShieldService = require(script.Parent:WaitForChild("ShieldService")) -- gap step 14: Coffin Lid shield
 	table.insert(SERVICES, { name = "ShieldService", service = ShieldService })
+	RiteService = require(script.Parent:WaitForChild("RiteService")) -- gap step 15: Forge rites
+	table.insert(SERVICES, { name = "RiteService", service = RiteService })
 	-- Round loop (D-022): needs SpawnService + NPCService; starts last so everything it drives is ready.
 	RoundService = require(script.Parent:WaitForChild("RoundService"))
 	table.insert(SERVICES, { name = "RoundService", service = RoundService })
@@ -206,6 +209,9 @@ if RoundService then
 		end
 		if ShieldService then
 			ShieldService.resetGame() -- gap step 14
+		end
+		if RiteService then
+			RiteService.resetGame() -- gap step 15
 		end
 	end)
 	if HoundService then
@@ -272,6 +278,10 @@ if ArmoryService then
 	ArmoryService.setFireSaleCheck(function(): boolean
 		return PowerupService.isActive("fire_sale")
 	end)
+	if RiteService then
+		local RiteConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RiteConfig"))
+		ArmoryService.setRepackHook({ cost = RiteConfig.REPACK_COST, apply = RiteService.reforge })
+	end
 end
 -- Gap step 8 (2026-12-05): the Wailing Doll lure. Thrown through GrenadeService, followed by the zombie AI, won from the box.
 do

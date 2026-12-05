@@ -66,6 +66,13 @@ export type ExtraItem = {
 }
 local extras: { [string]: ExtraItem } = {}
 
+-- Gap step 15 (2026-12-05): re-forging an already forged gun (RiteService, set by Main): price + what it does.
+type RepackHook = { cost: number, apply: (player: Player, weaponId: string) -> string }
+local repack: RepackHook? = nil
+function ArmoryService.setRepackHook(hook: RepackHook?)
+	repack = hook
+end
+
 function ArmoryService.addExtraItem(id: string, item: ExtraItem)
 	if extras[id] == nil then
 		table.insert(candidates, { id = id, rarity = item.rarity })
@@ -466,7 +473,17 @@ local function buildForge(anchor: BasePart, cost: number)
 	glow.Range = 12
 	glow.Brightness = 0.6
 	glow.Parent = mouth
-	local pp = prompt(body, "Forge", string.format("Blood Forge  %d %s", cost, EconomyConfig.CURRENCY_NAME), 0.4)
+	local pp = prompt(
+		body,
+		"Forge",
+		string.format(
+			"Blood Forge  %d %s  (forged gun: new rite %d)",
+			cost,
+			EconomyConfig.CURRENCY_NAME,
+			if repack then (repack :: RepackHook).cost else 2500
+		),
+		0.4
+	)
 	model.Parent = anchor
 	local entry = { anchor = anchor, cost = cost, prompt = pp, busy = false, glow = glow }
 	table.insert(forges, entry)
@@ -479,6 +496,31 @@ local function buildForge(anchor: BasePart, cost: number)
 		end
 		local held = WeaponService.equippedId(player)
 		local forgedId = if held then WeaponConfig.forgedOf(held) else nil
+		local heldDef = if held then WeaponConfig.get(held) else nil
+		local hook = repack
+		if held and heldDef and (heldDef :: any).FORGED == true and hook then
+			-- gap step 15: a forged gun gets a new rite
+			if not EconomyService.trySpend(player, hook.cost, "reforge:" .. held) then
+				return
+			end
+			entry.busy = true
+			pp.Enabled = false
+			glow.Brightness = 4
+			mouth.Color = EMBER
+			task.delay(ArmoryConfig.FORGE_TIME, function()
+				if player.Parent and WeaponService.equippedId(player) == held then
+					local name = hook.apply(player, held)
+					player:SetAttribute("RiteToast", name .. "|" .. tostring(os.clock()))
+				elseif player.Parent then
+					EconomyService.award(player, hook.cost, "forge_refund")
+				end
+				glow.Brightness = 0.6
+				mouth.Color = Color3.fromRGB(120, 20, 10)
+				entry.busy = false
+				pp.Enabled = true
+			end)
+			return
+		end
 		if held == nil or not ArmoryLogic.canForge(forgedId) then
 			return -- nothing to forge (forged already, or no twin): no charge
 		end

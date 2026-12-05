@@ -1,0 +1,215 @@
+--!strict
+-- RiteService (server, gap step 15, owner go 2026-12-05): Forge rites (RiteConfig for the numbers and sources).
+--   * Re-forge: ArmoryService calls RiteService.reforge(player, weaponId) when a FORGED gun is put in the Blood Forge
+--     and RiteConfig.REPACK_COST was paid -> Player attribute "Rite_<weaponId>" = a new random rite.
+--   * Trigger: every damaging hit (DamageService.ZombieDamaged, not melee) from a gun with a rite rolls its chance,
+--     respecting the per-player and global cooldowns; the killing hit counts too (BO3 `occurs_on_death`).
+--   * Effects (kills give the shooter's normal kill points through NPCService):
+--       ember: zombies around the hit burn — EMBER_TICKS ticks of health x EMBER_SHARE every EMBER_TICK_TIME;
+--       storm: lightning jumps from the hit zombie to up to STORM_ARCS more within range, killing each;
+--       gale:  a blast kills and flings up to GALE_MAX zombies around the hit.
+--     Visuals are server-made neon parts / flames (seen by everyone), removed after a moment.
+
+local Debris = game:GetService("Debris")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Rite = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RiteConfig"))
+local NPCService = require(script.Parent:WaitForChild("NPCService"))
+local DamageService = require(script.Parent:WaitForChild("DamageService"))
+
+local L = Rite.logic
+
+local RiteService = {}
+
+local rng = Random.new()
+local lastMine: { [Player]: { [string]: number } } = {}
+local lastAny: { [string]: number } = {}
+
+local function rgb(c: { number }): Color3
+	return Color3.fromRGB(c[1], c[2], c[3])
+end
+
+local function zombiesNear(center: Vector3, radius: number): { NPCService.ZombieHandle }
+	local out = {}
+	for _, h in NPCService.getAlive() do
+		if (h.root.Position - center).Magnitude <= radius then
+			table.insert(out, h)
+		end
+	end
+	table.sort(out, function(a, b)
+		return (a.root.Position - center).Magnitude < (b.root.Position - center).Magnitude
+	end)
+	return out
+end
+
+local function flash(at: Vector3, size: number, color: Color3, life: number)
+	local p = Instance.new("Part")
+	p.Shape = Enum.PartType.Ball
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Material = Enum.Material.Neon
+	p.Color = color
+	p.Transparency = 0.45
+	p.Size = Vector3.one * size
+	p.CFrame = CFrame.new(at)
+	p.Parent = Workspace
+	Debris:AddItem(p, life)
+end
+
+local function bolt(a: Vector3, b: Vector3, color: Color3)
+	local d = (b - a).Magnitude
+	if d < 0.1 then
+		return
+	end
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Material = Enum.Material.Neon
+	p.Color = color
+	p.Size = Vector3.new(0.18, 0.18, d)
+	p.CFrame = CFrame.lookAt((a + b) / 2, b)
+	p.Parent = Workspace
+	Debris:AddItem(p, 0.25)
+end
+
+local function ember(player: Player, rite: Rite.Rite, at: Vector3)
+	flash(at, rite.radius * 2, rgb(rite.color), 0.3)
+	for _, h in zombiesNear(at, rite.radius) do
+		local id = h.id
+		local health = NPCService.getHealth(id) or 0
+		local tick = math.max(1, health * Rite.EMBER_SHARE)
+		local fire = Instance.new("Fire")
+		fire.Size = 4
+		fire.Heat = 6
+		fire.Parent = h.root
+		Debris:AddItem(fire, Rite.EMBER_TICKS * Rite.EMBER_TICK_TIME)
+		task.spawn(function()
+			for _ = 1, Rite.EMBER_TICKS do
+				if not NPCService.isAlive(id) then
+					return
+				end
+				NPCService.damage(id, tick, player)
+				task.wait(Rite.EMBER_TICK_TIME)
+			end
+		end)
+	end
+end
+
+local function storm(player: Player, rite: Rite.Rite, firstId: number, at: Vector3)
+	local color = rgb(rite.color)
+	local hit: { [number]: boolean } = { [firstId] = true }
+	local from = at
+	if NPCService.isAlive(firstId) then
+		local health = NPCService.getHealth(firstId) or 1e6
+		NPCService.damage(firstId, health + 1, player)
+	end
+	for _ = 1, Rite.STORM_ARCS do
+		local nextH: NPCService.ZombieHandle? = nil
+		for _, h in zombiesNear(from, rite.radius) do
+			if not hit[h.id] then
+				nextH = h
+				break
+			end
+		end
+		if nextH == nil then
+			break
+		end
+		local h = nextH :: NPCService.ZombieHandle
+		hit[h.id] = true
+		local to = h.root.Position
+		bolt(from, to, color)
+		local health = NPCService.getHealth(h.id) or 1e6
+		NPCService.damage(h.id, health + 1, player)
+		from = to
+	end
+end
+
+local function gale(player: Player, rite: Rite.Rite, at: Vector3, origin: Vector3)
+	flash(at, rite.radius * 2, rgb(rite.color), 0.35)
+	local n = 0
+	for _, h in zombiesNear(at, rite.radius) do
+		if n >= Rite.GALE_MAX then
+			break
+		end
+		n += 1
+		local away = h.root.Position - origin
+		away = if away.Magnitude > 0.1 then away.Unit else Vector3.zAxis
+		h.root.AssemblyLinearVelocity = away * 60 + Vector3.new(0, 35, 0)
+		local health = NPCService.getHealth(h.id) or 1e6
+		NPCService.damage(h.id, health + 1, player)
+	end
+end
+
+local function onDamaged(info: any)
+	local player = info.attacker
+	if typeof(player) ~= "Instance" or not player:IsA("Player") or info.damageType == "melee" then
+		return
+	end
+	local riteId = player:GetAttribute(Rite.ATTRIBUTE_PREFIX .. tostring(info.weaponId))
+	local rite = if type(riteId) == "string" then L.get(riteId) else nil
+	if rite == nil then
+		return
+	end
+	local now = os.clock()
+	local mine = lastMine[player] or {}
+	lastMine[player] = mine
+	if not L.triggers(rite, rng:NextNumber(), now, mine[rite.id], lastAny[rite.id]) then
+		return
+	end
+	mine[rite.id] = now
+	lastAny[rite.id] = now
+	local at = if typeof(info.position) == "Vector3" then info.position else nil
+	if at == nil then
+		return
+	end
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	local origin = if root and root:IsA("BasePart") then root.Position else at
+	if rite.id == "ember" then
+		ember(player, rite, at)
+	elseif rite.id == "storm" then
+		storm(player, rite, info.zombieId, at)
+	elseif rite.id == "gale" then
+		gale(player, rite, at, origin)
+	end
+end
+
+-- Blood Forge re-forge of a forged gun (cost already paid). Returns the new rite's name.
+function RiteService.reforge(player: Player, weaponId: string): string
+	local key = Rite.ATTRIBUTE_PREFIX .. weaponId
+	local current = player:GetAttribute(key)
+	local id = L.pickNew(if type(current) == "string" then current else nil, rng:NextNumber())
+	player:SetAttribute(key, id)
+	local rite = L.get(id)
+	print(string.format("[RiteService] %s's %s now has %s", player.Name, weaponId, id))
+	return if rite then rite.name else id
+end
+
+-- New game: every rite is gone.
+function RiteService.resetGame()
+	for _, p in Players:GetPlayers() do
+		for name in p:GetAttributes() do
+			if string.sub(name, 1, #Rite.ATTRIBUTE_PREFIX) == Rite.ATTRIBUTE_PREFIX then
+				p:SetAttribute(name, nil)
+			end
+		end
+	end
+	table.clear(lastMine)
+	table.clear(lastAny)
+end
+
+function RiteService.init() end
+
+function RiteService.start()
+	DamageService.ZombieDamaged.connect(onDamaged)
+	Players.PlayerRemoving:Connect(function(p)
+		lastMine[p] = nil
+	end)
+end
+
+return RiteService
