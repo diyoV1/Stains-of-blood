@@ -4,12 +4,16 @@
 --   * Each player has a pack of GumConfig.PACK_SIZE hexballs, chosen in the main menu (LOADOUT) and sent once on
 --     GumRemotes.SetPack ({ string }); the server re-validates it (GumConfig.sanitizePack) and stores it in the Player
 --     attribute GumPack. No pack sent = GumConfig.DEFAULT_PACK.
---   * Buying: price 500 / 1000 / 2000 within a round, 3 per round, reset each round (GumConfig.price). The machine hands
+--   * Buying: BO3 price per round (GumConfig.price: 500 / 1500 / 3000, more from round 10), 3 per round, reset each
+--     round. The machine hands
 --     a random hexball from the pack (never the same one twice in a row) and its effect starts at once.
 --   * Effects: instant (ammo refill, free perk, purge), timed in rounds (double points, +100 health, faster reload,
 --     faster fire; through PerkService.setGumBoost and the GumPointMult attribute), until used (Second Chance:
 --     PerkService.setExtraSelfRevive). All effects end on a new game.
--- Clients only ever send their pack and trigger the prompt; everything else is decided here.
+--   * Activated (gap step 16): kept in hand (Player attribute HeldGum "<id>|<uses>"), used with GumRemotes.Activate
+--     (no arguments, rate-limited, Alive only): Ember Ring (blast around you), Blood Call (power-up at your feet),
+--     Stone Skin (no zombie damage for a few seconds, through PlayerStateService.addDamageFilter).
+-- Clients only ever send their pack, trigger the prompt and ask to use the held hexball; the rest is decided here.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,6 +29,8 @@ local WeaponService = require(script.Parent:WaitForChild("WeaponService"))
 local PerkService = require(script.Parent:WaitForChild("PerkService"))
 local PowerupService = require(script.Parent:WaitForChild("PowerupService"))
 local PlayerStateService = require(script.Parent:WaitForChild("PlayerStateService"))
+local DamageService = require(script.Parent:WaitForChild("DamageService"))
+local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
 
 local GumService = {}
 
@@ -39,6 +45,26 @@ local buyCounter: { [Player]: number } = {}
 -- active timed gums: id -> rounds left (0 = until used)
 local active: { [Player]: { [string]: number } } = {}
 local rng = Random.new()
+local round = 1
+local stoneUntil: { [Player]: number } = {}
+local lastActivate: { [Player]: number } = {}
+local priceLabels: { { prompt: ProximityPrompt, cost: number } } = {}
+local priceText: (cost: number) -> string
+local onActivate: (player: Player) -> ()
+local nextShotId = -2000000 -- negative ids, a range of their own (GrenadeService counts down from -1)
+
+local function setHeld(player: Player, id: string?, uses: number)
+	player:SetAttribute(GumConfig.HELD_ATTRIBUTE, if id and uses > 0 then id .. "|" .. tostring(uses) else nil)
+end
+
+local function held(player: Player): (string?, number)
+	local raw = player:GetAttribute(GumConfig.HELD_ATTRIBUTE)
+	if type(raw) ~= "string" then
+		return nil, 0
+	end
+	local parts = string.split(raw, "|")
+	return parts[1], tonumber(parts[2]) or 0
+end
 
 local function rgb(c: { number }): Color3
 	return Color3.fromRGB(c[1], c[2], c[3])
@@ -97,6 +123,8 @@ local function applyGum(player: Player, id: string)
 		end
 	elseif id == "last_rites" then
 		PowerupService.triggerPurge()
+	elseif gum.kind == "activated" then
+		setHeld(player, id, gum.uses or 1) -- replaces the one you held
 	else
 		local a = active[player] or {}
 		a[id] = if gum.kind == "rounds" then gum.rounds else 0
@@ -149,7 +177,7 @@ local function onBuy(m: Machine, player: Player)
 		return
 	end
 	local bought = boughtThisRound[player] or 0
-	local price = GumConfig.price(m.cost, bought)
+	local price = GumConfig.price(m.cost, bought, round)
 	if price == nil then
 		return -- sold out for this round
 	end
@@ -289,6 +317,19 @@ function GumService.init()
 		end
 	end)
 
+	local activate = Instance.new("RemoteEvent")
+	activate.Name = GumConfig.ACTIVATE_REMOTE
+	activate.Parent = folder
+	activate.OnServerEvent:Connect(onActivate) -- no arguments are read
+	-- Stone Skin: zombie hits do nothing while it lasts
+	PlayerStateService.addDamageFilter(function(player: Player, amount: number): number
+		local untilAt = stoneUntil[player]
+		if untilAt and os.clock() < untilAt then
+			return 0
+		end
+		return amount
+	end)
+
 	for _, slot in MapMarkers.getInteractSlots() do
 		if slot.kind ~= "gum" then
 			continue
@@ -302,7 +343,8 @@ function GumService.init()
 		local tray = buildMachine(a)
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.ActionText = "Buy Hexball"
-		prompt.ObjectText = string.format("%d / %d / %d %s", cost, cost * 2, cost * 4, EconomyConfig.CURRENCY_NAME)
+		table.insert(priceLabels, { prompt = prompt, cost = cost })
+		prompt.ObjectText = priceText(cost)
 		prompt.KeyboardKeyCode = Enum.KeyCode.F
 		prompt.HoldDuration = 0
 		prompt.MaxActivationDistance = EconomyConfig.PROMPT_DISTANCE
@@ -331,11 +373,83 @@ function GumService.start()
 	Players.PlayerRemoving:Connect(function(p: Player)
 		boughtThisRound[p], lastGum[p], lastBuy[p], lastPackSet[p], active[p], buyCounter[p] =
 			nil, nil, nil, nil, nil, nil
+		stoneUntil[p], lastActivate[p] = nil, nil
 	end)
 end
 
+-- Machine prompt text: the three prices of this round.
+function priceText(cost: number): string
+	return string.format(
+		"%d / %d / %d %s",
+		GumConfig.price(cost, 0, round) or 0,
+		GumConfig.price(cost, 1, round) or 0,
+		GumConfig.price(cost, 2, round) or 0,
+		EconomyConfig.CURRENCY_NAME
+	)
+end
+
+local function refreshPrices()
+	for _, l in priceLabels do
+		l.prompt.ObjectText = priceText(l.cost)
+	end
+end
+
+-- Activated hexball ------------------------------------------------------------------------------------------------
+
+local function emberRing(player: Player, center: Vector3)
+	local base = WeaponConfig.get("sunder_rl")
+	local def: any = if base then table.clone(base :: any) else {}
+	def.id = "ember_ring"
+	def.displayName = "Ember Ring"
+	def.EXPLOSION_RADIUS = GumConfig.EMBER_RING_RADIUS
+	def.EXPLOSION_DAMAGE = GumConfig.EMBER_RING_DAMAGE
+	def.EXPLOSION_MIN_MULT = 1
+	DamageService.broadcastExplosion(nil, center, center, 0, GumConfig.EMBER_RING_RADIUS)
+	nextShotId -= 1
+	DamageService.explode(player, def, center, nextShotId)
+end
+
+function onActivate(player: Player)
+	local now = os.clock()
+	if now - (lastActivate[player] or -math.huge) < 0.5 then
+		return
+	end
+	lastActivate[player] = now
+	if PlayerStateService.getState(player) ~= "Alive" then
+		return
+	end
+	local id, uses = held(player)
+	if id == nil or uses <= 0 then
+		return
+	end
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if root == nil or not root:IsA("BasePart") then
+		return
+	end
+	if id == "ember_ring" then
+		emberRing(player, root.Position)
+	elseif id == "blood_call" then
+		if not PowerupService.dropAt(root.Position + root.CFrame.LookVector * 4) then
+			return -- nothing could drop: keep the use
+		end
+	elseif id == "stone_skin" then
+		stoneUntil[player] = now + GumConfig.STONE_SKIN_TIME
+		player:SetAttribute("StoneSkinUntil", workspace:GetServerTimeNow() + GumConfig.STONE_SKIN_TIME)
+	else
+		return
+	end
+	setHeld(player, id, uses - 1)
+	buyCounter[player] = (buyCounter[player] or 0) + 1
+	player:SetAttribute(GumConfig.LAST_ATTRIBUTE, id .. "|" .. tostring(buyCounter[player])) -- toast
+	print(string.format("[GumService] %s used %s (%d left)", player.Name, id, uses - 1))
+end
+
 -- New round: buy counters reset, timed gums count down.
-function GumService.onRoundStarted()
+function GumService.onRoundStarted(newRound: number?)
+	if type(newRound) == "number" then
+		round = newRound
+		refreshPrices()
+	end
 	table.clear(boughtThisRound)
 	for player, a in active do
 		local changed = false
@@ -357,8 +471,15 @@ end
 
 -- New game: every effect ends.
 function GumService.resetGame()
+	round = 1
+	refreshPrices()
 	table.clear(boughtThisRound)
 	table.clear(lastGum)
+	table.clear(stoneUntil)
+	for _, p in Players:GetPlayers() do
+		setHeld(p, nil, 0)
+		p:SetAttribute("StoneSkinUntil", nil)
+	end
 	for player in active do
 		active[player] = {}
 		if player.Parent then

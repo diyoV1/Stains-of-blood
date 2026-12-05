@@ -281,6 +281,7 @@ function InventoryHud.new(root: GuiObject, ctx: HudUi.Ctx)
 	local medkit = makeCard(row, 2, "medkit", rgb(LootConfig.ITEMS.medkit.color), "MEDKIT")
 	local frag = makeCard(row, 3, "grenade", COLOR_FRAG, "FRAG")
 	local doll = makeCard(row, 4, "doll", COLOR_DOLL, "DOLL") -- only while you carry dolls
+	local hex = makeCard(row, 5, "gum", COLOR_GUM, "HEX") -- gap step 16: activated hexball in hand
 
 	local function setCard(c: Card, keyName: string, count: number)
 		c.key.Text = keyName
@@ -301,6 +302,14 @@ function InventoryHud.new(root: GuiObject, ctx: HudUi.Ctx)
 		local dolls = n(player, LureConfig.ATTRIBUTE)
 		setCard(doll, KeyBind.label(LureConfig.KEY_ACTION), dolls)
 		doll.frame.Visible = dolls > 0
+		local heldRaw = player:GetAttribute(GumConfig.HELD_ATTRIBUTE)
+		local heldParts = if type(heldRaw) == "string" then string.split(heldRaw, "|") else {}
+		local heldGum = if heldParts[1] then GumConfig.get(heldParts[1]) else nil
+		hex.frame.Visible = heldGum ~= nil
+		if heldGum then
+			hex.name.Text = string.upper(string.split(heldGum.name, " ")[1])
+			setCard(hex, KeyBind.label(GumConfig.KEY_ACTION), tonumber(heldParts[2]) or 0)
+		end
 		local armor = n(player, LootConfig.ARMOR_ATTRIBUTE)
 		armorBar.Visible = armor > 0
 		armorText.Text = string.format("ARMOR  %d", armor)
@@ -673,6 +682,7 @@ function InventoryHud.new(root: GuiObject, ctx: HudUi.Ctx)
 			LootConfig.ARMOR_ATTRIBUTE,
 			GrenadeConfig.config.ATTRIBUTE,
 			LureConfig.ATTRIBUTE,
+			GumConfig.HELD_ATTRIBUTE,
 			GumConfig.ACTIVE_ATTRIBUTE,
 			"WeaponSlot",
 			"Slot1Id",

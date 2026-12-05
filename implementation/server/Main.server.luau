@@ -215,7 +215,7 @@ if RoundService then
 		end
 		GrenadeService.onRoundStarted(newRound)
 		if GumService then
-			GumService.onRoundStarted()
+			GumService.onRoundStarted(newRound) -- gap step 16: BO3 price scaling
 		end
 		PowerupService.onRoundStarted() -- D-043: 4 drops per round
 	end)

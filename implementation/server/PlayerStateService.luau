@@ -205,16 +205,31 @@ function PlayerStateService.setDamageFilter(fn: ((player: Player, amount: number
 	damageFilter = fn
 end
 
+-- 2026-12-05 (gap steps 14, 16): more filters (shield, Stone Skin hexball), run in the order added, before the armor
+-- filter above. Each gets the damage left by the one before it.
+local extraFilters: { (player: Player, amount: number) -> number } = {}
+function PlayerStateService.addDamageFilter(fn: (player: Player, amount: number) -> number)
+	table.insert(extraFilters, fn)
+end
+
 -- Damage from zombies (and later other server sources). Fatal hits down the player instead of killing them.
 function PlayerStateService.damage(player: Player, amount: number)
 	local humanoid = humanoidOf(player)
 	if humanoid == nil then
 		return
 	end
-	if damageFilter and getState(player) == "Alive" then
-		amount = damageFilter(player, amount)
-		if amount <= 0 then
-			return
+	if getState(player) == "Alive" then
+		for _, f in extraFilters do
+			amount = f(player, amount)
+			if amount <= 0 then
+				return
+			end
+		end
+		if damageFilter then
+			amount = damageFilter(player, amount)
+			if amount <= 0 then
+				return
+			end
 		end
 	end
 	local h = humanoid :: Humanoid
