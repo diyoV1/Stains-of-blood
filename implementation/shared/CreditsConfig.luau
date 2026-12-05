@@ -86,6 +86,12 @@ local CreditsConfig = {
 					source = "sketchfab.com/3d-models/combat-knife-48e00da7aeb94530a5d0e0c3d58ca274",
 				},
 				{
+					title = "M67 Fragmentation Grenade",
+					author = "Vextin",
+					licence = CC_BY_4,
+					source = "sketchfab.com/3d-models/m67-fragmentation-grenade-05e2a29118c3408eaa574bcec6997aba",
+				},
+				{
 					title = "Sci Fi Assault rifle laser blaster",
 					author = "Artem.Goyko",
 					licence = CC_BY_4,

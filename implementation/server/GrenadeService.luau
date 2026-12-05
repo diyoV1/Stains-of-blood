@@ -46,6 +46,43 @@ local function blastDef(): any
 	return def
 end
 
+-- 2026-12-05: the thrown grenade looks like the real model ("M67 Fragmentation Grenade" by Vextin, CC BY), welded to
+-- the invisible physics ball; plain ball if the model has not loaded.
+local function attachModel(ball: Part)
+	local models = ReplicatedStorage:FindFirstChild("SoBWeapons")
+	local source = models and models:FindFirstChild(C.MODEL_ID)
+	if source == nil or not source:IsA("Model") then
+		return
+	end
+	local copy = source:Clone()
+	local extent = copy:GetExtentsSize()
+	local longest = math.max(extent.X, extent.Y, extent.Z)
+	if longest <= 0 then
+		copy:Destroy()
+		return
+	end
+	copy:ScaleTo(copy:GetScale() * C.MODEL_LENGTH / longest)
+	local cf = copy:GetBoundingBox()
+	copy:PivotTo(ball.CFrame * cf:ToObjectSpace(copy:GetPivot()))
+	for _, d in copy:GetDescendants() do
+		if d:IsA("LuaSourceContainer") then
+			d:Destroy()
+		elseif d:IsA("BasePart") then
+			d.Anchored = false
+			d.CanCollide = false
+			d.CanQuery = false
+			d.CanTouch = false
+			d.Massless = true
+			local w = Instance.new("WeldConstraint")
+			w.Part0 = ball
+			w.Part1 = d
+			w.Parent = d
+		end
+	end
+	copy.Parent = ball
+	ball.Transparency = 1
+end
+
 local function detonate(player: Player, ball: BasePart)
 	local center = ball.Position + Vector3.new(0, 0.5, 0)
 	ball:Destroy()
@@ -84,7 +121,7 @@ local function onThrow(player: Player, origin: any, direction: any)
 	lastThrow[player] = now
 	player:SetAttribute(C.ATTRIBUTE, count - 1)
 
-	local dir = direction.Unit
+	local start, velocity = Logic.launch(origin, direction)
 	local ball = Instance.new("Part")
 	ball.Name = "Grenade"
 	ball.Shape = Enum.PartType.Ball
@@ -94,7 +131,7 @@ local function onThrow(player: Player, origin: any, direction: any)
 	ball.CanQuery = false
 	ball.CanTouch = false
 	ball.CustomPhysicalProperties = PhysicalProperties.new(2, 0.8, 0.25)
-	ball.CFrame = CFrame.new(origin + dir * C.SPAWN_AHEAD)
+	ball.CFrame = CFrame.new(start)
 	local light = Instance.new("PointLight")
 	light.Color = Color3.fromRGB(255, 40, 20)
 	light.Range = 5
@@ -106,7 +143,9 @@ local function onThrow(player: Player, origin: any, direction: any)
 		ball.CollisionGroup = "ZombieCorpses"
 	end)
 	ball:SetNetworkOwner(nil)
-	ball.AssemblyLinearVelocity = dir * C.THROW_SPEED + Vector3.new(0, C.THROW_LIFT, 0)
+	ball.AssemblyLinearVelocity = velocity
+	ball.AssemblyAngularVelocity = Vector3.new(math.random() * 8 - 4, 0, 6)
+	attachModel(ball)
 	task.delay(C.FUSE, function()
 		if ball.Parent then
 			detonate(player, ball)

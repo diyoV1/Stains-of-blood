@@ -11,6 +11,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local MeleeConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MeleeConfig"))
+local ViewmodelHide = require(script.Parent:WaitForChild("ViewmodelHide"))
 local KeyBind = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("KeyBind"))
 
 local MeleeController = {}
@@ -176,18 +177,6 @@ function MeleeController.start()
 		end
 	end)
 
-	local function setGunHidden(cam: Camera, amount: number)
-		local vm = cam:FindFirstChild("Viewmodel")
-		if vm == nil then
-			return
-		end
-		for _, d in vm:GetDescendants() do
-			if d:IsA("BasePart") then
-				d.LocalTransparencyModifier = if amount > 0.5 then 1 else 0
-			end
-		end
-	end
-
 	RunService:BindToRenderStep("SoB_Melee", Enum.RenderPriority.Camera.Value + 4, function()
 		local cam = Workspace.CurrentCamera
 		if cam == nil then
@@ -198,7 +187,7 @@ function MeleeController.start()
 		if f > 1 then
 			if knife and knife.Parent then
 				knife.Parent = nil
-				setGunHidden(cam, 0)
+				ViewmodelHide.set("knife", false)
 			end
 			return
 		end
@@ -211,7 +200,7 @@ function MeleeController.start()
 		for _, piece in pieces do
 			piece.part.CFrame = pose * piece.offset
 		end
-		setGunHidden(cam, dipAt(f))
+		ViewmodelHide.set("knife", dipAt(f) > 0.5)
 		if not sent and t >= MeleeConfig.HIT_AT then
 			sent = true
 			if remote then

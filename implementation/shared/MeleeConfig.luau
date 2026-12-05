@@ -13,6 +13,10 @@ local MeleeConfig = table.freeze({
 	COOLDOWN = 0.75, -- s between swings (server-enforced)
 	HIT_AT = 0.11, -- s into the animation when the cut lands (client sends the stab then)
 	ANIM_TIME = 0.5, -- s for the whole draw-slash-put-away
+	-- a zombie you cut can't attack until the knife is put away (ANIM_TIME - HIT_AT) + network margin, then needs its
+	-- full wind-up; it also flinches (slowed) meanwhile (owner 2026-12-05)
+	STUN_TIME = 0.55,
+	STUN_SPEED_MULT = 0.2,
 	MAX_ORIGIN_OFFSET = 6, -- studs between the sent origin and the player's head
 	-- damage def handed to DamageService (ATTACK = "melee": cone in front of the eye, line of sight)
 	DAMAGE = 150,

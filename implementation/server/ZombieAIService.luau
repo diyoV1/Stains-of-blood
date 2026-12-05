@@ -73,6 +73,7 @@ type ZombieState = {
 	targetPosition: Vector3?,
 	stuck: Logic.Stuck,
 	meleeReadyAt: number?,
+	stunUntil: number?, -- 2026-12-05 knife stun: no attack before this time
 	swingSignalledFor: number?, -- meleeReadyAt value whose windup was already announced
 }
 
@@ -487,6 +488,11 @@ local function tickChase(state: ZombieState, now: number, targets: { Target }, c
 
 	local inRange = distance <= meleeParams.range + attrNumber(state, "ReachBonus", 0) -- D-040: big boss reach
 	local fire, readyAt = Logic.meleeStep(inRange, now, state.meleeReadyAt, meleeParams)
+	-- knife stun (owner 2026-12-05): a cut zombie cannot hit you until the knife is put away; then a full wind-up
+	if state.stunUntil and now < state.stunUntil then
+		fire = false
+		readyAt = if inRange then state.stunUntil + meleeParams.windup else nil
+	end
 	state.meleeReadyAt = readyAt
 	if readyAt ~= nil and state.swingSignalledFor ~= readyAt and readyAt - now <= meleeParams.windup + 1e-6 then
 		state.swingSignalledFor = readyAt
@@ -666,6 +672,7 @@ local function register(handle: NPCService.ZombieHandle, spawn: any)
 		targetPosition = nil,
 		stuck = Logic.newStuck(pos.X, pos.Z, now),
 		meleeReadyAt = nil,
+		stunUntil = nil,
 		swingSignalledFor = nil,
 	}
 	applySpeed(state)
@@ -808,6 +815,19 @@ function ZombieAIService.stagger(id: number, seconds: number, mult: number)
 			state.handle.humanoid.WalkSpeed = state.speed
 		end
 	end)
+end
+
+-- Knife stun (owner 2026-12-05): no attack for `seconds`, and the next one needs a full wind-up after it; the zombie
+-- also slows (flinch). No-op for ids not under AI control.
+function ZombieAIService.stun(id: number, seconds: number, speedMult: number)
+	local state = states[id]
+	if state == nil or seconds <= 0 then
+		return
+	end
+	local untilT = os.clock() + seconds
+	state.stunUntil = math.max(state.stunUntil or 0, untilT)
+	state.meleeReadyAt = nil
+	ZombieAIService.stagger(id, seconds, speedMult)
 end
 
 -- D-040: re-reads the SpeedMult attribute now (the boss enrages mid-fight).

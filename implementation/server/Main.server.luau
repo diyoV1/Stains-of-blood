@@ -278,6 +278,13 @@ if ZombieAIService then
 	DamageService.setStaggerHook(function(zombieId: number)
 		ai.stagger(zombieId, ZombieFxConfig.HEADSHOT_STAGGER_TIME, ZombieFxConfig.HEADSHOT_STAGGER_SPEED_MULT)
 	end)
+	-- knife stun (owner 2026-12-05): a zombie you cut can't hit you until your knife animation is over
+	local MeleeConfig = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("MeleeConfig"))
+	DamageService.ZombieDamaged.connect(function(info: any)
+		if info.damageType == "melee" and not info.killed then
+			ai.stun(info.zombieId, MeleeConfig.STUN_TIME, MeleeConfig.STUN_SPEED_MULT)
+		end
+	end)
 end
 
 -- Every spawn starts with the starter sidearm only; slot 2 comes from a wall gun (D-025). Places without a map (no wall

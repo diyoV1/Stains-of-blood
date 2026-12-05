@@ -14,6 +14,23 @@ local WeaponAssetLoader = {}
 
 local LOAD_TIMEOUT = 20
 
+-- A SurfaceAppearance whose texture ids are tiny numbers (rbxassetid://6, ://12) is a broken upload reference: Studio
+-- spams "Failed to upload TexturePack" for it and the gun shows untextured anyway. [ROBLOX] observed 2026-12-05.
+local function brokenAppearance(sa: SurfaceAppearance): boolean
+	for _, prop in { "ColorMap", "NormalMap", "RoughnessMap", "MetalnessMap", "EmissiveMap" } do
+		local ok, value = pcall(function()
+			return (sa :: any)[prop]
+		end)
+		if ok and type(value) == "string" then
+			local id = tonumber(string.match(value, "^rbxassetid://(%d+)$") or "")
+			if id and id < 100000 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 local function loadOne(folder: Folder, weaponId: string, assetId: number)
 	local ok, result = pcall(InsertService.LoadAsset, InsertService, assetId)
 	if not ok then
@@ -30,6 +47,8 @@ local function loadOne(folder: Folder, weaponId: string, assetId: number)
 	for _, d in model:GetDescendants() do
 		if d:IsA("LuaSourceContainer") then
 			d:Destroy() -- never run code that came with a model
+		elseif d:IsA("SurfaceAppearance") and brokenAppearance(d) then
+			d:Destroy() -- 2026-12-05: some uploads point at texture ids like rbxassetid://6 that do not exist
 		end
 	end
 	if folder:FindFirstChild(weaponId) == nil then -- a hand-imported model wins
