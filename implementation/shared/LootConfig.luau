@@ -62,6 +62,7 @@ local LootConfig = {
 	MAX_ON_GROUND = 12,
 	-- keys
 	KEYS = { bandage = "Three", medkit = "Four" } :: { [string]: string },
+	-- gap step 25: gamepad only while the inventory pack is open (Select); otherwise the D-pad does adrenaline / hexball
 	PAD_KEYS = { bandage = "DPadLeft", medkit = "DPadRight" } :: { [string]: string },
 	INVENTORY_KEY = "B", -- B = bag (Tab is the Roblox player list)
 	-- remotes / attributes

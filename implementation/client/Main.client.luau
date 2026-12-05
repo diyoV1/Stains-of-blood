@@ -81,6 +81,7 @@ require(script.Parent:WaitForChild("Hud"):WaitForChild("NoticeToast")).start() -
 require(script.Parent:WaitForChild("Hud"):WaitForChild("WrathHud")).start() -- 2026-12-05 gap step 17
 require(script.Parent:WaitForChild("Hud"):WaitForChild("TeamHud")).start() -- 2026-12-05 gap step 19
 require(script.Parent:WaitForChild("Hud"):WaitForChild("GuideHud")).start() -- 2026-12-05 gap step 21
+require(script.Parent:WaitForChild("Hud"):WaitForChild("TouchLayout")).start() -- 2026-12-05 gap step 25
 -- Run item 1: Studio-only zombie counter (F7 / "/zombies"): server alive vs client visible.
 require(script.Parent:WaitForChild("Debug"):WaitForChild("ZombieDebug")).start()
 if player:GetAttribute("MenuOpen") == false then

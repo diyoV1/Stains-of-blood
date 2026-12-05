@@ -1,6 +1,6 @@
 --!strict
 -- TeamHud (client, gap step 19, 2026-12-05): co-op presentation.
---   * Team scoreboard: hold the scoreboard key (default Tab; gamepad Select/Back) to see every player's points, kills,
+--   * Team scoreboard: hold the scoreboard key (default Tab; gamepad: HOLD Select — a quick tap opens the inventory) to see every player's points, kills,
 --     headshots, downs and revives (Player attributes Points / Stat_<name>, EconomyService + StatsService), best first,
 --     plus the round. Replaces Roblox's own player list, which Tab also opens.
 --   * Teammate outlines: every other player's character gets a Highlight (outline only, seen through walls) — red-orange
@@ -14,6 +14,9 @@ local SocialService = game:GetService("SocialService")
 local StarterGui = game:GetService("StarterGui")
 
 local KeyBind = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("KeyBind"))
+local InventoryHud = require(script.Parent:WaitForChild("InventoryHud"))
+
+local SELECT_HOLD = 0.3 -- s: gamepad Select held this long = scoreboard; a shorter tap opens the inventory pack
 
 local TeamHud = {}
 local started = false
@@ -177,6 +180,9 @@ function TeamHud.start()
 	gui.Parent = me:WaitForChild("PlayerGui")
 	local board, rows, title = buildBoard(gui)
 	local open = false
+	local pressId = 0
+	local selectDown = false
+	local pressAt = 0
 	local function refresh()
 		if open then
 			fillBoard(rows, title)
@@ -189,11 +195,36 @@ function TeamHud.start()
 			if me:GetAttribute("MenuOpen") == true then
 				return Enum.ContextActionResult.Pass
 			end
+			local pad = _i.KeyCode == Enum.KeyCode.ButtonSelect
 			if state == Enum.UserInputState.Begin then
-				open = true
-				fillBoard(rows, title)
-				board.Visible = true
+				pressId += 1
+				local my = pressId
+				local function show()
+					open = true
+					fillBoard(rows, title)
+					board.Visible = true
+				end
+				if pad then
+					task.delay(SELECT_HOLD, function()
+						if my == pressId and selectDown then
+							show()
+						end
+					end)
+					selectDown = true
+					pressAt = os.clock()
+				else
+					show()
+				end
 			elseif state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel then
+				if pad then
+					selectDown = false
+					if not open and os.clock() - pressAt < SELECT_HOLD and state == Enum.UserInputState.End then
+						local toggle = InventoryHud.togglePack
+						if toggle then
+							toggle() -- a quick tap on Select: the inventory pack
+						end
+					end
+				end
 				open = false
 				board.Visible = false
 			end

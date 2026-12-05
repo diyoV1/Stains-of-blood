@@ -646,7 +646,8 @@ local function bindInputs()
 		ContextActionService:SetTitle("SoB_Sprint", b.MOBILE_SPRINT_TITLE)
 	end)
 	KeyBind.bind("SoB_Crouch", "crouch", onCrouchAction, true, keycodes(b.CROUCH_GAMEPAD), priority)
-	-- Jump has no CAS touch button: the default mobile jump button is used (see refreshRig).
+	-- Gap step 25 (2026-12-05): no CAS touch button, but TouchLayout draws a Jump button that calls this action — the
+	-- default mobile jump button stays hidden with our rig (Device Simulator: phone players could not jump or mantle).
 	ContextActionService:BindActionAtPriority(
 		"SoB_Jump",
 		onJumpAction,
@@ -654,6 +655,7 @@ local function bindInputs()
 		priority,
 		table.unpack(concat(keycodes(b.JUMP_KEYS), keycodes(b.JUMP_GAMEPAD)))
 	)
+	KeyBind.register("SoB_Jump", onJumpAction) -- gap step 25: TouchLayout's Jump button
 	-- Touch button labels / placement (best effort; created only on touch devices). UNVERIFIED layout.
 	ContextActionService:SetTitle("SoB_Sprint", b.MOBILE_SPRINT_TITLE)
 	ContextActionService:SetTitle("SoB_Crouch", b.MOBILE_CROUCH_TITLE)

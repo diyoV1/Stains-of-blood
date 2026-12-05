@@ -7,8 +7,9 @@
 local PeekConfig = table.freeze({
 	KEY_LEFT = "Q", -- Enum.KeyCode name
 	KEY_RIGHT = "E", -- Enum.KeyCode name
-	GAMEPAD_LEFT = "DPadLeft",
-	GAMEPAD_RIGHT = "DPadRight",
+	-- gap step 25 (2026-12-05): no gamepad peek — the D-pad is full (Wrath, adrenaline, hexball, flashlight); "" = none
+	GAMEPAD_LEFT = "",
+	GAMEPAD_RIGHT = "",
 	-- "hold" = lean while the key is held; "toggle" = press once to lean, again (or the other key) to switch / stop.
 	-- Default only: the Settings "PEEK Q / E" option (MenuSettings.peekMode, D-049) decides at run time.
 	MODE = "hold",

@@ -59,7 +59,7 @@ local AdrenalineConfig: AdrenalineConfig = {
 	USE_MIN_INTERVAL = 0.2,
 
 	KEY = "G", -- Enum.KeyCode name — owner request
-	GAMEPAD_KEY = "DPadUp", -- Enum.KeyCode name — [ROBLOX]
+	GAMEPAD_KEY = "DPadLeft", -- gap step 25: D-pad up is Wrath -- Enum.KeyCode name — [ROBLOX]
 
 	-- 6 deg — [ROBLOX] HYPOTHESIS: extra FOV during the boost
 	FOV_PUSH = 6,

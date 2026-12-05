@@ -28,6 +28,7 @@ local HudUi = require(script.Parent:WaitForChild("HudUi"))
 local KeyBind = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("KeyBind"))
 
 local InventoryHud = {}
+InventoryHud.togglePack = nil :: (() -> ())? -- set by InventoryHud.new
 
 local COLOR_CARD = Color3.fromRGB(18, 12, 12)
 local COLOR_EDGE_OFF = Color3.fromRGB(60, 44, 40)
@@ -650,8 +651,13 @@ function InventoryHud.new(root: GuiObject, ctx: HudUi.Ctx)
 		KeyBind.bind(
 			"SoB_Use_" .. id,
 			id,
-			function(_n: string, state: Enum.UserInputState, _i: InputObject): Enum.ContextActionResult
+			function(_n: string, state: Enum.UserInputState, input: InputObject): Enum.ContextActionResult
 				if state ~= Enum.UserInputState.Begin or player:GetAttribute("MenuOpen") == true then
+					return Enum.ContextActionResult.Pass
+				end
+				-- gap step 25: the D-pad uses items only while the pack is open; otherwise it goes on to the next
+				-- action bound to that button (adrenaline, hexball)
+				if input.UserInputType == Enum.UserInputType.Gamepad1 and not pack.Visible then
 					return Enum.ContextActionResult.Pass
 				end
 				if remote then
@@ -660,9 +666,17 @@ function InventoryHud.new(root: GuiObject, ctx: HudUi.Ctx)
 				return Enum.ContextActionResult.Sink
 			end,
 			false,
-			{ (Enum.KeyCode :: any)[LootConfig.PAD_KEYS[id]] }
+			{ (Enum.KeyCode :: any)[LootConfig.PAD_KEYS[id]] },
+			Enum.ContextActionPriority.High.Value + 10
 		)
 	end
+	local function togglePack()
+		pack.Visible = not pack.Visible
+		if pack.Visible then
+			refreshPack()
+		end
+	end
+	InventoryHud.togglePack = togglePack -- gap step 25: TeamHud's Select tap (Select hold = scoreboard)
 	KeyBind.bind(
 		"SoB_Inventory",
 		"inventory",
@@ -670,14 +684,11 @@ function InventoryHud.new(root: GuiObject, ctx: HudUi.Ctx)
 			if state ~= Enum.UserInputState.Begin or player:GetAttribute("MenuOpen") == true then
 				return Enum.ContextActionResult.Pass
 			end
-			pack.Visible = not pack.Visible
-			if pack.Visible then
-				refreshPack()
-			end
+			togglePack()
 			return Enum.ContextActionResult.Sink
 		end,
 		false,
-		{ Enum.KeyCode.ButtonSelect }
+		{}
 	)
 
 	local function anyChanged()

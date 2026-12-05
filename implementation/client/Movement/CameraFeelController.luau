@@ -106,7 +106,7 @@ local function keyHeld(keyName: string, padName: string): boolean
 	if key ~= nil and UserInputService:IsKeyDown(key) then
 		return true
 	end
-	local pad = (Enum.KeyCode :: any)[padName]
+	local pad = if padName ~= "" then (Enum.KeyCode :: any)[padName] else nil
 	if pad ~= nil and UserInputService:GetGamepadConnected(Enum.UserInputType.Gamepad1) then
 		return UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, pad)
 	end
@@ -320,9 +320,14 @@ function CameraFeelController.start()
 			return
 		end
 		local name = input.KeyCode.Name
-		if name == KeyBind.key("peekLeft").Name or name == PeekConfig.GAMEPAD_LEFT then
+		if
+			name == KeyBind.key("peekLeft").Name or (PeekConfig.GAMEPAD_LEFT ~= "" and name == PeekConfig.GAMEPAD_LEFT)
+		then
 			peekPressed = "left"
-		elseif name == KeyBind.key("peekRight").Name or name == PeekConfig.GAMEPAD_RIGHT then
+		elseif
+			name == KeyBind.key("peekRight").Name
+			or (PeekConfig.GAMEPAD_RIGHT ~= "" and name == PeekConfig.GAMEPAD_RIGHT)
+		then
 			peekPressed = "right"
 		end
 	end)

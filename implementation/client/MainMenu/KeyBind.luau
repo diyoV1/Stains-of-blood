@@ -13,6 +13,25 @@ local KeyBind = {}
 
 type Handler = (string, Enum.UserInputState, InputObject) -> Enum.ContextActionResult?
 
+-- Gap step 25 (2026-12-05): every action's handler by its ContextActionService name, so our own touch buttons
+-- (Hud/TouchLayout) can run it — games may not use ContextActionService:CallFunction (RobloxScript only, checked in
+-- Studio). KeyBind.bind registers automatically; actions bound straight with ContextActionService call register().
+local handlers: { [string]: Handler } = {}
+
+function KeyBind.register(casName: string, handler: Handler)
+	handlers[casName] = handler
+end
+
+-- Runs a registered action's handler as if its input fired. False when nothing is registered under that name.
+function KeyBind.call(casName: string, state: Enum.UserInputState, input: InputObject): boolean
+	local h = handlers[casName]
+	if h == nil then
+		return false
+	end
+	h(casName, state, input)
+	return true
+end
+
 -- extraKeys: other inputs always bound with it (gamepad buttons, a fixed second key). priority: nil = BindAction.
 -- onRebound: called after every (re)bind, e.g. to restore SetTitle / SetPosition of a touch button.
 function KeyBind.bind(
@@ -25,6 +44,7 @@ function KeyBind.bind(
 	onRebound: (() -> ())?
 )
 	local bound: Enum.KeyCode? = nil
+	handlers[casName] = handler
 	local function apply()
 		local key = MenuState.key(actionId)
 		if key == bound then
