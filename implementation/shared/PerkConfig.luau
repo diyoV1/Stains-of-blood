@@ -8,6 +8,7 @@ export type PerkDef = {
 	displayName: string,
 	short: string, -- 1-2 letters for the HUD
 	color: { number }, -- RGB 0-255, machine + HUD (warm / cool tones, never pure red or toxic green: plan §8)
+	symbol: string?, -- 2026-12-05 glyph on the machine's floating orb (our own symbols)
 }
 
 local PerkConfig = {}
@@ -43,15 +44,63 @@ PerkConfig.THIRD_GUN_SLOTS = 3
 PerkConfig.FIRE_RATE_MULT = 1.33
 
 PerkConfig.PERKS = {
-	perk_health = { id = "perk_health", displayName = "Iron Vial", short = "IV", color = { 196, 120, 52 } },
-	perk_revive = { id = "perk_revive", displayName = "Second Wind", short = "SW", color = { 96, 156, 224 } },
-	perk_reload = { id = "perk_reload", displayName = "Quickhands", short = "QH", color = { 150, 96, 204 } },
-	perk_firerate = { id = "perk_firerate", displayName = "Twin Fang", short = "TF", color = { 226, 192, 76 } },
-	perk_stamina = { id = "perk_stamina", displayName = "Long Stride", short = "LS", color = { 230, 140, 170 } },
-	perk_thirdgun = { id = "perk_thirdgun", displayName = "Spare Holster", short = "SH", color = { 150, 112, 76 } },
+	perk_health = {
+		id = "perk_health",
+		displayName = "Iron Vial",
+		short = "IV",
+		color = { 196, 120, 52 },
+		symbol = "✚",
+	},
+	perk_revive = {
+		id = "perk_revive",
+		displayName = "Second Wind",
+		short = "SW",
+		color = { 96, 156, 224 },
+		symbol = "♥",
+	},
+	perk_reload = {
+		id = "perk_reload",
+		displayName = "Quickhands",
+		short = "QH",
+		color = { 150, 96, 204 },
+		symbol = "↻",
+	},
+	perk_firerate = {
+		id = "perk_firerate",
+		displayName = "Twin Fang",
+		short = "TF",
+		color = { 226, 192, 76 },
+		symbol = "»",
+	},
+	perk_stamina = {
+		id = "perk_stamina",
+		displayName = "Long Stride",
+		short = "LS",
+		color = { 230, 140, 170 },
+		symbol = "➤",
+	},
+	perk_thirdgun = {
+		id = "perk_thirdgun",
+		displayName = "Spare Holster",
+		short = "SH",
+		color = { 150, 112, 76 },
+		symbol = "III",
+	},
 	-- D-087 (perks-extra.md): shock on reload; webs
-	perk_shock = { id = "perk_shock", displayName = "Static Coil", short = "SC", color = { 120, 200, 230 } },
-	perk_silk = { id = "perk_silk", displayName = "Black Silk", short = "BS", color = { 160, 150, 170 } },
+	perk_shock = {
+		id = "perk_shock",
+		displayName = "Static Coil",
+		short = "SC",
+		color = { 120, 200, 230 },
+		symbol = "ϟ",
+	},
+	perk_silk = {
+		id = "perk_silk",
+		displayName = "Black Silk",
+		short = "BS",
+		color = { 160, 150, 170 },
+		symbol = "✱",
+	},
 } :: { [string]: PerkDef }
 
 -- Display order on the HUD.

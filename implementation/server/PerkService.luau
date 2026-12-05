@@ -13,6 +13,7 @@
 -- Base max health 100 = `player_base_health` [DECOMP] (last-stand.md) = Roblox's default.
 
 local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -40,8 +41,13 @@ type Machine = {
 }
 
 -- D-087 Bone Dice (random perk machine): a slot with ItemId "perk_random" (perks-extra.md)
-local DICE_DEF: PerkConfig.PerkDef =
-	{ id = PerkExtraConfig.DICE_PERK_ID, displayName = "Bone Dice", short = "BD", color = { 222, 206, 170 } }
+local DICE_DEF: PerkConfig.PerkDef = {
+	id = PerkExtraConfig.DICE_PERK_ID,
+	displayName = "Bone Dice",
+	short = "BD",
+	color = { 222, 206, 170 },
+	symbol = "⚄",
+}
 local function defOf(perkId: string): PerkConfig.PerkDef?
 	return if perkId == PerkExtraConfig.DICE_PERK_ID then DICE_DEF else PerkConfig.PERKS[perkId]
 end
@@ -331,6 +337,63 @@ local function buildMachine(anchor: BasePart, def: PerkConfig.PerkDef): Model
 	label.Text = string.upper(def.displayName)
 	label.Parent = gui
 	gui.Parent = panel
+	-- 2026-12-05 (owner: "a ball with a logo on it"): a glowing orb in the perk's colour floats and bobs above the
+	-- machine, its symbol facing the players (our own symbols, PerkConfig.symbol).
+	local orb = Instance.new("Part")
+	orb.Name = "Orb"
+	orb.Shape = Enum.PartType.Ball
+	orb.Anchored = true
+	orb.CanCollide = false
+	orb.CanQuery = false
+	orb.CanTouch = false
+	orb.CastShadow = false
+	orb.Size = Vector3.one * 1.7
+	orb.Material = Enum.Material.Glass
+	orb.Color = color
+	orb.Transparency = 0.2
+	local top = anchor.CFrame * CFrame.new(0, anchor.Size.Y / 2 + 1.4, 0)
+	orb.CFrame = top
+	orb.Parent = model
+	local core = Instance.new("PointLight")
+	core.Color = color
+	core.Range = 8
+	core.Brightness = 1.5
+	core.Parent = orb
+	local sign = Instance.new("BillboardGui")
+	sign.Name = "Symbol"
+	sign.Size = UDim2.fromScale(1.5, 1.5)
+	sign.LightInfluence = 0
+	sign.MaxDistance = 80
+	sign.Parent = orb
+	local glyph = Instance.new("TextLabel")
+	glyph.Size = UDim2.fromScale(1, 1)
+	glyph.BackgroundTransparency = 1
+	glyph.Font = Enum.Font.GothamBlack
+	glyph.TextScaled = true
+	glyph.TextColor3 = Color3.new(1, 1, 1)
+	glyph.TextStrokeColor3 = color:Lerp(Color3.new(0, 0, 0), 0.6)
+	glyph.TextStrokeTransparency = 0.2
+	glyph.Text = def.symbol or def.short
+	glyph.Parent = sign
+	local ring = Instance.new("Part")
+	ring.Name = "OrbRing"
+	ring.Shape = Enum.PartType.Cylinder
+	ring.Anchored = true
+	ring.CanCollide = false
+	ring.CanQuery = false
+	ring.CanTouch = false
+	ring.CastShadow = false
+	ring.Size = Vector3.new(0.08, 2.3, 2.3)
+	ring.Material = Enum.Material.Neon
+	ring.Color = color
+	ring.Transparency = 0.55
+	ring.CFrame = top * CFrame.Angles(0, 0, math.rad(90))
+	ring.Parent = model
+	local info = TweenInfo.new(1.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
+	TweenService:Create(orb, info, { CFrame = top * CFrame.new(0, 0.35, 0) }):Play()
+	TweenService:Create(ring, TweenInfo.new(4, Enum.EasingStyle.Linear, Enum.EasingDirection.In, -1), {
+		CFrame = top * CFrame.Angles(0, math.rad(180), 0) * CFrame.Angles(0, 0, math.rad(90)),
+	}):Play()
 	model.PrimaryPart = body
 	model.Parent = anchor.Parent
 	return model
