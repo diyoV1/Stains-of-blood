@@ -695,7 +695,9 @@ function MovementController.start()
 			MovementController.setSprintMode(wanted)
 		end
 	end)
-	if Config.DEBUG_MOVEMENT_HUD then
+	-- 2026-12-05: never on touch-only devices — it covers the left touch buttons (Device Simulator check)
+	local touchOnly = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	if Config.DEBUG_MOVEMENT_HUD and not touchOnly then
 		buildHud()
 	end
 	RunService:BindToRenderStep(RENDER_STEP_NAME, Enum.RenderPriority.Input.Value + 1, onFrame)

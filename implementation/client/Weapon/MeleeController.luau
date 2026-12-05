@@ -203,9 +203,34 @@ function MeleeController.start()
 	local lunged = false
 	local lastPress = -math.huge
 
+	-- 2026-12-05: the Butcher's Hook (KnifeUpgrade) looks different — a blood-dark, rust-red blade with a red glow edge
+	local function dress(m: Model)
+		if player:GetAttribute(MeleeConfig.UPGRADE_ATTRIBUTE) ~= true then
+			return
+		end
+		for _, d in m:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Color = d.Color:Lerp(Color3.fromRGB(110, 14, 10), 0.65)
+				if d:IsA("MeshPart") then
+					d.TextureID = ""
+				end
+			end
+		end
+		local glow = Instance.new("Highlight")
+		glow.FillColor = Color3.fromRGB(160, 20, 10)
+		glow.FillTransparency = 0.8
+		glow.OutlineColor = Color3.fromRGB(255, 60, 30)
+		glow.OutlineTransparency = 0.25
+		glow.DepthMode = Enum.HighlightDepthMode.Occluded
+		glow.Parent = m
+	end
 	local function ensureKnife()
 		if knife == nil or knife.Parent == nil then
+			if knife then
+				knife:Destroy() -- rebuilt each swing so a fresh upgrade shows at once
+			end
 			local m, p = buildKnife()
+			dress(m)
 			knife, pieces = m, p
 		end
 	end
