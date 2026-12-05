@@ -160,6 +160,72 @@ function FlashlightController.start()
 		end
 	end)
 
+	-- 2026-12-05 (owner: "i need the button to activate the flashlight"): a LIGHT card beside the item cards (bottom
+	-- right) shows the key and the state and toggles on click. Touch devices use TouchLayout's "Light" button instead.
+	local UserInputService = game:GetService("UserInputService")
+	local card: TextButton? = nil
+	local function refreshCard()
+		local c = card
+		if c == nil then
+			return
+		end
+		local keyName = KeyBind.key("flashlight").Name
+		c.Text = keyName .. "\nLIGHT " .. (if on then "ON" else "OFF")
+		local stroke = c:FindFirstChildOfClass("UIStroke")
+		if stroke then
+			stroke.Color = if on then Color3.fromRGB(255, 214, 120) else Color3.fromRGB(120, 30, 26)
+		end
+		c.TextColor3 = if on then Color3.fromRGB(255, 230, 170) else Color3.fromRGB(200, 185, 175)
+	end
+	if not (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled) then
+		local gui = Instance.new("ScreenGui")
+		gui.Name = "SoB_LightCard"
+		gui.ResetOnSpawn = false
+		gui.IgnoreGuiInset = true
+		gui.DisplayOrder = 3
+		local b = Instance.new("TextButton")
+		b.Name = "Light"
+		b.AnchorPoint = Vector2.new(1, 0.5)
+		b.Position = UDim2.fromScale(0.832, 0.765)
+		b.Size = UDim2.fromScale(0.1, 0.1)
+		b.BackgroundColor3 = Color3.fromRGB(18, 10, 10)
+		b.BackgroundTransparency = 0.35
+		b.FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Bold)
+		b.TextScaled = true
+		b.AutoButtonColor = false
+		local ratio = Instance.new("UIAspectRatioConstraint")
+		ratio.AspectRatio = 1
+		ratio.Parent = b
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0.12, 0)
+		corner.Parent = b
+		local stroke = Instance.new("UIStroke")
+		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		stroke.Thickness = 2
+		stroke.Parent = b
+		local pad = Instance.new("UIPadding")
+		pad.PaddingLeft = UDim.new(0.1, 0)
+		pad.PaddingRight = UDim.new(0.1, 0)
+		pad.PaddingTop = UDim.new(0.18, 0)
+		pad.PaddingBottom = UDim.new(0.18, 0)
+		pad.Parent = b
+		b.Parent = gui
+		gui.Parent = player:WaitForChild("PlayerGui")
+		card = b
+		b.Activated:Connect(function()
+			if player:GetAttribute("MenuOpen") ~= true then
+				setOn(not on)
+			end
+		end)
+		task.spawn(function()
+			while gui.Parent do
+				gui.Enabled = player:GetAttribute("MenuOpen") ~= true
+				refreshCard()
+				task.wait(0.25)
+			end
+		end)
+	end
+
 	KeyBind.bind(
 		"SoB_Flashlight",
 		"flashlight",

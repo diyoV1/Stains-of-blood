@@ -106,6 +106,12 @@ function DamageService.init()
 		PhysicsService:RegisterCollisionGroup(CORPSE_GROUP) -- NPCService.init does this too; both are idempotent
 	end
 	PhysicsService:CollisionGroupSetCollidable(RAY_GROUP, CORPSE_GROUP, false)
+	-- 2026-12-05 (owner): shots go through a window's invisible player blocker, so a zombie tearing the boards can be
+	-- shot from inside (the boards themselves are made non-queryable by BarricadeService).
+	if not PhysicsService:IsCollisionGroupRegistered("PlayerBlocker") then
+		PhysicsService:RegisterCollisionGroup("PlayerBlocker")
+	end
+	PhysicsService:CollisionGroupSetCollidable(RAY_GROUP, "PlayerBlocker", false)
 	rayParams.CollisionGroup = RAY_GROUP
 end
 

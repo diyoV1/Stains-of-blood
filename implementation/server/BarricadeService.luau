@@ -114,12 +114,16 @@ end
 
 -- Repair loop for one held prompt: one board, wait REPAIR_INTERVAL, pay (if still valid), repeat while held.
 local function repairLoop(player: Player, window: Window, token: number)
+	-- 2026-12-05 (owner: hold F to repair, with an animation): "Repairing" = window id while the hold lasts (the client
+	-- shows a progress bar and the hammer); "RepairBoardAt" = server time of each board, so the hammer hits in step.
+	player:SetAttribute("Repairing", window.id)
 	while holding[player] == token and canRepair(player, window) do
 		local index = BarricadeLogic.pickBoard(window.closed, false, rand)
 		if index == nil then
 			break -- fully repaired
 		end
 		show(window, index, true)
+		player:SetAttribute("RepairBoardAt", workspace:GetServerTimeNow())
 		BarricadeService.BoardRepaired.fire(window.id, index, player)
 		task.wait(BarricadeConfig.REPAIR_INTERVAL)
 		if not canRepair(player, window) then
@@ -136,6 +140,9 @@ local function repairLoop(player: Player, window: Window, token: number)
 	end
 	if holding[player] == token then
 		holding[player] = nil
+	end
+	if holding[player] == nil and player.Parent then
+		player:SetAttribute("Repairing", nil)
 	end
 end
 
@@ -156,6 +163,7 @@ function BarricadeService.init()
 		for i = 1, Config.BARRICADE_BOARD_COUNT do
 			local part = model:FindFirstChild("Board" .. tostring(i))
 			if part and part:IsA("BasePart") then
+				part.CanQuery = false -- 2026-12-05: bullets pass the boards (shoot the zombie tearing them)
 				table.insert(boards, { part = part, transparency = part.Transparency })
 			end
 		end
