@@ -20,6 +20,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local EconomyConfig = require(Shared:WaitForChild("EconomyConfig"))
 local PerkConfig = require(Shared:WaitForChild("PerkConfig"))
 local PerkLogic = require(Shared:WaitForChild("PerkLogic"))
+local PerkExtraConfig = require(Shared:WaitForChild("PerkExtraConfig"))
 local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
 local MapMarkers = require(script.Parent:WaitForChild("MapMarkers"))
 local PlayerStateService = require(script.Parent:WaitForChild("PlayerStateService"))
@@ -34,7 +35,16 @@ type Machine = {
 	anchor: BasePart,
 	prompt: ProximityPrompt,
 	model: Model,
+	spinning: boolean?, -- Bone Dice (D-087): bottles cycling
+	offer: { player: Player, perkId: string, token: number }?, -- Bone Dice: perk waiting to be taken
 }
+
+-- D-087 Bone Dice (random perk machine): a slot with ItemId "perk_random" (perks-extra.md)
+local DICE_DEF: PerkConfig.PerkDef =
+	{ id = PerkExtraConfig.DICE_PERK_ID, displayName = "Bone Dice", short = "BD", color = { 222, 206, 170 } }
+local function defOf(perkId: string): PerkConfig.PerkDef?
+	return if perkId == PerkExtraConfig.DICE_PERK_ID then DICE_DEF else PerkConfig.PERKS[perkId]
+end
 
 local PerkService = {}
 local initialised = false
@@ -94,6 +104,12 @@ local function apply(player: Player)
 	end
 end
 
+-- D-087: called when a player goes down, before their perks are removed.
+local downedHook: ((player: Player) -> ())? = nil
+function PerkService.setDownedHook(fn: ((player: Player) -> ())?)
+	downedHook = fn
+end
+
 function PerkService.hasPerk(player: Player, perkId: string): boolean
 	return table.find(owned[player] or {}, perkId) ~= nil
 end
@@ -125,7 +141,10 @@ end
 
 local function refreshPrompts()
 	for _, m in machines do
-		local def = PerkConfig.PERKS[m.perkId]
+		local def = defOf(m.perkId) :: PerkConfig.PerkDef
+		if m.spinning or m.offer then
+			continue -- Bone Dice shows its own text while busy
+		end
 		local on = powered()
 		m.prompt.ObjectText = if on
 			then string.format("%s  %d %s", def.displayName, price(m), EconomyConfig.CURRENCY_NAME)
@@ -142,6 +161,90 @@ local function refreshPrompts()
 			end
 		end
 	end
+end
+
+-- Perks this player could get right now (inside the limit, not owned, solo-revive cap respected).
+local function candidatesFor(player: Player): { string }
+	local perks = owned[player] or {}
+	local out: { string } = {}
+	for id in PerkConfig.PERKS :: any do
+		if
+			PerkLogic.refusal(id, perks, PerkConfig.LIMIT, isSolo(), soloRevivesBought, PerkConfig.REVIVE_SOLO_MAX)
+			== nil
+		then
+			table.insert(out, id)
+		end
+	end
+	table.sort(out)
+	return out
+end
+
+local function givePerk(player: Player, perkId: string)
+	local perks = owned[player] or {}
+	if table.find(perks, perkId) then
+		return
+	end
+	if perkId == "perk_revive" and isSolo() then
+		soloRevivesBought += 1
+	end
+	table.insert(perks, perkId)
+	owned[player] = perks
+	apply(player)
+end
+
+-- Bone Dice: pay, 4 s of cycling, then the offered perk can be taken for 10 s by the buyer
+-- (`_zm_perk_random.gsc :: machine_think`, [DECOMP]). One spot per map, so it never moves.
+local diceToken = 0
+local function onDice(m: Machine, player: Player)
+	local offer = m.offer
+	if offer then
+		if offer.player == player then
+			m.offer = nil
+			if table.find(candidatesFor(player), offer.perkId) then
+				givePerk(player, offer.perkId)
+				print(string.format("[PerkService] %s took %s from the Bone Dice", player.Name, offer.perkId))
+			end
+			refreshPrompts()
+		end
+		return
+	end
+	if m.spinning or #candidatesFor(player) == 0 then
+		return
+	end
+	if not EconomyService.trySpend(player, m.cost, "perk:random") then
+		return
+	end
+	m.spinning = true
+	m.prompt.ActionText = "..."
+	m.prompt.ObjectText = "Bone Dice  rolling"
+	task.delay(PerkExtraConfig.DICE_SPIN, function()
+		m.spinning = false
+		local order = candidatesFor(player)
+		local rng = Random.new()
+		for i = #order, 2, -1 do
+			local j = rng:NextInteger(1, i)
+			order[i], order[j] = order[j], order[i]
+		end
+		local perkId = PerkExtraConfig.logic.pickPerk(order, owned[player] or {})
+		if perkId == nil or not player.Parent then
+			EconomyService.award(player, m.cost, "perk:random_refund")
+			refreshPrompts()
+			return
+		end
+		diceToken += 1
+		local token = diceToken
+		m.offer = { player = player, perkId = perkId, token = token }
+		local def = PerkConfig.PERKS[perkId]
+		m.prompt.ActionText = "Take"
+		m.prompt.ObjectText = string.format("%s (for %s)", def.displayName, player.DisplayName)
+		task.delay(PerkExtraConfig.DICE_GRAB, function()
+			local o = m.offer
+			if o and o.token == token then
+				m.offer = nil
+				refreshPrompts()
+			end
+		end)
+	end)
 end
 
 local function onBuy(m: Machine, player: Player)
@@ -163,6 +266,10 @@ local function onBuy(m: Machine, player: Player)
 		return
 	end
 	if not powered() then
+		return
+	end
+	if m.perkId == PerkExtraConfig.DICE_PERK_ID then
+		onDice(m, player)
 		return
 	end
 	local perks = owned[player] or {}
@@ -241,19 +348,10 @@ end
 -- bypass). Returns the perk id or nil when none can be given.
 function PerkService.grantRandom(player: Player, r: number): string?
 	local perks = owned[player] or {}
-	local candidates: { string } = {}
-	for id in PerkConfig.PERKS :: any do
-		if
-			PerkLogic.refusal(id, perks, PerkConfig.LIMIT, isSolo(), soloRevivesBought, PerkConfig.REVIVE_SOLO_MAX)
-			== nil
-		then
-			table.insert(candidates, id)
-		end
-	end
+	local candidates = candidatesFor(player)
 	if #candidates == 0 then
 		return nil
 	end
-	table.sort(candidates)
 	local id = candidates[math.min(#candidates, math.floor(r * #candidates) + 1)]
 	table.insert(perks, id)
 	owned[player] = perks
@@ -291,7 +389,7 @@ function PerkService.init()
 		end
 		local anchor = slot.ref :: Instance?
 		local perkId = slot.itemId or ""
-		local def = PerkConfig.PERKS[perkId]
+		local def = defOf(perkId)
 		local cost = (Config :: any)[slot.costKey]
 		if anchor == nil or not anchor:IsA("BasePart") or def == nil or type(cost) ~= "number" then
 			warn(string.format("[PerkService] perk slot %s skipped (bad part, perk '%s' or cost)", slot.slotId, perkId))
@@ -343,6 +441,10 @@ function PerkService.start()
 		)
 	end
 	PlayerStateService.Downed.connect(function(player: Player)
+		local hook = downedHook
+		if hook then
+			hook(player) -- D-087: Static Coil's down shock needs the perk still owned
+		end
 		if PerkConfig.LOSE_ON_DOWN then
 			PerkService.clear(player)
 		end

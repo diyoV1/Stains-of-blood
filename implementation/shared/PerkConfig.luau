@@ -49,10 +49,22 @@ PerkConfig.PERKS = {
 	perk_firerate = { id = "perk_firerate", displayName = "Twin Fang", short = "TF", color = { 226, 192, 76 } },
 	perk_stamina = { id = "perk_stamina", displayName = "Long Stride", short = "LS", color = { 230, 140, 170 } },
 	perk_thirdgun = { id = "perk_thirdgun", displayName = "Spare Holster", short = "SH", color = { 150, 112, 76 } },
+	-- D-087 (perks-extra.md): shock on reload; webs
+	perk_shock = { id = "perk_shock", displayName = "Static Coil", short = "SC", color = { 120, 200, 230 } },
+	perk_silk = { id = "perk_silk", displayName = "Black Silk", short = "BS", color = { 160, 150, 170 } },
 } :: { [string]: PerkDef }
 
 -- Display order on the HUD.
-PerkConfig.ORDER = { "perk_health", "perk_revive", "perk_reload", "perk_firerate", "perk_stamina", "perk_thirdgun" }
+PerkConfig.ORDER = {
+	"perk_health",
+	"perk_revive",
+	"perk_reload",
+	"perk_firerate",
+	"perk_stamina",
+	"perk_thirdgun",
+	"perk_shock",
+	"perk_silk",
+}
 
 for _, def in PerkConfig.PERKS do
 	table.freeze(def.color)

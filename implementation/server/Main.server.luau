@@ -386,6 +386,39 @@ if ZombieAIService and PlayerStateService then
 	ZombieAIService.setDamageHook(PlayerStateService.damage)
 end
 
+-- D-087: Static Coil (shock on reload / when downed) and Black Silk (webs). Needs a map (perks, AI).
+if ZombieAIService and PlayerStateService and PerkService then
+	local PerkEffectsService = require(script.Parent:WaitForChild("PerkEffectsService"))
+	local ai = ZombieAIService
+	PerkEffectsService.start({
+		hasPerk = PerkService.hasPerk,
+		getAlive = NPCService.getAlive :: any,
+		isAlive = NPCService.isAlive,
+		getHandle = NPCService.getHandle :: any,
+		damage = function(player: Player, id: number, amount: number): boolean
+			if NPCService.damage(id, amount, player) then
+				EconomyService.awardKill(player)
+				return true
+			end
+			return false
+		end,
+		award = function(player: Player, amount: number, reason: string)
+			EconomyService.award(player, amount, reason)
+		end,
+		stun = ai.stun,
+		stagger = ai.stagger,
+		useFrag = GrenadeService.useOne,
+	})
+	WeaponService.setReloadHook(PerkEffectsService.onReload)
+	MeleeService.setHitHook(PerkEffectsService.onKnifeHit)
+	GrenadeService.setDetonateHook(PerkEffectsService.onFragBlast)
+	PerkService.setDownedHook(PerkEffectsService.onDowned)
+	ZombieAIService.setDamageHook(function(player: Player, amount: number)
+		PerkEffectsService.onZombieHit(player)
+		PlayerStateService.damage(player, amount)
+	end)
+end
+
 -- D-020: a non-lethal headshot briefly slows the zombie (ZombieAIService only exists when a map is loaded).
 if ZombieAIService then
 	local ZombieFxConfig =

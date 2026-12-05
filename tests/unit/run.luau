@@ -45,6 +45,7 @@ local specs: { (typeof(T)) -> () } = {
 	require("./Crawler.spec"),
 	require("./GamepadLayout.spec"),
 	require("./AimAssist.spec"),
+	require("./PerkExtra.spec"),
 	require("./Keybind.spec"),
 	require("./WeaponMath.spec"),
 	require("./WeaponAnim.spec"),

@@ -769,6 +769,183 @@
       }
     },
     {
+      "name": "PK-7",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4,
+          7,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              147,
+              3.5,
+              156.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "PK-7",
+        "ZoneId": "zone_belfry",
+        "Kind": "perk",
+        "CostKey": "PERK_COST_SHOCK",
+        "ItemId": "perk_shock"
+      }
+    },
+    {
+      "name": "PK-8",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4,
+          7,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              388,
+              3.5,
+              203.5
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "PK-8",
+        "ZoneId": "zone_scriptorium",
+        "Kind": "perk",
+        "CostKey": "PERK_COST_SILK",
+        "ItemId": "perk_silk"
+      }
+    },
+    {
+      "name": "PK-9",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4,
+          7,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              284,
+              3.5,
+              203.5
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "PK-9",
+        "ZoneId": "zone_cloister",
+        "Kind": "perk",
+        "CostKey": "PERK_COST_RANDOM",
+        "ItemId": "perk_random"
+      }
+    },
+    {
       "name": "BOX-1",
       "className": "Part",
       "properties": {

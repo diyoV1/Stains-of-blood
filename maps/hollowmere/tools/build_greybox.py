@@ -692,6 +692,10 @@ slot_defs = [
     # 2026-12-05 gap step 9: stamina + third-gun perks, beside the existing machines (spots checked free of geometry)
     ("PK-5", "zone_belfry", "perk", "perk_stamina", "PERK_COST_STAMINA", [141, 3.5, 156.5], [4, 7, 3], IDENT),
     ("PK-6", "zone_scriptorium", "perk", "perk_thirdgun", "PERK_COST_THIRDGUN", [394, 3.5, 203.5], [4, 7, 3], FLIP),
+    # D-087 (2026-12-05): Static Coil, Black Silk, Bone Dice — beside existing machines on the same walls
+    ("PK-7", "zone_belfry", "perk", "perk_shock", "PERK_COST_SHOCK", [147, 3.5, 156.5], [4, 7, 3], IDENT),
+    ("PK-8", "zone_scriptorium", "perk", "perk_silk", "PERK_COST_SILK", [388, 3.5, 203.5], [4, 7, 3], FLIP),
+    ("PK-9", "zone_cloister", "perk", "perk_random", "PERK_COST_RANDOM", [284, 3.5, 203.5], [4, 7, 3], FLIP),
     ("BOX-1", "zone_nave", "box", None, BOX_KEY, [132, 1.5, 165.5], [6, 3, 3], FLIP),
     ("BOX-2", "zone_cloister", "box", None, BOX_KEY, [260, 1.5, 305.5], [6, 3, 3], FLIP),
     ("BOX-3", "zone_scriptorium", "box", None, BOX_KEY, [323.5, 1.5, 300], [3, 3, 6], LOOK_E),

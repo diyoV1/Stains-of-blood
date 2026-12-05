@@ -1,0 +1,48 @@
+--!strict
+-- Unit tests for implementation/shared/PerkExtraConfig.luau (D-087: Static Coil, Black Silk, Bone Dice).
+
+local TestHarness = require("../TestHarness")
+local PerkExtra = require("../../implementation/shared/PerkExtraConfig")
+
+return function(T: typeof(TestHarness))
+	local describe, it, expect = T.describe, T.it, T.expect
+	local L = PerkExtra.logic
+
+	describe("PerkExtraConfig.coil", function()
+		it("an empty mag gives the biggest, strongest shock", function()
+			local r, d = L.coil(0, 30)
+			expect(r).toBe(PerkExtra.COIL_RADIUS_EMPTY)
+			expect(d).toBe(PerkExtra.COIL_DAMAGE_EMPTY)
+		end)
+		it("a full mag gives the smallest", function()
+			local r, d = L.coil(30, 30)
+			expect(r).toBe(PerkExtra.COIL_RADIUS_FULL)
+			expect(d).toBe(PerkExtra.COIL_DAMAGE_FULL)
+		end)
+		it("BO3's dumped fraction 0.1 gives about 940 damage", function()
+			local _, d = L.coil(1, 10)
+			expect(math.abs(d - 940.6) < 0.01).toBe(true)
+		end)
+	end)
+	describe("PerkExtraConfig.coilLimit", function()
+		it("1st no limit, then 8, 4, 2, then none", function()
+			expect(L.coilLimit(1)).toBe(nil)
+			expect(L.coilLimit(2)).toBe(8)
+			expect(L.coilLimit(3)).toBe(4)
+			expect(L.coilLimit(4)).toBe(2)
+			expect(L.coilLimit(5)).toBe(0)
+		end)
+	end)
+	describe("PerkExtraConfig.webKind", function()
+		it("close = cocoon, far = slow", function()
+			expect(L.webKind(3)).toBe("cocoon")
+			expect(L.webKind(20)).toBe("slow")
+		end)
+	end)
+	describe("PerkExtraConfig.pickPerk", function()
+		it("skips perks the player owns", function()
+			expect(L.pickPerk({ "a", "b", "c" }, { "a" })).toBe("b")
+			expect(L.pickPerk({ "a" }, { "a" })).toBe(nil)
+		end)
+	end)
+end

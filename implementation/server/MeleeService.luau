@@ -48,6 +48,12 @@ local UPGRADED_DEF = table.clone(DEF)
 UPGRADED_DEF.DAMAGE = MeleeConfig.UPGRADE_DAMAGE
 UPGRADED_DEF.displayName = MeleeConfig.UPGRADE_NAME
 
+-- D-087: told when a knife hit lands on a zombie that survives (Black Silk webs).
+local hitHook: ((player: Player, zombieId: number, at: Vector3) -> ())? = nil
+function MeleeService.setHitHook(fn: ((player: Player, zombieId: number, at: Vector3) -> ())?)
+	hitHook = fn
+end
+
 local function onStab(player: Player, origin: any, direction: any, lunged: any)
 	if typeof(origin) ~= "Vector3" or typeof(direction) ~= "Vector3" then
 		return
@@ -80,7 +86,11 @@ local function onStab(player: Player, origin: any, direction: any, lunged: any)
 	lastStab[player] = now
 	nextShotId -= 1
 	local def = if player:GetAttribute(MeleeConfig.UPGRADE_ATTRIBUTE) == true then UPGRADED_DEF else DEF
-	DamageService.resolveShot(player, def, origin, direction.Unit, nextShotId)
+	local result = DamageService.resolveShot(player, def, origin, direction.Unit, nextShotId)
+	local hook = hitHook
+	if hook and result.zombieId and not result.killed then
+		task.spawn(hook, player, result.zombieId, result.position)
+	end
 end
 
 -- The Butcher's Hook station: a dark board on the wall with a hook outline and a buy prompt.

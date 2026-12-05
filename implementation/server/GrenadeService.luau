@@ -110,9 +110,19 @@ local function attachModel(ball: Part, lure: boolean)
 	ball.Transparency = 1
 end
 
+-- D-087: told about every frag blast (Black Silk webs zombies near it).
+local detonateHook: ((player: Player, center: Vector3) -> ())? = nil
+function GrenadeService.setDetonateHook(fn: ((player: Player, center: Vector3) -> ())?)
+	detonateHook = fn
+end
+
 local function detonate(player: Player, ball: BasePart, lure: boolean?)
 	local center = ball.Position + Vector3.new(0, 0.5, 0)
 	ball:Destroy()
+	local hook = detonateHook
+	if hook and not lure and player.Parent then
+		task.spawn(hook, player, center)
+	end
 	local radius = if lure then LC.BLAST_RADIUS else C.RADIUS
 	DamageService.broadcastExplosion(nil, center, center, 0, radius)
 	nextShotId -= 1
@@ -158,6 +168,16 @@ local function runLure(player: Player, ball: Part)
 end
 
 -- Box pickup: refills the player's dolls. False if they already carry the most.
+-- D-087 (Black Silk contact blast): uses one frag; false when the player has none.
+function GrenadeService.useOne(player: Player): boolean
+	local c = player:GetAttribute(C.ATTRIBUTE)
+	if type(c) ~= "number" or c < 1 then
+		return false
+	end
+	player:SetAttribute(C.ATTRIBUTE, c - 1)
+	return true
+end
+
 function GrenadeService.giveLures(player: Player): boolean
 	local c = player:GetAttribute(LC.ATTRIBUTE)
 	local current = if type(c) == "number" then c else 0

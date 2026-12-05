@@ -615,6 +615,12 @@ end
 
 ---------------------------------------------------------------------------------------------------- remotes
 
+-- D-087: told when a reload starts (Static Coil): mag before the reload and the mag size.
+local reloadHook: ((player: Player, mag: number, magMax: number) -> ())? = nil
+function WeaponService.setReloadHook(fn: ((player: Player, mag: number, magMax: number) -> ())?)
+	reloadHook = fn
+end
+
 local function onReload(player: Player, ...: any)
 	if select("#", ...) ~= 0 then
 		return recordReject(player, "reload_args")
@@ -650,6 +656,10 @@ local function onReload(player: Player, ...: any)
 	state.reloadToken += 1
 	local token = state.reloadToken
 	player:SetAttribute("Reloading", true)
+	local hook = reloadHook
+	if hook then
+		task.spawn(hook, player, state.mag, state.def.MAG_SIZE)
+	end
 	task.delay(duration, function()
 		if loadouts[player] ~= loadout or state.reloadToken ~= token or not state.reloading then
 			return -- taken, died, replaced or switched away meanwhile

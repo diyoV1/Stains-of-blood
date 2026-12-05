@@ -108,6 +108,9 @@ export type Config = {
 	PERK_COST_FIRERATE: number,
 	PERK_COST_STAMINA: number,
 	PERK_COST_THIRDGUN: number,
+	PERK_COST_SHOCK: number,
+	PERK_COST_SILK: number,
+	PERK_COST_RANDOM: number,
 	TRAP_COST: number,
 	SHIELD_PART_COST: number,
 	MELEE_UPGRADE_COST: number,
@@ -359,6 +362,9 @@ local Config: Config = {
 	PERK_COST_FIRERATE = 2000,
 	PERK_COST_STAMINA = 2000, -- `_zm_perk_staminup.gsc` — [DECOMP] STRONGLY SUPPORTED (gap analysis 2026-12-05)
 	PERK_COST_THIRDGUN = 4000, -- `_zm_perk_additionalprimaryweapon.gsc` — [DECOMP] STRONGLY SUPPORTED
+	PERK_COST_SHOCK = 2000, -- Static Coil: the dump says 10 (placeholder) — our price [HYPOTHESIS] (perks-extra.md)
+	PERK_COST_SILK = 4000, -- Black Silk: `_zm_perk_widows_wine.gsc` — [DECOMP] STRONGLY SUPPORTED
+	PERK_COST_RANDOM = 1500, -- Bone Dice: `_zm_perk_random.gsc` — [DECOMP] STRONGLY SUPPORTED
 	-- 2026-12-05 gap step 13: trap default cost — `_zm_traps.gsc` (zombie_cost default) — [DECOMP] STRONGLY SUPPORTED
 	TRAP_COST = 1000,
 	-- gap step 14: shield parts and the bench are free (slot CostKey must be numeric) — [ROBLOX]
