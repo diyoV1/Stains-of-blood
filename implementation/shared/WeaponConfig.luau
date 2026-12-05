@@ -1328,6 +1328,23 @@ do
 	DEFS[g.id] = g :: WeaponDef
 end
 
+-- Gap step 17 (2026-12-05): the Grave Howler, the Wrath specialist weapon (BO3 hero-weapon idea: wielded for a short
+-- time when the kill meter is full). A rapid pump blast that cuts through crowds. Never sold, never in the box (FORGED
+-- flag), endless ammo while wielded. Uses the Gravel 12's model. Numbers [ROBLOX] HYPOTHESIS.
+do
+	local g = table.clone(DEFS["gravel_12"]) :: any
+	g.id = "grave_howler"
+	g.displayName = "Grave Howler"
+	g.FORGED = true
+	g.BASE_ID = "gravel_12"
+	g.WALL_PRICE = 0
+	g.DAMAGE = 600 -- per pellet
+	g.RPM = 150
+	g.INFINITE_AMMO = true
+	g.TRACER_COLOR = { 200, 40, 255 }
+	DEFS[g.id] = g :: WeaponDef
+end
+
 deepFreeze(DEFS)
 deepFreeze(WeaponConfig.RARITY)
 deepFreeze(WeaponConfig.MAKERS)

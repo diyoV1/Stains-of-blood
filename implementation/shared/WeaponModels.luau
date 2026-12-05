@@ -757,6 +757,9 @@ function WeaponModels.build(weaponId: string): Model
 	if baseId == "grinder" then
 		baseId = "thresher_rx" -- gap step 12: the Grinder power-up gun uses the Thresher's model
 	end
+	if baseId == "grave_howler" then
+		baseId = "gravel_12" -- gap step 17: the Wrath specialist uses the Gravel 12's model
+	end
 	local model = WeaponModels.importedFor(baseId) -- D-039: the owner's imported model wins
 	if model == nil then
 		local builder = BUILDERS[baseId] or WeaponModels.buildTestRifle

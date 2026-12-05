@@ -90,6 +90,14 @@ function EconomyService.resetAll()
 	end
 end
 
+-- 2026-12-05 (gap step 15): kill points for kills that do not come through a gun hit (Forge rite effects).
+function EconomyService.awardKill(player: Player, hitLocation: string?)
+	if player.Parent == nil then
+		return
+	end
+	EconomyService.award(player, logic.killPoints(hitLocation or "torso", false), "kill", false)
+end
+
 local function onDamaged(info: any)
 	local player = info.attacker
 	if typeof(player) ~= "Instance" or not player:IsA("Player") or player.Parent == nil then

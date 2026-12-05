@@ -69,6 +69,8 @@ table.insert(SERVICES, { name = "DamageService", service = DamageService })
 table.insert(SERVICES, { name = "WeaponService", service = WeaponService })
 local GrenadeService = require(script.Parent:WaitForChild("GrenadeService")) -- 2026-12-04 frag grenades
 table.insert(SERVICES, { name = "GrenadeService", service = GrenadeService })
+local SpecialistService = require(script.Parent:WaitForChild("SpecialistService")) -- gap step 17: Wrath meter
+table.insert(SERVICES, { name = "SpecialistService", service = SpecialistService })
 -- 2026-12-05 quick knife (H): needs DamageService.
 table.insert(SERVICES, { name = "MeleeService", service = require(script.Parent:WaitForChild("MeleeService")) })
 -- 2026-12-04 flashlight (V): no map needed.
@@ -213,6 +215,7 @@ if RoundService then
 		if RiteService then
 			RiteService.resetGame() -- gap step 15
 		end
+		SpecialistService.resetGame() -- gap step 17
 	end)
 	if HoundService then
 		local HoundConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HoundConfig"))

@@ -15,6 +15,7 @@ local ACTIONS: { Action } = {
 	{ id = "grenade", label = "Throw grenade", default = "T" },
 	{ id = "lure", label = "Throw Wailing Doll", default = "Z" },
 	{ id = "hexball", label = "Use hexball", default = "X" },
+	{ id = "specialist", label = "Unleash Wrath", default = "Y" },
 	{ id = "flashlight", label = "Flashlight", default = "V" },
 	{ id = "adrenaline", label = "Adrenaline shot", default = "G" },
 	{ id = "bandage", label = "Use bandage", default = "Three" },

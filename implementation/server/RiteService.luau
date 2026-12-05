@@ -4,7 +4,7 @@
 --     and RiteConfig.REPACK_COST was paid -> Player attribute "Rite_<weaponId>" = a new random rite.
 --   * Trigger: every damaging hit (DamageService.ZombieDamaged, not melee) from a gun with a rite rolls its chance,
 --     respecting the per-player and global cooldowns; the killing hit counts too (BO3 `occurs_on_death`).
---   * Effects (kills give the shooter's normal kill points through NPCService):
+--   * Effects (each kill gives the shooter normal body-kill points, EconomyService.awardKill):
 --       ember: zombies around the hit burn — EMBER_TICKS ticks of health x EMBER_SHARE every EMBER_TICK_TIME;
 --       storm: lightning jumps from the hit zombie to up to STORM_ARCS more within range, killing each;
 --       gale:  a blast kills and flings up to GALE_MAX zombies around the hit.
@@ -18,6 +18,7 @@ local Workspace = game:GetService("Workspace")
 local Rite = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("RiteConfig"))
 local NPCService = require(script.Parent:WaitForChild("NPCService"))
 local DamageService = require(script.Parent:WaitForChild("DamageService"))
+local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
 
 local L = Rite.logic
 
@@ -29,6 +30,13 @@ local lastAny: { [string]: number } = {}
 
 local function rgb(c: { number }): Color3
 	return Color3.fromRGB(c[1], c[2], c[3])
+end
+
+-- Damages a zombie for the shooter; a kill pays kill points (NPCService.damage alone pays nothing).
+local function hurt(player: Player, id: number, amount: number)
+	if NPCService.damage(id, amount, player) then
+		EconomyService.awardKill(player)
+	end
 end
 
 local function zombiesNear(center: Vector3, radius: number): { NPCService.ZombieHandle }
@@ -94,7 +102,7 @@ local function ember(player: Player, rite: Rite.Rite, at: Vector3)
 				if not NPCService.isAlive(id) then
 					return
 				end
-				NPCService.damage(id, tick, player)
+				hurt(player, id, tick)
 				task.wait(Rite.EMBER_TICK_TIME)
 			end
 		end)
@@ -107,7 +115,7 @@ local function storm(player: Player, rite: Rite.Rite, firstId: number, at: Vecto
 	local from = at
 	if NPCService.isAlive(firstId) then
 		local health = NPCService.getHealth(firstId) or 1e6
-		NPCService.damage(firstId, health + 1, player)
+		hurt(player, firstId, health + 1)
 	end
 	for _ = 1, Rite.STORM_ARCS do
 		local nextH: NPCService.ZombieHandle? = nil
@@ -125,7 +133,7 @@ local function storm(player: Player, rite: Rite.Rite, firstId: number, at: Vecto
 		local to = h.root.Position
 		bolt(from, to, color)
 		local health = NPCService.getHealth(h.id) or 1e6
-		NPCService.damage(h.id, health + 1, player)
+		hurt(player, h.id, health + 1)
 		from = to
 	end
 end
@@ -142,7 +150,7 @@ local function gale(player: Player, rite: Rite.Rite, at: Vector3, origin: Vector
 		away = if away.Magnitude > 0.1 then away.Unit else Vector3.zAxis
 		h.root.AssemblyLinearVelocity = away * 60 + Vector3.new(0, 35, 0)
 		local health = NPCService.getHealth(h.id) or 1e6
-		NPCService.damage(h.id, health + 1, player)
+		hurt(player, h.id, health + 1)
 	end
 end
 
