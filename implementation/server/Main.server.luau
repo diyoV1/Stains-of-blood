@@ -52,6 +52,7 @@ local ShieldService: any = nil -- gap step 14
 local RiteService: any = nil -- gap step 15
 local LootService: any = nil
 local MineService: any = nil -- D-091
+local RitualService: any = nil -- D-092
 
 local SERVICES: { { name: string, service: Service } } = {
 	{
@@ -179,6 +180,9 @@ if hasMap then
 	-- Final-round boss (D-040): RoundService drives it through hooks (set below).
 	BossService = require(script.Parent:WaitForChild("BossService"))
 	table.insert(SERVICES, { name = "BossService", service = BossService })
+	-- D-092 the blood rite: soul harvest, the Blood Heart, the Blood Pit arena and the Abbot's attacks.
+	RitualService = require(script.Parent:WaitForChild("RitualService"))
+	table.insert(SERVICES, { name = "RitualService", service = RitualService })
 	-- Gap step 7 (2026-12-05): Hound Night special rounds, driven by RoundService through hooks (set below).
 	HoundService = require(script.Parent:WaitForChild("HoundService"))
 	table.insert(SERVICES, { name = "HoundService", service = HoundService })
@@ -308,6 +312,26 @@ if RoundService and BossService and SpawnService then
 		award = EconomyService.award,
 	})
 	RoundService.setBossHooks(BossService.hooks())
+	if RitualService and ZombieAIService and PlayerStateService then
+		-- D-092: the final round becomes the blood rite (RitualService drives the arena boss)
+		local boss = BossService
+		RitualService.setDeps({
+			spawnAt = SpawnService.spawnAt,
+			release = ZombieAIService.release,
+			makeBoss = NPCService.makeBoss,
+			adopt = boss.adopt,
+			cancelPending = boss.cancelPending,
+			bossFx = boss.fx,
+			knock = boss.knock,
+			damagePlayer = PlayerStateService.damage,
+			setEnraged = boss.setEnraged,
+			stopSpawns = SpawnService.stopRound,
+		})
+		BossService.setRitual(RitualService.begin)
+		RoundService.setBossHooks(BossService.hooks()) -- again: the horde share changes with the rite
+		RoundService.RoundStarted.connect(RitualService.onRound)
+		RoundService.GameStarted.connect(RitualService.reset)
+	end
 end
 -- D-043: Bounty doubles every award; Deathtouch makes any player damage lethal (boss spared).
 EconomyService.setPointScalar(PowerupService.pointScalar)

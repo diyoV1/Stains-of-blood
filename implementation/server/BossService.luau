@@ -45,6 +45,12 @@ local slamming = false
 local voteOpenUntil = 0
 local votes: { [Player]: string } = {}
 local loopToken = 0
+-- D-092 blood rite: when set, the final round runs RitualService instead of spawning the boss on the map. While the rite
+-- plays (souls, the Heart, the pull into the arena) the boss counts as active (`pending`); RitualService then hands the
+-- arena boss over with BossService.adopt (health bar + victory stay here; RitualService drives its attacks).
+local ritual: ((round: number, players: number) -> boolean)? = nil
+local pending = false
+local arena = false
 
 local function setAttr(name: string, value: any)
 	stateFolder:SetAttribute(name, value)
@@ -134,6 +140,13 @@ local function step(token: number)
 		return
 	end
 	local health, maxHealth = NPCService.getHealth(id)
+	if arena then
+		if health and maxHealth then
+			setAttr("BossHealth", health)
+			setAttr("BossMaxHealth", maxHealth)
+		end
+		return -- RitualService drives the arena boss
+	end
 	if health and maxHealth then
 		setAttr("BossHealth", health)
 		setAttr("BossMaxHealth", maxHealth)
@@ -161,6 +174,7 @@ end
 
 local function clearBoss()
 	bossId = nil
+	arena = false
 	slamming = false
 	enraged = false
 	setAttr("BossActive", false)
@@ -181,6 +195,15 @@ function BossService.spawnBoss(round: number, players: number): boolean
 	loopToken += 1
 	defeated = false
 	clearBoss()
+	local r = ritual
+	if r then
+		pending = true
+		local ok = r(round, players)
+		if not ok then
+			pending = false
+		end
+		return ok
+	end
 	local handle = d.spawnSpecial(round)
 	if handle == nil then
 		return false
@@ -222,7 +245,51 @@ function BossService.bossDefeated(): boolean
 end
 
 function BossService.bossActive(): boolean
-	return bossId ~= nil
+	return bossId ~= nil or pending
+end
+
+-- D-092 ------------------------------------------------------------------------------------------------------------
+function BossService.setRitual(fn: ((round: number, players: number) -> boolean)?)
+	ritual = fn
+end
+
+-- The rite failed or the game was reset before the boss rose.
+function BossService.cancelPending()
+	pending = false
+end
+
+-- RitualService's arena boss: health bar, BossName, victory and the kill reward (no built-in slam loop).
+function BossService.adopt(id: number, maxHealth: number, name: string)
+	loopToken += 1
+	bossId = id
+	arena = true
+	pending = false
+	defeated = false
+	setAttr("BossName", name)
+	setAttr("BossHealth", maxHealth)
+	setAttr("BossMaxHealth", maxHealth)
+	setAttr("BossEnraged", false)
+	setAttr("BossActive", true)
+	local token = loopToken
+	task.spawn(function()
+		while token == loopToken and bossId ~= nil do
+			step(token)
+			task.wait(0.2)
+		end
+	end)
+end
+
+function BossService.setEnraged(on: boolean)
+	setAttr("BossEnraged", on)
+end
+
+-- Fire a BossEvent to every client (the existing boss effects: "windup", "slam", "roar") or one ("knock").
+function BossService.fx(kind: string, ...: any)
+	bossEvent:FireAllClients(kind, ...)
+end
+function BossService.knock(player: Player, velocity: Vector3)
+	MovementGuard.excuse(player, 1)
+	bossEvent:FireClient(player, "knock", velocity)
 end
 
 function BossService.openVote(seconds: number)
@@ -255,7 +322,7 @@ end
 function BossService.hooks()
 	return {
 		isBossRound = BossService.isBossRound,
-		budgetShare = BossConfig.HORDE_SHARE,
+		budgetShare = if ritual then 0 else BossConfig.HORDE_SHARE, -- D-092: the rite clears the map anyway
 		spawnBoss = BossService.spawnBoss,
 		bossDefeated = BossService.bossDefeated,
 		bossActive = BossService.bossActive,

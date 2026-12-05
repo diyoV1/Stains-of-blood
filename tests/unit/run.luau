@@ -48,6 +48,7 @@ local specs: { (typeof(T)) -> () } = {
 	require("./PerkExtra.spec"),
 	require("./Deathmatch.spec"),
 	require("./Mine.spec"),
+	require("./Ritual.spec"),
 	require("./Keybind.spec"),
 	require("./WeaponMath.spec"),
 	require("./WeaponAnim.spec"),

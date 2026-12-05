@@ -876,6 +876,11 @@ function ZombieAIService.stun(id: number, seconds: number, speedMult: number)
 end
 
 -- D-040: re-reads the SpeedMult attribute now (the boss enrages mid-fight).
+-- D-092: stop driving this zombie (the ritual boss is moved by RitualService). It stays alive in NPCService.
+function ZombieAIService.release(id: number)
+	removeState(id)
+end
+
 function ZombieAIService.refreshSpeed(id: number)
 	local state = states[id]
 	if state then
