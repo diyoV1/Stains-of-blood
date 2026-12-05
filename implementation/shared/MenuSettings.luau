@@ -19,6 +19,7 @@ export type Settings = {
 	fov: number,
 	blood: Blood,
 	hitStop: OnOff,
+	aimAssist: OnOff, -- 2026-12-05 controller / touch aim assist (AimAssistConfig)
 	peekMode: PeekMode, -- D-049: shoulder peek Q / E held or toggled
 	keys: { [string]: string }, -- 2026-12-05 rebindable keys (KeybindConfig: action id -> Enum.KeyCode name)
 }
@@ -164,6 +165,7 @@ function MenuSettings.defaults(): Settings
 		fov = MenuSettings.DEFAULT_FOV,
 		blood = MenuSettings.DEFAULT_BLOOD,
 		hitStop = "On",
+		aimAssist = "On",
 		peekMode = MenuSettings.DEFAULT_PEEK_MODE,
 		keys = if keybinds then keybinds.defaults() else {},
 	}
@@ -190,6 +192,7 @@ function MenuSettings.sanitize(raw: any): Settings
 		fov = MenuSettings.normalizeFov(field("fov")),
 		blood = MenuSettings.normalizeBlood(field("blood")),
 		hitStop = MenuSettings.normalizeOnOff(field("hitStop")),
+		aimAssist = MenuSettings.normalizeOnOff(field("aimAssist")),
 		peekMode = MenuSettings.normalizePeekMode(field("peekMode")),
 		keys = if keybinds then keybinds.normalize(field("keys")) else {},
 	}

@@ -41,6 +41,7 @@ function MenuState.get(): MenuSettings.Settings
 		fov = current.fov,
 		blood = current.blood,
 		hitStop = current.hitStop,
+		aimAssist = current.aimAssist,
 		peekMode = current.peekMode,
 		keys = table.clone(current.keys),
 	}
@@ -93,6 +94,11 @@ end
 
 function MenuState.setBlood(value: any)
 	current.blood = MenuSettings.normalizeBlood(value)
+	changed.fire()
+end
+
+function MenuState.setAimAssist(value: any)
+	current.aimAssist = MenuSettings.normalizeOnOff(value)
 	changed.fire()
 end
 

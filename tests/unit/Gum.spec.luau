@@ -42,9 +42,7 @@ return function(T: typeof(TestHarness))
 		it("has a name, blurb and known kind for every hexball", function()
 			for _, g in GumConfig.GUMS do
 				expect(#g.name > 0 and #g.blurb > 0).toBeTruthy()
-				expect(
-					g.kind == "instant" or g.kind == "rounds" or g.kind == "until_used" or g.kind == "activated"
-				).toBeTruthy()
+				expect(g.kind == "instant" or g.kind == "rounds" or g.kind == "until_used" or g.kind == "activated").toBeTruthy()
 				if g.kind == "rounds" then
 					expect(g.rounds > 0).toBeTruthy()
 				end

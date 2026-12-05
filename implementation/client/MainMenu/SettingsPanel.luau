@@ -62,7 +62,7 @@ local function row(parent: Instance, order: number, height: number): Frame
 	return f
 end
 
-local ROW_HEIGHT = 0.062 -- D-049: eleven rows (run item 5: 0.068 for ten)
+local ROW_HEIGHT = 0.057 -- 2026-12-05: twelve rows (D-049: 0.062 for eleven)
 
 function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> ()): Panel
 	local panel = Instance.new("Frame")
@@ -156,6 +156,7 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 	local bloodButtons: { [string]: { button: TextButton, mark: Frame } } = {}
 	local hitStopButtons: { [string]: { button: TextButton, mark: Frame } } = {}
 	local peekButtons: { [string]: { button: TextButton, mark: Frame } } = {}
+	local assistButtons: { [string]: { button: TextButton, mark: Frame } } = {}
 
 	local function optionRow(
 		order: number,
@@ -203,10 +204,11 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 	optionRow(7, "SPRINT", MenuSettings.SPRINT_MODE_OPTIONS :: { string }, sprintButtons, MenuState.setSprintMode)
 	optionRow(8, "PEEK Q / E", MenuSettings.PEEK_MODE_OPTIONS :: { string }, peekButtons, MenuState.setPeekMode)
 	optionRow(9, "KILL HIT-STOP", MenuSettings.ON_OFF_OPTIONS :: { string }, hitStopButtons, MenuState.setHitStop)
-	optionRow(10, "UI SIZE", MenuSettings.UI_SIZE_OPTIONS :: { string }, sizeButtons, MenuState.setUiSize)
+	optionRow(10, "AIM ASSIST", MenuSettings.ON_OFF_OPTIONS :: { string }, assistButtons, MenuState.setAimAssist)
+	optionRow(11, "UI SIZE", MenuSettings.UI_SIZE_OPTIONS :: { string }, sizeButtons, MenuState.setUiSize)
 
 	-- back
-	local backRow = row(panel, 11, ROW_HEIGHT)
+	local backRow = row(panel, 12, ROW_HEIGHT)
 	local back = ButtonFx.create(backRow, "BACK", UDim2.fromScale(0.42, 0.9), 1, deps)
 	back.AnchorPoint = Vector2.new(0.5, 0.5)
 	back.Position = UDim2.fromScale(0.74, 0.5)
@@ -243,6 +245,9 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 		end
 		for name, e in peekButtons do
 			e.mark.Visible = name == s.peekMode
+		end
+		for name, e in assistButtons do
+			e.mark.Visible = name == s.aimAssist
 		end
 	end
 	local changedConn = MenuState.changed.connect(refresh)
