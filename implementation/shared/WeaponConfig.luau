@@ -1309,6 +1309,25 @@ for _, def in plain do
 	DEFS[f.id] = f
 end
 
+-- Gap step 12 (2026-12-05): the Grinder power-up gun (BO3 "Death Machine" idea: a 30 s personal rotary gun —
+-- `_zm_powerup_weapon_minigun.gsc` [DECOMP] STRONGLY SUPPORTED). Never sold, never in the box (FORGED flag keeps it
+-- out of the box and the forge), endless ammo while it lasts. Uses the Thresher's model. Numbers [ROBLOX] HYPOTHESIS.
+do
+	local g = table.clone(DEFS["thresher_rx"]) :: any
+	g.id = "grinder"
+	g.displayName = "Grinder"
+	g.FORGED = true
+	g.BASE_ID = "thresher_rx"
+	g.WALL_PRICE = 0
+	g.DAMAGE = 400
+	g.HEADSHOT_MULT = 1
+	g.SPINUP_TIME = 0.15
+	g.INFINITE_AMMO = true
+	g.SPREAD_HIP = 2.2
+	g.TRACER_COLOR = { 255, 200, 80 }
+	DEFS[g.id] = g :: WeaponDef
+end
+
 deepFreeze(DEFS)
 deepFreeze(WeaponConfig.RARITY)
 deepFreeze(WeaponConfig.MAKERS)

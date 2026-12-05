@@ -50,7 +50,12 @@ floorParams.FilterType = Enum.RaycastFilterType.Exclude
 floorParams.IgnoreWater = true
 
 -- Hooks (Main): Rebuild needs the window service; it is optional (no map = no windows).
-export type Hooks = { destroyedWindows: () -> number, rebuildAll: () -> () }
+export type Hooks = {
+	destroyedWindows: () -> number,
+	rebuildAll: () -> (),
+	boxHasMoved: (() -> boolean)?, -- gap step 11: Open Reliquary only drops after the box moved once
+	fireSaleChanged: (() -> ())?, -- gap step 11: the box price text changes
+}
 local hooks: Hooks? = nil
 function PowerupService.setHooks(h: Hooks?)
 	hooks = h
@@ -147,7 +152,7 @@ local function runPurge()
 	end)
 end
 
-local function apply(id: string)
+local function apply(id: string, grabber: Player?)
 	local def = PowerupConfig.POWERUPS[id]
 	if def == nil then
 		return
@@ -168,6 +173,17 @@ local function apply(id: string)
 		eachPlayer(function(p)
 			EconomyService.award(p, PowerupConfig.CARPENTER_POINTS, "rebuild")
 		end)
+	elseif id == "bonus_points" then
+		local amount = rng:NextInteger(PowerupConfig.BONUS_MIN_STEPS, PowerupConfig.BONUS_MAX_STEPS)
+			* PowerupConfig.BONUS_STEP
+		eachPlayer(function(p)
+			EconomyService.award(p, amount, "tithe")
+		end)
+	elseif id == "grinder" and grabber then
+		WeaponService.giveTemporary(grabber, "grinder", PowerupConfig.GRINDER_TIME)
+	end
+	if id == "fire_sale" and hooks and hooks.fireSaleChanged then
+		hooks.fireSaleChanged()
 	end
 end
 
@@ -267,6 +283,9 @@ function PowerupService.dropAt(position: Vector3, id: string?): boolean
 			if candidate == "carpenter" then
 				return hooks ~= nil and PowerupLogic.carpenterAllowed(hooks.destroyedWindows(), PowerupConfig)
 			end
+			if candidate == "fire_sale" then
+				return hooks ~= nil and hooks.boxHasMoved ~= nil and hooks.boxHasMoved()
+			end
 			return true
 		end, shuffle)
 	if chosen == nil then
@@ -314,7 +333,7 @@ local function step(dt: number)
 			if root and (root.Position - p.base).Magnitude <= PowerupConfig.GRAB_RADIUS then
 				p.part:Destroy()
 				table.remove(pickups, i)
-				apply(p.id)
+				apply(p.id, player)
 				grabbedRemote:FireAllClients(p.id, player.Name, p.base)
 				print(string.format("[PowerupService] %s grabbed %s", player.Name, p.id))
 				break
@@ -326,6 +345,9 @@ local function step(dt: number)
 		if e > 0 and e <= now() then
 			ends[id] = 0
 			publishEnd(id)
+			if id == "fire_sale" and hooks and hooks.fireSaleChanged then
+				hooks.fireSaleChanged()
+			end
 		end
 	end
 	local _ = dt

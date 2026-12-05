@@ -53,6 +53,17 @@ PowerupConfig.DOUBLE_POINTS_SCALAR = 2
 PowerupConfig.INSTA_KILL_SPARES_BOSS = true
 -- Kills that no player made (Purge, hazards, exploding zombies) never drop — [HYPOTHESIS]
 PowerupConfig.PLAYER_KILLS_ONLY = true
+-- Open Reliquary (fire sale): box price 10 for DURATION (30 s); only drops after the box has moved once —
+-- `_zm_powerup_fire_sale.gsc` — [DECOMP] STRONGLY SUPPORTED. Simplification: BO3 also opens every box spot at once; we
+-- keep the one box (and it cannot move during the sale) — [ROBLOX] HYPOTHESIS.
+-- Grinder: the grabber alone gets a rotary gun (WeaponConfig "grinder") for 30 s, then their guns come back —
+-- `_zm_powerup_weapon_minigun.gsc` — [DECOMP] STRONGLY SUPPORTED (duration); gun stats [ROBLOX] HYPOTHESIS.
+PowerupConfig.GRINDER_TIME = 30
+-- Blood Tithe: every player gets 100-2400 points (1..24 x 100) — `_zm_powerup_bonus_points_team.gsc` — [DECOMP]
+-- STRONGLY SUPPORTED. BO3 keeps it out of the regular drop bag; we put it in the bag so it is ever seen — [ROBLOX] deviation.
+PowerupConfig.BONUS_MIN_STEPS = 1
+PowerupConfig.BONUS_MAX_STEPS = 24
+PowerupConfig.BONUS_STEP = 100
 -- Max Ammo refills the reserve only (BO3 `givemaxammo` = stock); the magazine is untouched — _zm_powerup_full_ammo.gsc
 PowerupConfig.FULL_AMMO_RESERVE_ONLY = true
 
@@ -75,9 +86,26 @@ PowerupConfig.POWERUPS = {
 		timed = true,
 	},
 	carpenter = { id = "carpenter", displayName = "Rebuild", short = "RB", color = { 150, 110, 70 }, timed = false },
+	-- gap steps 11-12 (2026-12-05), original names:
+	fire_sale = {
+		id = "fire_sale",
+		displayName = "Open Reliquary",
+		short = "OR",
+		color = { 255, 160, 60 },
+		timed = true,
+	},
+	grinder = { id = "grinder", displayName = "Grinder", short = "GR", color = { 255, 210, 90 }, timed = false },
+	bonus_points = {
+		id = "bonus_points",
+		displayName = "Blood Tithe",
+		short = "BT",
+		color = { 200, 30, 60 },
+		timed = false,
+	},
 } :: { [string]: PowerupDef }
 
-PowerupConfig.ORDER = { "full_ammo", "nuke", "double_points", "insta_kill", "carpenter" }
+PowerupConfig.ORDER =
+	{ "full_ammo", "nuke", "double_points", "insta_kill", "carpenter", "fire_sale", "grinder", "bonus_points" }
 
 -- ReplicatedStorage folder + GameState attribute names (presentation only; the server decides everything).
 PowerupConfig.REMOTES_FOLDER = "PowerupRemotes" -- [ROBLOX]

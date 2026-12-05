@@ -43,6 +43,22 @@ function ArmoryLogic.shouldMove(rollsHere: number, minRolls: number, chance: num
 	return rand01() < chance
 end
 
+-- Gap step 11 (2026-12-05): BO3 move chance for this use (`_zm_magicbox.gsc :: treasure_chest_should_move` [DECOMP]
+-- STRONGLY SUPPORTED). `uses` counts this roll (1 = first roll at the spot). Before 4 uses: never. 4-7 uses: 15 %.
+-- 8+ uses at a spot when the box has never moved: certain. After a move: 8-12 uses 30 %, 13+ 50 %.
+function ArmoryLogic.moveChance(uses: number, movedBefore: boolean): number
+	if uses < 4 then
+		return 0
+	elseif uses < 8 then
+		return 0.15
+	elseif not movedBefore then
+		return 1
+	elseif uses <= 12 then
+		return 0.3
+	end
+	return 0.5
+end
+
 -- Next box spot: any index other than `current` (1..count); current when there is only one.
 function ArmoryLogic.nextSpot(current: number, count: number, rand01: () -> number): number
 	if count <= 1 then

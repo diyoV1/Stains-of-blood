@@ -754,6 +754,9 @@ function WeaponModels.build(weaponId: string): Model
 	local suffix = "_forged"
 	local forged = #weaponId > #suffix and string.sub(weaponId, -#suffix) == suffix
 	local baseId = if forged then string.sub(weaponId, 1, #weaponId - #suffix) else weaponId
+	if baseId == "grinder" then
+		baseId = "thresher_rx" -- gap step 12: the Grinder power-up gun uses the Thresher's model
+	end
 	local model = WeaponModels.importedFor(baseId) -- D-039: the owner's imported model wins
 	if model == nil then
 		local builder = BUILDERS[baseId] or WeaponModels.buildTestRifle

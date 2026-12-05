@@ -291,7 +291,65 @@ end
 -- gives the guns back as they were (a death just drops them: a new character gets the start loadout).
 local saved: { [Player]: Loadout } = {}
 
+-- Gap step 12: lends `weaponId` (Grinder power-up) for `seconds`; the player's guns come back after it. Going down
+-- ends the loan first (enterLastStand), so the last-stand pistol logic sees the real guns.
+local lent: { [Player]: { loadout: Loadout, token: number } } = {}
+local lendToken = 0
+
+local function endLoan(player: Player)
+	local loan = lent[player]
+	if loan == nil then
+		return
+	end
+	lent[player] = nil
+	local current = loadouts[player]
+	if current then
+		WeaponService.take(player)
+	end
+	local old = loan.loadout
+	old.lastShotId = math.max(old.lastShotId, lastShotIds[player] or 0)
+	old.switchReadyAt = 0
+	loadouts[player] = old
+	publish(player, old)
+	refreshThirdPerson(player, old)
+end
+
+function WeaponService.giveTemporary(player: Player, weaponId: string, seconds: number)
+	local loadout = loadouts[player]
+	if loadout == nil or WeaponConfig.get(weaponId) == nil then
+		return
+	end
+	if lent[player] then
+		endLoan(player) -- a second Grinder restarts the loan
+		loadout = loadouts[player] :: Loadout
+	end
+	lendToken += 1
+	local token = lendToken
+	loadouts[player] = nil
+	loadout.attachToken += 1
+	if loadout.attached then
+		ThirdPersonGun.detach(loadout.attached)
+		loadout.attached = nil
+	end
+	for _, state in loadout.slots do
+		state.reloadToken += 1
+		state.reloading = false
+	end
+	lent[player] = { loadout = loadout, token = token }
+	WeaponService.giveLoadout(player, { weaponId })
+	player:SetAttribute("LoanEnd", workspace:GetServerTimeNow() + seconds)
+	task.delay(seconds, function()
+		local loan = lent[player]
+		if loan and loan.token == token and player.Parent then
+			endLoan(player)
+			player:SetAttribute("LoanEnd", nil)
+		end
+	end)
+end
+
 function WeaponService.enterLastStand(player: Player, fallbackId: string)
+	endLoan(player)
+	player:SetAttribute("LoanEnd", nil)
 	local loadout = loadouts[player]
 	local pistolId = fallbackId
 	if loadout then
@@ -399,8 +457,8 @@ end
 function WeaponService.giveWeapon(player: Player, weaponId: string): boolean
 	local def = WeaponConfig.get(weaponId)
 	local loadout = loadouts[player]
-	if def == nil or loadout == nil or WeaponService.slotOf(player, weaponId) ~= nil then
-		return false
+	if def == nil or loadout == nil or WeaponService.slotOf(player, weaponId) ~= nil or lent[player] then
+		return false -- (gap step 12: no buying while the Grinder is lent)
 	end
 	local slot = loadout.equipped
 	for i = 1, slotLimit(player) do
@@ -529,6 +587,7 @@ function WeaponService.giveOnSpawn(weaponIds: string | { string })
 					return
 				end
 				saved[player] = nil -- a new character never gets an old last-stand loadout back
+				lent[player] = nil
 				WeaponService.giveLoadout(player, ids)
 				humanoid.Died:Connect(function()
 					if loadouts[player] and player.Character == character then
@@ -823,6 +882,7 @@ function WeaponService.start()
 		Players.PlayerRemoving:Connect(function(player: Player)
 			WeaponService.take(player)
 			saved[player] = nil
+			lent[player] = nil
 			rejects[player] = nil
 			lastShotIds[player] = nil
 		end)

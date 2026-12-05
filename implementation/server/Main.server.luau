@@ -233,7 +233,15 @@ if BarricadeService then
 			return n
 		end,
 		rebuildAll = windows.resetAll,
+		-- gap step 11: Open Reliquary (fire sale)
+		boxHasMoved = if ArmoryService then ArmoryService.boxHasMoved else nil,
+		fireSaleChanged = if ArmoryService then ArmoryService.refreshText else nil,
 	})
+end
+if ArmoryService then
+	ArmoryService.setFireSaleCheck(function(): boolean
+		return PowerupService.isActive("fire_sale")
+	end)
 end
 -- D-044: special zombies on regular spawns; a Bloater burst hurts through last stand.
 if SpawnService and VariantService then

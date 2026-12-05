@@ -34,6 +34,7 @@ type Box = {
 	spots: { Spot },
 	active: number,
 	rollsHere: number,
+	movedBefore: boolean, -- gap step 11: has the box left a spot this game (BO3 move table, fire-sale rule)
 	busy: boolean,
 	model: Model?,
 	lid: BasePart?,
@@ -43,8 +44,17 @@ type Box = {
 
 local initialised = false
 local rng = Random.new()
-local box: Box =
-	{ spots = {}, active = 0, rollsHere = 0, busy = false, model = nil, lid = nil, prompt = nil, token = 0 }
+local box: Box = {
+	spots = {},
+	active = 0,
+	rollsHere = 0,
+	movedBefore = false,
+	busy = false,
+	model = nil,
+	lid = nil,
+	prompt = nil,
+	token = 0,
+}
 local candidates: { ArmoryLogic.Candidate } = {}
 local forges: { { anchor: BasePart, cost: number, prompt: ProximityPrompt, busy: boolean, glow: PointLight } } = {}
 local mapHasPower = false
@@ -52,6 +62,20 @@ local mapHasPower = false
 local IRON = Color3.fromRGB(38, 36, 34)
 local RAD = Color3.fromRGB(70, 235, 175)
 local EMBER = Color3.fromRGB(255, 110, 40)
+
+-- Gap step 11: Open Reliquary (fire sale) power-up. PowerupService tells us through a check set in Main.
+local FIRE_SALE_COST = 10 -- `_zm_powerup_fire_sale.gsc` — [DECOMP] STRONGLY SUPPORTED
+local fireSaleCheck: (() -> boolean)? = nil
+function ArmoryService.setFireSaleCheck(fn: (() -> boolean)?)
+	fireSaleCheck = fn
+end
+local function fireSaleActive(): boolean
+	return fireSaleCheck ~= nil and fireSaleCheck()
+end
+-- True once the box has moved this game (fire sale only drops after that).
+function ArmoryService.boxHasMoved(): boolean
+	return box.movedBefore
+end
 
 local function rand01(): number
 	return rng:NextNumber()
@@ -117,7 +141,17 @@ end
 
 local function boxText(): string
 	local spot = box.spots[box.active]
+	if fireSaleActive() then
+		return string.format("Reliquary  OPEN SALE %d %s", FIRE_SALE_COST, EconomyConfig.CURRENCY_NAME)
+	end
 	return string.format("Reliquary  %d %s", if spot then spot.cost else 0, EconomyConfig.CURRENCY_NAME)
+end
+
+-- Re-reads the price (the fire sale starts / ends).
+function ArmoryService.refreshText()
+	if box.prompt then
+		box.prompt.ObjectText = boxText()
+	end
 end
 
 local function buildBox(spot: Spot): Model
@@ -244,19 +278,17 @@ function ArmoryService._onBoxTriggered(player: Player)
 	then
 		return
 	end
-	local leaving = ArmoryLogic.shouldMove(
-		box.rollsHere,
-		ArmoryConfig.BOX_MIN_ROLLS_BEFORE_MOVE,
-		ArmoryConfig.BOX_MOVE_CHANCE,
-		rand01
-	)
+	-- gap step 11: BO3 move table; never moves while an Open Reliquary (fire sale) runs
+	local leaving = not fireSaleActive()
+		and #box.spots > 1
+		and rand01() < ArmoryLogic.moveChance(box.rollsHere + 1, box.movedBefore)
 	local result = if leaving
 		then nil
 		else ArmoryLogic.rollWeapon(candidates, ArmoryConfig.BOX_WEIGHTS, WeaponService.ownedIds(player), rand01)
 	if not leaving and result == nil then
 		return -- nothing left to roll for this player (holds everything): no charge
 	end
-	if not EconomyService.trySpend(player, spot.cost, "box") then
+	if not EconomyService.trySpend(player, if fireSaleActive() then FIRE_SALE_COST else spot.cost, "box") then
 		return
 	end
 	box.busy = true
@@ -311,6 +343,7 @@ function ArmoryService._onBoxTriggered(player: Player)
 				return
 			end
 			placeBox(ArmoryLogic.nextSpot(box.active, #box.spots, rand01))
+			box.movedBefore = true
 			box.busy = false
 			return
 		end
@@ -358,6 +391,7 @@ end
 function ArmoryService.resetBox()
 	box.token += 1
 	box.busy = false
+	box.movedBefore = false
 	if #box.spots > 0 then
 		placeBox(rng:NextInteger(1, #box.spots))
 	end

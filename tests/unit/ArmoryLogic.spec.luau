@@ -55,7 +55,11 @@ return function(T: typeof(TestHarness))
 		it("every real weapon has a stronger forged twin; forged and test guns cannot be forged", function()
 			for _, id in WeaponConfig.ids() do
 				local d = WeaponConfig.get(id) :: any
-				if string.sub(id, 1, 5) == "test_" then
+				if id == "grinder" then
+					-- gap step 12: the Grinder power-up gun is no forged twin; FORGED only keeps it out of box and forge
+					expect(WeaponConfig.forgedOf(id)).toBe(nil)
+					expect(d.WALL_PRICE).toBe(0)
+				elseif string.sub(id, 1, 5) == "test_" then
 					expect(WeaponConfig.forgedOf(id)).toBe(nil)
 				elseif d.FORGED then
 					expect(WeaponConfig.forgedOf(id)).toBe(nil)
