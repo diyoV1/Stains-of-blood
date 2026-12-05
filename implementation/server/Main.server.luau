@@ -49,6 +49,7 @@ local SERVICES: { { name: string, service: Service } } = {
 }
 local ZoneService, SpawnService, ZombieAIService, InteractionService, RoundService, PlayerStateService
 local BarricadeService, PerkService, BossService, ArmoryService, VariantService, QuestService
+local HoundService: any = nil -- gap step 7
 if hasMap then
 	ZoneService = require(script.Parent:WaitForChild("ZoneService"))
 	table.insert(SERVICES, { name = "ZoneService", service = ZoneService })
@@ -142,6 +143,9 @@ if hasMap then
 	-- Final-round boss (D-040): RoundService drives it through hooks (set below).
 	BossService = require(script.Parent:WaitForChild("BossService"))
 	table.insert(SERVICES, { name = "BossService", service = BossService })
+	-- Gap step 7 (2026-12-05): Hound Night special rounds, driven by RoundService through hooks (set below).
+	HoundService = require(script.Parent:WaitForChild("HoundService"))
+	table.insert(SERVICES, { name = "HoundService", service = HoundService })
 end
 
 for _, entry in SERVICES do
@@ -188,7 +192,21 @@ if RoundService then
 		if QuestService then
 			QuestService.resetGame() -- D-046: new Storm Cells
 		end
+		if HoundService then
+			HoundService.resetGame() -- gap step 7: new hound-night schedule
+		end
 	end)
+	if HoundService then
+		local HoundConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HoundConfig"))
+		HoundService.setDropHook(PowerupService.dropAt)
+		RoundService.setSpecialHooks({
+			isSpecialRound = HoundService.isSpecialRound,
+			beginNight = HoundService.beginNight,
+			remaining = HoundService.remaining,
+			finishNight = HoundService.finishNight,
+			aftermath = HoundConfig.config.AFTERMATH,
+		})
+	end
 	-- D-024: dead players come back at the end of every round (co-op rule).
 	-- D-026: repair point totals restart every round (cap min(50 x round, 500)).
 	RoundService.RoundStarted.connect(function(newRound: number)

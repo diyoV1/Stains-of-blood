@@ -34,6 +34,7 @@ local specs: { (typeof(T)) -> () } = {
 	require("./Gum.spec"),
 	require("./Loot.spec"),
 	require("./HealthRegen.spec"),
+	require("./Hound.spec"),
 	require("./Keybind.spec"),
 	require("./WeaponMath.spec"),
 	require("./WeaponAnim.spec"),

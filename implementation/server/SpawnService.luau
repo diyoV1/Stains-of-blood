@@ -182,6 +182,26 @@ function SpawnService.spawnSpecial(round: number): NPCService.ZombieHandle?
 	return handle
 end
 
+-- Gap step 7 (2026-12-05): one zombie at `cframe` (feet position), outside any round budget and not through a window
+-- (hounds). `prepare` runs before the AI registers it (so the attributes it sets are read on registration).
+function SpawnService.spawnAt(
+	cframe: CFrame,
+	round: number,
+	prepare: ((handle: NPCService.ZombieHandle) -> ())?
+): NPCService.ZombieHandle?
+	assert(started, "[SpawnService] spawnAt() called before start()")
+	local handle = NPCService.spawn(cframe, round)
+	if handle == nil then
+		return nil
+	end
+	setZombieCollisionGroup(handle.model)
+	if prepare then
+		prepare(handle)
+	end
+	SpawnService.Spawned.fire(handle, nil)
+	return handle
+end
+
 function SpawnService.stopRound()
 	roundToken += 1
 	roundActive = false

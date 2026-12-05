@@ -47,6 +47,19 @@ export type BossHooks = {
 	victoryTime: number,
 }
 local bossHooks: BossHooks? = nil
+
+-- Gap step 7 (2026-12-05): special rounds (Hound Night, HoundService) take over a round's spawning. Never on a boss round.
+export type SpecialHooks = {
+	isSpecialRound: (round: number) -> boolean,
+	beginNight: (round: number, players: number) -> (),
+	remaining: () -> number,
+	finishNight: (round: number) -> (),
+	aftermath: number, -- s between the last kill and the normal break
+}
+local specialHooks: SpecialHooks? = nil
+function RoundService.setSpecialHooks(hooks: SpecialHooks?)
+	specialHooks = hooks
+end
 local endless = false -- true after a won game the players chose to continue
 function RoundService.setBossHooks(hooks: BossHooks?)
 	bossHooks = hooks
@@ -141,7 +154,14 @@ local function runGame(token: number)
 		local players = RoundLogic.budgetPlayers(math.max(1, inGame), Config.MIN_PLAYERS, Config.MAX_PLAYERS)
 		local hooks = bossHooks
 		local bossRound = hooks ~= nil and hooks.isBossRound(round, endless)
-		SpawnService.startRound(round, players, if bossRound and hooks then hooks.budgetShare else nil)
+		local special = specialHooks
+		local specialRound = not bossRound and special ~= nil and special.isSpecialRound(round)
+		if specialRound and special then
+			SpawnService.stopRound()
+			special.beginNight(round, players)
+		else
+			SpawnService.startRound(round, players, if bossRound and hooks then hooks.budgetShare else nil)
+		end
 		if bossRound and hooks and not hooks.spawnBoss(round, players) then
 			warn("[RoundService] boss could not spawn: playing a normal round")
 			bossRound = false
@@ -152,7 +172,7 @@ local function runGame(token: number)
 		-- wait until clear (polled like the stock round_wait) or game over
 		local over = false
 		while gameToken == token do
-			local remaining = SpawnService.getRemaining()
+			local remaining = if specialRound and special then special.remaining() else SpawnService.getRemaining()
 			local aliveZombies = NPCService.aliveCount()
 			stateFolder:SetAttribute("ZombiesLeft", RoundLogic.zombiesLeft(remaining, aliveZombies))
 			if allDown() then
@@ -176,6 +196,12 @@ local function runGame(token: number)
 		SpawnService.stopRound()
 		if gameToken ~= token then
 			return
+		end
+		if specialRound and special then
+			special.finishNight(round)
+			if not over and not waitFor(special.aftermath, token) then
+				return
+			end
 		end
 
 		if over then
