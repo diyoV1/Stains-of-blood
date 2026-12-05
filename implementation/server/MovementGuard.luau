@@ -67,10 +67,12 @@ end
 
 local function speedMult(player: Player): number
 	local v = player:GetAttribute("MoveSpeedMult")
-	if type(v) == "number" and v == v and v > 0 then
-		return v
+	local perk = player:GetAttribute("PerkSpeedMult") -- gap step 9: Long Stride
+	local m = if type(v) == "number" and v == v and v > 0 then v else 1
+	if type(perk) == "number" and perk == perk and perk > 0 then
+		m *= perk
 	end
-	return 1
+	return m
 end
 
 local function reseed(t: Track, position: Vector3)

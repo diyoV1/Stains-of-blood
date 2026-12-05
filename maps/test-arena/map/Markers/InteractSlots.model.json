@@ -474,6 +474,65 @@
       }
     },
     {
+      "name": "PK-5",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4,
+          7,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              46,
+              3.5,
+              102.5
+            ],
+            "orientation": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "PK-5",
+        "ZoneId": "zone_start",
+        "Kind": "perk",
+        "ItemId": "perk_stamina",
+        "CostKey": "PERK_COST_STAMINA"
+      }
+    },
+    {
       "name": "PK-3",
       "className": "Part",
       "properties": {
@@ -530,6 +589,65 @@
         "Kind": "perk",
         "ItemId": "perk_reload",
         "CostKey": "PERK_COST_RELOAD"
+      }
+    },
+    {
+      "name": "PK-6",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          4,
+          7,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              110,
+              3.5,
+              77.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "PK-6",
+        "ZoneId": "zone_yard",
+        "Kind": "perk",
+        "ItemId": "perk_thirdgun",
+        "CostKey": "PERK_COST_THIRDGUN"
       }
     },
     {

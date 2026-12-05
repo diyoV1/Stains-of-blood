@@ -58,7 +58,7 @@ end
 local FRAME_NAME = "SoB_Weapon"
 local VIEW_NAME = "SoB_WeaponView"
 local GUN_MODEL_TP = "Gun_TP" -- ThirdPersonGun.MODEL_NAME (server)
-local SLOT_ATTRS = { "Slot1Id", "Slot2Id" }
+local SLOT_ATTRS = { "Slot1Id", "Slot2Id", "Slot3Id" } -- slot 3: Spare Holster perk (wheel / Y)
 local MAX_FRAME_DT = 0.1
 local RECONCILE_IDLE = 0.3 -- s without a shot before the predicted ammo is reset to the server's
 local RELOAD_REJECT_CHECK = 0.5 -- s after which a reload the server never confirmed is cancelled

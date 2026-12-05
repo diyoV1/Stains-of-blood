@@ -277,6 +277,11 @@ if PlayerStateService then
 	end)
 end
 
+-- Gap step 9: Spare Holster changes how many guns WeaponService lets you carry.
+if PerkService then
+	PerkService.setSlotLimitHook(WeaponService.setSlotLimit)
+end
+
 -- D-028: solo Second Wind lets a downed player get back up.
 if PlayerStateService and PerkService then
 	PlayerStateService.setSelfReviveCheck(PerkService.selfReviveTime)

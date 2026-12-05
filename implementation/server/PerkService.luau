@@ -33,6 +33,7 @@ type Machine = {
 	cost: number,
 	anchor: BasePart,
 	prompt: ProximityPrompt,
+	model: Model,
 }
 
 local PerkService = {}
@@ -53,6 +54,12 @@ export type GumBoost = { reload: number, rate: number, health: number }
 local gumBoost: { [Player]: GumBoost } = {}
 local extraSelfRevive: ((player: Player) -> number?)? = nil
 
+-- Gap step 9: WeaponService.setSlotLimit (wired in Main), told the gun limit whenever perks change.
+local slotLimitHook: ((player: Player, limit: number) -> ())? = nil
+function PerkService.setSlotLimitHook(fn: ((player: Player, limit: number) -> ())?)
+	slotLimitHook = fn
+end
+
 local function apply(player: Player)
 	local perks = owned[player] or {}
 	local bonus, reload, rate, revive = PerkLogic.effects(perks, PerkConfig)
@@ -66,6 +73,16 @@ local function apply(player: Player)
 	player:SetAttribute("ReloadMult", reload)
 	player:SetAttribute("FireRateMult", rate)
 	player:SetAttribute("ReviveTimeMult", revive)
+	-- gap step 9: Long Stride (multiplies on top of MoveSpeedMult / MoveStaminaMult, which the adrenaline shot owns)
+	local stride = table.find(perks, "perk_stamina") ~= nil
+	player:SetAttribute("PerkSpeedMult", if stride then PerkConfig.STAMINA_SPEED_MULT else nil)
+	player:SetAttribute("PerkStaminaMult", if stride then PerkConfig.STAMINA_POOL_MULT else nil)
+	local limit = if table.find(perks, "perk_thirdgun") then PerkConfig.THIRD_GUN_SLOTS else 2
+	if slotLimitHook then
+		slotLimitHook(player, limit)
+	else
+		player:SetAttribute("SlotLimit", limit)
+	end
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
@@ -96,6 +113,12 @@ function PerkService.resetGame()
 	end
 end
 
+-- Gap step 10: perks need power, only on maps with a power switch.
+local mapHasPower = false
+local function powered(): boolean
+	return not (PerkConfig.REQUIRE_POWER and mapHasPower) or ZoneService.hasFlag("power_on")
+end
+
 local function price(m: Machine): number
 	return PerkLogic.price(m.perkId, m.cost, isSolo(), PerkConfig.REVIVE_SOLO_COST)
 end
@@ -103,7 +126,21 @@ end
 local function refreshPrompts()
 	for _, m in machines do
 		local def = PerkConfig.PERKS[m.perkId]
-		m.prompt.ObjectText = string.format("%s  %d %s", def.displayName, price(m), EconomyConfig.CURRENCY_NAME)
+		local on = powered()
+		m.prompt.ObjectText = if on
+			then string.format("%s  %d %s", def.displayName, price(m), EconomyConfig.CURRENCY_NAME)
+			else def.displayName .. "  (needs power)"
+		m.prompt.ActionText = if on then "Buy" else "No power"
+		-- power-on feedback: the panel lights up (dark glass while off)
+		local panel = m.model:FindFirstChild("Panel")
+		if panel and panel:IsA("BasePart") then
+			panel.Material = if on then Enum.Material.Neon else Enum.Material.Glass
+			panel.Transparency = if on then 0 else 0.35
+			local light = panel:FindFirstChildOfClass("PointLight")
+			if light then
+				light.Enabled = on
+			end
+		end
 	end
 end
 
@@ -125,7 +162,7 @@ local function onBuy(m: Machine, player: Player)
 	if ((root :: BasePart).Position - m.anchor.Position).Magnitude > reach then
 		return
 	end
-	if PerkConfig.REQUIRE_POWER and not ZoneService.hasFlag("power_on") then
+	if not powered() then
 		return
 	end
 	local perks = owned[player] or {}
@@ -261,7 +298,7 @@ function PerkService.init()
 			continue
 		end
 		local a = anchor :: BasePart
-		buildMachine(a, def)
+		local model = buildMachine(a, def)
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.Name = "PerkPrompt"
 		prompt.ActionText = "Buy"
@@ -271,9 +308,24 @@ function PerkService.init()
 		prompt.KeyboardKeyCode = Enum.KeyCode.F
 		prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
 		prompt.Parent = a
-		table.insert(machines, { slotId = slot.slotId, perkId = perkId, cost = cost, anchor = a, prompt = prompt })
+		table.insert(
+			machines,
+			{ slotId = slot.slotId, perkId = perkId, cost = cost, anchor = a, prompt = prompt, model = model }
+		)
+	end
+	for _, slot in MapMarkers.getInteractSlots() do
+		if slot.kind == "power" then
+			mapHasPower = true
+		end
 	end
 	refreshPrompts()
+	-- the power switch flips GameState.PowerOn (InteractionService): relight the machines
+	task.spawn(function()
+		local state = game:GetService("ReplicatedStorage"):WaitForChild("GameState", 30)
+		if state then
+			state:GetAttributeChangedSignal("PowerOn"):Connect(refreshPrompts)
+		end
+	end)
 end
 
 function PerkService.start()

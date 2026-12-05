@@ -62,7 +62,7 @@ export type WeaponFeelConfig = {
 
 local WeaponFeelConfig: WeaponFeelConfig = {
 	-- 2 slots (primary / secondary) — owner request 2026-12-02 — [ROBLOX]
-	SLOT_COUNT = 2,
+	SLOT_COUNT = 3, -- 2026-12-05: 2 normally, the 3rd only with the Spare Holster perk (Player attribute SlotLimit)
 
 	-- 7 Hz — [ROBLOX] HYPOTHESIS: lower spring (D-051: was 5; snappier drop, "Warzone-fast" spam switching)
 	SWITCH_LOWER_FREQ = 7,

@@ -14,8 +14,9 @@ local PerkConfig = {}
 
 -- 4 — `level.perk_purchase_limit` (_zm_perks.gsc init) — [DECOMP] STRONGLY SUPPORTED
 PerkConfig.LIMIT = 4
--- false — BO3 machines wait for "<perk>_power_on" [DECOMP]; kept off so the slice works without power (D-027 PROVISIONAL)
-PerkConfig.REQUIRE_POWER = false
+-- true — BO3 machines wait for "<perk>_power_on" [DECOMP] STRONGLY SUPPORTED. On since gap step 10 (2026-12-05); only
+-- applies on maps that have a power switch (InteractSlot Kind "power"), so maps without one keep working.
+PerkConfig.REQUIRE_POWER = true
 -- true — perks are removed when the player goes down (`perk_think` waits on "player_downed") — [DECOMP] STRONGLY SUPPORTED
 PerkConfig.LOSE_ON_DOWN = true
 
@@ -31,6 +32,13 @@ PerkConfig.REVIVE_SOLO_MAX = 3
 PerkConfig.SELF_REVIVE_TIME = 5
 -- Quickhands (reload): reload time x0.5 — engine specialty `specialty_fastreload`, value UNKNOWN — [HYPOTHESIS]
 PerkConfig.RELOAD_MULT = 0.5
+-- Long Stride (stamina, gap step 9): move speed and stamina multipliers. BO3 `specialty_staminup` values UNKNOWN (UQ-040)
+-- — [HYPOTHESIS]. Price 2000 — `_zm_perk_staminup.gsc` — [DECOMP] STRONGLY SUPPORTED
+PerkConfig.STAMINA_SPEED_MULT = 1.07
+PerkConfig.STAMINA_POOL_MULT = 2
+-- Spare Holster (third gun, gap step 9): carry 3 guns instead of 2; losing the perk loses the third gun. Price 4000,
+-- weapon limit 3 — `_zm_perk_additionalprimaryweapon.gsc` — [DECOMP] STRONGLY SUPPORTED
+PerkConfig.THIRD_GUN_SLOTS = 3
 -- Twin Fang (fire rate): RPM x1.33 — engine specialty `specialty_doubletap2`, value UNKNOWN — [HYPOTHESIS]
 PerkConfig.FIRE_RATE_MULT = 1.33
 
@@ -39,10 +47,12 @@ PerkConfig.PERKS = {
 	perk_revive = { id = "perk_revive", displayName = "Second Wind", short = "SW", color = { 96, 156, 224 } },
 	perk_reload = { id = "perk_reload", displayName = "Quickhands", short = "QH", color = { 150, 96, 204 } },
 	perk_firerate = { id = "perk_firerate", displayName = "Twin Fang", short = "TF", color = { 226, 192, 76 } },
+	perk_stamina = { id = "perk_stamina", displayName = "Long Stride", short = "LS", color = { 230, 140, 170 } },
+	perk_thirdgun = { id = "perk_thirdgun", displayName = "Spare Holster", short = "SH", color = { 150, 112, 76 } },
 } :: { [string]: PerkDef }
 
 -- Display order on the HUD.
-PerkConfig.ORDER = { "perk_health", "perk_revive", "perk_reload", "perk_firerate" }
+PerkConfig.ORDER = { "perk_health", "perk_revive", "perk_reload", "perk_firerate", "perk_stamina", "perk_thirdgun" }
 
 for _, def in PerkConfig.PERKS do
 	table.freeze(def.color)

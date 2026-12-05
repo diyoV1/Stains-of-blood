@@ -689,6 +689,9 @@ slot_defs = [
     ("PK-2", "zone_cloister", "perk", "perk_reload", "PERK_COST_RELOAD", [316.5, 3.5, 300], [4, 7, 3], LOOK_W),
     ("PK-3", "zone_scriptorium", "perk", "perk_firerate", "PERK_COST_FIRERATE", [400, 3.5, 203.5], [4, 7, 3], FLIP),
     ("PK-4", "zone_belfry", "perk", "perk_health", "PERK_COST_HEALTH", [135, 3.5, 156.5], [4, 7, 3], IDENT),
+    # 2026-12-05 gap step 9: stamina + third-gun perks, beside the existing machines (spots checked free of geometry)
+    ("PK-5", "zone_belfry", "perk", "perk_stamina", "PERK_COST_STAMINA", [141, 3.5, 156.5], [4, 7, 3], IDENT),
+    ("PK-6", "zone_scriptorium", "perk", "perk_thirdgun", "PERK_COST_THIRDGUN", [394, 3.5, 203.5], [4, 7, 3], FLIP),
     ("BOX-1", "zone_nave", "box", None, BOX_KEY, [132, 1.5, 165.5], [6, 3, 3], FLIP),
     ("BOX-2", "zone_cloister", "box", None, BOX_KEY, [260, 1.5, 305.5], [6, 3, 3], FLIP),
     ("BOX-3", "zone_scriptorium", "box", None, BOX_KEY, [323.5, 1.5, 300], [3, 3, 6], LOOK_E),

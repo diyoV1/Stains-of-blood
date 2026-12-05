@@ -438,12 +438,12 @@ function InventoryHud.new(root: GuiObject, ctx: HudUi.Ctx)
 	ll.SortOrder = Enum.SortOrder.LayoutOrder
 	ll.Parent = list
 
-	type Row = { name: TextLabel, desc: TextLabel, count: TextLabel, key: TextLabel, icon: Frame }
+	type Row = { frame: Frame, name: TextLabel, desc: TextLabel, count: TextLabel, key: TextLabel, icon: Frame }
 	local function makeRow(order: number, kind: string, color: Color3, title_: string, desc: string): Row
 		local r = Instance.new("Frame")
 		r.Name = "Row_" .. title_
 		r.LayoutOrder = order
-		r.Size = UDim2.fromScale(1, 0.112)
+		r.Size = UDim2.fromScale(1, 0.1)
 		r.BackgroundColor3 = if order % 2 == 0 then Color3.fromRGB(28, 19, 18) else Color3.fromRGB(22, 15, 14)
 		r.BorderSizePixel = 0
 		r.ZIndex = 32
@@ -510,7 +510,7 @@ function InventoryHud.new(root: GuiObject, ctx: HudUi.Ctx)
 			FONT_BOLD,
 			34
 		)
-		return { name = name, desc = d, count = count, key = key, icon = ic }
+		return { frame = r, name = name, desc = d, count = count, key = key, icon = ic }
 	end
 
 	local items = LootConfig.ITEMS
@@ -534,7 +534,8 @@ function InventoryHud.new(root: GuiObject, ctx: HudUi.Ctx)
 	)
 	local rGun1 = makeRow(6, "gun", COLOR_GUN, "Gun 1", "")
 	local rGun2 = makeRow(7, "gun", COLOR_GUN, "Gun 2", "")
-	local rGum = makeRow(8, "gum", COLOR_GUM, "Hexballs", "")
+	local rGun3 = makeRow(8, "gun", COLOR_GUN, "Gun 3", "")
+	local rGum = makeRow(9, "gum", COLOR_GUM, "Hexballs", "")
 
 	local function gunName(id: any): string
 		if type(id) ~= "string" then
@@ -558,9 +559,10 @@ function InventoryHud.new(root: GuiObject, ctx: HudUi.Ctx)
 		rKnife.key.Text = KeyBind.label("melee")
 		rKnife.count.Text = ""
 		local equipped = player:GetAttribute("WeaponSlot")
-		for i, r in { rGun1, rGun2 } do
+		rGun3.frame.Visible = player:GetAttribute("Slot3Id") ~= nil or n(player, "SlotLimit") >= 3 -- Spare Holster
+		for i, r in { rGun1, rGun2, rGun3 } do
 			local id = player:GetAttribute("Slot" .. i .. "Id")
-			r.key.Text = tostring(i)
+			r.key.Text = if i <= 2 then tostring(i) else "Wheel"
 			r.name.Text = gunName(id)
 			setIconFaded(r.icon, id == nil)
 			if id ~= nil and equipped == i then
@@ -652,6 +654,8 @@ function InventoryHud.new(root: GuiObject, ctx: HudUi.Ctx)
 			"WeaponSlot",
 			"Slot1Id",
 			"Slot2Id",
+			"Slot3Id",
+			"SlotLimit",
 			"AmmoMag",
 			"AmmoReserve",
 		}

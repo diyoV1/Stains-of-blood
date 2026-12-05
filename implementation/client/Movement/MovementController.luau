@@ -273,7 +273,7 @@ local function updateHud(r: CharacterAdapter.Rig, grounded: boolean)
 		r.humanoid.FloorMaterial.Name,
 		tostring(grounded),
 		state.stamina.value,
-		mm.staminaMax(numberAttribute("MoveStaminaMult", 1)),
+		mm.staminaMax((numberAttribute("MoveStaminaMult", 1) * numberAttribute("PerkStaminaMult", 1))),
 		sprintMode,
 		tostring(sprintHeld),
 		tostring(sprintToggled),
@@ -416,8 +416,8 @@ local function onFrame(dtRaw: number)
 		jumpHeld = jumpHeld,
 		locked = isLocked(r.humanoid),
 		sprintBlocked = sprintBlocked,
-		speedMult = numberAttribute("MoveSpeedMult", 1) * leanSpeedMult,
-		staminaMult = numberAttribute("MoveStaminaMult", 1),
+		speedMult = numberAttribute("MoveSpeedMult", 1) * numberAttribute("PerkSpeedMult", 1) * leanSpeedMult,
+		staminaMult = (numberAttribute("MoveStaminaMult", 1) * numberAttribute("PerkStaminaMult", 1)),
 	}
 	if pushOffZombies(r, flatLook) then
 		inputs.jumpPressed = false
@@ -714,7 +714,8 @@ end
 
 -- Current stamina and its maximum (seconds of sprint).
 function MovementController.getStamina(): (number, number)
-	return state.stamina.value, mm.staminaMax(numberAttribute("MoveStaminaMult", 1))
+	return state.stamina.value,
+		mm.staminaMax((numberAttribute("MoveStaminaMult", 1) * numberAttribute("PerkStaminaMult", 1)))
 end
 
 -- Refills stamina to the maximum on the next frame (Adrenaline Shot boost, D-021). Uses MoveStaminaMult as it is then.

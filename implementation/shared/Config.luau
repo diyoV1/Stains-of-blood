@@ -106,6 +106,8 @@ export type Config = {
 	PERK_COST_REVIVE: number,
 	PERK_COST_RELOAD: number,
 	PERK_COST_FIRERATE: number,
+	PERK_COST_STAMINA: number,
+	PERK_COST_THIRDGUN: number,
 	POWER_COST: number,
 	DOOR_COST_CHB_D1: number,
 	DOOR_COST_CHB_D2: number,
@@ -352,6 +354,8 @@ local Config: Config = {
 	PERK_COST_REVIVE = 1500,
 	PERK_COST_RELOAD = 3000,
 	PERK_COST_FIRERATE = 2000,
+	PERK_COST_STAMINA = 2000, -- `_zm_perk_staminup.gsc` — [DECOMP] STRONGLY SUPPORTED (gap analysis 2026-12-05)
+	PERK_COST_THIRDGUN = 4000, -- `_zm_perk_additionalprimaryweapon.gsc` — [DECOMP] STRONGLY SUPPORTED
 	-- 0 — the power switch is free (InteractSlot Kind power needs a CostKey, D-027) — [ROBLOX]
 	POWER_COST = 0,
 	-- Zone-7 (maps/chernobyl) prototype slice, plan section 6.4 / 6.6 (owner accepted the placeholders, D-017) —

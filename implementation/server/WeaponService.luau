@@ -83,7 +83,17 @@ local lastStatsLog = 0
 local fireRemote: RemoteEvent
 local reloadRemote: RemoteEvent
 local switchRemote: RemoteEvent
-local SLOT_ATTRS = { "Slot1Id", "Slot2Id" }
+local SLOT_ATTRS = { "Slot1Id", "Slot2Id", "Slot3Id" }
+local BASE_SLOTS = 2 -- guns carried without the Spare Holster perk (BO3 weapon limit 2, 3 with the perk) — [DECOMP]
+
+-- How many guns the player may carry now (Player attribute SlotLimit, written by PerkService).
+local function slotLimit(player: Player): number
+	local v = player:GetAttribute("SlotLimit")
+	if type(v) == "number" and v % 1 == 0 then
+		return math.clamp(v, 1, WeaponFeelConfig.SLOT_COUNT)
+	end
+	return BASE_SLOTS
+end
 
 ---------------------------------------------------------------------------------------------------- helpers
 
@@ -393,7 +403,7 @@ function WeaponService.giveWeapon(player: Player, weaponId: string): boolean
 		return false
 	end
 	local slot = loadout.equipped
-	for i = 1, WeaponFeelConfig.SLOT_COUNT do
+	for i = 1, slotLimit(player) do
 		if loadout.slots[i] == nil then
 			slot = i
 			break
@@ -409,6 +419,38 @@ function WeaponService.giveWeapon(player: Player, weaponId: string): boolean
 	refreshThirdPerson(player, loadout)
 	WeaponService.Given.fire(player, weaponId)
 	return true
+end
+
+-- Gap step 9 (2026-12-05): sets how many guns the player may carry (Spare Holster perk: 3). Lowering it drops the guns
+-- in the slots above the limit (BO3: losing the perk loses the third gun), equipping slot 1 if needed.
+local function trimToLimit(player: Player, loadout: Loadout): boolean
+	local limit = slotLimit(player)
+	local dropped = false
+	for i = WeaponFeelConfig.SLOT_COUNT, limit + 1, -1 do
+		local state = loadout.slots[i]
+		if state then
+			state.reloadToken += 1
+			loadout.slots[i] = nil
+			dropped = true
+		end
+	end
+	if loadout.slots[loadout.equipped] == nil then
+		loadout.equipped = 1
+	end
+	return dropped
+end
+
+function WeaponService.setSlotLimit(player: Player, limit: number)
+	player:SetAttribute("SlotLimit", limit)
+	local loadout = loadouts[player]
+	if loadout and trimToLimit(player, loadout) then
+		publish(player, loadout)
+		refreshThirdPerson(player, loadout)
+	end
+	local old = saved[player]
+	if old then
+		trimToLimit(player, old)
+	end
 end
 
 -- D-041: every weapon id the player holds (set), for the Reliquary's "never roll what you own" rule.
