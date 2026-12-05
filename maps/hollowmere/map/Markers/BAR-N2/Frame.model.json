@@ -45,7 +45,7 @@
     "CastShadow": false,
     "Transparency": 0.7
   },
-  "id": "bar_n2_frame",
+  "id": "hlm_bar_n2_frame",
   "children": [
     {
       "name": "RepairPoint",

@@ -21,9 +21,25 @@ MAPS = [
 ]
 
 root = os.path.join(os.path.dirname(__file__), "..")
+
+# Rojo reference ids ("id" in *.model.json) must be unique across every map in the one place, or Rojo links
+# references (e.g. a barricade's PrimaryPart) to the wrong map's part. Stop the build when two maps share one.
+import re
+seen = {}
+for map_id, folder, *_ in MAPS:
+    for dirpath, _dirs, files in os.walk(os.path.join(root, folder, "map")):
+        for name in files:
+            if name.endswith(".json"):
+                with open(os.path.join(dirpath, name), encoding="utf-8") as fh:
+                    text = fh.read()
+                for rid in re.findall(r'"id":\s*"([^"]+)"', text):
+                    if rid in seen and seen[rid] != map_id:
+                        raise SystemExit(f"duplicate Rojo id '{rid}' in {seen[rid]} and {map_id}: prefix it in that map's generator")
+                    seen[rid] = map_id
 maps_node = {"$className": "Folder"}
 for map_id, folder, name, blurb, order in MAPS:
-    light = json.load(open(os.path.join(root, folder, "lighting.project.json"), encoding="utf-8"))["tree"]
+    with open(os.path.join(root, folder, "lighting.project.json"), encoding="utf-8") as fh:
+        light = json.load(fh)["tree"]
     props = dict(light.get("$properties", {}))
     props.pop("Technology", None)  # not settable from scripts; the place uses Future (below)
     fx = {"$className": "Folder"}

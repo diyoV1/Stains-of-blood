@@ -8,6 +8,6 @@
   "attributes": {
     "BarricadeId": "BAR-B2",
     "ZoneId": "zone_belfry",
-    "Rojo_Target_PrimaryPart": "bar_b2_frame"
+    "Rojo_Target_PrimaryPart": "hlm_bar_b2_frame"
   }
 }

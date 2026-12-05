@@ -65,6 +65,8 @@ table.insert(SERVICES, { name = "DamageService", service = DamageService })
 table.insert(SERVICES, { name = "WeaponService", service = WeaponService })
 local GrenadeService = require(script.Parent:WaitForChild("GrenadeService")) -- 2026-12-04 frag grenades
 table.insert(SERVICES, { name = "GrenadeService", service = GrenadeService })
+-- 2026-12-05 quick knife (H): needs DamageService.
+table.insert(SERVICES, { name = "MeleeService", service = require(script.Parent:WaitForChild("MeleeService")) })
 -- 2026-12-04 flashlight (V): no map needed.
 table.insert(
 	SERVICES,

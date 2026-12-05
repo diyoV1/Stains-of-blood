@@ -8,6 +8,6 @@
   "attributes": {
     "BarricadeId": "BAR-K2",
     "ZoneId": "zone_ossuary",
-    "Rojo_Target_PrimaryPart": "bar_k2_frame"
+    "Rojo_Target_PrimaryPart": "hlm_bar_k2_frame"
   }
 }

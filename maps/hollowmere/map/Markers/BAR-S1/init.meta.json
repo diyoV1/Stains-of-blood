@@ -8,6 +8,6 @@
   "attributes": {
     "BarricadeId": "BAR-S1",
     "ZoneId": "zone_scriptorium",
-    "Rojo_Target_PrimaryPart": "bar_s1_frame"
+    "Rojo_Target_PrimaryPart": "hlm_bar_s1_frame"
   }
 }

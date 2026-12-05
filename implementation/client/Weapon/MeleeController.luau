@@ -1,0 +1,252 @@
+--!strict
+-- MeleeController (client, owner request 2026-12-05): the quick knife. Press the melee key (SETTINGS > KEY BINDS,
+-- default H; gamepad R3): the gun dips out of view, the knife (real model: "Combat Knife" by San.Dro, CC BY,
+-- ReplicatedStorage.SoBWeapons.slash_knife) comes up from the lower right, slashes right-to-left across the view, and
+-- goes back down out of sight. The cut is sent to the server at HIT_AT (MeleeService decides the damage).
+-- Keyframed in code (position + rotation channels, eased), like the gun animations (WeaponAnim).
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local MeleeConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MeleeConfig"))
+local KeyBind = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("KeyBind"))
+
+local MeleeController = {}
+
+-- Keyframes: time (fraction of ANIM_TIME) -> camera-space pose of the knife grip.
+-- p = position (studs, camera space), r = rotation (deg: pitch x, yaw y, roll z). Blade points along -Z.
+type Key = { t: number, p: Vector3, r: Vector3 }
+local KEYS: { Key } = {
+	{ t = 0.0, p = Vector3.new(0.95, -1.35, -0.9), r = Vector3.new(-40, 30, -60) }, -- hidden, low right
+	{ t = 0.16, p = Vector3.new(0.6, -0.4, -1.15), r = Vector3.new(10, 45, -75) }, -- raised, blade cocked right
+	{ t = 0.3, p = Vector3.new(-0.05, -0.32, -1.55), r = Vector3.new(4, -5, -95) }, -- the cut, across the centre
+	{ t = 0.44, p = Vector3.new(-0.6, -0.55, -1.2), r = Vector3.new(-12, -50, -110) }, -- follow-through, left
+	{ t = 0.7, p = Vector3.new(-0.2, -1.1, -1.0), r = Vector3.new(-30, -20, -80) }, -- dropping away
+	{ t = 1.0, p = Vector3.new(0.4, -1.6, -0.9), r = Vector3.new(-50, 10, -60) }, -- gone
+}
+
+local function smooth(x: number): number
+	return x * x * (3 - 2 * x)
+end
+
+local function poseAt(f: number): CFrame
+	for i = 1, #KEYS - 1 do
+		local a, b = KEYS[i], KEYS[i + 1]
+		if f <= b.t then
+			local u = smooth(math.clamp((f - a.t) / (b.t - a.t), 0, 1))
+			local p = a.p:Lerp(b.p, u)
+			local r = a.r:Lerp(b.r, u)
+			return CFrame.new(p) * CFrame.Angles(math.rad(r.X), math.rad(r.Y), math.rad(r.Z))
+		end
+	end
+	local k = KEYS[#KEYS]
+	return CFrame.new(k.p) * CFrame.Angles(math.rad(k.r.X), math.rad(k.r.Y), math.rad(k.r.Z))
+end
+
+-- Gun dip while the knife is out: 0 -> 1 -> 0 (fraction of the animation).
+local function dipAt(f: number): number
+	if f < 0.12 then
+		return smooth(f / 0.12)
+	elseif f > 0.75 then
+		return smooth(1 - (f - 0.75) / 0.25)
+	end
+	return 1
+end
+
+type Piece = { part: BasePart, offset: CFrame }
+
+-- Builds the first-person knife: the imported model (scaled, blade along -Z, grip at the origin) or a simple stand-in.
+local function buildKnife(): (Model, { Piece })
+	local model = Instance.new("Model")
+	model.Name = "ViewKnife"
+	local pieces: { Piece } = {}
+	local folder = ReplicatedStorage:FindFirstChild("SoBWeapons")
+	local source = folder and folder:FindFirstChild(MeleeConfig.MODEL_ID)
+	if source and source:IsA("Model") then
+		local copy = source:Clone()
+		for _, d in copy:GetDescendants() do
+			if d:IsA("SurfaceAppearance") or d:IsA("LuaSourceContainer") then
+				d:Destroy()
+			end
+		end
+		local extent = copy:GetExtentsSize()
+		local longest = math.max(extent.X, extent.Y, extent.Z)
+		if longest > 0 then
+			copy:ScaleTo(copy:GetScale() * MeleeConfig.KNIFE_LENGTH / longest)
+		end
+		-- grip = handle centre; forward = handle -> blade
+		local handle: BasePart? = nil
+		local blade: BasePart? = nil
+		for _, d in copy:GetDescendants() do
+			if d:IsA("BasePart") then
+				local n = string.lower(d.Name)
+				if string.find(n, "handle") then
+					handle = d
+				elseif string.find(n, "blade") then
+					blade = d
+				end
+			end
+		end
+		local center = copy:GetPivot().Position
+		local gripPos = if handle then handle.Position else center
+		local tip = if blade then blade.Position else center + Vector3.new(0, 0, -1)
+		local fwd = tip - gripPos
+		if fwd.Magnitude < 1e-3 then
+			fwd = Vector3.new(0, 0, -1)
+		end
+		local grip = CFrame.lookAt(gripPos, gripPos + fwd.Unit)
+		for _, d in copy:GetDescendants() do
+			if d:IsA("BasePart") then
+				local n = string.lower(d.Name)
+				d.Anchored = true
+				d.CanCollide = false
+				d.CanQuery = false
+				d.CanTouch = false
+				d.CastShadow = false
+				if string.find(n, "blade") or string.find(n, "metal") then
+					d.Color = Color3.fromRGB(150, 152, 158)
+					d.Material = Enum.Material.Metal
+				else
+					d.Color = Color3.fromRGB(34, 32, 30)
+				end
+				table.insert(pieces, { part = d, offset = grip:ToObjectSpace(d.CFrame) })
+				d.Parent = model
+			end
+		end
+		copy:Destroy()
+	end
+	if #pieces == 0 then
+		-- stand-in: handle + blade
+		local function part(size: Vector3, color: Color3, at: CFrame)
+			local p = Instance.new("Part")
+			p.Size = size
+			p.Color = color
+			p.Material = Enum.Material.Metal
+			p.Anchored = true
+			p.CanCollide = false
+			p.CanQuery = false
+			p.CanTouch = false
+			p.CastShadow = false
+			p.Parent = model
+			table.insert(pieces, { part = p, offset = at })
+		end
+		part(Vector3.new(0.09, 0.12, 0.38), Color3.fromRGB(34, 32, 30), CFrame.new(0, 0, 0.1))
+		part(Vector3.new(0.03, 0.12, 0.6), Color3.fromRGB(160, 162, 168), CFrame.new(0, 0.01, -0.38))
+	end
+	return model, pieces
+end
+
+local started = false
+
+function MeleeController.start()
+	if started then
+		return
+	end
+	started = true
+	local player = Players.LocalPlayer
+	local remote: RemoteEvent? = nil
+	task.spawn(function()
+		local folder = ReplicatedStorage:WaitForChild(MeleeConfig.REMOTES_FOLDER, 60)
+		local r = folder and folder:WaitForChild(MeleeConfig.STAB_REMOTE, 10)
+		if r and r:IsA("RemoteEvent") then
+			remote = r
+		end
+	end)
+
+	local knife: Model? = nil
+	local pieces: { Piece } = {}
+	local swingStart = -math.huge
+	local sent = true
+	local lastPress = -math.huge
+
+	local function ensureKnife()
+		if knife == nil or knife.Parent == nil then
+			local m, p = buildKnife()
+			knife, pieces = m, p
+		end
+	end
+	-- rebuild once the real model arrives (the stand-in may have been built first)
+	task.spawn(function()
+		local folder = ReplicatedStorage:WaitForChild("SoBWeapons", 120)
+		if folder and folder:WaitForChild(MeleeConfig.MODEL_ID, 120) and knife then
+			knife:Destroy()
+			knife = nil
+		end
+	end)
+
+	local function setGunHidden(cam: Camera, amount: number)
+		local vm = cam:FindFirstChild("Viewmodel")
+		if vm == nil then
+			return
+		end
+		for _, d in vm:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.LocalTransparencyModifier = if amount > 0.5 then 1 else 0
+			end
+		end
+	end
+
+	RunService:BindToRenderStep("SoB_Melee", Enum.RenderPriority.Camera.Value + 4, function()
+		local cam = Workspace.CurrentCamera
+		if cam == nil then
+			return
+		end
+		local t = os.clock() - swingStart
+		local f = t / MeleeConfig.ANIM_TIME
+		if f > 1 then
+			if knife and knife.Parent then
+				knife.Parent = nil
+				setGunHidden(cam, 0)
+			end
+			return
+		end
+		ensureKnife()
+		local k = knife :: Model
+		if k.Parent ~= cam then
+			k.Parent = cam
+		end
+		local pose = cam.CFrame * poseAt(f)
+		for _, piece in pieces do
+			piece.part.CFrame = pose * piece.offset
+		end
+		setGunHidden(cam, dipAt(f))
+		if not sent and t >= MeleeConfig.HIT_AT then
+			sent = true
+			if remote then
+				remote:FireServer(cam.CFrame.Position, cam.CFrame.LookVector)
+			end
+		end
+	end)
+
+	KeyBind.bind(
+		"SoB_Melee",
+		"melee",
+		function(_n: string, state: Enum.UserInputState, _i: InputObject): Enum.ContextActionResult
+			if state ~= Enum.UserInputState.Begin or player:GetAttribute("MenuOpen") == true then
+				return Enum.ContextActionResult.Pass
+			end
+			local life = player:GetAttribute("LifeState")
+			if life ~= nil and life ~= "Alive" then
+				return Enum.ContextActionResult.Sink
+			end
+			local now = os.clock()
+			if now - lastPress < MeleeConfig.COOLDOWN then
+				return Enum.ContextActionResult.Sink
+			end
+			lastPress = now
+			swingStart = now
+			sent = false
+			return Enum.ContextActionResult.Sink
+		end,
+		true,
+		{ (Enum.KeyCode :: any)[MeleeConfig.GAMEPAD_KEY] },
+		Enum.ContextActionPriority.High.Value,
+		function()
+			game:GetService("ContextActionService"):SetTitle("SoB_Melee", "Knife")
+		end
+	)
+end
+
+return MeleeController

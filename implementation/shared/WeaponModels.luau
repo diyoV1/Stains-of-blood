@@ -477,6 +477,7 @@ WeaponModels.IMPORT_FOLDER = "SoBWeapons"
 -- so nothing has to be imported by hand and Rojo rebuilds keep them. A model the owner put in that folder by hand wins.
 WeaponModels.IMPORT_ASSET_IDS = table.freeze({
 	ember_38 = 90106725419234, -- "GameReady: Colt Python Revolver" HYQQM CC BY 4.0
+	slash_knife = 103814005820733, -- "Combat Knife" San.Dro (OverLord) CC BY 4.0 — melee knife (MeleeController), not a gun
 	wasp_mp = 91228148302588,
 	harrow_smg = 86315399478693,
 	bastion_ar = 81411866016150,

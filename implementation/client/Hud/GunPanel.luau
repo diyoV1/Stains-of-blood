@@ -15,6 +15,7 @@ local WeaponConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChi
 local WeaponModels = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("WeaponModels"))
 local HudConfig = require(script.Parent:WaitForChild("HudConfig"))
 local HudUi = require(script.Parent:WaitForChild("HudUi"))
+local KeyBind = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("KeyBind"))
 
 local GunPanel = {}
 
@@ -218,7 +219,9 @@ function GunPanel.new(root: Frame, ctx: HudUi.Ctx): Instance_
 	})
 	local function refreshGrenades()
 		local g = player:GetAttribute("Grenades")
-		grenadeLabel.Text = if type(g) == "number" then string.rep("\u{25CF} ", g) .. " [T]" else ""
+		grenadeLabel.Text = if type(g) == "number"
+			then string.rep("\u{25CF} ", g) .. " [" .. KeyBind.label("grenade") .. "]"
+			else ""
 	end
 
 	local pulse = TweenService:Create(

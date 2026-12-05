@@ -731,7 +731,7 @@ INSIDE = {"E": (IDENT, (1, 0)), "W": (FLIP, (-1, 0)), "S": (LOOK_E, (0, 1)), "N"
 def barricade(bid, zone, cx, cz, inside):
     """Same parts and local layout as the test arena BAR-1 and Zone-7: inside = local +X."""
     rot, (dx, dz) = INSIDE[inside]
-    frame_id = bid.lower().replace("-", "_") + "_frame"
+    frame_id = "hlm_" + bid.lower().replace("-", "_") + "_frame"  # map-prefixed: ids must be unique across maps (all-maps place)
     frame = part("Frame", [cx, 4, cz], [5, 8, 10], color=[1.0, 0.55, 0.0], material="SmoothPlastic", rot=rot,
                  CanCollide=False, CanTouch=False, CanQuery=False, CastShadow=False, Transparency=0.7)
     frame["id"] = frame_id

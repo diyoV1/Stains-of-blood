@@ -8,6 +8,6 @@
   "attributes": {
     "BarricadeId": "BAR-C1",
     "ZoneId": "zone_cloister",
-    "Rojo_Target_PrimaryPart": "bar_c1_frame"
+    "Rojo_Target_PrimaryPart": "hlm_bar_c1_frame"
   }
 }

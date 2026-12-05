@@ -8,6 +8,6 @@
   "attributes": {
     "BarricadeId": "BAR-Y2",
     "ZoneId": "zone_lychyard",
-    "Rojo_Target_PrimaryPart": "bar_y2_frame"
+    "Rojo_Target_PrimaryPart": "hlm_bar_y2_frame"
   }
 }
