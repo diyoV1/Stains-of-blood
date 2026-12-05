@@ -164,6 +164,58 @@
               "Value": "{\"Brightness\": 2, \"ClockTime\": 14, \"GeographicLatitude\": 41.7, \"Ambient\": [0.45, 0.45, 0.47], \"OutdoorAmbient\": [0.5, 0.5, 0.52], \"EnvironmentDiffuseScale\": 0.5, \"EnvironmentSpecularScale\": 0.2, \"GlobalShadows\": true, \"ExposureCompensation\": 0}"
             }
           }
+        },
+        "ThePit": {
+          "$className": "Folder",
+          "$attributes": {
+            "DisplayName": "The Pit (PvP)",
+            "Blurb": "Versus: every player for themselves. First to 20 kills in a torch-lit stone pit.",
+            "Order": 4,
+            "Mode": "Deathmatch"
+          },
+          "Map": {
+            "$path": "the-pit/map"
+          },
+          "LightingFx": {
+            "$className": "Folder",
+            "Atmosphere": {
+              "$className": "Atmosphere",
+              "$properties": {
+                "Density": 0.35,
+                "Offset": 0.1,
+                "Color": [
+                  0.3,
+                  0.2,
+                  0.2
+                ],
+                "Decay": [
+                  0.15,
+                  0.08,
+                  0.08
+                ],
+                "Glare": 0,
+                "Haze": 2
+              }
+            },
+            "ColorCorrection": {
+              "$className": "ColorCorrectionEffect",
+              "$properties": {
+                "Saturation": -0.2,
+                "Contrast": 0.15,
+                "TintColor": [
+                  1,
+                  0.9,
+                  0.86
+                ]
+              }
+            }
+          },
+          "LightingProps": {
+            "$className": "StringValue",
+            "$properties": {
+              "Value": "{\"Brightness\": 0.6, \"ClockTime\": 0.5, \"Ambient\": [0.16, 0.12, 0.12], \"OutdoorAmbient\": [0.22, 0.17, 0.17], \"EnvironmentDiffuseScale\": 0.3, \"EnvironmentSpecularScale\": 0.2, \"GlobalShadows\": true, \"ExposureCompensation\": 0.3}"
+            }
+          }
         }
       }
     },

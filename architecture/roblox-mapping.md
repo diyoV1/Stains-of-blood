@@ -34,6 +34,7 @@ Rule approved (D-004): code uses neutral IDs (e.g. `perk_health`, `powerup_max_a
 | Cymbal Monkey (lure grenade) | "Wailing Doll" (D-072, our own look: burlap doll with a brass bell) |
 | Fire Sale / Death Machine / Bonus Points | "Open Reliquary" / "Grinder" / "Blood Tithe" (D-070) |
 | Electric Cherry / Widow's Wine / Der Wunderfizz | "Static Coil" / "Black Silk" / "Bone Dice" (D-087; ids `perk_shock`, `perk_silk`, `perk_random`) |
+| (no BO3 Zombies equivalent) free-for-all PvP | "Deathmatch" mode on map "The Pit" (D-090; map id `ThePit`) |
 
 ## Units
 BO3 distances (64-unit melee, 24-unit failsafe, 30-unit goal radius) convert via `Config.UNITS_TO_STUDS` = Roblox reference character height ÷ BO3 player height (D-002). Factor is HYPOTHESIS until BO3 player height is sourced and the reference rig is chosen. Per-value overrides allowed after playtests, each recorded with its reason.

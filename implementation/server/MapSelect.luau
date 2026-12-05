@@ -138,6 +138,8 @@ function MapSelect.resolve(): string?
 	maps:Destroy() -- the other maps' tagged markers must not reach MapMarkers
 	folder:SetAttribute("Pending", false)
 	ReplicatedStorage:SetAttribute("CurrentMap", id)
+	local mode = entry:GetAttribute("Mode") -- D-090: "Deathmatch" maps run the PvP mode (Main.server reads this)
+	ReplicatedStorage:SetAttribute("GameMode", if type(mode) == "string" then mode else "Zombies")
 	print("[MapSelect] map: " .. id)
 	return id
 end

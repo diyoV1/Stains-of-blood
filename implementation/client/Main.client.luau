@@ -46,6 +46,10 @@ require(script.Parent:WaitForChild("MainMenu"):WaitForChild("SettingsSync")).sta
 -- HUD hides itself while MenuOpen is true, so it can start right away.
 local HudController = require(script.Parent:WaitForChild("Hud"):WaitForChild("HudController"))
 HudController.start()
+-- D-090: the PvP free-for-all has no rounds, perks, bosses or windows: its own HUD starts first and the zombie-only
+-- screens are skipped (they wait for zombie remotes that never come, which held up everything after them).
+local PVP = ReplicatedStorage:GetAttribute("GameMode") == "Deathmatch"
+task.spawn(require(script.Parent:WaitForChild("Hud"):WaitForChild("DeathmatchHud")).start)
 -- "+points" popup (D-023): the server tells only the earner; the amount is display only (the total is the Points attribute).
 task.spawn(function()
 	local remotes = game:GetService("ReplicatedStorage"):WaitForChild("EconomyRemotes", 30)
@@ -58,34 +62,66 @@ task.spawn(function()
 		end)
 	end
 end)
-require(script.Parent:WaitForChild("Hud"):WaitForChild("RoundStatus")).start() -- round state line (D-022)
-require(script.Parent:WaitForChild("Hud"):WaitForChild("LastStandHud")).start() -- downed / dead screen (D-024)
-require(script.Parent:WaitForChild("Hud"):WaitForChild("PerkHud")).start() -- perk badges + revive speed (D-028)
+if not PVP then
+	require(script.Parent:WaitForChild("Hud"):WaitForChild("RoundStatus")).start()
+end -- round state line (D-022)
+if not PVP then
+	require(script.Parent:WaitForChild("Hud"):WaitForChild("LastStandHud")).start()
+end -- downed / dead screen (D-024)
+if not PVP then
+	require(script.Parent:WaitForChild("Hud"):WaitForChild("PerkHud")).start()
+end -- perk badges + revive speed (D-028)
 -- Run item 5: stamina + adrenaline pips, game-over end card
 require(script.Parent:WaitForChild("Hud"):WaitForChild("VitalsHud")).start()
-require(script.Parent:WaitForChild("Hud"):WaitForChild("GameOverScreen")).start()
+if not PVP then
+	require(script.Parent:WaitForChild("Hud"):WaitForChild("GameOverScreen")).start()
+end
 -- D-040: final-round boss bar + victory vote, slam / roar effects
-require(script.Parent:WaitForChild("Hud"):WaitForChild("BossHud")).start()
+if not PVP then
+	require(script.Parent:WaitForChild("Hud"):WaitForChild("BossHud")).start()
+end
 -- D-043 / D-046 / D-047: power-up timers + banner, quest line, combo popups
-require(script.Parent:WaitForChild("Hud"):WaitForChild("FunHud")).start()
-require(script.Parent:WaitForChild("Zombies"):WaitForChild("BossFx")).start()
+if not PVP then
+	require(script.Parent:WaitForChild("Hud"):WaitForChild("FunHud")).start()
+end
+if not PVP then
+	require(script.Parent:WaitForChild("Zombies"):WaitForChild("BossFx")).start()
+end
 -- Zombie hit reactions, ragdolls and headshot mist (D-020): presentation only, independent of the menu.
-require(script.Parent:WaitForChild("Zombies"):WaitForChild("ZombieFxController")).start()
+if not PVP then
+	require(script.Parent:WaitForChild("Zombies"):WaitForChild("ZombieFxController")).start()
+end
 require(script.Parent:WaitForChild("Weapon"):WaitForChild("GrenadeController")).start() -- 2026-12-04 frags (T / R1)
 require(script.Parent:WaitForChild("Weapon"):WaitForChild("FlashlightController")).start() -- 2026-12-04 (V)
 require(script.Parent:WaitForChild("Weapon"):WaitForChild("MeleeController")).start() -- 2026-12-05 knife (H)
-require(script.Parent:WaitForChild("Hud"):WaitForChild("SpectateController")).start() -- 2026-12-05 gap step 6
-require(script.Parent:WaitForChild("Zombies"):WaitForChild("HoundFx")).start() -- 2026-12-05 gap step 7
-require(script.Parent:WaitForChild("Hud"):WaitForChild("HexballKey")).start() -- 2026-12-05 gap step 16
+if not PVP then
+	require(script.Parent:WaitForChild("Hud"):WaitForChild("SpectateController")).start()
+end -- 2026-12-05 gap step 6
+if not PVP then
+	require(script.Parent:WaitForChild("Zombies"):WaitForChild("HoundFx")).start()
+end -- 2026-12-05 gap step 7
+if not PVP then
+	require(script.Parent:WaitForChild("Hud"):WaitForChild("HexballKey")).start()
+end -- 2026-12-05 gap step 16
 require(script.Parent:WaitForChild("Hud"):WaitForChild("NoticeToast")).start() -- 2026-12-05 one-line notices
-require(script.Parent:WaitForChild("Hud"):WaitForChild("WrathHud")).start() -- 2026-12-05 gap step 17
-require(script.Parent:WaitForChild("Hud"):WaitForChild("TeamHud")).start() -- 2026-12-05 gap step 19
-require(script.Parent:WaitForChild("Hud"):WaitForChild("GuideHud")).start() -- 2026-12-05 gap step 21
+if not PVP then
+	require(script.Parent:WaitForChild("Hud"):WaitForChild("WrathHud")).start()
+end -- 2026-12-05 gap step 17
+if not PVP then
+	require(script.Parent:WaitForChild("Hud"):WaitForChild("TeamHud")).start()
+end -- 2026-12-05 gap step 19
+if not PVP then
+	require(script.Parent:WaitForChild("Hud"):WaitForChild("GuideHud")).start()
+end -- 2026-12-05 gap step 21
 require(script.Parent:WaitForChild("Hud"):WaitForChild("TouchLayout")).start() -- 2026-12-05 gap step 25
 require(script.Parent:WaitForChild("Weapon"):WaitForChild("AimAssist")).start() -- 2026-12-05 controller / touch aim assist
-require(script.Parent:WaitForChild("Weapon"):WaitForChild("RepairController")).start() -- 2026-12-05 hold-to-repair feedback + hammer
+if not PVP then
+	require(script.Parent:WaitForChild("Weapon"):WaitForChild("RepairController")).start()
+end -- 2026-12-05 hold-to-repair feedback + hammer
 -- Run item 1: Studio-only zombie counter (F7 / "/zombies"): server alive vs client visible.
-require(script.Parent:WaitForChild("Debug"):WaitForChild("ZombieDebug")).start()
+if not PVP then
+	require(script.Parent:WaitForChild("Debug"):WaitForChild("ZombieDebug")).start()
+end
 if player:GetAttribute("MenuOpen") == false then
 	startMovement()
 else

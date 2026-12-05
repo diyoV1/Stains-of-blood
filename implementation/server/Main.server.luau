@@ -36,8 +36,15 @@ task.spawn(NPCService.prepareTemplate)
 -- D-065: an all-maps place waits here for the first player's map choice (moves it to Workspace.Map).
 require(script.Parent:WaitForChild("MapSelect")).resolve()
 
+-- D-090: a map whose Mode is "Deathmatch" (MapSelect copies it to ReplicatedStorage.GameMode; a fixed Workspace.Map
+-- can carry the attribute itself) runs the PvP free-for-all instead of the zombie game: no markers, no zombie services.
+local mapFolder = Workspace:FindFirstChild("Map")
+local isDeathmatch = ReplicatedStorage:GetAttribute("GameMode") == "Deathmatch"
+	or (mapFolder ~= nil and mapFolder:GetAttribute("Mode") == "Deathmatch")
 -- MapMarkers first: its result decides which services exist.
-MapMarkers.init()
+if not isDeathmatch then
+	MapMarkers.init()
+end
 local hasMap = MapMarkers.hasMap()
 local GumService: any = nil
 local TrapService: any = nil -- gap step 13
@@ -46,7 +53,10 @@ local RiteService: any = nil -- gap step 15
 local LootService: any = nil
 
 local SERVICES: { { name: string, service: Service } } = {
-	{ name = "MapMarkers", service = MapMarkers },
+	{
+		name = "MapMarkers",
+		service = if isDeathmatch then { init = function() end, start = function() end } else MapMarkers,
+	},
 	-- Uploaded weapon models into ReplicatedStorage.SoBWeapons before anything builds a gun (waits in init).
 	{ name = "WeaponAssetLoader", service = require(script.Parent:WaitForChild("WeaponAssetLoader")) },
 }
@@ -170,6 +180,17 @@ if hasMap then
 	table.insert(SERVICES, { name = "HoundService", service = HoundService })
 end
 
+if isDeathmatch then
+	-- D-090: survivor bodies + the free-for-all (spawns, PvP damage, score, respawns); starts after the gun services.
+	table.insert(
+		SERVICES,
+		{ name = "CharacterService", service = require(script.Parent:WaitForChild("CharacterService")) }
+	)
+	table.insert(
+		SERVICES,
+		{ name = "DeathmatchService", service = require(script.Parent:WaitForChild("DeathmatchService")) }
+	)
+end
 for _, entry in SERVICES do
 	entry.service.init()
 end
@@ -451,7 +472,9 @@ end
 
 -- Every spawn starts with the starter sidearm only; slot 2 comes from a wall gun (D-025). Places without a map (no wall
 -- guns) keep the two test guns so the weapon can still be tried there.
-WeaponService.giveOnSpawn(if hasMap then WeaponConfig.START_LOADOUT else WeaponConfig.DEFAULT_LOADOUT)
+if not isDeathmatch then -- D-090: deathmatch gives a random loadout per life itself
+	WeaponService.giveOnSpawn(if hasMap then WeaponConfig.START_LOADOUT else WeaponConfig.DEFAULT_LOADOUT)
+end
 
 -- Rounds (D-022): RoundService (registered above when a map exists) starts the game by itself when the first player joins
 -- (RoundConfig.AUTO_START). Config.DEBUG_AUTOSTART_ROUND / DEBUG_AUTOSTART_DELAY are no longer used.

@@ -397,7 +397,7 @@ function PowerupService.init()
 	f.Name = "Powerups"
 	f.Parent = Workspace
 	folder = f
-	for _, zone in MapMarkers.getZones() do
+	for _, zone in if MapMarkers.hasMap() then MapMarkers.getZones() else {} do -- no-map / PvP places
 		local ref = zone.ref
 		if typeof(ref) == "Instance" and ref:IsA("BasePart") then
 			table.insert(zoneParts, ref)

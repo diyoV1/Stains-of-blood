@@ -18,7 +18,10 @@ MAPS = [
      "A dead power plant behind the fence. Radiation, fire and long open yards.", 2),
     ("TestArena", "test-arena", "Test Arena",
      "The small practice yard. Every machine close together; good for trying things out.", 3),
+    ("ThePit", "the-pit", "The Pit (PvP)",
+     "Versus: every player for themselves. First to 20 kills in a torch-lit stone pit.", 4),
 ]
+MODES = {"ThePit": "Deathmatch"}  # D-090: maps that run another game mode (default: zombies)
 
 root = os.path.join(os.path.dirname(__file__), "..")
 
@@ -48,7 +51,8 @@ for map_id, folder, name, blurb, order in MAPS:
             fx[key] = child
     maps_node[map_id] = {
         "$className": "Folder",
-        "$attributes": {"DisplayName": name, "Blurb": blurb, "Order": order},
+        "$attributes": {"DisplayName": name, "Blurb": blurb, "Order": order,
+                        **({"Mode": MODES[map_id]} if map_id in MODES else {})},
         "Map": {"$path": f"{folder}/map"},
         "LightingFx": fx,
         "LightingProps": {"$className": "StringValue", "$properties": {"Value": json.dumps(props)}},

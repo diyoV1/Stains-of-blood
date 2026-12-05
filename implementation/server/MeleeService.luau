@@ -168,7 +168,7 @@ function MeleeService.init()
 	stab.Name = MeleeConfig.STAB_REMOTE
 	stab.Parent = folder
 	stab.OnServerEvent:Connect(onStab)
-	for _, slot in MapMarkers.getInteractSlots() do
+	for _, slot in if MapMarkers.hasMap() then MapMarkers.getInteractSlots() else {} do -- no-map / PvP places
 		local ref = slot.ref :: Instance?
 		if slot.kind == "meleebuy" and ref and ref:IsA("BasePart") then
 			buildStation(ref)

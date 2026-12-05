@@ -30,7 +30,7 @@ local WeaponMath = require(Shared:WaitForChild("WeaponMath"))
 local NPCService = require(script.Parent:WaitForChild("NPCService"))
 
 export type ShotResult = {
-	kind: string, -- "zombie" | "world" | "none"
+	kind: string, -- "zombie" | "player" (D-090 PvP) | "world" | "none"
 	position: Vector3, -- hit point (or the ray end for "none")
 	distance: number,
 	zombieId: number?,
@@ -116,6 +116,22 @@ function DamageService.init()
 end
 
 function DamageService.start() end
+
+-- D-090 PvP (deathmatch): with a hook set, bullet rays ignore only the shooter's own character and a hit on another
+-- player's character goes to the hook, which applies the damage and returns the HitConfirm kind
+-- ("hit"/"head"/"kill"/"headkill") or nil when nothing was applied. Without a hook (zombie modes) players are never hit.
+export type PlayerHitHook = (
+	shooter: Player,
+	victim: Player,
+	def: any,
+	distance: number,
+	partName: string,
+	hitPos: Vector3
+) -> string?
+local playerHitHook: PlayerHitHook? = nil
+function DamageService.setPlayerHitHook(fn: PlayerHitHook?)
+	playerHitHook = fn
+end
 
 -- Headshot stagger hook (set by Main: ZombieAIService.stagger with the ZombieFxConfig values). Kept as a hook so
 -- DamageService does not depend on ZombieAIService.
@@ -245,6 +261,31 @@ local function resolveRay(
 	end
 
 	local zombieId = zombieOf(result.Instance)
+	local pvp = playerHitHook
+	if zombieId == nil and pvp then
+		local victimModel = result.Instance:FindFirstAncestorOfClass("Model")
+		local victim = victimModel and Players:GetPlayerFromCharacter(victimModel)
+		if victim and victim ~= player then
+			local kind = pvp(player, victim, def, result.Distance, result.Instance.Name, result.Position)
+			local confirm = hitConfirm
+			if kind and confirm and confirmNow then
+				confirm:FireClient(player, shotId, kind)
+			end
+			if relay then
+				relayFx(player, def, origin, result.Position, if kind then SURFACE_ZOMBIE else SURFACE_WORLD)
+			end
+			return {
+				kind = "player",
+				position = result.Position,
+				distance = result.Distance,
+				zombieId = nil,
+				location = WeaponMath.locationOf(result.Instance.Name),
+				damage = 0,
+				killed = kind == "kill" or kind == "headkill",
+			},
+				kind
+		end
+	end
 	if zombieId == nil then
 		if relay then
 			relayFx(player, def, origin, result.Position, SURFACE_WORLD)
@@ -617,7 +658,11 @@ function DamageService.resolveShot(
 	shotId: number,
 	_claim: number?
 ): ShotResult
-	rayParams.FilterDescendantsInstances = characters()
+	if playerHitHook then
+		rayParams.FilterDescendantsInstances = if player.Character then { player.Character } else {}
+	else
+		rayParams.FilterDescendantsInstances = characters()
+	end
 	local attack = def.ATTACK or "bullet"
 	if attack == "melee" then
 		return resolveMelee(player, def, origin, dir, shotId)
