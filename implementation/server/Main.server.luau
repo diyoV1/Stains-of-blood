@@ -73,6 +73,11 @@ local SpecialistService = require(script.Parent:WaitForChild("SpecialistService"
 table.insert(SERVICES, { name = "SpecialistService", service = SpecialistService })
 local TeamStatsService = require(script.Parent:WaitForChild("TeamStatsService")) -- gap step 19: scoreboard stats
 table.insert(SERVICES, { name = "TeamStatsService", service = TeamStatsService })
+local ProfileService = require(script.Parent:WaitForChild("ProfileService")) -- gap step 20: saved stats, leaderboard
+table.insert(SERVICES, { name = "ProfileService", service = ProfileService })
+TeamStatsService.Changed.connect(function(player: Player, stat: string, by: number)
+	ProfileService.addStat(player, stat, by)
+end)
 -- 2026-12-05 quick knife (H): needs DamageService.
 table.insert(SERVICES, { name = "MeleeService", service = require(script.Parent:WaitForChild("MeleeService")) })
 -- 2026-12-04 flashlight (V): no map needed.
@@ -173,6 +178,12 @@ ReplicatedStorage:SetAttribute("ServerReady", true)
 
 -- D-023: every new game resets points to the start value and closes the doors.
 if RoundService then
+	RoundService.GameOver.connect(function(round: number)
+		ProfileService.endGame(round, false) -- gap step 20
+	end)
+	RoundService.Victory.connect(function(round: number)
+		ProfileService.endGame(round, true) -- gap step 20
+	end)
 	local interaction = InteractionService
 	local states = PlayerStateService
 	local windows = BarricadeService

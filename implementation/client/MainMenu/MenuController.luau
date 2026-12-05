@@ -290,10 +290,13 @@ function MenuController.start()
 		end
 	end)
 	local mainButtons = { playButton, loadoutButton, settingsButton, creditsButton, inviteButton }
+	-- gap step 20 (2026-12-05): saved records + highest-round top 10 on the left
+	local records = require(script.Parent:WaitForChild("RecordsPanel")).new(scaled)
 	local function setMainSelectable(on: boolean)
 		for _, b in mainButtons do
 			b.Selectable = on
 		end
+		records.Visible = on -- hidden while a panel (settings, credits, loadout) is open
 	end
 
 	---------------------------------------------------------------- settings panel
