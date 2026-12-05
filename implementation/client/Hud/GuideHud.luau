@@ -47,7 +47,7 @@ function GuideHud.start()
 	gui.IgnoreGuiInset = true
 	gui.DisplayOrder = 3
 	gui.Parent = player:WaitForChild("PlayerGui")
-	local goal = text(gui, 0.095, 0.026, 18)
+	local goal = text(gui, 0.105, 0.026, 18) -- just under RoundStatus (0.06 + 0.04)
 	goal.TextTransparency = 0.15
 	local hint = text(gui, 0.27, 0.04, 26)
 	hint.TextColor3 = Color3.fromRGB(255, 215, 150)
