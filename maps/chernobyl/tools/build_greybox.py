@@ -603,10 +603,10 @@ def barricade(bid, zone, cx, cz, inside):
                  CanCollide=False, CanTouch=False, CanQuery=False, CastShadow=False, Transparency=0.7)
     frame["id"] = frame_id
     frame["children"] = [
-        {"name": "RepairPoint", "className": "Attachment", "properties": {"Position": [7.5, -1, 0]}},
-        {"name": "AttackSpot1", "className": "Attachment", "properties": {"Position": [-5.5, -1, 0]}},
-        {"name": "AttackSpot2", "className": "Attachment", "properties": {"Position": [-5.5, -1, -4]}},
-        {"name": "AttackSpot3", "className": "Attachment", "properties": {"Position": [-5.5, -1, 4]}},
+        {"name": "RepairPoint", "className": "Attachment", "properties": {"CFrame": {"CFrame": {"position": [7.5, -1, 0], "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}}}},
+        {"name": "AttackSpot1", "className": "Attachment", "properties": {"CFrame": {"CFrame": {"position": [-5.5, -1, 0], "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}}}},
+        {"name": "AttackSpot2", "className": "Attachment", "properties": {"CFrame": {"CFrame": {"position": [-5.5, -1, -4], "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}}}},
+        {"name": "AttackSpot3", "className": "Attachment", "properties": {"CFrame": {"CFrame": {"position": [-5.5, -1, 4], "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}}}},
     ]
     children = [frame]
     for i, y in enumerate([0.8, 2.1, 3.4, 4.7, 6.0, 7.3], start=1):

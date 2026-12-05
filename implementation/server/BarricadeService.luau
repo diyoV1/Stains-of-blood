@@ -161,8 +161,8 @@ function BarricadeService.init()
 		end
 		local holder = Instance.new("Attachment")
 		holder.Name = "RepairPromptAt"
+		holder.Parent = frame -- parent first: WorldPosition on an unparented attachment is taken as a local offset
 		holder.WorldPosition = (repairAt :: Attachment).WorldPosition
-		holder.Parent = frame
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.Name = "RepairPrompt"
 		prompt.ActionText = "Repair"
