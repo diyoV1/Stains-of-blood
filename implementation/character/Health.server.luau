@@ -1,0 +1,4 @@
+--!strict
+-- Replaces Roblox's default character "Health" script (which heals 1% of MaxHealth per second). Stains of Blood
+-- regenerates health on the server instead (HealthRegenService, BO3 rule). A script with this name in
+-- StarterCharacterScripts overrides the default one — [ROBLOX] documented engine behaviour. Intentionally empty.

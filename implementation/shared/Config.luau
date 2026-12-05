@@ -299,7 +299,7 @@ local Config: Config = {
 	ZOMBIE_MELEE_COOLDOWN = 1.5,
 	-- 25 — research/ai/zombie-ai.md (damage per hit UNKNOWN, UQ-011 / UQ-017) — [ROBLOX] UNKNOWN placeholder; interim
 	-- Humanoid:TakeDamage until PlayerStateService owns player health
-	ZOMBIE_MELEE_DAMAGE = 25,
+	ZOMBIE_MELEE_DAMAGE = 45, -- 2026-12-05 gap step 4: with BO3 regen, 100 hp survives 2 hits, the 3rd downs you (Iron Vial: 5). BO3 value UNKNOWN (UQ-011) — [HYPOTHESIS]
 	-- 1 stud — [ROBLOX] HYPOTHESIS: less flat movement than this over the window counts as "no progress"
 	ZOMBIE_STUCK_DISTANCE = 1,
 	-- 3 s — [ROBLOX] HYPOTHESIS: no progress for this long forces a repath (once per stall)

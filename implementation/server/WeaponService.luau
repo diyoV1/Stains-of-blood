@@ -122,7 +122,7 @@ local function isAlive(player: Player): (boolean, Humanoid?)
 		return false, nil
 	end
 	local life = player:GetAttribute("LifeState")
-	if life ~= nil and life ~= "Alive" then
+	if life ~= nil and life ~= "Alive" and life ~= "Downed" then -- 2026-12-05: downed players shoot their pistol
 		return false, nil
 	end
 	return true, humanoid
@@ -274,6 +274,53 @@ function WeaponService.giveLoadout(player: Player, weaponIds: { string }): boole
 		WeaponService.Given.fire(player, def.id)
 	end
 	return true
+end
+
+-- Last stand (gap step 5, `_zm_laststand.gsc :: laststand_give_pistol` [DECOMP] STRONGLY SUPPORTED): the player's guns
+-- are put aside and they get their best pistol (a pistol they own, else `fallbackId`) with full ammo; exitLastStand
+-- gives the guns back as they were (a death just drops them: a new character gets the start loadout).
+local saved: { [Player]: Loadout } = {}
+
+function WeaponService.enterLastStand(player: Player, fallbackId: string)
+	local loadout = loadouts[player]
+	local pistolId = fallbackId
+	if loadout then
+		for _, state in loadout.slots do
+			if (state.def :: any).CLASS == "pistol" then
+				pistolId = state.def.id
+				break
+			end
+		end
+	end
+	if loadout then
+		loadouts[player] = nil -- keep the states (ammo, mags) untouched for the revive
+		saved[player] = loadout
+		loadout.attachToken += 1
+		if loadout.attached then
+			ThirdPersonGun.detach(loadout.attached)
+			loadout.attached = nil
+		end
+	end
+	WeaponService.giveLoadout(player, { pistolId })
+end
+
+function WeaponService.exitLastStand(player: Player, restore: boolean)
+	local old = saved[player]
+	saved[player] = nil
+	if old == nil or not restore then
+		return
+	end
+	WeaponService.take(player)
+	local current = loadouts[player]
+	old.lastShotId = math.max(old.lastShotId, lastShotIds[player] or 0, if current then current.lastShotId else 0)
+	old.switchReadyAt = 0
+	for _, state in old.slots do
+		state.reloading = false
+		state.reloadToken += 1
+	end
+	loadouts[player] = old
+	publish(player, old)
+	refreshThirdPerson(player, old)
 end
 
 -- Gives a single gun in slot 1 (compatibility with the one-gun API).
@@ -439,6 +486,7 @@ function WeaponService.giveOnSpawn(weaponIds: string | { string })
 				if humanoid == nil or not humanoid:IsA("Humanoid") or player.Character ~= character then
 					return
 				end
+				saved[player] = nil -- a new character never gets an old last-stand loadout back
 				WeaponService.giveLoadout(player, ids)
 				humanoid.Died:Connect(function()
 					if loadouts[player] and player.Character == character then
@@ -732,6 +780,7 @@ function WeaponService.start()
 		connections,
 		Players.PlayerRemoving:Connect(function(player: Player)
 			WeaponService.take(player)
+			saved[player] = nil
 			rejects[player] = nil
 			lastShotIds[player] = nil
 		end)

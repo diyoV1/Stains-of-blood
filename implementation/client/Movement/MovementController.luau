@@ -22,6 +22,7 @@ local KeyBind = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChi
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("MovementConfig"))
+local LastStandConfig = require(Shared:WaitForChild("LastStandConfig"))
 local MovementMath = require(Shared:WaitForChild("MovementMath"))
 local MovementStateMachine = require(Shared:WaitForChild("MovementStateMachine"))
 local Signal = require(Shared:WaitForChild("Signal"))
@@ -497,7 +498,12 @@ local function onFrame(dtRaw: number)
 	-- ---- apply to the character
 	local mode = state.mode
 	if mode == "Locked" then
-		CharacterAdapter.halt(r)
+		-- gap step 5 (2026-12-05): a downed player crawls slowly
+		if player:GetAttribute("LifeState") == "Downed" and dir ~= ZERO and LastStandConfig.CRAWL_SPEED > 0 then
+			CharacterAdapter.drive(r, dir, LastStandConfig.CRAWL_SPEED)
+		else
+			CharacterAdapter.halt(r)
+		end
 	elseif mode == "Mantle" then
 		local alpha = mm.mantleAlpha(state.modeTime)
 		local up = math.min(1, alpha * 1.6) -- rise first, then move over the edge

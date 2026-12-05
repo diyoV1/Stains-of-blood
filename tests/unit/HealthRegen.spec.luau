@@ -1,0 +1,32 @@
+local TestHarness = require("../TestHarness")
+local HealthRegen = require("../../implementation/shared/HealthRegenConfig")
+
+return function(T: typeof(TestHarness))
+	local describe, it, expect = T.describe, T.it, T.expect
+	local C, L = HealthRegen.config, HealthRegen.logic
+
+	describe("HealthRegen (BO3 _zm_playerhealth)", function()
+		it("waits 2.4 s normally and 5 s when hit at or below 20 %", function()
+			expect(L.delayFor(50, 100)).toBe(C.REGEN_DELAY)
+			expect(L.delayFor(20, 100)).toBe(C.LOW_DELAY)
+			expect(L.delayFor(19, 100)).toBe(C.LOW_DELAY)
+		end)
+		it("does nothing before the delay", function()
+			expect(L.step(50, 100, 50, 2.3, 0.1)).toBe(50)
+			expect(L.step(10, 100, 10, 4.9, 0.1)).toBe(10)
+		end)
+		it("climbs 10 % per 0.05 s after the delay and stops at max", function()
+			expect(math.abs(L.step(50, 100, 50, 2.5, 0.05) - 60) < 1e-9).toBeTruthy()
+			expect(L.step(95, 100, 50, 3, 1)).toBe(100)
+		end)
+		it("never revives the dead or overheals", function()
+			expect(L.step(0, 100, 0, 10, 1)).toBe(0)
+			expect(L.step(120, 100, 100, 10, 1)).toBe(100)
+		end)
+		it("protects only inside the window", function()
+			expect(L.isProtected(0)).toBe(true)
+			expect(L.isProtected(C.INVUL_TIME - 0.01)).toBe(true)
+			expect(L.isProtected(C.INVUL_TIME)).toBe(false)
+		end)
+	end)
+end

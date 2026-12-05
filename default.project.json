@@ -10,6 +10,9 @@
       "Shared": { "$path": "implementation/shared" }
     },
     "StarterPlayer": {
+      "StarterCharacterScripts": {
+        "Health": { "$path": "implementation/character/Health.server.luau" }
+      },
       "StarterPlayerScripts": {
         "Client": { "$path": "implementation/client" }
       }

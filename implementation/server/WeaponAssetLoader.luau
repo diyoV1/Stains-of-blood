@@ -45,10 +45,9 @@ local function loadOne(folder: Folder, weaponId: string, assetId: number)
 		return
 	end
 	for _, d in model:GetDescendants() do
-		if d:IsA("LuaSourceContainer") then
-			d:Destroy() -- never run code that came with a model
-		elseif d:IsA("SurfaceAppearance") and brokenAppearance(d) then
-			d:Destroy() -- 2026-12-05: some uploads point at texture ids like rbxassetid://6 that do not exist
+		-- never run code that came with a model; 2026-12-05: drop SurfaceAppearances pointing at missing textures
+		if d:IsA("LuaSourceContainer") or (d:IsA("SurfaceAppearance") and brokenAppearance(d)) then
+			d:Destroy()
 		end
 	end
 	if folder:FindFirstChild(weaponId) == nil then -- a hand-imported model wins

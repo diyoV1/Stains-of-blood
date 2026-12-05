@@ -97,6 +97,11 @@ if hasMap then
 	-- Last stand (D-024): loads characters itself, downs instead of killing, revive / bleed-out; needs EconomyService.
 	PlayerStateService = require(script.Parent:WaitForChild("PlayerStateService"))
 	table.insert(SERVICES, { name = "PlayerStateService", service = PlayerStateService })
+	-- gap step 3 (2026-12-05): BO3 health regeneration
+	table.insert(
+		SERVICES,
+		{ name = "HealthRegenService", service = require(script.Parent:WaitForChild("HealthRegenService")) }
+	)
 	-- 2026-12-04 loot drops, inventory, kevlar armor: needs NPCService, PlayerStateService.
 	LootService = require(script.Parent:WaitForChild("LootService"))
 	table.insert(SERVICES, { name = "LootService", service = LootService })
@@ -254,6 +259,21 @@ if PlayerStateService then
 		if typeof(reviver) == "Instance" and reviver:IsA("Player") and reviver ~= player then
 			StatsService.add(reviver, "Revives")
 		end
+	end)
+end
+
+-- Gap step 5 (2026-12-05): a downed player shoots their best pistol; their guns come back on revive.
+if PlayerStateService then
+	local LastStandConfig =
+		require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("LastStandConfig"))
+	PlayerStateService.Downed.connect(function(player: Player)
+		WeaponService.enterLastStand(player, LastStandConfig.LAST_STAND_PISTOL)
+	end)
+	PlayerStateService.Revived.connect(function(player: Player)
+		WeaponService.exitLastStand(player, true)
+	end)
+	PlayerStateService.Died.connect(function(player: Player)
+		WeaponService.exitLastStand(player, false)
 	end)
 end
 

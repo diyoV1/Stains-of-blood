@@ -29,6 +29,7 @@ local PlayerStateService = {}
 PlayerStateService.Downed = Signal.new() -- (player)
 PlayerStateService.Revived = Signal.new() -- (player, reviver)
 PlayerStateService.Died = Signal.new() -- (player)
+PlayerStateService.Hurt = Signal.new() -- (player, healthBefore) 2026-12-05: HealthRegenService restarts its wait
 
 local initialised = false
 local started = false
@@ -36,6 +37,8 @@ local started = false
 local selfReviveCheck: ((player: Player) -> number?)? = nil
 local connections: { RBXScriptConnection } = {}
 local downToken: { [Player]: number } = {}
+local lastHitAt: { [Player]: number } = {}
+local HealthRegen = require(Shared:WaitForChild("HealthRegenConfig"))
 
 local function getState(player: Player): LastStandLogic.State
 	local s = player:GetAttribute("LifeState")
@@ -215,10 +218,20 @@ function PlayerStateService.damage(player: Player, amount: number)
 		end
 	end
 	local h = humanoid :: Humanoid
+	-- gap step 3: a fresh hit protects the player for a moment (HealthRegenConfig.INVUL_TIME)
+	if
+		getState(player) == "Alive" and HealthRegen.logic.isProtected(os.clock() - (lastHitAt[player] or -math.huge))
+	then
+		return
+	end
+	local before = h.Health
 	local result = LastStandLogic.onDamage(getState(player), h.Health, amount)
 	if result == "hurt" then
+		lastHitAt[player] = os.clock()
 		h:TakeDamage(amount)
+		PlayerStateService.Hurt.fire(player, before)
 	elseif result == "down" then
+		lastHitAt[player] = os.clock()
 		goDown(player, h)
 	end
 end
@@ -298,6 +311,7 @@ function PlayerStateService.start()
 		connections,
 		Players.PlayerRemoving:Connect(function(player: Player)
 			downToken[player] = nil
+			lastHitAt[player] = nil
 		end)
 	)
 end

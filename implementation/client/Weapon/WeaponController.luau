@@ -169,7 +169,7 @@ end
 
 local function isAlive(): boolean
 	local life = player:GetAttribute("LifeState")
-	if life ~= nil and life ~= "Alive" then
+	if life ~= nil and life ~= "Alive" and life ~= "Downed" then -- 2026-12-05: downed players shoot their pistol
 		return false
 	end
 	local character = player.Character

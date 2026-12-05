@@ -17,8 +17,11 @@ local LastStandConfig = table.freeze({
 	RESPAWN_AT_ROUND_END = true,
 	-- 2.2 studs — the downed player's camera is lowered this much (client, presentation only) — [ROBLOX]
 	DOWNED_CAMERA_DROP = 2.2,
-	-- 0 studs/s — downed players cannot crawl yet (downed crawl + sidearm is a later step; BO3 behaviour not yet researched) — [ROBLOX] HYPOTHESIS
-	CRAWL_SPEED = 0,
+	-- 3 studs/s — downed players crawl (owner go 2026-12-05, gap step 5). BO3 crawl speed UNKNOWN — [ROBLOX] HYPOTHESIS
+	CRAWL_SPEED = 3,
+	-- Downed players get their best pistol (CLASS "pistol" they own) with full ammo, else this one; their guns come back
+	-- on revive — `_zm_laststand.gsc :: laststand_give_pistol` — [DECOMP] STRONGLY SUPPORTED (gap analysis 2026-12-05)
+	LAST_STAND_PISTOL = "ember_38",
 	-- 0.25 s — bleed-out timer tick — [ROBLOX]
 	TICK = 0.25,
 })
