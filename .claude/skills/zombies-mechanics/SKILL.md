@@ -50,6 +50,9 @@ All `[DECOMP]` = ate47/bo3-source @ fe040b1 (registry S01). Policy: decompiled c
 | Penalties | downed −5%; when a player bleeds out, each other player −10% | STRONGLY SUPPORTED | research/economy/points-economy.md |
 | Revive time | 3 s; halved with the quick-revive perk | STRONGLY SUPPORTED | research/multiplayer/last-stand.md |
 | Bleed-out time | engine dvar `player_lastStandBleedoutTime` | UNKNOWN (UQ-015) | research/multiplayer/last-stand.md |
+| Player health regen | full refill after 2.4 s without damage; at <= 20 % health wait 5 s, then +10 % of max per 0.05 s; 0.3-0.5 s invulnerability after a large hit (UQ-016 resolved 2026-12-05) | STRONGLY SUPPORTED | research/multiplayer/last-stand.md |
+| Downed pistol | best owned pistol (else map last-stand pistol) with max ammo while downed | STRONGLY SUPPORTED | research/multiplayer/last-stand.md |
+| Lethal grenade refill | each round, players not downed set to 2 (under 25 % of max), 3 (under 50 %), else 4 | STRONGLY SUPPORTED | research/gap-analysis-2026-12-05.md §3.15 |
 | Weapon damage / headshot multipliers | not in the zombies scripts read; HYPOTHESIS: weapon asset data | UNKNOWN (UQ-009) | research/weapons/README.md |
 | Zombie melee damage / cadence | range 64 units, ±60° facing; damage applied by engine `melee()` on animation notetrack from the melee weapon asset; amount and cadence unknown; player base health 100 | UNKNOWN amount (UQ-011/UQ-017); range STRONGLY SUPPORTED | research/ai/zombie-ai.md |
 
