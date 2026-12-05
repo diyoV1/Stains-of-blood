@@ -33,6 +33,7 @@ type Service = { init: () -> (), start: () -> () }
 MapMarkers.init()
 local hasMap = MapMarkers.hasMap()
 local GumService: any = nil
+local LootService: any = nil
 
 local SERVICES: { { name: string, service: Service } } = {
 	{ name = "MapMarkers", service = MapMarkers },
@@ -57,6 +58,11 @@ table.insert(SERVICES, { name = "DamageService", service = DamageService })
 table.insert(SERVICES, { name = "WeaponService", service = WeaponService })
 local GrenadeService = require(script.Parent:WaitForChild("GrenadeService")) -- 2026-12-04 frag grenades
 table.insert(SERVICES, { name = "GrenadeService", service = GrenadeService })
+-- 2026-12-04 flashlight (V): no map needed.
+table.insert(
+	SERVICES,
+	{ name = "FlashlightService", service = require(script.Parent:WaitForChild("FlashlightService")) }
+)
 -- Points (D-023): needs DamageService (ZombieDamaged). No map needed.
 local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
 table.insert(SERVICES, { name = "EconomyService", service = EconomyService })
@@ -82,6 +88,9 @@ if hasMap then
 	-- Last stand (D-024): loads characters itself, downs instead of killing, revive / bleed-out; needs EconomyService.
 	PlayerStateService = require(script.Parent:WaitForChild("PlayerStateService"))
 	table.insert(SERVICES, { name = "PlayerStateService", service = PlayerStateService })
+	-- 2026-12-04 loot drops, inventory, kevlar armor: needs NPCService, PlayerStateService.
+	LootService = require(script.Parent:WaitForChild("LootService"))
+	table.insert(SERVICES, { name = "LootService", service = LootService })
 	-- Perks (D-028): needs MapMarkers, ZoneService, EconomyService, PlayerStateService.
 	PerkService = require(script.Parent:WaitForChild("PerkService"))
 	table.insert(SERVICES, { name = "PerkService", service = PerkService })
@@ -153,6 +162,9 @@ if RoundService then
 		end
 		PowerupService.resetGame() -- D-043: thresholds, timers and pickups
 		GrenadeService.resetGame()
+		if LootService then
+			LootService.resetGame()
+		end
 		if GumService then
 			GumService.resetGame()
 		end

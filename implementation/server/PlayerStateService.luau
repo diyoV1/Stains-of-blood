@@ -196,11 +196,23 @@ function PlayerStateService.setSelfReviveCheck(fn: ((player: Player) -> number?)
 	selfReviveCheck = fn
 end
 
+-- 2026-12-04 Kevlar vest (LootService): a filter that may lower incoming damage (armor soak) before health is hit.
+local damageFilter: ((player: Player, amount: number) -> number)? = nil
+function PlayerStateService.setDamageFilter(fn: ((player: Player, amount: number) -> number)?)
+	damageFilter = fn
+end
+
 -- Damage from zombies (and later other server sources). Fatal hits down the player instead of killing them.
 function PlayerStateService.damage(player: Player, amount: number)
 	local humanoid = humanoidOf(player)
 	if humanoid == nil then
 		return
+	end
+	if damageFilter and getState(player) == "Alive" then
+		amount = damageFilter(player, amount)
+		if amount <= 0 then
+			return
+		end
 	end
 	local h = humanoid :: Humanoid
 	local result = LastStandLogic.onDamage(getState(player), h.Health, amount)
