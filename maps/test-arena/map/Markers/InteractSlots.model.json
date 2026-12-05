@@ -486,7 +486,7 @@
         "CFrame": {
           "CFrame": {
             "position": [
-              46,
+              54,
               3.5,
               102.5
             ],
@@ -1294,6 +1294,357 @@
         "ZoneId": "zone_start",
         "Kind": "gum",
         "CostKey": "GUM_COST"
+      }
+    },
+    {
+      "name": "TR-1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          8,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              100,
+              4,
+              35
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "TR-1",
+        "ZoneId": "zone_yard",
+        "Kind": "trap",
+        "CostKey": "TRAP_COST"
+      }
+    },
+    {
+      "name": "SP-1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          2,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              40,
+              1,
+              120
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "SP-1",
+        "ZoneId": "zone_start",
+        "Kind": "part",
+        "CostKey": "SHIELD_PART_COST",
+        "ItemId": "shield_part_1"
+      }
+    },
+    {
+      "name": "SP-2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          2,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              40,
+              1,
+              60
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "SP-2",
+        "ZoneId": "zone_yard",
+        "Kind": "part",
+        "CostKey": "SHIELD_PART_COST",
+        "ItemId": "shield_part_2"
+      }
+    },
+    {
+      "name": "SP-3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          2,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              120,
+              1,
+              40
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "SP-3",
+        "ZoneId": "zone_yard",
+        "Kind": "part",
+        "CostKey": "SHIELD_PART_COST",
+        "ItemId": "shield_part_3"
+      }
+    },
+    {
+      "name": "BENCH-1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5,
+          4,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              56,
+              2,
+              125
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "BENCH-1",
+        "ZoneId": "zone_start",
+        "Kind": "bench",
+        "CostKey": "SHIELD_PART_COST"
+      }
+    },
+    {
+      "name": "MB-1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5,
+          4,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              50.5,
+              4,
+              134.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "MB-1",
+        "ZoneId": "zone_start",
+        "Kind": "meleebuy",
+        "CostKey": "MELEE_UPGRADE_COST"
       }
     }
   ]

@@ -698,6 +698,13 @@ slot_defs = [
     ("BOX-4", "zone_ossuary", "box", None, BOX_KEY, [240, 1.5, 103.5], [6, 3, 3], FLIP),
     ("PWR-1", "zone_belfry", "power", None, "POWER_COST", [185, 4, 102.5], [3, 5, 1], FLIP),
     ("FORGE-1", "zone_sanctum", "upgrade", None, FORGE_KEY, [300, 2.5, 4], [6, 5, 4], FLIP),
+    # 2026-12-05 gap steps 13/14/23: trap, shield parts + bench, knife upgrade (spots checked free of geometry)
+    ("TR-1", "zone_nave", "trap", None, "TRAP_COST", [140, 4, 260], [10, 8, 10], IDENT),
+    ("SP-1", "zone_lychyard", "part", "shield_part_1", "SHIELD_PART_COST", [165, 1, 330], [2, 2, 2], IDENT),
+    ("SP-2", "zone_cloister", "part", "shield_part_2", "SHIELD_PART_COST", [230, 1, 300], [2, 2, 2], IDENT),
+    ("SP-3", "zone_scriptorium", "part", "shield_part_3", "SHIELD_PART_COST", [370, 1, 250], [2, 2, 2], IDENT),
+    ("BENCH-1", "zone_lychyard", "bench", None, "SHIELD_PART_COST", [150, 2, 330], [5, 4, 3], IDENT),
+    ("MB-1", "zone_nave", "meleebuy", None, "MELEE_UPGRADE_COST", [122.5, 4, 236], [5, 4, 1], LOOK_E),
 ]
 GUM_DEFS = [
     ("GUM-1", "zone_cloister", "gum", None, GUM_KEY, [290, 3.5, 203.5], [4, 7, 3], FLIP),

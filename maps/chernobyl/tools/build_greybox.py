@@ -561,6 +561,13 @@ slot_defs = [
     ("BOX-4", "zone_turbine", "box", None, "BOX_COST_CHB", [200, 1.5, 103.5], [6, 3, 3], FLIP),
     ("PWR-1", "zone_control", "power", None, "POWER_COST", [105, 4, 22.5], [3, 5, 1], FLIP),
     ("FORGE-1", "zone_core", "upgrade", None, "UPGRADE_COST_CHB", [140, 2.5, 96], [6, 5, 4], IDENT),
+    # 2026-12-05 gap steps 13/14/23: trap, shield parts + bench, knife upgrade (spots checked free of geometry)
+    ("TR-1", "zone_street", "trap", None, "TRAP_COST", [190, 4, 300], [10, 8, 10], IDENT),
+    ("SP-1", "zone_checkpoint", "part", "shield_part_1", "SHIELD_PART_COST", [200, 1, 370], [2, 2, 2], IDENT),
+    ("SP-2", "zone_admin", "part", "shield_part_2", "SHIELD_PART_COST", [90, 1, 230], [2, 2, 2], IDENT),
+    ("SP-3", "zone_pond", "part", "shield_part_3", "SHIELD_PART_COST", [340, 1, 190], [2, 2, 2], IDENT),
+    ("BENCH-1", "zone_checkpoint", "bench", None, "SHIELD_PART_COST", [180, 2, 350], [5, 4, 3], IDENT),
+    ("MB-1", "zone_admin", "meleebuy", None, "MELEE_UPGRADE_COST", [88, 4, 337.5], [5, 4, 1], IDENT),
 ]
 slots = []
 for sid, zone, kind, item, key, pos, size, rot in slot_defs:

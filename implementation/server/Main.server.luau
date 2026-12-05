@@ -40,6 +40,7 @@ require(script.Parent:WaitForChild("MapSelect")).resolve()
 MapMarkers.init()
 local hasMap = MapMarkers.hasMap()
 local GumService: any = nil
+local TrapService: any = nil -- gap step 13
 local LootService: any = nil
 
 local SERVICES: { { name: string, service: Service } } = {
@@ -137,6 +138,8 @@ if hasMap then
 	-- 2026-12-04 Hexball machine: needs MapMarkers, EconomyService, WeaponService, PerkService, PowerupService.
 	GumService = require(script.Parent:WaitForChild("GumService"))
 	table.insert(SERVICES, { name = "GumService", service = GumService })
+	TrapService = require(script.Parent:WaitForChild("TrapService")) -- gap step 13: Shock Gate traps
+	table.insert(SERVICES, { name = "TrapService", service = TrapService })
 	-- Round loop (D-022): needs SpawnService + NPCService; starts last so everything it drives is ready.
 	RoundService = require(script.Parent:WaitForChild("RoundService"))
 	table.insert(SERVICES, { name = "RoundService", service = RoundService })
@@ -194,6 +197,9 @@ if RoundService then
 		end
 		if HoundService then
 			HoundService.resetGame() -- gap step 7: new hound-night schedule
+		end
+		if TrapService then
+			TrapService.resetGame() -- gap step 13
 		end
 	end)
 	if HoundService then

@@ -86,8 +86,20 @@ MarkerSchema.TAGS = table.freeze({
 local SPAWN_KINDS: { [string]: boolean } = { window = true, riser = true, open = true }
 local DOOR_KINDS: { [string]: boolean } = { door = true, debris = true }
 -- D-027: perk / box / power / upgrade added (architect answers to the Zone-7 plan, section 14 question 3).
-local SLOT_KINDS: { [string]: boolean } =
-	{ wallbuy = true, perk = true, box = true, power = true, upgrade = true, gum = true }
+-- 2026-12-05 (gap steps 13, 14, 23): trap (volume = the slot part), part (shield part, ItemId = part id), bench (build
+-- bench), meleebuy (knife upgrade on a wall).
+local SLOT_KINDS: { [string]: boolean } = {
+	wallbuy = true,
+	perk = true,
+	box = true,
+	power = true,
+	upgrade = true,
+	gum = true,
+	trap = true,
+	part = true,
+	bench = true,
+	meleebuy = true,
+}
 local HAZARD_KINDS: { [string]: boolean } = { radiation = true, fire = true }
 local BASE_PART_CLASSES: { [string]: boolean } = {
 	Part = true,
@@ -371,7 +383,7 @@ function MarkerSchema.validate(markers: { RawMarker }, config: Tunables): Result
 			if not SLOT_KINDS[a.Kind] then
 				fail(
 					string.format(
-						"%s: Kind must be wallbuy, perk, box, power, upgrade or gum, got '%s'",
+						"%s: Kind must be wallbuy, perk, box, power, upgrade, gum, trap, part, bench or meleebuy, got '%s'",
 						label(m),
 						a.Kind
 					)

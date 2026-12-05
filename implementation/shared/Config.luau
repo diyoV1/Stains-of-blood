@@ -108,6 +108,9 @@ export type Config = {
 	PERK_COST_FIRERATE: number,
 	PERK_COST_STAMINA: number,
 	PERK_COST_THIRDGUN: number,
+	TRAP_COST: number,
+	SHIELD_PART_COST: number,
+	MELEE_UPGRADE_COST: number,
 	POWER_COST: number,
 	DOOR_COST_CHB_D1: number,
 	DOOR_COST_CHB_D2: number,
@@ -356,6 +359,12 @@ local Config: Config = {
 	PERK_COST_FIRERATE = 2000,
 	PERK_COST_STAMINA = 2000, -- `_zm_perk_staminup.gsc` — [DECOMP] STRONGLY SUPPORTED (gap analysis 2026-12-05)
 	PERK_COST_THIRDGUN = 4000, -- `_zm_perk_additionalprimaryweapon.gsc` — [DECOMP] STRONGLY SUPPORTED
+	-- 2026-12-05 gap step 13: trap default cost — `_zm_traps.gsc` (zombie_cost default) — [DECOMP] STRONGLY SUPPORTED
+	TRAP_COST = 1000,
+	-- gap step 14: shield parts and the bench are free (slot CostKey must be numeric) — [ROBLOX]
+	SHIELD_PART_COST = 0,
+	-- gap step 23: knife upgrade on the wall — `_zm_weap_bowie.gsc` default cost — [DECOMP] STRONGLY SUPPORTED
+	MELEE_UPGRADE_COST = 3000,
 	-- 0 — the power switch is free (InteractSlot Kind power needs a CostKey, D-027) — [ROBLOX]
 	POWER_COST = 0,
 	-- Zone-7 (maps/chernobyl) prototype slice, plan section 6.4 / 6.6 (owner accepted the placeholders, D-017) —
