@@ -9,6 +9,8 @@
 -- Sends intent only (eye position + look direction) at the release; GrenadeService checks everything and throws the
 -- real grenade with the same launch numbers (GrenadeConfig.logic.launch), so the marker shows where it really lands
 -- (first impact; it may roll a little after). Menus, death or running out cancel without throwing.
+-- Gap step 8 (2026-12-05): the same thrower, a second time, for the Wailing Doll lure (LureConfig: key Z, gamepad
+-- D-pad left, attribute "Lures", sent with kind "lure"); no pin, the doll in hand. Only one throwable at a time.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,6 +20,8 @@ local Workspace = game:GetService("Workspace")
 local Grenade = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GrenadeConfig"))
 local C = Grenade.config
 local L = Grenade.logic
+local Lure = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LureConfig"))
+local LureModel = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LureModel"))
 local KeyBind = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("KeyBind"))
 local ViewmodelHide = require(script.Parent:WaitForChild("ViewmodelHide"))
 
@@ -58,15 +62,14 @@ local function plainPart(size: Vector3, color: Color3, material: Enum.Material?)
 	return p
 end
 
--- First-person grenade: the imported model scaled to VIEW_LENGTH, centred on its pivot; a stand-in ball otherwise.
-local function buildGrenade(): (Model, { Piece })
+-- First-person throwable: `source` (a fresh copy, consumed) scaled to `length` on its longest side, centred on its
+-- box; a stand-in ball when there is no source.
+local function buildView(source: Model?, length: number): (Model, { Piece })
 	local model = Instance.new("Model")
 	model.Name = "ViewGrenade"
 	local pieces: { Piece } = {}
-	local folder = ReplicatedStorage:FindFirstChild("SoBWeapons")
-	local source = folder and folder:FindFirstChild(C.MODEL_ID)
-	if source and source:IsA("Model") then
-		local copy = source:Clone()
+	if source then
+		local copy = source
 		for _, d in copy:GetDescendants() do
 			if d:IsA("LuaSourceContainer") then
 				d:Destroy()
@@ -75,7 +78,7 @@ local function buildGrenade(): (Model, { Piece })
 		local extent = copy:GetExtentsSize()
 		local longest = math.max(extent.X, extent.Y, extent.Z)
 		if longest > 0 then
-			copy:ScaleTo(copy:GetScale() * C.VIEW_LENGTH / longest)
+			copy:ScaleTo(copy:GetScale() * length / longest)
 		end
 		local cf, size = copy:GetBoundingBox()
 		-- the model's long axis is "up" (pin on top): put the box centre at the origin
@@ -110,13 +113,32 @@ local function buildGrenade(): (Model, { Piece })
 	return model, pieces
 end
 
+local function buildGrenade(): (Model, { Piece })
+	local folder = ReplicatedStorage:FindFirstChild("SoBWeapons")
+	local source = folder and folder:FindFirstChild(C.MODEL_ID)
+	return buildView(if source and source:IsA("Model") then source:Clone() else nil, C.VIEW_LENGTH)
+end
+
+local function buildDoll(): (Model, { Piece })
+	return buildView(LureModel.build(Lure.config.VIEW_HEIGHT), Lure.config.VIEW_HEIGHT)
+end
+
+type Spec = {
+	name: string, -- ContextAction / RenderStep / ViewmodelHide name
+	action: string, -- KeybindConfig action id
+	gamepad: Enum.KeyCode,
+	attribute: string, -- Player attribute holding the count
+	kind: string?, -- 3rd remote argument (nil = frag)
+	build: () -> (Model, { Piece }),
+	waitModelId: string?, -- rebuild the view once this SoBWeapons model has downloaded
+	pin: boolean,
+	blastRadius: number,
+}
+
+local holding: string? = nil -- name of the thrower that is out (only one at a time)
 local started = false
 
-function GrenadeController.start()
-	if started then
-		return
-	end
-	started = true
+local function makeThrower(spec: Spec)
 	local player = Players.LocalPlayer
 	local remote: RemoteEvent? = nil
 	task.spawn(function()
@@ -135,7 +157,10 @@ function GrenadeController.start()
 	task.spawn(function()
 		-- rebuild once the real model has downloaded
 		local folder = ReplicatedStorage:WaitForChild("SoBWeapons", 120)
-		if folder and folder:WaitForChild(C.MODEL_ID, 120) and view then
+		if spec.waitModelId == nil then
+			return
+		end
+		if folder and folder:WaitForChild(spec.waitModelId, 120) and view then
 			view:Destroy()
 			view = nil
 		end
@@ -158,8 +183,11 @@ function GrenadeController.start()
 	impact.Shape = Enum.PartType.Cylinder
 	impact.Transparency = 0.25
 	impact.Parent = arcFolder
-	local blast =
-		plainPart(Vector3.new(0.05, C.RADIUS * 2, C.RADIUS * 2), Color3.fromRGB(255, 60, 30), Enum.Material.Neon)
+	local blast = plainPart(
+		Vector3.new(0.05, spec.blastRadius * 2, spec.blastRadius * 2),
+		Color3.fromRGB(255, 60, 30),
+		Enum.Material.Neon
+	)
 	blast.Shape = Enum.PartType.Cylinder
 	blast.Transparency = 0.88
 	blast.Parent = arcFolder
@@ -236,6 +264,13 @@ function GrenadeController.start()
 	local function setPhase(p: "idle" | "pull" | "hold" | "throw")
 		phase = p
 		phaseStart = os.clock()
+		if p == "idle" then
+			if holding == spec.name then
+				holding = nil
+			end
+		else
+			holding = spec.name
+		end
 	end
 
 	local function cancel()
@@ -243,7 +278,7 @@ function GrenadeController.start()
 		releaseQueued = false
 	end
 
-	RunService:BindToRenderStep("SoB_Grenade", Enum.RenderPriority.Camera.Value + 4, function()
+	RunService:BindToRenderStep(spec.name, Enum.RenderPriority.Camera.Value + 4, function()
 		local cam = Workspace.CurrentCamera
 		if cam == nil then
 			return
@@ -257,16 +292,16 @@ function GrenadeController.start()
 			end
 			ring.Parent = nil
 			drawArc(false, cam)
-			ViewmodelHide.set("grenade", false)
+			ViewmodelHide.set(spec.name, false)
 			return
 		end
 		if view == nil or view.Parent == nil then
-			local m, p = buildGrenade()
+			local m, p = spec.build()
 			view, pieces = m, p
 		end
 		local v = view :: Model
 		v.Parent = cam
-		ViewmodelHide.set("grenade", true)
+		ViewmodelHide.set(spec.name, true)
 		local t = os.clock() - phaseStart
 		local local_: CFrame
 		local ringOffset: CFrame? = CFrame.new(0, C.VIEW_LENGTH * 0.52, 0.06) * CFrame.Angles(0, math.rad(90), 0)
@@ -297,7 +332,7 @@ function GrenadeController.start()
 			if not sent and t >= C.RELEASE_AT then
 				sent = true
 				if remote then
-					remote:FireServer(cam.CFrame.Position, cam.CFrame.LookVector)
+					remote:FireServer(cam.CFrame.Position, cam.CFrame.LookVector, spec.kind)
 				end
 			end
 			if t >= C.RELEASE_AT then
@@ -312,7 +347,7 @@ function GrenadeController.start()
 		for _, piece in pieces do
 			piece.part.CFrame = world * piece.offset
 		end
-		if ringOffset then
+		if ringOffset and spec.pin then
 			ring.CFrame = world * ringOffset
 			ring.Parent = cam
 		else
@@ -322,15 +357,16 @@ function GrenadeController.start()
 	end)
 
 	KeyBind.bind(
-		"SoB_Grenade",
-		"grenade",
+		spec.name,
+		spec.action,
 		function(_name: string, state: Enum.UserInputState, _input: InputObject): Enum.ContextActionResult
 			if player:GetAttribute("MenuOpen") == true then
 				return Enum.ContextActionResult.Pass
 			end
 			if state == Enum.UserInputState.Begin then
-				local count = player:GetAttribute(C.ATTRIBUTE)
-				if phase ~= "idle" or type(count) ~= "number" or count < 1 or not alive() then
+				local count = player:GetAttribute(spec.attribute)
+				local busy = holding ~= nil and holding ~= spec.name
+				if busy or phase ~= "idle" or type(count) ~= "number" or count < 1 or not alive() then
 					return Enum.ContextActionResult.Sink
 				end
 				releaseQueued = false
@@ -346,8 +382,37 @@ function GrenadeController.start()
 			return Enum.ContextActionResult.Sink
 		end,
 		false,
-		{ (Enum.KeyCode :: any)[C.GAMEPAD_KEY] }
+		{ spec.gamepad }
 	)
+end
+
+function GrenadeController.start()
+	if started then
+		return
+	end
+	started = true
+	makeThrower({
+		name = "SoB_Grenade",
+		action = "grenade",
+		gamepad = (Enum.KeyCode :: any)[C.GAMEPAD_KEY],
+		attribute = C.ATTRIBUTE,
+		kind = nil,
+		build = buildGrenade,
+		waitModelId = C.MODEL_ID,
+		pin = true,
+		blastRadius = C.RADIUS,
+	})
+	makeThrower({
+		name = "SoB_Lure",
+		action = Lure.config.KEY_ACTION,
+		gamepad = (Enum.KeyCode :: any)[Lure.config.GAMEPAD_KEY],
+		attribute = Lure.config.ATTRIBUTE,
+		kind = Lure.config.KIND,
+		build = buildDoll,
+		waitModelId = nil,
+		pin = false,
+		blastRadius = Lure.config.BLAST_RADIUS,
+	})
 end
 
 return GrenadeController

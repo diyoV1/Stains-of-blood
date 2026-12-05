@@ -261,6 +261,28 @@ if ArmoryService then
 		return PowerupService.isActive("fire_sale")
 	end)
 end
+-- Gap step 8 (2026-12-05): the Wailing Doll lure. Thrown through GrenadeService, followed by the zombie AI, won from the box.
+do
+	local Shared = ReplicatedStorage:WaitForChild("Shared")
+	local LureConfig = require(Shared:WaitForChild("LureConfig")).config
+	local LureModel = require(Shared:WaitForChild("LureModel"))
+	if ZombieAIService then
+		GrenadeService.setLureHooks({ add = ZombieAIService.addLure, remove = ZombieAIService.removeLure })
+	end
+	if ArmoryService then
+		ArmoryService.addExtraItem(LureConfig.ID, {
+			rarity = LureConfig.RARITY,
+			displayName = LureConfig.DISPLAY_NAME,
+			build = function(): Model
+				return LureModel.build(1.6) -- bigger in the box so it reads like the guns
+			end,
+			canTake = function(player: Player): boolean
+				return not GrenadeService.hasMaxLures(player)
+			end,
+			give = GrenadeService.giveLures,
+		})
+	end
+end
 -- D-044: special zombies on regular spawns; a Bloater burst hurts through last stand.
 if SpawnService and VariantService then
 	SpawnService.setSpawnDecorator(VariantService.decorate)

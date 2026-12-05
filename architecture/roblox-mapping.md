@@ -30,6 +30,9 @@ Rule approved (D-004): code uses neutral IDs (e.g. `perk_health`, `powerup_max_a
 | Easter-egg / side quest (generic) | "The Conduit", parts "Storm Cell" (D-046, our own quest) |
 | Special zombie types (our own, D-044) | "Sprinter" / "Bloater" / "Ironhide" |
 | Kill-streak labels (our own, D-047) | "Bloodlust" / "Carnage" / "Massacre" / "Unstoppable" / "Deadeye" / "Close Call" / "Butchered" |
+| Dog round / hellhounds | "Hound Night" / "Cinder Hound" (D-071) |
+| Cymbal Monkey (lure grenade) | "Wailing Doll" (D-072, our own look: burlap doll with a brass bell) |
+| Fire Sale / Death Machine / Bonus Points | "Open Reliquary" / "Grinder" / "Blood Tithe" (D-070) |
 
 ## Units
 BO3 distances (64-unit melee, 24-unit failsafe, 30-unit goal radius) convert via `Config.UNITS_TO_STUDS` = Roblox reference character height ÷ BO3 player height (D-002). Factor is HYPOTHESIS until BO3 player height is sourced and the reference rig is chosen. Per-value overrides allowed after playtests, each recorded with its reason.

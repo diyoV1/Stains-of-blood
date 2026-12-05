@@ -56,6 +56,22 @@ local box: Box = {
 	token = 0,
 }
 local candidates: { ArmoryLogic.Candidate } = {}
+-- Gap step 8 (2026-12-05): non-gun box results (the Wailing Doll), registered by Main. Rolled with the guns by rarity.
+export type ExtraItem = {
+	rarity: string,
+	displayName: string,
+	build: () -> Model,
+	canTake: (player: Player) -> boolean, -- false: not rolled for this player (already full)
+	give: (player: Player) -> boolean,
+}
+local extras: { [string]: ExtraItem } = {}
+
+function ArmoryService.addExtraItem(id: string, item: ExtraItem)
+	if extras[id] == nil then
+		table.insert(candidates, { id = id, rarity = item.rarity })
+	end
+	extras[id] = item
+end
 local forges: { { anchor: BasePart, cost: number, prompt: ProximityPrompt, busy: boolean, glow: PointLight } } = {}
 local mapHasPower = false
 
@@ -125,7 +141,8 @@ local function prompt(parent: Instance, action: string, object: string, hold: nu
 end
 
 local function anchoredCopy(weaponId: string): Model
-	local m = WeaponModels.build(weaponId)
+	local extra = extras[weaponId]
+	local m = if extra then extra.build() else WeaponModels.build(weaponId)
 	for _, d in m:GetDescendants() do
 		if d:IsA("BasePart") then
 			d.Anchored = true
@@ -138,6 +155,17 @@ local function anchoredCopy(weaponId: string): Model
 end
 
 -- Reliquary ------------------------------------------------------------------------------------------------------
+
+-- Ids the box must not give this player: guns they hold + extras they cannot take.
+local function blockedFor(player: Player): { [string]: boolean }
+	local blocked = table.clone(WeaponService.ownedIds(player))
+	for id, item in extras do
+		if not item.canTake(player) then
+			blocked[id] = true
+		end
+	end
+	return blocked
+end
 
 local function boxText(): string
 	local spot = box.spots[box.active]
@@ -284,7 +312,7 @@ function ArmoryService._onBoxTriggered(player: Player)
 		and rand01() < ArmoryLogic.moveChance(box.rollsHere + 1, box.movedBefore)
 	local result = if leaving
 		then nil
-		else ArmoryLogic.rollWeapon(candidates, ArmoryConfig.BOX_WEIGHTS, WeaponService.ownedIds(player), rand01)
+		else ArmoryLogic.rollWeapon(candidates, ArmoryConfig.BOX_WEIGHTS, blockedFor(player), rand01)
 	if not leaving and result == nil then
 		return -- nothing left to roll for this player (holds everything): no charge
 	end
@@ -353,7 +381,7 @@ function ArmoryService._onBoxTriggered(player: Player)
 		local take = prompt(
 			if final and final.PrimaryPart then final.PrimaryPart else spot.anchor,
 			"Take",
-			if def then def.displayName else offerId,
+			if def then def.displayName elseif extras[offerId] then extras[offerId].displayName else offerId,
 			0
 		)
 		local taken = false
@@ -364,7 +392,8 @@ function ArmoryService._onBoxTriggered(player: Player)
 			if not InteractionService.canBuy(who, spot.anchor, reach(spot.anchor)) then
 				return
 			end
-			taken = WeaponService.giveWeapon(who, offerId)
+			local extra = extras[offerId]
+			taken = if extra then extra.give(who) else WeaponService.giveWeapon(who, offerId)
 		end)
 		local deadline = os.clock() + ArmoryConfig.BOX_TAKE_TIME
 		while not taken and os.clock() < deadline and token == box.token do

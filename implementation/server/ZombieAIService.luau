@@ -41,6 +41,7 @@ local RepathScheduler = require(Shared:WaitForChild("RepathScheduler"))
 local RoundFormulas = require(Shared:WaitForChild("RoundFormulas"))
 local Signal = require(Shared:WaitForChild("Signal"))
 local Logic = require(Shared:WaitForChild("ZombieAILogic"))
+local Lure = require(Shared:WaitForChild("LureConfig"))
 local MapMarkers = require(script.Parent:WaitForChild("MapMarkers"))
 local BarricadeConfig =
 	require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("BarricadeConfig"))
@@ -220,6 +221,25 @@ local function gatherTargets(): ({ Target }, { Logic.Candidate })
 		end
 	end
 	return targets, candidates
+end
+
+-- Gap step 8 (2026-12-05): wailing lures (points of interest, GrenadeService through Main). A zombie within
+-- LureConfig.ATTRACT_RADIUS of one goes to the nearest instead of a player and does not attack while it does (BO3:
+-- a point of interest overrides the target and blocks melee — [DECOMP] STRONGLY SUPPORTED).
+local lureKeys: { number } = {}
+local lurePoints: { Lure.LurePoint } = {}
+
+function ZombieAIService.addLure(key: number, position: Vector3)
+	table.insert(lureKeys, key)
+	table.insert(lurePoints, { x = position.X, y = position.Y, z = position.Z })
+end
+
+function ZombieAIService.removeLure(key: number)
+	local i = table.find(lureKeys, key)
+	if i then
+		table.remove(lureKeys, i)
+		table.remove(lurePoints, i)
+	end
 end
 
 local function hasLineOfSight(from: Vector3, target: Target): boolean
@@ -469,11 +489,65 @@ local function tickEntry(state: ZombieState, entry: EntryState, now: number, can
 	applyStuck(state, pos, now)
 end
 
+-- Walks the zombie toward `goal` along its path (direct when it has none). `target` (a player) allows the
+-- line-of-sight repath check when the path ran out; nil for a lure.
+local function followGoal(state: ZombieState, pos: Vector3, goal: Vector3, target: Target?, now: number)
+	local humanoid = state.handle.humanoid
+	-- advance past reached waypoints
+	local waypoints = state.waypoints
+	local waypointIndex = state.waypointIndex
+	while
+		waypointIndex <= #waypoints
+		and flatDistance(pos, waypoints[waypointIndex]) <= Config.ZOMBIE_WAYPOINT_REACHED_STUDS
+	do
+		waypointIndex += 1
+	end
+	state.waypointIndex = waypointIndex
+
+	local mode = Logic.steerMode(state.hasPath, waypointIndex, #waypoints)
+	if mode == "follow" then
+		humanoid:MoveTo(waypoints[waypointIndex])
+		if state.jumps[waypointIndex] then
+			humanoid.Jump = true
+		end
+	else
+		humanoid:MoveTo(goal)
+		stats.directTicks += 1
+		if mode == "exhausted" then
+			stats.exhaustedTicks += 1
+			local sees = if target then hasLineOfSight(pos, target) else true
+			if Logic.exhaustedNeedsRepath(sees, Config.ZOMBIE_PREFER_DIRECT_WHEN_LOS) then
+				stats.exhaustedForced += 1
+				sched().requestNow(state.id, "forced")
+			end
+		end
+	end
+
+	applyStuck(state, pos, now)
+end
+
 local function tickChase(state: ZombieState, now: number, targets: { Target }, candidates: { Logic.Candidate })
 	local handle = state.handle
 	local root = handle.root
-	local humanoid = handle.humanoid
 	local pos = root.Position
+
+	local lureIndex = if #lurePoints > 0
+		then Lure.logic.pick(pos.X, pos.Y, pos.Z, lurePoints, Lure.config.ATTRACT_RADIUS)
+		else nil
+	if lureIndex then
+		local l = lurePoints[lureIndex]
+		local goal = Vector3.new(l.x, l.y, l.z)
+		state.targetPosition = goal
+		state.meleeReadyAt = nil
+		if flatDistance(pos, goal) <= Lure.config.ARRIVE_DISTANCE then
+			stopMoving(state)
+			faceTarget(root, goal)
+			Logic.resetStuck(state.stuck, pos.X, pos.Z, now)
+			return
+		end
+		followGoal(state, pos, goal, nil, now)
+		return
+	end
 
 	local index, distance = Logic.nearestTarget(pos.X, pos.Y, pos.Z, candidates)
 	local target = if index then targets[index] else nil
@@ -521,36 +595,7 @@ local function tickChase(state: ZombieState, now: number, targets: { Target }, c
 		return
 	end
 
-	-- advance past reached waypoints
-	local waypoints = state.waypoints
-	local waypointIndex = state.waypointIndex
-	while
-		waypointIndex <= #waypoints
-		and flatDistance(pos, waypoints[waypointIndex]) <= Config.ZOMBIE_WAYPOINT_REACHED_STUDS
-	do
-		waypointIndex += 1
-	end
-	state.waypointIndex = waypointIndex
-
-	local mode = Logic.steerMode(state.hasPath, waypointIndex, #waypoints)
-	if mode == "follow" then
-		humanoid:MoveTo(waypoints[waypointIndex])
-		if state.jumps[waypointIndex] then
-			humanoid.Jump = true
-		end
-	else
-		humanoid:MoveTo(target.position)
-		stats.directTicks += 1
-		if mode == "exhausted" then
-			stats.exhaustedTicks += 1
-			if Logic.exhaustedNeedsRepath(hasLineOfSight(pos, target), Config.ZOMBIE_PREFER_DIRECT_WHEN_LOS) then
-				stats.exhaustedForced += 1
-				sched().requestNow(state.id, "forced")
-			end
-		end
-	end
-
-	applyStuck(state, pos, now)
+	followGoal(state, pos, target.position, target, now)
 end
 
 -- Tick ---------------------------------------------------------------------------------------------------------------

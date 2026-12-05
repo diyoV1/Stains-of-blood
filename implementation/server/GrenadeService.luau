@@ -6,6 +6,9 @@
 --   DamageService.explode (zombies only, line of sight, falloff; players are never hurt, like the rocket) and draws the
 --   blast on every client through DamageService.broadcastExplosion.
 --   Count: Player attribute "Grenades": START_COUNT on a new game, + REFILL_PER_ROUND each round (max MAX_COUNT).
+-- Gap step 8 (2026-12-05): the same remote throws the Wailing Doll lure when the 3rd argument is "lure" (LureConfig):
+--   count in attribute "Lures" (from the box only, GrenadeService.giveLures); once it lands it wails for ACTIVE_TIME,
+--   registered with the zombie AI as a point of interest (lure hooks, set by Main), then blows up.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,6 +17,8 @@ local Workspace = game:GetService("Workspace")
 local Grenade = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GrenadeConfig"))
 local WeaponConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("WeaponConfig"))
 local DamageService = require(script.Parent:WaitForChild("DamageService"))
+local Lure = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LureConfig"))
+local LureModel = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LureModel"))
 
 local C = Grenade.config
 local Logic = Grenade.logic
@@ -24,6 +29,16 @@ local lastThrow: { [Player]: number } = {}
 local round = 1
 local nextShotId = -1 -- negative ids: never collide with gun shot ids
 local folder: Folder? = nil
+local LC = Lure.config
+
+type LureHooks = { add: (key: number, position: Vector3) -> (), remove: (key: number) -> () }
+local lureHooks: LureHooks? = nil
+local nextLureKey = 0
+local activeLures: { [number]: boolean } = {}
+
+function GrenadeService.setLureHooks(hooks: LureHooks?)
+	lureHooks = hooks
+end
 
 local function finiteVector(v: Vector3): boolean
 	return v.X == v.X
@@ -34,34 +49,41 @@ local function finiteVector(v: Vector3): boolean
 		and math.abs(v.Z) < 1e6
 end
 
-local function blastDef(): any
+local function blastDef(lure: boolean?): any
 	-- a def-like table for DamageService.explode (same fields the rocket uses)
 	local base = WeaponConfig.get("sunder_rl")
 	local def: any = if base then table.clone(base :: any) else {}
-	def.id = "frag_grenade"
-	def.displayName = "Frag"
-	def.EXPLOSION_RADIUS = C.RADIUS
-	def.EXPLOSION_DAMAGE = Logic.centreDamage(round)
+	def.id = if lure then LC.ID else "frag_grenade"
+	def.displayName = if lure then LC.DISPLAY_NAME else "Frag"
+	def.EXPLOSION_RADIUS = if lure then LC.BLAST_RADIUS else C.RADIUS
+	def.EXPLOSION_DAMAGE = Logic.centreDamage(round) * (if lure then LC.BLAST_DAMAGE_MULT else 1)
 	def.EXPLOSION_MIN_MULT = C.EDGE_MULT
 	return def
 end
 
 -- 2026-12-05: the thrown grenade looks like the real model ("M67 Fragmentation Grenade" by Vextin, CC BY), welded to
 -- the invisible physics ball; plain ball if the model has not loaded.
-local function attachModel(ball: Part)
-	local models = ReplicatedStorage:FindFirstChild("SoBWeapons")
-	local source = models and models:FindFirstChild(C.MODEL_ID)
-	if source == nil or not source:IsA("Model") then
-		return
+local function attachModel(ball: Part, lure: boolean)
+	local copy: Model
+	if lure then
+		copy = LureModel.build(LC.MODEL_HEIGHT)
+	else
+		local models = ReplicatedStorage:FindFirstChild("SoBWeapons")
+		local source = models and models:FindFirstChild(C.MODEL_ID)
+		if source == nil or not source:IsA("Model") then
+			return
+		end
+		copy = source:Clone()
 	end
-	local copy = source:Clone()
 	local extent = copy:GetExtentsSize()
 	local longest = math.max(extent.X, extent.Y, extent.Z)
 	if longest <= 0 then
 		copy:Destroy()
 		return
 	end
-	copy:ScaleTo(copy:GetScale() * C.MODEL_LENGTH / longest)
+	if not lure then
+		copy:ScaleTo(copy:GetScale() * C.MODEL_LENGTH / longest)
+	end
 	local cf = copy:GetBoundingBox()
 	copy:PivotTo(ball.CFrame * cf:ToObjectSpace(copy:GetPivot()))
 	for _, d in copy:GetDescendants() do
@@ -83,18 +105,79 @@ local function attachModel(ball: Part)
 	ball.Transparency = 1
 end
 
-local function detonate(player: Player, ball: BasePart)
+local function detonate(player: Player, ball: BasePart, lure: boolean?)
 	local center = ball.Position + Vector3.new(0, 0.5, 0)
 	ball:Destroy()
-	DamageService.broadcastExplosion(nil, center, center, 0, C.RADIUS)
+	local radius = if lure then LC.BLAST_RADIUS else C.RADIUS
+	DamageService.broadcastExplosion(nil, center, center, 0, radius)
 	nextShotId -= 1
-	DamageService.explode(if player.Parent then player else nil, blastDef(), center, nextShotId)
+	DamageService.explode(if player.Parent then player else nil, blastDef(lure), center, nextShotId)
 end
 
-local function onThrow(player: Player, origin: any, direction: any)
+-- The doll: wait until it lands, wail (pulsing light, zombies drawn to it) for ACTIVE_TIME, then blow up.
+local function runLure(player: Player, ball: Part)
+	local thrownAt = os.clock()
+	while ball.Parent and not Lure.logic.settled(ball.AssemblyLinearVelocity.Magnitude, os.clock() - thrownAt) do
+		task.wait(0.1)
+	end
+	if ball.Parent == nil then
+		return
+	end
+	ball.Anchored = true
+	ball.AssemblyAngularVelocity = Vector3.zero
+	-- stand it up
+	ball.CFrame = CFrame.new(ball.Position + Vector3.new(0, LC.MODEL_HEIGHT * 0.25, 0))
+	nextLureKey += 1
+	local key = nextLureKey
+	activeLures[key] = true
+	if lureHooks then
+		lureHooks.add(key, ball.Position)
+	end
+	ball:SetAttribute("Wailing", true) -- clients: pulse / sway (LureFx)
+	local light = ball:FindFirstChildOfClass("PointLight")
+	local endAt = os.clock() + LC.ACTIVE_TIME
+	while ball.Parent and os.clock() < endAt do
+		if light then
+			light.Brightness = 1.5 + math.sin(os.clock() * 10) * 1.3
+			light.Range = 8
+		end
+		task.wait(0.1)
+	end
+	activeLures[key] = nil
+	if lureHooks then
+		lureHooks.remove(key)
+	end
+	if ball.Parent then
+		detonate(player, ball, true)
+	end
+end
+
+-- Box pickup: refills the player's dolls. False if they already carry the most.
+function GrenadeService.giveLures(player: Player): boolean
+	local c = player:GetAttribute(LC.ATTRIBUTE)
+	local current = if type(c) == "number" then c else 0
+	local after = Lure.logic.afterPickup(current)
+	if after <= current then
+		return false
+	end
+	player:SetAttribute(LC.ATTRIBUTE, after)
+	return true
+end
+
+function GrenadeService.hasMaxLures(player: Player): boolean
+	local c = player:GetAttribute(LC.ATTRIBUTE)
+	return type(c) == "number" and c >= LC.MAX_COUNT
+end
+
+local function onThrow(player: Player, origin: any, direction: any, kind: any)
 	if typeof(origin) ~= "Vector3" or typeof(direction) ~= "Vector3" then
 		return
 	end
+	if kind ~= nil and kind ~= "frag" and kind ~= LC.KIND then
+		return
+	end
+	local lure = kind == LC.KIND
+	local attribute = if lure then LC.ATTRIBUTE else C.ATTRIBUTE
 	if not finiteVector(origin) or not finiteVector(direction) then
 		return
 	end
@@ -106,7 +189,7 @@ local function onThrow(player: Player, origin: any, direction: any)
 	if now - (lastThrow[player] or -math.huge) < C.COOLDOWN then
 		return
 	end
-	local count = player:GetAttribute(C.ATTRIBUTE)
+	local count = player:GetAttribute(attribute)
 	if type(count) ~= "number" or count < 1 then
 		return
 	end
@@ -119,11 +202,11 @@ local function onThrow(player: Player, origin: any, direction: any)
 		return
 	end
 	lastThrow[player] = now
-	player:SetAttribute(C.ATTRIBUTE, count - 1)
+	player:SetAttribute(attribute, count - 1)
 
 	local start, velocity = Logic.launch(origin, direction)
 	local ball = Instance.new("Part")
-	ball.Name = "Grenade"
+	ball.Name = if lure then "WailingDoll" else "Grenade"
 	ball.Shape = Enum.PartType.Ball
 	ball.Size = Vector3.one * C.BALL_SIZE
 	ball.Color = Color3.fromRGB(52, 60, 40)
@@ -145,7 +228,11 @@ local function onThrow(player: Player, origin: any, direction: any)
 	ball:SetNetworkOwner(nil)
 	ball.AssemblyLinearVelocity = velocity
 	ball.AssemblyAngularVelocity = Vector3.new(math.random() * 8 - 4, 0, 6)
-	attachModel(ball)
+	attachModel(ball, lure)
+	if lure then
+		task.spawn(runLure, player, ball)
+		return
+	end
 	task.delay(C.FUSE, function()
 		if ball.Parent then
 			detonate(player, ball)
@@ -175,6 +262,9 @@ function GrenadeService.start()
 		if player:GetAttribute(C.ATTRIBUTE) == nil then
 			player:SetAttribute(C.ATTRIBUTE, C.START_COUNT)
 		end
+		if player:GetAttribute(LC.ATTRIBUTE) == nil then
+			player:SetAttribute(LC.ATTRIBUTE, 0)
+		end
 	end
 	for _, p in Players:GetPlayers() do
 		give(p)
@@ -190,6 +280,19 @@ function GrenadeService.resetGame()
 	round = 1
 	for _, p in Players:GetPlayers() do
 		p:SetAttribute(C.ATTRIBUTE, C.START_COUNT)
+		p:SetAttribute(LC.ATTRIBUTE, 0)
+	end
+	-- dolls still wailing from the last game stop pulling zombies
+	for key in activeLures do
+		if lureHooks then
+			lureHooks.remove(key)
+		end
+	end
+	table.clear(activeLures)
+	if folder then
+		for _, b in folder:GetChildren() do
+			b:Destroy()
+		end
 	end
 end
 

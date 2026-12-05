@@ -20,6 +20,7 @@ local LootConfig = require(Shared:WaitForChild("LootConfig"))
 local GumConfig = require(Shared:WaitForChild("GumConfig"))
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
 local GrenadeConfig = require(Shared:WaitForChild("GrenadeConfig"))
+local LureConfig = require(Shared:WaitForChild("LureConfig")).config -- gap step 8: Wailing Doll
 local MeleeConfig = require(Shared:WaitForChild("MeleeConfig"))
 local HudConfig = require(script.Parent:WaitForChild("HudConfig"))
 local HudUi = require(script.Parent:WaitForChild("HudUi"))
@@ -31,6 +32,7 @@ local COLOR_CARD = Color3.fromRGB(18, 12, 12)
 local COLOR_EDGE_OFF = Color3.fromRGB(60, 44, 40)
 local COLOR_KEVLAR = Color3.fromRGB(90, 150, 235)
 local COLOR_FRAG = Color3.fromRGB(120, 140, 80)
+local COLOR_DOLL = Color3.fromRGB(196, 152, 62)
 local COLOR_GUN = Color3.fromRGB(200, 170, 120)
 local COLOR_KNIFE = Color3.fromRGB(190, 192, 198)
 local COLOR_GUM = Color3.fromRGB(220, 60, 170)
@@ -122,6 +124,12 @@ local function icon(kind: string, parent: GuiObject, color: Color3, pos: UDim2, 
 		bar(0.5, 0.58, 0.5, 0.8, color, 0, 0.5)
 		bar(0.5, 0.12, 0.22, 0.18, Color3.fromRGB(150, 150, 150), 0, 0.2)
 		bar(0.68, 0.18, 0.08, 0.3, Color3.fromRGB(150, 150, 150), 35)
+	elseif kind == "doll" then
+		bar(0.5, 0.66, 0.42, 0.5, Color3.fromRGB(122, 92, 62), 0, 0.2)
+		bar(0.5, 0.3, 0.42, 0.38, Color3.fromRGB(214, 200, 176), 0, 0.5)
+		bar(0.42, 0.3, 0.07, 0.08, Color3.new(0, 0, 0), 0, 0.5)
+		bar(0.58, 0.3, 0.07, 0.08, Color3.new(0, 0, 0), 0, 0.5)
+		bar(0.5, 0.08, 0.14, 0.14, color, 0, 0.5)
 	elseif kind == "knife" then
 		bar(0.4, 0.62, 0.72, 0.13, color, -35, 0.5)
 		bar(0.75, 0.3, 0.3, 0.17, Color3.fromRGB(40, 36, 34), -35, 0.3)
@@ -272,6 +280,7 @@ function InventoryHud.new(root: GuiObject, ctx: HudUi.Ctx)
 	local bandage = makeCard(row, 1, "bandage", rgb(LootConfig.ITEMS.bandage.color), "BANDAGE")
 	local medkit = makeCard(row, 2, "medkit", rgb(LootConfig.ITEMS.medkit.color), "MEDKIT")
 	local frag = makeCard(row, 3, "grenade", COLOR_FRAG, "FRAG")
+	local doll = makeCard(row, 4, "doll", COLOR_DOLL, "DOLL") -- only while you carry dolls
 
 	local function setCard(c: Card, keyName: string, count: number)
 		c.key.Text = keyName
@@ -289,6 +298,9 @@ function InventoryHud.new(root: GuiObject, ctx: HudUi.Ctx)
 		setCard(bandage, KeyBind.label("bandage"), n(player, LootConfig.ITEM_PREFIX .. "bandage"))
 		setCard(medkit, KeyBind.label("medkit"), n(player, LootConfig.ITEM_PREFIX .. "medkit"))
 		setCard(frag, KeyBind.label("grenade"), n(player, GrenadeConfig.config.ATTRIBUTE))
+		local dolls = n(player, LureConfig.ATTRIBUTE)
+		setCard(doll, KeyBind.label(LureConfig.KEY_ACTION), dolls)
+		doll.frame.Visible = dolls > 0
 		local armor = n(player, LootConfig.ARMOR_ATTRIBUTE)
 		armorBar.Visible = armor > 0
 		armorText.Text = string.format("ARMOR  %d", armor)
@@ -536,6 +548,13 @@ function InventoryHud.new(root: GuiObject, ctx: HudUi.Ctx)
 	local rGun2 = makeRow(7, "gun", COLOR_GUN, "Gun 2", "")
 	local rGun3 = makeRow(8, "gun", COLOR_GUN, "Gun 3", "")
 	local rGum = makeRow(9, "gum", COLOR_GUM, "Hexballs", "")
+	local rDoll = makeRow(
+		10,
+		"doll",
+		COLOR_DOLL,
+		LureConfig.DISPLAY_NAME,
+		"Throw it: it wails and every zombie near it goes to it instead of you, then it blows up. From the Reliquary."
+	)
 
 	local function gunName(id: any): string
 		if type(id) ~= "string" then
@@ -556,6 +575,9 @@ function InventoryHud.new(root: GuiObject, ctx: HudUi.Ctx)
 		itemRow(rMed, "medkit", n(player, LootConfig.ITEM_PREFIX .. "medkit"), items.medkit.max)
 		itemRow(rKev, nil, n(player, LootConfig.ARMOR_ATTRIBUTE), LootConfig.ARMOR_MAX)
 		itemRow(rFrag, "grenade", n(player, GrenadeConfig.config.ATTRIBUTE), GrenadeConfig.config.MAX_COUNT)
+		local dolls = n(player, LureConfig.ATTRIBUTE)
+		itemRow(rDoll, LureConfig.KEY_ACTION, dolls, LureConfig.MAX_COUNT)
+		rDoll.frame.Visible = dolls > 0
 		rKnife.key.Text = KeyBind.label("melee")
 		rKnife.count.Text = ""
 		local equipped = player:GetAttribute("WeaponSlot")
@@ -650,6 +672,7 @@ function InventoryHud.new(root: GuiObject, ctx: HudUi.Ctx)
 			LootConfig.ITEM_PREFIX .. "medkit",
 			LootConfig.ARMOR_ATTRIBUTE,
 			GrenadeConfig.config.ATTRIBUTE,
+			LureConfig.ATTRIBUTE,
 			GumConfig.ACTIVE_ATTRIBUTE,
 			"WeaponSlot",
 			"Slot1Id",
