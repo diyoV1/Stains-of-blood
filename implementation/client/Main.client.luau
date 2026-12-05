@@ -93,6 +93,7 @@ if not PVP then
 end
 require(script.Parent:WaitForChild("Weapon"):WaitForChild("GrenadeController")).start() -- 2026-12-04 frags (T / R1)
 require(script.Parent:WaitForChild("Weapon"):WaitForChild("FlashlightController")).start() -- 2026-12-04 (V)
+require(script.Parent:WaitForChild("Weapon"):WaitForChild("MineController")).start() -- D-091 Grave Charge (5 / hold D-pad down)
 require(script.Parent:WaitForChild("Weapon"):WaitForChild("MeleeController")).start() -- 2026-12-05 knife (H)
 if not PVP then
 	require(script.Parent:WaitForChild("Hud"):WaitForChild("SpectateController")).start()

@@ -572,6 +572,7 @@ slot_defs = [
     ("SP-3", "zone_pond", "part", "shield_part_3", "SHIELD_PART_COST", [340, 1, 190], [2, 2, 2], IDENT),
     ("BENCH-1", "zone_checkpoint", "bench", None, "SHIELD_PART_COST", [180, 2, 350], [5, 4, 3], IDENT),
     ("MB-1", "zone_admin", "meleebuy", None, "MELEE_UPGRADE_COST", [88, 4, 337.5], [5, 4, 1], IDENT),
+    ("MINE-1", "zone_admin", "minebuy", None, "MINE_COST", [95, 4, 337.5], [5, 4, 1], IDENT),  # D-091
 ]
 slots = []
 for sid, zone, kind, item, key, pos, size, rot in slot_defs:

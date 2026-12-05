@@ -1823,6 +1823,64 @@
         "ItemId": "perk_random",
         "CostKey": "PERK_COST_RANDOM"
       }
+    },
+    {
+      "name": "MINE-1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          5,
+          4,
+          1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              57.5,
+              4,
+              134.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.85,
+          0.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "InteractSlot"
+        ]
+      },
+      "attributes": {
+        "SlotId": "MINE-1",
+        "ZoneId": "zone_start",
+        "Kind": "minebuy",
+        "CostKey": "MINE_COST"
+      }
     }
   ]
 }

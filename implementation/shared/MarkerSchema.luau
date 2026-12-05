@@ -99,6 +99,7 @@ local SLOT_KINDS: { [string]: boolean } = {
 	part = true,
 	bench = true,
 	meleebuy = true,
+	minebuy = true, -- D-091 Grave Charge wall
 }
 local HAZARD_KINDS: { [string]: boolean } = { radiation = true, fire = true }
 local BASE_PART_CLASSES: { [string]: boolean } = {
@@ -383,7 +384,7 @@ function MarkerSchema.validate(markers: { RawMarker }, config: Tunables): Result
 			if not SLOT_KINDS[a.Kind] then
 				fail(
 					string.format(
-						"%s: Kind must be wallbuy, perk, box, power, upgrade, gum, trap, part, bench or meleebuy, got '%s'",
+						"%s: Kind must be wallbuy, perk, box, power, upgrade, gum, trap, part, bench, meleebuy or minebuy, got '%s'",
 						label(m),
 						a.Kind
 					)

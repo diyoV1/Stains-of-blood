@@ -20,6 +20,7 @@ local ACTIONS: { Action } = {
 	{ id = "adrenaline", label = "Adrenaline shot", default = "G" },
 	{ id = "bandage", label = "Use bandage", default = "Three" },
 	{ id = "medkit", label = "Use medkit", default = "Four" },
+	{ id = "mine", label = "Plant Grave Charge", default = "Five" },
 	{ id = "inventory", label = "Inventory", default = "B" },
 	{ id = "scoreboard", label = "Team scoreboard (hold)", default = "Tab" },
 	{ id = "peekLeft", label = "Peek left", default = "Q" },

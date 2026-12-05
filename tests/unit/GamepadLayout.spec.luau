@@ -50,7 +50,7 @@ return function(T: typeof(TestHarness))
 					ButtonL2 = "aim",
 					ButtonX = "reload",
 					ButtonY = "swap",
-					DPadDown = "flashlight",
+					DPadDown = "flashlight (tap) / Grave Charge (hold, D-091)",
 					ButtonSelect = "inventory / scoreboard",
 				}
 			do

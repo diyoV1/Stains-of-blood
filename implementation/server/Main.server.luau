@@ -51,6 +51,7 @@ local TrapService: any = nil -- gap step 13
 local ShieldService: any = nil -- gap step 14
 local RiteService: any = nil -- gap step 15
 local LootService: any = nil
+local MineService: any = nil -- D-091
 
 local SERVICES: { { name: string, service: Service } } = {
 	{
@@ -169,6 +170,9 @@ if hasMap then
 	table.insert(SERVICES, { name = "ShieldService", service = ShieldService })
 	RiteService = require(script.Parent:WaitForChild("RiteService")) -- gap step 15: Forge rites
 	table.insert(SERVICES, { name = "RiteService", service = RiteService })
+	-- D-091 Grave Charge placeable mines: needs MapMarkers, InteractionService, EconomyService, DamageService.
+	MineService = require(script.Parent:WaitForChild("MineService"))
+	table.insert(SERVICES, { name = "MineService", service = MineService })
 	-- Round loop (D-022): needs SpawnService + NPCService; starts last so everything it drives is ready.
 	RoundService = require(script.Parent:WaitForChild("RoundService"))
 	table.insert(SERVICES, { name = "RoundService", service = RoundService })
@@ -255,6 +259,9 @@ if RoundService then
 		end
 		SpecialistService.resetGame() -- gap step 17
 		MeleeService.resetGame() -- gap step 23
+		if MineService then
+			MineService.resetGame() -- D-091
+		end
 	end)
 	if HoundService then
 		local HoundConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HoundConfig"))
@@ -286,6 +293,13 @@ if RoundService then
 	end)
 end
 -- D-040: the round-25 boss (spawn outside the budget, AI multipliers, player damage, reward points).
+-- D-091: mines top up each round; a bleed-out takes the carried ones.
+if RoundService and MineService then
+	RoundService.RoundStarted.connect(MineService.onRound)
+end
+if PlayerStateService and MineService then
+	PlayerStateService.Died.connect(MineService.onDeath)
+end
 if RoundService and BossService and SpawnService then
 	BossService.setDeps({
 		spawnSpecial = SpawnService.spawnSpecial,

@@ -709,6 +709,7 @@ slot_defs = [
     ("SP-3", "zone_scriptorium", "part", "shield_part_3", "SHIELD_PART_COST", [370, 1, 250], [2, 2, 2], IDENT),
     ("BENCH-1", "zone_lychyard", "bench", None, "SHIELD_PART_COST", [150, 2, 330], [5, 4, 3], IDENT),
     ("MB-1", "zone_nave", "meleebuy", None, "MELEE_UPGRADE_COST", [122.5, 4, 236], [5, 4, 1], LOOK_E),
+    ("MINE-1", "zone_nave", "minebuy", None, "MINE_COST", [122.5, 4, 229], [5, 4, 1], LOOK_E),  # D-091
 ]
 GUM_DEFS = [
     ("GUM-1", "zone_cloister", "gum", None, GUM_KEY, [290, 3.5, 203.5], [4, 7, 3], FLIP),

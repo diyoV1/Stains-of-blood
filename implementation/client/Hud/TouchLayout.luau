@@ -43,6 +43,7 @@ local SLOTS: { Slot } = {
 	{ action = "SoB_Aim", title = "Aim", col = 2, row = 2 },
 	{ action = "SoB_Crouch", title = "Crouch", col = 3, row = 2 },
 	{ action = "SoB_Melee", title = "Knife", col = 4, row = 2 },
+	{ action = "SoB_Mine", title = "Mine", col = 5, row = 2 }, -- D-091 (shown only while bound)
 	-- left block, 3 x 3 (row 3, columns 1-2 = the peek arrows)
 	{ action = "SoB_Lure", title = "Doll", col = 1, row = 1, left = true },
 	{ action = "SoB_Adrenaline", title = "Stim", col = 2, row = 1, left = true },

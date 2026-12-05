@@ -163,6 +163,7 @@ function FlashlightController.start()
 	-- 2026-12-05 (owner: "i need the button to activate the flashlight"): a LIGHT card beside the item cards (bottom
 	-- right) shows the key and the state and toggles on click. Touch devices use TouchLayout's "Light" button instead.
 	local UserInputService = game:GetService("UserInputService")
+	local padDownAt = 0
 	local card: TextButton? = nil
 	local function refreshCard()
 		local c = card
@@ -229,8 +230,17 @@ function FlashlightController.start()
 	KeyBind.bind(
 		"SoB_Flashlight",
 		"flashlight",
-		function(_n: string, state: Enum.UserInputState, _i: InputObject): Enum.ContextActionResult
-			if state ~= Enum.UserInputState.Begin then
+		function(_n: string, state: Enum.UserInputState, input: InputObject): Enum.ContextActionResult
+			-- D-091: on a gamepad D-pad down is shared with the Grave Charge: a TAP toggles the light (on release),
+			-- a hold of MineController.HOLD s plants a mine instead.
+			if input and input.KeyCode == Enum.KeyCode.DPadDown then
+				if state == Enum.UserInputState.Begin then
+					padDownAt = os.clock()
+					return Enum.ContextActionResult.Sink
+				elseif state ~= Enum.UserInputState.End or os.clock() - padDownAt >= 0.35 then
+					return Enum.ContextActionResult.Pass
+				end
+			elseif state ~= Enum.UserInputState.Begin then
 				return Enum.ContextActionResult.Pass
 			end
 			if player:GetAttribute("MenuOpen") == true then

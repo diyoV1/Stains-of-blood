@@ -114,6 +114,7 @@ export type Config = {
 	TRAP_COST: number,
 	SHIELD_PART_COST: number,
 	MELEE_UPGRADE_COST: number,
+	MINE_COST: number,
 	POWER_COST: number,
 	DOOR_COST_CHB_D1: number,
 	DOOR_COST_CHB_D2: number,
@@ -371,6 +372,7 @@ local Config: Config = {
 	SHIELD_PART_COST = 0,
 	-- gap step 23: knife upgrade on the wall — `_zm_weap_bowie.gsc` default cost — [DECOMP] STRONGLY SUPPORTED
 	MELEE_UPGRADE_COST = 3000,
+	MINE_COST = 1000, -- D-091 Grave Charge pack (2 mines) — [HYPOTHESIS] (BO3 file missing from the dump)
 	-- 0 — the power switch is free (InteractSlot Kind power needs a CostKey, D-027) — [ROBLOX]
 	POWER_COST = 0,
 	-- Zone-7 (maps/chernobyl) prototype slice, plan section 6.4 / 6.6 (owner accepted the placeholders, D-017) —
