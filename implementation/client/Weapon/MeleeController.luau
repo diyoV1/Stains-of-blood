@@ -16,6 +16,46 @@ local KeyBind = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChi
 
 local MeleeController = {}
 
+-- Gap step 23 (2026-12-05): lunge. The nearest live zombie within LUNGE_RANGE and LUNGE_ARC_DEG of where you look
+-- pulls you in: your own character slides toward it during the wind-up and stops LUNGE_STOP studs short.
+type Lunge = { from: Vector3, delta: Vector3, root: BasePart }
+local lunge: Lunge? = nil
+
+local function lungeTarget(root: BasePart, look: Vector3): Vector3?
+	local folder = Workspace:FindFirstChild("Zombies")
+	if folder == nil then
+		return nil
+	end
+	local flatLook = Vector3.new(look.X, 0, look.Z)
+	if flatLook.Magnitude < 1e-3 then
+		return nil
+	end
+	flatLook = flatLook.Unit
+	local cosArc = math.cos(math.rad(MeleeConfig.LUNGE_ARC_DEG))
+	local best: Vector3? = nil
+	local bestDist = MeleeConfig.LUNGE_RANGE
+	for _, z in folder:GetChildren() do
+		if z:IsA("Model") and z:GetAttribute("Dead") ~= true then
+			local zr = z:FindFirstChild("HumanoidRootPart")
+			if zr and zr:IsA("BasePart") then
+				local to = zr.Position - root.Position
+				local flat = Vector3.new(to.X, 0, to.Z)
+				local d = flat.Magnitude
+				if
+					d > MeleeConfig.LUNGE_STOP
+					and d <= bestDist
+					and math.abs(to.Y) < 4
+					and flat.Unit:Dot(flatLook) >= cosArc
+				then
+					best = zr.Position
+					bestDist = d
+				end
+			end
+		end
+	end
+	return best
+end
+
 -- Keyframes: time (fraction of ANIM_TIME) -> camera-space pose of the knife grip.
 -- p = position (studs, camera space), r = rotation (deg: pitch x, yaw y, roll z). Blade points along -Z.
 type Key = { t: number, p: Vector3, r: Vector3 }
@@ -160,6 +200,7 @@ function MeleeController.start()
 	local pieces: { Piece } = {}
 	local swingStart = -math.huge
 	local sent = true
+	local lunged = false
 	local lastPress = -math.huge
 
 	local function ensureKnife()
@@ -201,10 +242,19 @@ function MeleeController.start()
 			piece.part.CFrame = pose * piece.offset
 		end
 		ViewmodelHide.set("knife", dipAt(f) > 0.5)
+		local l = lunge
+		if l and l.root.Parent then
+			local a = math.clamp(t / MeleeConfig.LUNGE_TIME, 0, 1)
+			local pos = l.from + l.delta * a
+			l.root.CFrame = CFrame.new(pos) * l.root.CFrame.Rotation
+			if a >= 1 then
+				lunge = nil
+			end
+		end
 		if not sent and t >= MeleeConfig.HIT_AT then
 			sent = true
 			if remote then
-				remote:FireServer(cam.CFrame.Position, cam.CFrame.LookVector)
+				remote:FireServer(cam.CFrame.Position, cam.CFrame.LookVector, lunged)
 			end
 		end
 	end)
@@ -227,6 +277,37 @@ function MeleeController.start()
 			lastPress = now
 			swingStart = now
 			sent = false
+			lunged = false
+			lunge = nil
+			local character = player.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			local cam = Workspace.CurrentCamera
+			if root and root:IsA("BasePart") and cam then
+				local target = lungeTarget(root, cam.CFrame.LookVector)
+				if target then
+					local to = Vector3.new(target.X - root.Position.X, 0, target.Z - root.Position.Z)
+					local travel = math.min(MeleeConfig.LUNGE_TRAVEL, to.Magnitude - MeleeConfig.LUNGE_STOP)
+					-- never through a wall: stop 1.5 studs before anything solid on the way (zombies ignored)
+					local params = RaycastParams.new()
+					params.FilterType = Enum.RaycastFilterType.Exclude
+					local ignore: { Instance } = { character :: Model }
+					local zombies = Workspace:FindFirstChild("Zombies")
+					if zombies then
+						table.insert(ignore, zombies)
+					end
+					params.FilterDescendantsInstances = ignore
+					if travel > 0 then
+						local hit = Workspace:Raycast(root.Position, to.Unit * (travel + 1.5), params)
+						if hit then
+							travel = math.min(travel, hit.Distance - 1.5)
+						end
+					end
+					if travel > 0.5 then
+						lunge = { from = root.Position, delta = to.Unit * travel, root = root }
+						lunged = true
+					end
+				end
+			end
 			return Enum.ContextActionResult.Sink
 		end,
 		true,

@@ -71,15 +71,11 @@ local GrenadeService = require(script.Parent:WaitForChild("GrenadeService")) -- 
 table.insert(SERVICES, { name = "GrenadeService", service = GrenadeService })
 local SpecialistService = require(script.Parent:WaitForChild("SpecialistService")) -- gap step 17: Wrath meter
 table.insert(SERVICES, { name = "SpecialistService", service = SpecialistService })
-local TeamStatsService = require(script.Parent:WaitForChild("TeamStatsService")) -- gap step 19: scoreboard stats
-table.insert(SERVICES, { name = "TeamStatsService", service = TeamStatsService })
 local ProfileService = require(script.Parent:WaitForChild("ProfileService")) -- gap step 20: saved stats, leaderboard
 table.insert(SERVICES, { name = "ProfileService", service = ProfileService })
-TeamStatsService.Changed.connect(function(player: Player, stat: string, by: number)
-	ProfileService.addStat(player, stat, by)
-end)
 -- 2026-12-05 quick knife (H): needs DamageService.
-table.insert(SERVICES, { name = "MeleeService", service = require(script.Parent:WaitForChild("MeleeService")) })
+local MeleeService = require(script.Parent:WaitForChild("MeleeService"))
+table.insert(SERVICES, { name = "MeleeService", service = MeleeService })
 -- 2026-12-04 flashlight (V): no map needed.
 table.insert(
 	SERVICES,
@@ -96,6 +92,9 @@ table.insert(SERVICES, { name = "ComboService", service = ComboService })
 -- D-050: per-game stats (kills, headshots, earned, downs, revives) for the player list and the game-over card.
 local StatsService = require(script.Parent:WaitForChild("StatsService"))
 table.insert(SERVICES, { name = "StatsService", service = StatsService })
+StatsService.Changed.connect(function(player: Player, stat: string, by: number)
+	ProfileService.addStat(player, stat, by) -- gap step 20: lifetime stats ("Earned" is not saved)
+end)
 -- Adrenaline Shot (D-021): needs no other service; WeaponService reads its server-written AdrenalinePhase attribute.
 table.insert(
 	SERVICES,
@@ -229,7 +228,7 @@ if RoundService then
 			RiteService.resetGame() -- gap step 15
 		end
 		SpecialistService.resetGame() -- gap step 17
-		TeamStatsService.resetGame() -- gap step 19
+		MeleeService.resetGame() -- gap step 23
 	end)
 	if HoundService then
 		local HoundConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HoundConfig"))

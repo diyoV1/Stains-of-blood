@@ -4,8 +4,12 @@
 -- (EconomyService.Changed, positive deltas), downs and revives (hooked from Main: PlayerStateService signals).
 -- Written as server-owned Player attributes Stat_<name> and as leaderstats Kills / Downs (Roblox player list).
 -- Reset at the start of each game (Main: RoundService.GameStarted). Display only: nothing reads these back.
+-- Gap step 20 (2026-12-05): StatsService.Changed (player, name, amount) fires on every add (ProfileService saves them).
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Signal = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Signal"))
 
 local DamageService = require(script.Parent:WaitForChild("DamageService"))
 local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
@@ -13,6 +17,7 @@ local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
 local StatsService = {}
 
 StatsService.NAMES = table.freeze({ "Kills", "Headshots", "Earned", "Downs", "Revives" })
+StatsService.Changed = Signal.new() -- (player, name, amount)
 local LEADERSTATS = table.freeze({ Kills = true, Downs = true }) -- shown in the player list
 local PREFIX = "Stat_"
 
@@ -46,6 +51,7 @@ function StatsService.add(player: Player, name: string, amount: number?)
 	local current = player:GetAttribute(PREFIX .. name)
 	local value = (if type(current) == "number" then current else 0) + (amount or 1)
 	player:SetAttribute(PREFIX .. name, value)
+	StatsService.Changed.fire(player, name, amount or 1)
 	if LEADERSTATS[name] then
 		local folder = player:FindFirstChild("leaderstats")
 		local v = folder and folder:FindFirstChild(name)

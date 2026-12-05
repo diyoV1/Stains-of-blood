@@ -1,7 +1,7 @@
 --!strict
 -- TeamHud (client, gap step 19, 2026-12-05): co-op presentation.
 --   * Team scoreboard: hold the scoreboard key (default Tab; gamepad Select/Back) to see every player's points, kills,
---     headshots, downs and revives (Player attributes from EconomyService / TeamStatsService), highest points first,
+--     headshots, downs and revives (Player attributes Points / Stat_<name>, EconomyService + StatsService), best first,
 --     plus the round. Replaces Roblox's own player list, which Tab also opens.
 --   * Teammate outlines: every other player's character gets a Highlight (outline only, seen through walls) — red-orange
 --     while downed — so the team never loses each other (BO3 shows teammates through walls [STOCK]).
@@ -18,7 +18,7 @@ local KeyBind = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChi
 local TeamHud = {}
 local started = false
 
-local COLUMNS = { "Points", "Kills", "Headshots", "Downs", "Revives" }
+local COLUMNS = { "Points", "Stat_Kills", "Stat_Headshots", "Stat_Downs", "Stat_Revives" }
 local HEADERS = { "POINTS", "KILLS", "HEADSHOTS", "DOWNS", "REVIVES" }
 local OUTLINE = Color3.fromRGB(235, 220, 200)
 local OUTLINE_DOWN = Color3.fromRGB(255, 90, 40)

@@ -4,7 +4,7 @@
 --   * Load on join (DataStore "SoB_Profile_v1", retried), save every SAVE_INTERVAL when changed, on leave and on
 --     shutdown — same pattern as SettingsService. No DataStore (Studio without API access, an outage) = the session
 --     works, nothing is saved, one warning.
---   * TeamStatsService.Changed adds kills/headshots/downs/revives; RoundService.GameOver / Victory count the game and
+--   * StatsService.Changed (D-050) adds kills/headshots/downs/revives; RoundService.GameOver / Victory count the game and
 --     the highest round for everyone in the server.
 --   * Leaderboard: OrderedDataStore, written when a player beats their best round; the top 10 is read every
 --     LEADERBOARD_REFRESH s into ReplicatedStorage attribute "Leaderboard" (JSON) for the menu.

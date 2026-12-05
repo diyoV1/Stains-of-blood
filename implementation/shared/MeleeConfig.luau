@@ -24,6 +24,19 @@ local MeleeConfig = table.freeze({
 	ARC_DEG = 70,
 	MAX_TARGETS = 1,
 	KNIFE_LENGTH = 1.05, -- studs, viewmodel size of the knife's longest side
+	-- Gap step 23 (2026-12-05): lunge. BO3 pulls the player toward a zombie in front when knifing (engine melee lunge,
+	-- dvar-driven: distances UNKNOWN) -> numbers [HYPOTHESIS]. The client moves its own character during the wind-up
+	-- (before HIT_AT); the server allows the stab origin LUNGE_TRAVEL further from the head when the stab says it lunged.
+	LUNGE_RANGE = 10, -- studs: a zombie at most this far (and inside LUNGE_ARC_DEG) pulls you in
+	LUNGE_ARC_DEG = 40,
+	LUNGE_STOP = 3, -- studs from the zombie where the lunge ends
+	LUNGE_TRAVEL = 8, -- studs at most per lunge
+	LUNGE_TIME = 0.1, -- s (< HIT_AT)
+	-- Gap step 23: the knife upgrade bought at a "meleebuy" slot (BO3 bowie knife: 3000 [DECOMP], gap analysis; its
+	-- damage is UNKNOWN -> UPGRADE_DAMAGE [HYPOTHESIS]). Kept until a new game.
+	UPGRADE_NAME = "Butcher's Hook",
+	UPGRADE_DAMAGE = 1000,
+	UPGRADE_ATTRIBUTE = "KnifeUpgrade", -- Player attribute (true = bought)
 })
 
 return MeleeConfig

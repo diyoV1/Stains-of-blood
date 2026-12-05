@@ -27,7 +27,7 @@ local ProfileConfig = {
 	LEADERBOARD_ATTRIBUTE = "Leaderboard", -- ReplicatedStorage attribute: JSON { {name, round} }
 	SAVE_INTERVAL = 60, -- s
 	FIELDS = FIELDS,
-	-- Player attributes for the menu's records panel (lifetime numbers; the per-game ones are TeamStatsService's)
+	-- Player attributes for the menu's records panel (lifetime numbers; the per-game ones are StatsService's Stat_<name>)
 	ATTRIBUTE_PREFIX = "Life_", -- Life_Kills, Life_HighestRound, ...
 	BADGES = {
 		{ key = "first_blood", name = "First Blood", id = 0, stat = "Kills", atLeast = 1 },
