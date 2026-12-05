@@ -689,6 +689,7 @@ local function releaseModel(entry: PooledModel)
 		or #pool >= Config.ZOMBIE_POOL_SIZE
 		or entry.model:GetAttribute("Boss")
 		or entry.model:GetAttribute("Variant") -- D-044: scaled / tinted special zombies are not reused
+		or entry.model:GetAttribute("Crawler") -- gap step 22: legless bodies are not reused
 	then
 		destroyPooledModel(entry)
 		return
@@ -1144,6 +1145,45 @@ function NPCService.applyVariant(
 	glow.OutlineTransparency = 0.35
 	glow.DepthMode = Enum.HighlightDepthMode.Occluded
 	glow.Parent = model
+	return true
+end
+
+-- Gap step 22 (2026-12-05): a blast took this zombie's legs. The legs become small hidden stumps (an R6 body stands on
+-- its legs, so it sinks to the floor), their hitboxes stop answering shots, attribute Crawler = true and SpeedMult is
+-- multiplied by `speedMult` (ZombieAIService.refreshSpeed applies it). Not pooled afterwards. False for unknown /
+-- dead ids, bosses, special types and zombies that already crawl.
+function NPCService.makeCrawler(id: number, speedMult: number, legHeight: number): boolean
+	local record = records[id]
+	if record == nil or not record.alive then
+		return false
+	end
+	local model = record.handle.model
+	if model:GetAttribute("Boss") or model:GetAttribute("Variant") or model:GetAttribute("Crawler") then
+		return false
+	end
+	model:SetAttribute("Crawler", true)
+	local mult = model:GetAttribute("SpeedMult")
+	model:SetAttribute("SpeedMult", (if type(mult) == "number" then mult else 1) * speedMult)
+	local torso = model:FindFirstChild("Torso")
+	for _, side in { "Left", "Right" } do
+		local leg = model:FindFirstChild(side .. " Leg")
+		if leg and leg:IsA("BasePart") then
+			leg.Transparency = 1
+			leg.Size = Vector3.new(leg.Size.X, legHeight, leg.Size.Z)
+			local hip = torso and torso:FindFirstChild(side .. " Hip")
+			if hip and hip:IsA("Motor6D") then
+				hip.C1 = CFrame.new(hip.C1.Position.X, legHeight / 2, hip.C1.Position.Z)
+			end
+		end
+	end
+	for _, spec in ZombieBodyConfig.HITBOXES do
+		if string.find(spec.attach, "Leg", 1, true) then
+			local box = model:FindFirstChild(spec.name)
+			if box and box:IsA("BasePart") then
+				box.CanQuery = false
+			end
+		end
+	end
 	return true
 end
 

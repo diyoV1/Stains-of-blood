@@ -456,6 +456,14 @@ end
 
 -- D-039 explosion at `center`: damage falls off with distance; zombies behind walls are safe. Players are never hurt.
 -- Public so other systems (boss, traps) can reuse it with their own def-like table.
+-- Gap step 22 (2026-12-05): told about every blast hit on a zombie (Main wires CrawlerService): id, blast centre,
+-- damage dealt and the zombie's health before the hit.
+type BlastHook = (id: number, center: Vector3, damage: number, healthBefore: number) -> ()
+local blastHook: BlastHook? = nil
+function DamageService.setBlastHook(fn: BlastHook?)
+	blastHook = fn
+end
+
 function DamageService.explode(player: Player?, def: any, center: Vector3, shotId: number): { string }
 	local kinds: { string } = {}
 	for _, handle in NPCService.getAlive() do
@@ -467,6 +475,11 @@ function DamageService.explode(player: Player?, def: any, center: Vector3, shotI
 		end
 		local push = pos - center
 		local pushDir = if push.Magnitude > 1e-3 then push.Unit else Vector3.yAxis
+		local healthBefore = NPCService.getHealth(handle.id) or 0
+		local hook = blastHook
+		if hook then
+			task.defer(hook, handle.id, center, damage, healthBefore)
+		end
 		if player and player.Parent then
 			local _, _, kind = applyHit(
 				player,

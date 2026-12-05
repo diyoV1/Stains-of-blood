@@ -397,6 +397,19 @@ if ZombieAIService then
 			ai.stun(info.zombieId, MeleeConfig.STUN_TIME, MeleeConfig.STUN_SPEED_MULT)
 		end
 	end)
+	-- Gap step 22 (2026-12-05): blasts low enough that do not kill take the legs (CrawlerConfig).
+	local Crawler = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CrawlerConfig"))
+	DamageService.setBlastHook(function(id: number, center: Vector3, damage: number, healthBefore: number)
+		local handle = NPCService.getHandle(id)
+		if handle == nil or not NPCService.isAlive(id) then
+			return
+		end
+		if Crawler.logic.shouldCrawl(center.Y, handle.root.Position.Y, damage, healthBefore) then
+			if NPCService.makeCrawler(id, Crawler.SPEED_MULT, Crawler.LEG_HEIGHT) then
+				ai.refreshSpeed(id)
+			end
+		end
+	end)
 end
 
 -- Every spawn starts with the starter sidearm only; slot 2 comes from a wall gun (D-025). Places without a map (no wall
