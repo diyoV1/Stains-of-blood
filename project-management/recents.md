@@ -61,7 +61,7 @@ The owner's Epidemic Sound key was NOT used (licence); owner should revoke it.
 
 *Waiting on the owner:*
 20. 2-player PvP hit test
-21. Sounds
+21. Sounds — DONE (all slots filled and wired 2026-12-06); owner listen-check left
 22. Publish the place (saving and leaderboard)
 23. Badge ids
 24. Real phone and controller test
