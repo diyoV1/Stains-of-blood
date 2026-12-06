@@ -27,6 +27,15 @@ local CamoConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild
 
 local C = Profile.config
 local L = Profile.logic
+local OwnerService = require(script.Parent:WaitForChild("OwnerService")) -- D-111: the owner has every banner
+
+-- The banner everyone sees: the picked one when it is unlocked (the owner: any known banner), else the default.
+local function bannerShown(player: Player, id: any, facts: any): number
+	if OwnerService.isOwner(player) and type(id) == "number" and Banner.logic.get(id) then
+		return id
+	end
+	return Banner.logic.shown(id, facts)
+end
 
 local ProfileService = {}
 
@@ -86,7 +95,7 @@ local function mirror(player: Player, p: Profile.Profile)
 	player:SetAttribute("RankXp", into)
 	player:SetAttribute("RankXpNeed", need)
 	-- D-109: the banner everyone sees (falls back to the default while the saved one is locked)
-	player:SetAttribute(Banner.config.ATTRIBUTE, Banner.logic.shown(p.Banner, bannerFacts(player, p)))
+	player:SetAttribute(Banner.config.ATTRIBUTE, bannerShown(player, p.Banner, bannerFacts(player, p)))
 	local stats = player:FindFirstChild("leaderstats")
 	if stats then
 		local v = stats:FindFirstChild("Rank")
@@ -317,7 +326,10 @@ function ProfileService.init()
 		end
 		lastEquip[player] = now
 		local b = Banner.logic.get(id)
-		if b == nil or not Banner.logic.unlocked(b, bannerFacts(player, entry.profile)) then
+		if
+			b == nil
+			or (not OwnerService.isOwner(player) and not Banner.logic.unlocked(b, bannerFacts(player, entry.profile)))
+		then
 			return
 		end
 		entry.profile.Banner = id
@@ -334,7 +346,7 @@ function ProfileService.init()
 			if entry then
 				player:SetAttribute(
 					Banner.config.ATTRIBUTE,
-					Banner.logic.shown(entry.profile.Banner, bannerFacts(player, entry.profile))
+					bannerShown(player, entry.profile.Banner, bannerFacts(player, entry.profile))
 				)
 			end
 		end)

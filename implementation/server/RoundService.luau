@@ -124,6 +124,12 @@ local function waitFor(seconds: number, token: number): boolean
 	return gameToken == token
 end
 
+-- D-111 owner panel: the next round to play (nil = the usual next one).
+local devNextRound: number? = nil
+function RoundService.devSetNextRound(n: number)
+	devNextRound = n
+end
+
 -- One game: rounds until everyone is dead. Runs in its own task.
 local function runGame(token: number)
 	round = 0
@@ -137,6 +143,10 @@ local function runGame(token: number)
 	end
 	while gameToken == token do
 		round += 1
+		if devNextRound then
+			round = devNextRound :: number
+			devNextRound = nil
+		end
 		stateFolder:SetAttribute("Round", round)
 		setState("Active")
 		-- research/zombies/round-management.md (S01 round_one_up, [DECOMP] STRONGLY SUPPORTED): a short beat after the round

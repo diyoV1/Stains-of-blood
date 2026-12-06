@@ -12,6 +12,8 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local KeyBind = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("KeyBind"))
+-- D-112: tap = on / off, HOLD = buy the next tier (FlashlightConfig)
+local FlashlightConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FlashlightConfig"))
 
 local FlashlightController = {}
 
@@ -26,11 +28,16 @@ function FlashlightController.start()
 	local player = Players.LocalPlayer
 	local on = false
 	local remote: RemoteEvent? = nil
+	local upgradeRemote: RemoteEvent? = nil
 	task.spawn(function()
-		local folder = ReplicatedStorage:WaitForChild("FlashlightRemotes", 60)
+		local folder = ReplicatedStorage:WaitForChild("FlashlightRemotes", 86400) -- the game services start only after the map pick: wait as long as the menu stays open
 		local r = folder and folder:WaitForChild("Toggle", 10)
 		if r and r:IsA("RemoteEvent") then
 			remote = r
+		end
+		local u = folder and folder:WaitForChild(FlashlightConfig.REMOTE, 10)
+		if u and u:IsA("RemoteEvent") then
+			upgradeRemote = u
 		end
 	end)
 
@@ -91,6 +98,23 @@ function FlashlightController.start()
 	glow.Parent = lens
 	local parts = { clamp, tube, bezel, lens }
 	model.Parent = nil
+	-- D-112: the glow around you (stronger tiers light the dark next to you, not only where you aim)
+	local aura = Instance.new("PointLight")
+	aura.Color = Color3.fromRGB(255, 236, 205)
+	aura.Shadows = false
+	aura.Enabled = false
+	aura.Parent = lens -- rides with the light (and survives respawns)
+	local function applyTier()
+		local t = FlashlightConfig.tier(player:GetAttribute(FlashlightConfig.ATTRIBUTE))
+		beam.Range = t.range
+		beam.Brightness = t.brightness
+		beam.Angle = t.angle
+		aura.Range = t.aura
+		aura.Brightness = t.auraBrightness
+		aura.Enabled = on and t.aura > 0
+	end
+	player:GetAttributeChangedSignal(FlashlightConfig.ATTRIBUTE):Connect(applyTier)
+	applyTier()
 
 	local current: CFrame? = nil
 
@@ -112,6 +136,7 @@ function FlashlightController.start()
 		end
 		on = v
 		model.Parent = if on then Workspace.CurrentCamera else nil
+		aura.Enabled = on and aura.Range > 0
 		current = nil
 		if remote then
 			remote:FireServer(on)
@@ -165,13 +190,20 @@ function FlashlightController.start()
 	local UserInputService = game:GetService("UserInputService")
 	local padDownAt = 0
 	local card: TextButton? = nil
+	local holdBar: Frame? = nil
+	local holdFrom: number? = nil -- os.clock() when the key / card press began (nil = not held)
+	local upgradedThisHold = false
 	local function refreshCard()
 		local c = card
 		if c == nil then
 			return
 		end
 		local keyName = KeyBind.key("flashlight").Name
-		c.Text = keyName .. "\nLIGHT " .. (if on then "ON" else "OFF")
+		local nextTier = FlashlightConfig.next(player:GetAttribute(FlashlightConfig.ATTRIBUTE))
+		c.Text = keyName
+			.. "\nLIGHT "
+			.. (if on then "ON" else "OFF")
+			.. (if nextTier then string.format("\nHOLD %d", nextTier.cost) else "\nMAX")
 		local stroke = c:FindFirstChildOfClass("UIStroke")
 		if stroke then
 			stroke.Color = if on then Color3.fromRGB(255, 214, 120) else Color3.fromRGB(120, 30, 26)
@@ -207,16 +239,35 @@ function FlashlightController.start()
 		local pad = Instance.new("UIPadding")
 		pad.PaddingLeft = UDim.new(0.1, 0)
 		pad.PaddingRight = UDim.new(0.1, 0)
-		pad.PaddingTop = UDim.new(0.18, 0)
-		pad.PaddingBottom = UDim.new(0.18, 0)
+		pad.PaddingTop = UDim.new(0.12, 0)
+		pad.PaddingBottom = UDim.new(0.12, 0)
 		pad.Parent = b
+		-- D-112: hold progress along the bottom of the card (outside the padding)
+		local bar = Instance.new("Frame")
+		bar.Name = "Hold"
+		bar.AnchorPoint = Vector2.new(0, 1)
+		bar.Position = UDim2.fromScale(0, 1)
+		bar.Size = UDim2.fromScale(0, 0.06)
+		bar.BackgroundColor3 = Color3.fromRGB(255, 214, 120)
+		bar.BorderSizePixel = 0
+		bar.ZIndex = 2
+		bar.Parent = gui
+		holdBar = bar
 		b.Parent = gui
 		gui.Parent = player:WaitForChild("PlayerGui")
 		card = b
-		b.Activated:Connect(function()
+		-- tap the card = on / off; hold it = upgrade (same as the key)
+		b.MouseButton1Down:Connect(function()
 			if player:GetAttribute("MenuOpen") ~= true then
+				holdFrom = os.clock()
+				upgradedThisHold = false
+			end
+		end)
+		b.MouseButton1Up:Connect(function()
+			if holdFrom and not upgradedThisHold then
 				setOn(not on)
 			end
+			holdFrom = nil
 		end)
 		task.spawn(function()
 			while gui.Parent do
@@ -240,7 +291,23 @@ function FlashlightController.start()
 				elseif state ~= Enum.UserInputState.End or os.clock() - padDownAt >= 0.35 then
 					return Enum.ContextActionResult.Pass
 				end
-			elseif state ~= Enum.UserInputState.Begin then
+			else
+				-- keyboard: Begin starts the hold; End = a tap (toggle) unless the hold already bought a tier
+				if player:GetAttribute("MenuOpen") == true then
+					holdFrom = nil
+					return Enum.ContextActionResult.Pass
+				end
+				if state == Enum.UserInputState.Begin then
+					holdFrom = os.clock()
+					upgradedThisHold = false
+					return Enum.ContextActionResult.Sink
+				elseif state == Enum.UserInputState.End then
+					if holdFrom and not upgradedThisHold then
+						setOn(not on)
+					end
+					holdFrom = nil
+					return Enum.ContextActionResult.Sink
+				end
 				return Enum.ContextActionResult.Pass
 			end
 			if player:GetAttribute("MenuOpen") == true then
@@ -252,6 +319,29 @@ function FlashlightController.start()
 		false,
 		{ Enum.KeyCode.DPadDown }
 	)
+	-- D-112: the hold timer (key or card): fills the bar under the card, buys the next tier at HOLD_TIME (light on)
+	RunService.Heartbeat:Connect(function()
+		local from = holdFrom
+		local share = 0
+		if from and not upgradedThisHold and FlashlightConfig.next(player:GetAttribute(FlashlightConfig.ATTRIBUTE)) then
+			share = math.clamp((os.clock() - from) / FlashlightConfig.HOLD_TIME, 0, 1)
+			if share >= 1 then
+				upgradedThisHold = true
+				share = 0
+				if upgradeRemote then
+					upgradeRemote:FireServer()
+				end
+				setOn(true)
+			end
+		end
+		local bar = holdBar
+		local c = card
+		if bar and c then
+			bar.Position = UDim2.fromOffset(c.AbsolutePosition.X, c.AbsolutePosition.Y + c.AbsoluteSize.Y + 3)
+			bar.Size = UDim2.fromOffset(c.AbsoluteSize.X * share, 5)
+		end
+	end)
+
 	-- a new character (PLAY, respawn) gets a fresh server torch: keep the light on and tell the server again
 	player.CharacterAdded:Connect(function(character: Model)
 		current = nil

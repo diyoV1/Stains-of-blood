@@ -20,6 +20,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CamoConfig = require(Shared:WaitForChild("CamoConfig"))
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
 local NPCService = require(script.Parent:WaitForChild("NPCService"))
+local OwnerService = require(script.Parent:WaitForChild("OwnerService")) -- D-111: the owner has every camo
 
 local C = CamoConfig
 local L = CamoConfig.logic
@@ -55,8 +56,10 @@ end
 
 local function publishWorn(player: Player, entry: Entry)
 	local worn = {}
+	local owner = OwnerService.isOwner(player)
 	for id, stats in entry.guns do
-		local w = L.worn(stats)
+		local eq = (stats :: any).eq
+		local w = if owner and type(eq) == "number" and eq > 0 then eq else L.worn(stats)
 		if w > 0 then
 			worn[id] = w
 		end
@@ -144,7 +147,7 @@ local function onEquip(player: Player, gunId: any, index: any)
 		return
 	end
 	local stats = entry.guns[id] or {}
-	if index > 0 and not L.unlocked(stats, index) then
+	if index > 0 and not L.unlocked(stats, index) and not OwnerService.isOwner(player) then
 		return
 	end
 	stats.eq = index

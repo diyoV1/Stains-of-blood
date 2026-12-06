@@ -38,6 +38,16 @@ local DARK_WOOD = Color3.fromRGB(45, 28, 20)
 local IRON = Color3.fromRGB(60, 58, 56)
 local LEATHER = Color3.fromRGB(96, 58, 34)
 
+-- Owner 2026-12-06 ("after getting it nothing happens"): every step now says so on screen (NoticeToast attribute).
+local noticeN = 0
+local function notice(player: Player?, text: string)
+	noticeN += 1
+	local list = if player then { player } else Players:GetPlayers()
+	for _, p in list do
+		p:SetAttribute("NoticeToast", text .. "|" .. noticeN)
+	end
+end
+
 local function gameState(): Instance?
 	return ReplicatedStorage:FindFirstChild("GameState")
 end
@@ -87,8 +97,8 @@ local function publish()
 			b.prompt.ObjectText = if found >= C.PARTS_NEEDED
 				then "All parts found"
 				else string.format("Needs %d more part(s)", C.PARTS_NEEDED - found)
-			b.prompt.HoldDuration = C.BUILD_TIME
-			b.prompt.Enabled = found >= C.PARTS_NEEDED
+			b.prompt.HoldDuration = if found >= C.PARTS_NEEDED then C.BUILD_TIME else 0.2
+			b.prompt.Enabled = true -- always visible: it tells you how many parts are missing
 		end
 	end
 end
@@ -284,6 +294,14 @@ local function buildPiece(slot: any, anchor: BasePart)
 		model.Parent = nil
 		found = math.min(C.PARTS_NEEDED, found + 1)
 		print(string.format("[ShieldService] %s found %s (%d/%d)", player.Name, pp.ObjectText, found, C.PARTS_NEEDED))
+		if found >= C.PARTS_NEEDED then
+			notice(nil, string.format("All %s parts found - build it at the bench", C.DISPLAY_NAME))
+		else
+			notice(
+				nil,
+				string.format("%s found (%d/%d) - %s part", pp.ObjectText, found, C.PARTS_NEEDED, C.DISPLAY_NAME)
+			)
+		end
 		publish()
 	end)
 	table.insert(pieces, piece)
@@ -350,18 +368,29 @@ local function buildBench(anchor: BasePart)
 		end
 		if not built then
 			if found < C.PARTS_NEEDED then
+				notice(
+					player,
+					string.format(
+						"%s needs %d more part(s) - your phone shows where",
+						C.DISPLAY_NAME,
+						C.PARTS_NEEDED - found
+					)
+				)
 				return
 			end
 			built = true
+			notice(nil, string.format("%s built - take one at the bench", C.DISPLAY_NAME))
 			print(string.format("[ShieldService] %s built the %s", player.Name, C.DISPLAY_NAME))
 			publish()
 			return
 		end
 		local h = player:GetAttribute(C.HEALTH_ATTRIBUTE)
 		if type(h) == "number" and h > 0 then
-			return -- already wearing one
+			notice(player, "You already wear the " .. C.DISPLAY_NAME)
+			return
 		end
 		give(player)
+		notice(player, C.DISPLAY_NAME .. " on your back - it blocks hits from behind")
 	end)
 end
 

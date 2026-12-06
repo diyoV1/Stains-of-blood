@@ -36,8 +36,9 @@ task.spawn(NPCService.prepareTemplate)
 -- D-109 (2026-12-06): saved profile and camo progress load now, while players are in the menu, so PROFILE and CAMOS
 -- show real numbers and can equip before any map is picked. These two need no map and no other service at init.
 -- D-110: KitService (weapon kits) too; it is not in SERVICES, it only runs here.
+-- D-111: OwnerService (owner unlocks + test panel) first, so the others can ask it who the owner is.
 local EARLY: { [string]: boolean } = { CamoService = true, ProfileService = true }
-for _, name in { "CamoService", "ProfileService", "KitService" } do
+for _, name in { "OwnerService", "CamoService", "ProfileService", "KitService" } do
 	local svc = require(script.Parent:WaitForChild(name)) :: any
 	svc.init()
 	svc.start()

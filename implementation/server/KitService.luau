@@ -15,6 +15,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Att = require(Shared:WaitForChild("AttachmentConfig"))
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
 local CamoService = require(script.Parent:WaitForChild("CamoService"))
+local OwnerService = require(script.Parent:WaitForChild("OwnerService")) -- D-111: the owner has every attachment
 
 local C, L = Att.config, Att.logic
 
@@ -81,7 +82,13 @@ local function onEquip(player: Player, gun: any, id: any, on: any)
 	if def == nil or (def :: any).FORGED or not L.takesKits(def) then
 		return
 	end
-	local kit = L.toggle(def, entry.kits[gun] or {}, id, on, CamoService.kills(player, gun))
+	local kit = L.toggle(
+		def,
+		entry.kits[gun] or {},
+		id,
+		on,
+		if OwnerService.isOwner(player) then math.huge else CamoService.kills(player, gun)
+	)
 	if kit == nil then
 		return
 	end

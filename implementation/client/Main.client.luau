@@ -6,6 +6,7 @@
 local Players = game:GetService("Players")
 
 local MenuController = require(script.Parent:WaitForChild("MainMenu"):WaitForChild("MenuController"))
+require(script.Parent:WaitForChild("Weapon"):WaitForChild("CamoPreload")).start() -- 2026-12-06 camo images load early
 
 local player = Players.LocalPlayer
 
@@ -131,6 +132,7 @@ require(script.Parent:WaitForChild("Weapon"):WaitForChild("AimAssist")).start() 
 if not PVP then
 	require(script.Parent:WaitForChild("Weapon"):WaitForChild("RepairController")).start()
 end -- 2026-12-05 hold-to-repair feedback + hammer
+require(script.Parent:WaitForChild("Hud"):WaitForChild("OwnerPanel")).start() -- D-111 owner test panel (F8)
 -- Run item 1: Studio-only zombie counter (F7 / "/zombies"): server alive vs client visible.
 if not PVP then
 	require(script.Parent:WaitForChild("Debug"):WaitForChild("ZombieDebug")).start()

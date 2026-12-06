@@ -271,6 +271,20 @@ local function initPower()
 	end
 end
 
+-- D-111 owner panel: every door open / the power on, for free.
+function InteractionService.devOpenAll()
+	for _, door in doors do
+		if not door.open then
+			setOpen(door, true)
+		end
+	end
+end
+function InteractionService.devPowerOn()
+	if #powerPrompts > 0 then
+		setPower(true)
+	end
+end
+
 -- Closes every door, clears its flag and turns the power off (new game).
 function InteractionService.resetDoors()
 	for _, door in doors do
