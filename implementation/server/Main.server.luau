@@ -231,6 +231,7 @@ if RoundService then
 	end)
 	RoundService.RoundEnded.connect(ProfileService.onRoundEnded) -- D-098 round XP
 	RoundService.RoundStarted.connect(DailyService.onRound) -- D-099
+	RoundService.GameStarted.connect(ProfileService.resetGameXp) -- D-101
 	RoundService.Victory.connect(function(round: number)
 		ProfileService.endGame(round, true) -- gap step 20
 	end)

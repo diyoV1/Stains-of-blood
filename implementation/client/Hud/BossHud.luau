@@ -11,6 +11,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local HudConfig = require(script.Parent:WaitForChild("HudConfig"))
+local Scoreboard = require(script.Parent:WaitForChild("Scoreboard")) -- D-101
 
 local player = Players.LocalPlayer
 local BossHud = {}
@@ -168,7 +169,9 @@ function BossHud.start()
 	local keep = button(shade, "KEEP GOING", UDim2.fromScale(0.37, 0.58), HudConfig.COLOR_RAD)
 	local again = button(shade, "NEW GAME", UDim2.fromScale(0.63, 0.58), HudConfig.COLOR_EMBER)
 	local timer =
-		label(shade, "", UDim2.fromScale(0.5, 0.7), UDim2.fromScale(0.5, 0.04), HudConfig.COLOR_ASH, Enum.Font.Gotham)
+		label(shade, "", UDim2.fromScale(0.5, 0.68), UDim2.fromScale(0.5, 0.04), HudConfig.COLOR_ASH, Enum.Font.Gotham)
+	local board = Scoreboard.create(shade, UDim2.fromScale(0.5, 0.73), UDim2.fromScale(0.66, 0.24)) -- D-101
+	local wasVictory = false
 	winGui.Parent = player:WaitForChild("PlayerGui")
 
 	local vote = gs:WaitForChild("VictoryVote", 10)
@@ -213,6 +216,10 @@ function BossHud.start()
 		-- victory
 		local victory = gs:GetAttribute("RoundState") == "Victory"
 		winGui.Enabled = victory
+		if victory and not wasVictory then
+			board.refresh()
+		end
+		wasVictory = victory
 		if not victory then
 			myVote = nil
 			return

@@ -181,6 +181,7 @@ function ProfileService.endGame(round: number, victory: boolean)
 			local record = L.endGame(entry.profile, round, victory)
 			if victory then
 				entry.profile.XP += C.XP.VICTORY -- D-098 (mirrored just below)
+				player:SetAttribute("GameXP", ((player:GetAttribute("GameXP") :: number?) or 0) + C.XP.VICTORY)
 			end
 			entry.dirty = true
 			mirror(player, entry.profile)
@@ -218,12 +219,20 @@ function ProfileService.addXp(player: Player, amount: number)
 	end
 	local before = L.level(entry.profile.XP)
 	entry.profile.XP += add
+	player:SetAttribute("GameXP", ((player:GetAttribute("GameXP") :: number?) or 0) + add) -- D-101 this game
 	entry.dirty = true
 	mirror(player, entry.profile)
 	local after = L.level(entry.profile.XP)
 	local r = rankUp
 	if after > before and r then
 		r:FireClient(player, after, L.title(after))
+	end
+end
+
+-- D-101: a new game starts the per-game XP count again.
+function ProfileService.resetGameXp()
+	for _, player in Players:GetPlayers() do
+		player:SetAttribute("GameXP", 0)
 	end
 end
 
