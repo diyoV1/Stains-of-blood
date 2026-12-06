@@ -5,6 +5,51 @@ Claude adds an entry at the end of every session (before the last commit). Keep 
 
 ---
 
+## 2026-12-07 (early morning) — main PC
+
+**Done:**
+- Committed the elemental camos left uncommitted on this PC (Event Horizon, Fire Heart, Deep Tide, Radiance, Thunderhead).
+- The UI overhaul (#1, #2) was already built and committed as D-116.
+- **#3 Glide Stock:** aiming now slows you down (rifle 60%, SMG 70%, pistol 80%, LMG 50% of walk speed, field
+  `ADS_MOVE_MULT`). Glide Stock (stock slot, 120 kills, not pistols) multiplies that by 1.4. Measured in Studio: 16 at the hip,
+  9.6 aiming, 13.4 aiming with the stock.
+- **#4 Punch Rounds:** magazine slot, 200 kills, not shotguns. Bullets go through one zombie; the one behind takes 75%
+  (`DamageService.resolvePiercing`, zombies mode only; walls stop it). Studio check: a 4-round burst got 2 kills on 150 HP
+  zombies (impossible without piercing). A clean side-by-side test was not possible (anchored zombies get recycled by the spawner).
+
+**Next: THE NEXT 20 STEPS** (owner asked 2026-12-07; say "continue" to start at step 1)
+
+*To build (Claude):*
+1. Twin Zoom attachment: a second zoom level, toggled while aiming
+2. Hunter Sight attachment: zombies inside the sight glow (client only)
+3. Twin Pistols attachment: two pistols, alternating fire, no aiming, double spare ammo (biggest job)
+4. Ping to mark plus outlines on teammates
+5. Boss playtest and tuning
+6. Phone and controller pass
+7. Performance pass
+8. Tutorial hints
+9. Hide the zombie HUD in PvP
+10. Kill feed icon box
+
+*To check in a real match (owner, or Claude in Studio):*
+11. Glide Stock and Punch Rounds feel (is 60% aiming walk speed too slow?)
+12. Soul Seals: rooms 2-5, the warden's pulse, co-op
+13. GOAT camo, elemental camos, camo tracers, kill bursts
+14. Wonder weapon models
+15. Blood rite final boss in a full run
+16. Grave Charge mines, held-F window repair, perk numbers, aim assist feel
+
+*Waiting on the owner:*
+17. 2-player PvP hit test
+18. Publish the place (saving and leaderboard), then badge ids
+19. Real phone and controller test
+20. Full playtest of `builds/all-maps.rbxlx`, and listen to the new sounds
+
+**Notes:** git prints "bad tree object" during background cleanup. All branches and stashes check out fine
+(`git fsck`: only unused leftover objects are broken). Safe to ignore.
+
+---
+
 ## 2026-12-06 (late night) — second PC
 
 **Done:** sounds (#21 on the 25 list, first pass). Every sound slot now has a sound from Roblox's free licensed library
