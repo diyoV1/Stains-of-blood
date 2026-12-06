@@ -11,7 +11,9 @@
 --   * Badges: awarded (BadgeService) when a threshold is reached and the badge has a real id (ids are 0 until the
 --     owner creates them).
 --   * Lifetime numbers are mirrored to Player attributes "Life_<field>" for the menu's records panel.
--- Clients never write here: there is no remote.
+--   * D-098 XP and ranks: addXp (points earned / POINTS_PER_XP, round survival, victory); attributes Rank / RankTitle,
+--     leaderstats Rank; a level-up sends ReplicatedStorage.RankUp (level, title) to that player only.
+-- Clients never write here: the only remote (RankUp) is server -> client.
 
 local BadgeService = game:GetService("BadgeService")
 local DataStoreService = game:GetService("DataStoreService")
@@ -45,9 +47,28 @@ local function key(player: Player): string
 	return "u" .. tostring(player.UserId)
 end
 
+local rankUp: RemoteEvent? = nil
+
 local function mirror(player: Player, p: Profile.Profile)
 	for _, f in C.FIELDS do
 		player:SetAttribute(C.ATTRIBUTE_PREFIX .. f, (p :: any)[f])
+	end
+	-- D-098 rank
+	local level, into, need = L.level(p.XP)
+	player:SetAttribute("Rank", level)
+	player:SetAttribute("RankTitle", L.title(level))
+	player:SetAttribute("RankXp", into)
+	player:SetAttribute("RankXpNeed", need)
+	local stats = player:FindFirstChild("leaderstats")
+	if stats then
+		local v = stats:FindFirstChild("Rank")
+		if v == nil then
+			local iv = Instance.new("IntValue")
+			iv.Name = "Rank"
+			iv.Parent = stats
+			v = iv
+		end
+		(v :: IntValue).Value = level
 	end
 end
 
@@ -158,6 +179,9 @@ function ProfileService.endGame(round: number, victory: boolean)
 	for player, entry in entries do
 		if player.Parent then
 			local record = L.endGame(entry.profile, round, victory)
+			if victory then
+				entry.profile.XP += C.XP.VICTORY -- D-098 (mirrored just below)
+			end
 			entry.dirty = true
 			mirror(player, entry.profile)
 			checkBadges(player, entry)
@@ -185,7 +209,58 @@ function ProfileService.addStat(player: Player, stat: string, by: number)
 	end
 end
 
-function ProfileService.init() end
+-- D-098: add XP (whole numbers; a level-up tells that player).
+function ProfileService.addXp(player: Player, amount: number)
+	local entry = entries[player]
+	local add = math.floor(amount)
+	if entry == nil or add <= 0 then
+		return
+	end
+	local before = L.level(entry.profile.XP)
+	entry.profile.XP += add
+	entry.dirty = true
+	mirror(player, entry.profile)
+	local after = L.level(entry.profile.XP)
+	local r = rankUp
+	if after > before and r then
+		r:FireClient(player, after, L.title(after))
+	end
+end
+
+-- D-098: points earned -> XP (fractions carried over per player).
+local carry: { [Player]: number } = {}
+function ProfileService.onPoints(player: Player, _value: number, delta: number, reason: string?)
+	if delta <= 0 or reason == "reset" or reason == "join" then
+		return
+	end
+	local total = (carry[player] or 0) + delta / C.XP.POINTS_PER_XP
+	local whole = math.floor(total)
+	carry[player] = total - whole
+	if whole > 0 then
+		ProfileService.addXp(player, whole)
+	end
+end
+
+-- D-098: every player still standing at the end of `round` gets the round XP.
+function ProfileService.onRoundEnded(round: number)
+	for _, player in Players:GetPlayers() do
+		local life = player:GetAttribute("LifeState")
+		if player.Character and (life == nil or life == "Alive") then
+			ProfileService.addXp(player, L.roundXp(round))
+		end
+	end
+end
+
+function ProfileService.init()
+	local old = ReplicatedStorage:FindFirstChild("RankUp")
+	if old then
+		old:Destroy()
+	end
+	local r = Instance.new("RemoteEvent")
+	r.Name = "RankUp"
+	r.Parent = ReplicatedStorage
+	rankUp = r
+end
 
 function ProfileService.start()
 	local ok, result = pcall(function()
@@ -214,6 +289,7 @@ function ProfileService.start()
 			save(player, entry)
 		end
 		entries[player] = nil
+		carry[player] = nil
 	end)
 	game:BindToClose(function()
 		local pending = 0

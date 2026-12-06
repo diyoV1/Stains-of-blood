@@ -13,11 +13,12 @@ export type Profile = {
 	Games: number,
 	Victories: number,
 	HighestRound: number,
+	XP: number, -- D-098
 }
 
 export type Badge = { key: string, name: string, id: number, stat: string, atLeast: number }
 
-local FIELDS = { "Kills", "Headshots", "Downs", "Revives", "Games", "Victories", "HighestRound" }
+local FIELDS = { "Kills", "Headshots", "Downs", "Revives", "Games", "Victories", "HighestRound", "XP" }
 
 local ProfileConfig = {
 	STORE_NAME = "SoB_Profile_v1",
@@ -38,12 +39,28 @@ local ProfileConfig = {
 		{ key = "medic", name = "Field Medic", id = 0, stat = "Revives", atLeast = 1 },
 		{ key = "victory", name = "The Last Light", id = 0, stat = "Victories", atLeast = 1 },
 	} :: { Badge },
+	-- D-098 XP and ranks (20-step list item 7). XP is saved with the profile. Sources: 1 XP per POINTS_PER_XP points
+	-- earned in a game (kills, repairs, revives, bosses, secrets... anything that pays points; spending and penalties
+	-- don't count), ROUND_BASE + ROUND_PER x round for every round survived (alive at the round end), VICTORY for
+	-- beating the final boss. Levels 1..MAX_LEVEL; the XP to reach level n is LEVEL_BASE x (n - 1)^LEVEL_EXP. A title
+	-- every 10 levels. Player attributes: Life_XP, Rank (level), RankTitle; leaderstats Rank. [HYPOTHESIS] numbers.
+	XP = {
+		POINTS_PER_XP = 10,
+		ROUND_BASE = 20,
+		ROUND_PER = 2,
+		VICTORY = 2000,
+		MAX_LEVEL = 60,
+		LEVEL_BASE = 250,
+		LEVEL_EXP = 1.6,
+		TITLES = { "Fresh Meat", "Grave Walker", "Night Watch", "Bone Collector", "Blood Warden", "Abbot's Bane" },
+		MAX_TITLE = "Undying", -- at MAX_LEVEL
+	},
 }
 
 local Logic = {}
 
 function Logic.defaults(): Profile
-	return { Kills = 0, Headshots = 0, Downs = 0, Revives = 0, Games = 0, Victories = 0, HighestRound = 0 }
+	return { Kills = 0, Headshots = 0, Downs = 0, Revives = 0, Games = 0, Victories = 0, HighestRound = 0, XP = 0 }
 end
 
 -- Any stored value -> a valid profile (unknown keys dropped, bad numbers -> 0, whole and >= 0).
@@ -91,6 +108,41 @@ function Logic.earned(p: Profile): { Badge }
 		end
 	end
 	return out
+end
+
+-- D-098: total XP needed to reach `level` (level 1 = 0).
+function Logic.xpForLevel(level: number): number
+	local x = ProfileConfig.XP
+	local n = math.clamp(math.floor(level), 1, x.MAX_LEVEL)
+	return math.floor(x.LEVEL_BASE * (n - 1) ^ x.LEVEL_EXP + 0.5)
+end
+
+-- D-098: level for a total XP, plus XP into this level and XP this level needs (0 at the max level).
+function Logic.level(xp: number): (number, number, number)
+	local x = ProfileConfig.XP
+	local level = 1
+	while level < x.MAX_LEVEL and xp >= Logic.xpForLevel(level + 1) do
+		level += 1
+	end
+	if level >= x.MAX_LEVEL then
+		return x.MAX_LEVEL, 0, 0
+	end
+	local base = Logic.xpForLevel(level)
+	return level, xp - base, Logic.xpForLevel(level + 1) - base
+end
+
+-- D-098: the title for a level (one per 10 levels, MAX_TITLE at the top).
+function Logic.title(level: number): string
+	local x = ProfileConfig.XP
+	if level >= x.MAX_LEVEL then
+		return x.MAX_TITLE
+	end
+	return x.TITLES[math.clamp(math.floor((level - 1) / 10) + 1, 1, #x.TITLES)]
+end
+
+-- D-098: XP for surviving `round`.
+function Logic.roundXp(round: number): number
+	return ProfileConfig.XP.ROUND_BASE + ProfileConfig.XP.ROUND_PER * math.max(0, math.floor(round))
 end
 
 return {

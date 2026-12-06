@@ -102,6 +102,7 @@ table.insert(
 -- Points (D-023): needs DamageService (ZombieDamaged). No map needed.
 local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
 table.insert(SERVICES, { name = "EconomyService", service = EconomyService })
+EconomyService.Changed.connect(ProfileService.onPoints) -- D-098: points earned -> XP
 -- D-043 power-up drops (needs NPCService, EconomyService, WeaponService; map zones optional) and D-047 combos.
 local PowerupService = require(script.Parent:WaitForChild("PowerupService"))
 table.insert(SERVICES, { name = "PowerupService", service = PowerupService })
@@ -218,6 +219,7 @@ if RoundService then
 	RoundService.GameOver.connect(function(round: number)
 		ProfileService.endGame(round, false) -- gap step 20
 	end)
+	RoundService.RoundEnded.connect(ProfileService.onRoundEnded) -- D-098 round XP
 	RoundService.Victory.connect(function(round: number)
 		ProfileService.endGame(round, true) -- gap step 20
 	end)
