@@ -18,6 +18,11 @@
   Arena. **Fixed:** `maps/tools/route_check.py` crashed on every map since D-085 (attachments now saved as `CFrame`);
   now reads both, all 3 zombie maps 0 hard failures. The Pit fails `validate_map` (no PlayerSpawn 3/4) — not a game bug:
   PvP spawns from `DMSpawns` and the zombie marker services do not start in Deathmatch; the validator is zombie-only.
+- **Exploit pass, code only (next-steps #17):** MineService plant (no args; count, life, cooldown, wall + ground raycast
+  server-side; oldest mine removed over the cap), MapSelect.Choose (type/length/rate, unknown map ignored, difficulty and
+  rules whitelisted, first pick wins), PvP hit path (server raycast; dead shooter rejected by WeaponService; self-hit
+  excluded; spawn shield), Gun Game (server gives each tier's gun; switch only to owned slots), Daily/XP/Camo (no
+  remotes). **No holes found.** Not done: live remote spam test in Studio (needs the MCP / a 2-client session).
 - **Still true:** no human full run, no sounds, not published, performance not re-measured since the 12-01 benchmark.
 
 

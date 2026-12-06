@@ -22,7 +22,7 @@ Owner asked "what's the next 20 steps" on 2026-12-06. Focus: play, sound, publis
 14. Performance pass with all new systems: 24 zombies, find what costs frames, fix.
 15. Phone + gamepad re-check of the new HUD parts (rank, daily list, scoreboard, Versus menu).
 16. Save-data check on the published place: XP, dailies, camos, stats survive rejoin.
-17. Exploit pass (qa-engineer) on remotes added since D-060: mines, PvP hits, Gun Game, dailies, difficulty pick.
+17. ✅ (2026-12-06, code review; live spam test still to do in Studio) Exploit pass (qa-engineer) on remotes added since D-060: mines, PvP hits, Gun Game, dailies, difficulty pick.
 
 ## Together
 18. 2-4 player test: co-op zombies + PvP, with FPS numbers.
