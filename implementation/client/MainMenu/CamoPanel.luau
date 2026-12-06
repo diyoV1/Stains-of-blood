@@ -25,6 +25,12 @@ local ButtonFx = require(script.Parent:WaitForChild("ButtonFx"))
 local MenuConfig = require(script.Parent:WaitForChild("MenuConfig"))
 
 local L = CamoConfig.logic
+local function isOwner(): boolean
+	return Players.LocalPlayer:GetAttribute("IsOwner") == true -- D-111: the owner has every camo and attachment
+end
+local function camoOpen(st: any, i: number): boolean
+	return isOwner() or L.unlocked(st, i)
+end
 
 local CamoPanel = {}
 
@@ -211,6 +217,9 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 	local progress: { [string]: any } = {}
 	local swatches: { [number]: { button: TextButton, stroke: UIStroke, lock: TextLabel, grad: UIGradient } } = {}
 	local gunButtons: { [string]: TextButton } = {}
+	-- 2026-12-06 (owner: "make it preview in the attachment section so user can see before unlocking"): the attachment
+	-- picked in the ATTACHMENTS tab is shown on the preview gun, locked or not (it replaces the one in its slot).
+	local previewAttach: string? = nil
 
 	-- preview state (D-108 gunsmith stage)
 	local STAGE = Vector3.new(0, 2500, 0)
@@ -336,6 +345,18 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 	local function buildPreview()
 		buildStage()
 		local kit = WeaponKits.kitOf(player, selectedGun) -- D-110 attachments on the preview
+		local pa = previewAttach and AttachmentConfig.logic.get(previewAttach)
+		if pa and not table.find(kit, pa.id) then
+			local shown = {}
+			for _, k in kit do
+				local b = AttachmentConfig.logic.get(k)
+				if b and b.slot ~= pa.slot then
+					table.insert(shown, k)
+				end
+			end
+			table.insert(shown, pa.id)
+			kit = shown
+		end
 		local key = selectedGun .. "#" .. selectedCamo .. "#" .. table.concat(kit, ",")
 		if key == previewKey and previewModel and previewModel.Parent then
 			return
@@ -421,7 +442,7 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 		local st = stats()
 		local worn = L.worn(st)
 		for i, sw in swatches do
-			local open = L.unlocked(st, i)
+			local open = camoOpen(st, i)
 			sw.lock.Visible = not open
 			if not open then
 				local have, need = L.progress(st, i)
@@ -435,10 +456,10 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 		end
 		for id, b in gunButtons do
 			local s = progress[id]
-			local count = 0
-			if type(s) == "table" then
+			local count = if isOwner() then #CamoConfig.CAMOS else 0
+			if type(s) == "table" and not isOwner() then
 				for i = 1, #CamoConfig.CAMOS do
-					if L.unlocked(s, i) then
+					if camoOpen(s, i) then
 						count += 1
 					end
 				end
@@ -450,7 +471,7 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 		local camo = CamoConfig.CAMOS[selectedCamo]
 		if camo then
 			local have, need, challenge = L.progress(st, selectedCamo)
-			local open = L.unlocked(st, selectedCamo)
+			local open = camoOpen(st, selectedCamo)
 			infoName.Text = string.upper(camo.name) .. (if worn == selectedCamo then "  (WORN)" else "")
 			infoName.TextColor3 = if camo.mastery then MASTERY_COLOR[camo.mastery] else MenuConfig.COLOR_FLASH
 			infoText.Text = if open
@@ -490,6 +511,7 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 		gunButtons[id] = b
 		b.Activated:Connect(function()
 			selectedGun = id
+			previewAttach = nil
 			refresh()
 			buildPreview()
 		end)
@@ -577,6 +599,20 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 	-- Two tabs: CAMOS (the grid above) and ATTACHMENTS (this frame, same place). One row per slot; a button per
 	-- attachment that fits the gun: click to put on / take off (KitEquip remote; the server re-checks everything).
 	local AC, AL = AttachmentConfig.config, AttachmentConfig.logic
+	local function gunKills(): number
+		if isOwner() then
+			return math.huge
+		end
+		local st = stats()
+		return if type(st.k) == "number" then st.k else 0
+	end
+	-- the action button for the picked attachment: EQUIP / REMOVE / LOCKED (kills) / KIT FULL
+	local kitAct = ButtonFx.create(panel, "EQUIP", UDim2.fromScale(0.2, 0.065), 5, deps)
+	kitAct.AnchorPoint = Vector2.new(0, 1)
+	kitAct.Position = UDim2.fromScale(0.62, 0.975)
+	kitAct.Visible = false
+	kitAct.Name = "KitActionButton"
+	local kitActState = "none" -- "equip" | "remove" | "locked" | "full" | "none"
 	local MOD_NAMES: { [string]: string } = {
 		SPREAD_ADS = "aim spread",
 		SPREAD_HIP = "hip spread",
@@ -681,27 +717,19 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 		b.Parent = row
 		kitButtons[a.id] = { b = b, name = name, sub = sub, stroke = kStroke }
 		b.Activated:Connect(function()
-			local def = WeaponConfig.get(selectedGun)
-			kitInfoName.Text = string.upper(a.name)
-			kitInfo.Text = a.blurb .. "   (" .. modsText(a) .. ")"
-			local st = stats()
-			local kills = if type(st.k) == "number" then st.k else 0
-			if not AL.fits(a, def) or kills < a.kills then
-				return
+			-- pick = preview it on the gun (locked or not); the action button below equips / removes it
+			previewAttach = a.id
+			if refreshKitHook then
+				refreshKitHook()
 			end
-			local on = not table.find(WeaponKits.kitOf(player, selectedGun), a.id)
-			local r = ReplicatedStorage:FindFirstChild(AC.REMOTE)
-			if r and r:IsA("RemoteEvent") then
-				r:FireServer(selectedGun, a.id, on)
-			end
+			buildPreview()
 		end)
 	end
 
 	local function refreshKit()
 		local def = WeaponConfig.get(selectedGun) :: any
 		local kit = WeaponKits.kitOf(player, selectedGun)
-		local st = stats()
-		local kills = if type(st.k) == "number" then st.k else 0
+		local kills = gunKills()
 		local takes = AL.takesKits(def)
 		kitHead.Text = if takes
 			then string.format(
@@ -709,14 +737,20 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 				string.upper(def.displayName),
 				#kit,
 				AC.MAX_PER_GUN,
-				kills
-			)
+				if type(stats().k) == "number" then stats().k else 0
+			) .. (if isOwner() then "  (OWNER: ALL OPEN)" else "")
 			else string.upper(def.displayName) .. " TAKES NO ATTACHMENTS"
 		for _, row in slotRows do
 			row.Visible = takes
 		end
 		-- hide attachments that do not fit this gun; pack the rest to the left of their row
 		local shown: { [string]: number } = {}
+		local perSlot: { [string]: number } = {} -- buttons in each row: 4 in a row get narrower
+		for _, a in AC.LIST do
+			if takes and AL.fits(a, def) then
+				perSlot[a.slot] = (perSlot[a.slot] or 0) + 1
+			end
+		end
 		for _, a in AC.LIST do
 			local kb = kitButtons[a.id]
 			local fits = takes and AL.fits(a, def)
@@ -724,21 +758,65 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 			if fits then
 				local n = (shown[a.slot] or 0) + 1
 				shown[a.slot] = n
-				kb.b.Position = UDim2.fromScale(0.2 + (n - 1) * 0.27, 0.04)
+				local w = math.min(0.27, 0.8 / math.max(perSlot[a.slot] or 1, 1))
+				kb.b.Position = UDim2.fromScale(0.2 + (n - 1) * w, 0.04)
+				kb.b.Size = UDim2.fromScale(w - 0.01, 0.92)
 				local on = table.find(kit, a.id) ~= nil
 				local open = kills >= a.kills
+				local picked = previewAttach == a.id
 				kb.sub.Text = if on
-					then "ON"
-					elseif open then "Click to add"
-					else string.format("%d/%d kills", kills, a.kills)
+					then "EQUIPPED"
+					elseif open then "Unlocked"
+					else string.format("LOCKED %d/%d kills", kills, a.kills)
 				kb.sub.TextColor3 = if on then MenuConfig.COLOR_EMBER else MenuConfig.COLOR_ASH
 				kb.name.TextTransparency = if open then 0 else 0.45
-				kb.stroke.Color = if on then MenuConfig.COLOR_EMBER else Color3.fromRGB(60, 40, 40)
-				kb.stroke.Thickness = if on then 3 else 1
+				kb.stroke.Color = if picked
+					then MenuConfig.COLOR_FLASH
+					elseif on then MenuConfig.COLOR_EMBER
+					else Color3.fromRGB(60, 40, 40)
+				kb.stroke.Thickness = if on or picked then 3 else 1
 				kb.b.BackgroundColor3 = if on then Color3.fromRGB(70, 22, 16) else Color3.fromRGB(30, 22, 22)
 			end
 		end
+		-- the picked attachment: info + action button
+		local pa = previewAttach and AL.get(previewAttach)
+		if pa and takes and AL.fits(pa, def) then
+			kitInfoName.Text = string.upper(pa.name) .. "  -  " .. AC.SLOT_NAMES[pa.slot]
+			kitInfo.Text = pa.blurb .. "   (" .. modsText(pa) .. ")"
+			local on = table.find(kit, pa.id) ~= nil
+			local sameSlot = false
+			for _, k in kit do
+				local b = AL.get(k)
+				if b and b.slot == pa.slot then
+					sameSlot = true
+				end
+			end
+			if on then
+				kitActState, kitAct.Text = "remove", "REMOVE"
+			elseif kills < pa.kills then
+				kitActState, kitAct.Text = "locked", string.format("LOCKED  %d/%d KILLS", kills, pa.kills)
+			elseif #kit >= AC.MAX_PER_GUN and not sameSlot then
+				kitActState, kitAct.Text = "full", string.format("KIT FULL %d/%d", #kit, AC.MAX_PER_GUN)
+			else
+				kitActState, kitAct.Text = "equip", if sameSlot then "SWAP IN" else "EQUIP"
+			end
+			kitAct.Visible = true
+			kitAct.TextTransparency = if kitActState == "locked" or kitActState == "full" then 0.4 else 0
+		else
+			kitActState = "none"
+			kitAct.Visible = false
+		end
 	end
+	kitAct.Activated:Connect(function()
+		local id = previewAttach
+		if id == nil or (kitActState ~= "equip" and kitActState ~= "remove") then
+			return
+		end
+		local r = ReplicatedStorage:FindFirstChild(AC.REMOTE)
+		if r and r:IsA("RemoteEvent") then
+			r:FireServer(selectedGun, id, kitActState == "equip")
+		end
+	end)
 
 	refreshKitHook = function()
 		if mode == "kits" then
@@ -758,12 +836,19 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 		none.Visible = not kits
 		tabCamos.BackgroundColor3 = if kits then Color3.fromRGB(28, 22, 22) else MenuConfig.COLOR_BLOOD
 		tabKits.BackgroundColor3 = if kits then MenuConfig.COLOR_BLOOD else Color3.fromRGB(28, 22, 22)
+		if not kits then
+			kitAct.Visible = false
+			if previewAttach then
+				previewAttach = nil
+				buildPreview()
+			end
+		end
 		if kits then
 			equip.Visible = false
 			kitInfoName.Text = ""
 			kitInfo.Text = "Kills with a gun unlock its attachments. Up to "
 				.. AC.MAX_PER_GUN
-				.. " per gun, one per slot. Your kit is on the gun whenever you get it."
+				.. " per gun, one per slot. Pick one to see it on the gun, then EQUIP. Your kit is on the gun whenever you get it."
 			refreshKit()
 		else
 			refresh()
@@ -935,7 +1020,7 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 	table.insert(
 		connections,
 		equip.Activated:Connect(function()
-			if L.unlocked(stats(), selectedCamo) then
+			if camoOpen(stats(), selectedCamo) then
 				sendEquip(selectedCamo)
 			end
 		end)

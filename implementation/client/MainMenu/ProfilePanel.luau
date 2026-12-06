@@ -289,7 +289,7 @@ function ProfilePanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> 
 		local equipped = BannerView.idOf(me)
 		local have, total = 0, #BC.BANNERS
 		for i, b in BC.BANNERS do
-			local open = BL.unlocked(b, facts)
+			local open = me:GetAttribute("IsOwner") == true or BL.unlocked(b, facts) -- D-111 owner has all
 			if open then
 				have += 1
 			end
