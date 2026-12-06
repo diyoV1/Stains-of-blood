@@ -5,6 +5,35 @@ Claude adds an entry at the end of every session (before the last commit). Keep 
 
 ---
 
+## 2026-12-06 (later) — second PC
+
+**Done:**
+- **Owner tools (D-111):** your account (and anyone playing in Studio) has every camo, attachment and banner unlocked. In a match, **F8** opens the OWNER panel:
+  - +50,000 points, open all doors, power on, kill all, heal, god mode;
+  - jump to a round (5–50) and give any weapon;
+  - teleport next to any mission target the phone knows.
+- **Flashlight levels (D-112):** tap V = on/off. **Hold V for 1.2 s** = buy a brighter light:
+  - Work Light 1,000; Flood Light 2,500; Sun Lamp 5,000;
+  - each level lights farther and adds a glow around you;
+  - tested: the hold bought level 1.
+- **Camos load faster:** all camo images now download in the background while you are in the menu.
+- **"Ladder" mission:** the Coffin Lid shield and the Saint's Bones both work in tests. The likely problem was no feedback, so the shield now shows every step on screen, and its bench prompt says how many parts are missing.
+- **Attachment research** done (`research/weapons/attachments.md`). Two new attachments added: **Snap Grip** (faster aim) and **Heavy Rounds** (harder headshots).
+
+**Next (rest of your last request, in this order):**
+1. Attachment preview before unlocking, with UNLOCK/EQUIP buttons in GUNSMITH.
+2. Sketchfab models for the Arc Caster, Bone Lance and Isotope Launcher.
+3. GOAT legendary camo with heavy effects and tracers (needs the Soul mission done plus rank 60; the owner always has it).
+4. **Soul Seals (SS)** mission on Hollowmere: 5 secret aura rooms, each with a mini-boss and an item; all 5 items summon a floating soul gunner.
+5. UI overhaul mockups for your approval.
+6. Attachments that need new systems: Glide Stock, Punch Rounds, Twin Zoom, Hunter Sight, Twin Pistols.
+
+**Notes:**
+- If the "ladder" mission still fails, say what the ladder looked like and where it was. There is no item called "ladder" in the code.
+- Git cleanup prints "bad tree object" after commits. The history is fine (every branch reads OK); two unused leftover objects are missing. `git gc --prune=now` should clear it. Not run yet; ask first.
+
+---
+
 ## 2026-12-06 — second PC (the one with the API keys)
 
 **Done:**
