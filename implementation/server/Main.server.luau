@@ -406,6 +406,9 @@ if SpawnService and VariantService then
 	if PlayerStateService then
 		VariantService.setDamageHook(PlayerStateService.damage)
 	end
+	if RoundService then
+		RoundService.GameStarted.connect(VariantService.resetGame) -- D-095: acid puddles
+	end
 end
 -- D-046: the charged Conduit drops a power-up.
 if QuestService then

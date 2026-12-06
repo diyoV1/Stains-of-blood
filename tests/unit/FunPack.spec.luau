@@ -29,10 +29,24 @@ return function(T: typeof(TestHarness))
 			expect(ZombieVariantLogic.pick(1, ZombieVariantConfig, 0, 0)).toBeNil()
 			expect(ZombieVariantLogic.pick(3, ZombieVariantConfig, 0, 0.99)).toBe("sprinter") -- only one unlocked
 			expect(ZombieVariantLogic.pick(3, ZombieVariantConfig, 0.5, 0)).toBeNil() -- roll above the chance
-			-- round 8: weights sprinter 5, bloater 3, ironhide 2 (total 10)
-			expect(ZombieVariantLogic.pick(8, ZombieVariantConfig, 0, 0.49)).toBe("sprinter")
+			-- round 8: weights sprinter 5, bloater 3, ironhide 2, spitter 3 (total 13)
+			expect(ZombieVariantLogic.pick(8, ZombieVariantConfig, 0, 0.38)).toBe("sprinter")
 			expect(ZombieVariantLogic.pick(8, ZombieVariantConfig, 0, 0.5)).toBe("bloater")
-			expect(ZombieVariantLogic.pick(8, ZombieVariantConfig, 0, 0.85)).toBe("ironhide")
+			expect(ZombieVariantLogic.pick(8, ZombieVariantConfig, 0, 0.7)).toBe("ironhide")
+			expect(ZombieVariantLogic.pick(8, ZombieVariantConfig, 0, 0.9)).toBe("spitter")
+			-- round 5: no spitter yet (minRound 6)
+			expect(ZombieVariantLogic.pick(5, ZombieVariantConfig, 0, 0.99)).toBe("bloater")
+		end)
+
+		it("D-095 spitter: spits only in range, with sight, off cooldown", function()
+			local c = ZombieVariantConfig
+			expect(ZombieVariantLogic.canSpit(20, true, c.SPIT_COOLDOWN, c)).toBe(true)
+			expect(ZombieVariantLogic.canSpit(20, false, c.SPIT_COOLDOWN, c)).toBe(false)
+			expect(ZombieVariantLogic.canSpit(c.SPIT_MIN - 1, true, 99, c)).toBe(false)
+			expect(ZombieVariantLogic.canSpit(c.SPIT_MAX + 1, true, 99, c)).toBe(false)
+			expect(ZombieVariantLogic.canSpit(20, true, c.SPIT_COOLDOWN - 0.1, c)).toBe(false)
+			expect(ZombieVariantLogic.spitFlight(1, c)).toBe(0.5)
+			expect(ZombieVariantLogic.spitFlight(c.SPIT_SPEED * 2, c)).toBeCloseTo(2, 1e-9)
 		end)
 
 		it("burst damage falls off to the edge and is 0 outside", function()

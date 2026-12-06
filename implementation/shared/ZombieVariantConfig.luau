@@ -5,6 +5,8 @@
 --   Sprinter  fast and fragile: always runs at sprint speed x1.25, 70 % health
 --   Bloater   swollen, slower; bursts 0.6 s after death and hurts players (and other zombies) nearby
 --   Ironhide  armoured brute: x2.5 health, bigger, slower, hits harder, worth more points
+--   Spitter   (D-095) keeps walking at you but, from SPIT_MIN..SPIT_MAX studs with a clear line, lobs an acid glob at
+--             where you are heading; it splashes on landing and leaves a burning puddle for PUDDLE_TIME s
 
 export type VariantDef = {
 	id: string,
@@ -34,6 +36,20 @@ ZombieVariantConfig.BURST_RADIUS = 9 -- studs
 ZombieVariantConfig.BURST_PLAYER_DAMAGE = 45 -- at the centre; linear down to BURST_MIN_MULT at the edge
 ZombieVariantConfig.BURST_MIN_MULT = 0.3
 ZombieVariantConfig.BURST_ZOMBIE_DAMAGE = 400 -- the burst hurts other zombies too (no points)
+
+-- Spitter (D-095).
+ZombieVariantConfig.SPIT_MIN = 10 -- studs: closer than this it just claws
+ZombieVariantConfig.SPIT_MAX = 38
+ZombieVariantConfig.SPIT_COOLDOWN = 5 -- s between globs (first glob after a random 1..COOLDOWN s)
+ZombieVariantConfig.SPIT_WINDUP = 0.45 -- s from the attack pose to the throw
+ZombieVariantConfig.SPIT_SPEED = 32 -- studs/s along the ground (flight time = distance / speed, at least 0.5 s)
+ZombieVariantConfig.SPIT_LEAD = 0.6 -- share of the target's velocity x flight time added to the aim point
+ZombieVariantConfig.SPLASH_RADIUS = 4
+ZombieVariantConfig.SPLASH_DAMAGE = 20
+ZombieVariantConfig.PUDDLE_RADIUS = 5
+ZombieVariantConfig.PUDDLE_TIME = 6
+ZombieVariantConfig.PUDDLE_TICK = 0.5
+ZombieVariantConfig.PUDDLE_DAMAGE = 6 -- per tick while standing in it
 
 ZombieVariantConfig.VARIANTS = {
 	sprinter = {
@@ -75,9 +91,22 @@ ZombieVariantConfig.VARIANTS = {
 		bonusPoints = 60,
 		forceSprint = false,
 	},
+	spitter = {
+		id = "spitter",
+		displayName = "Spitter",
+		minRound = 6,
+		weight = 3,
+		healthMult = 0.9,
+		speedMult = 0.9,
+		damageMult = 0.8,
+		scale = 1,
+		color = { 170, 90, 230 },
+		bonusPoints = 40,
+		forceSprint = false,
+	},
 } :: { [string]: VariantDef }
 
-ZombieVariantConfig.ORDER = { "sprinter", "bloater", "ironhide" }
+ZombieVariantConfig.ORDER = { "sprinter", "bloater", "ironhide", "spitter" }
 
 for _, def in ZombieVariantConfig.VARIANTS do
 	table.freeze(def.color)

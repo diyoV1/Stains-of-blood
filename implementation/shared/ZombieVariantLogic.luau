@@ -50,4 +50,14 @@ function ZombieVariantLogic.burstDamage(dist: number, cfg: any): number
 	return math.floor(cfg.BURST_PLAYER_DAMAGE * mult + 0.5)
 end
 
+-- D-095 Spitter: may it spit now? `dist` to the target, `sight` = clear line, `since` = s since its last glob.
+function ZombieVariantLogic.canSpit(dist: number, sight: boolean, since: number, cfg: any): boolean
+	return sight and dist >= cfg.SPIT_MIN and dist <= cfg.SPIT_MAX and since >= cfg.SPIT_COOLDOWN
+end
+
+-- D-095: flight time of a glob over `dist` studs (at least 0.5 s).
+function ZombieVariantLogic.spitFlight(dist: number, cfg: any): number
+	return math.max(0.5, dist / cfg.SPIT_SPEED)
+end
+
 return table.freeze(ZombieVariantLogic)

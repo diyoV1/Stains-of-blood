@@ -6,10 +6,16 @@
 --   * A kill of a special zombie pays its bonusPoints to the killer on top of the normal kill points.
 --   * Bloater: BURST_FUSE s after death it bursts: player damage through the damage hook (PlayerStateService.damage,
 --     so a burst can down you), zombie damage without points, and the rocket blast effect for everyone.
+--   * Spitter (D-095): every 0.25 s each living spitter looks for the nearest standing player in SPIT_MIN..SPIT_MAX
+--     with a clear line; off cooldown it rears up (attack pose), then lobs a glob at where the player is heading.
+--     ReplicatedStorage.VariantFx ("spit", from, to, flight) lets clients draw the arc. On landing: SPLASH_DAMAGE to
+--     players within SPLASH_RADIUS and an acid puddle (server part) that burns PUDDLE_DAMAGE per PUDDLE_TICK.
 -- Model attribute Variant = id (presentation: the client can colour / label it; the Highlight is added server-side).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ZombieVariantConfig = require(Shared:WaitForChild("ZombieVariantConfig"))
@@ -23,6 +29,12 @@ local initialised = false
 local started = false
 local rng = Random.new()
 local damagePlayer: ((player: Player, amount: number) -> ())? = nil
+local fxRemote: RemoteEvent
+local C = ZombieVariantConfig
+-- D-095 spitter state: last glob time per zombie id, live puddles
+local lastSpit: { [number]: number } = {}
+type Puddle = { part: BasePart, center: Vector3, ends: number, nextTick: number }
+local puddles: { Puddle } = {}
 
 -- Burst "weapon" for DamageService.explode (only the explosion fields are read).
 local BURST_DEF = table.freeze({
@@ -79,8 +91,183 @@ local function burst(position: Vector3)
 	DamageService.explode(nil, BURST_DEF, position, 0)
 end
 
+local function hurt(player: Player, amount: number)
+	local hook = damagePlayer
+	if hook then
+		hook(player, amount)
+	else
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			humanoid:TakeDamage(amount)
+		end
+	end
+end
+
+local function standingRoot(player: Player): BasePart?
+	local life = player:GetAttribute("LifeState")
+	if life ~= nil and life ~= "Alive" then
+		return nil
+	end
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if root == nil or not root:IsA("BasePart") or humanoid == nil or humanoid.Health <= 0 then
+		return nil
+	end
+	return root
+end
+
+local function floorBelow(at: Vector3, ignore: { Instance }): Vector3
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ignore
+	local hit = Workspace:Raycast(at + Vector3.new(0, 3, 0), Vector3.new(0, -40, 0), params)
+	return if hit then hit.Position else at - Vector3.new(0, 3, 0)
+end
+
+local function makePuddle(center: Vector3)
+	local p = Instance.new("Part")
+	p.Name = "AcidPuddle"
+	p.Shape = Enum.PartType.Cylinder
+	p.Size = Vector3.new(0.12, C.PUDDLE_RADIUS * 2, C.PUDDLE_RADIUS * 2)
+	p.CFrame = CFrame.new(center + Vector3.new(0, 0.07, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	p.Material = Enum.Material.Neon
+	p.Color = Color3.fromRGB(150, 230, 60)
+	p.Transparency = 0.35
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	local fumes = Instance.new("ParticleEmitter")
+	fumes.Color = ColorSequence.new(Color3.fromRGB(170, 240, 80))
+	fumes.Size = NumberSequence.new(0.6, 1.6)
+	fumes.Transparency = NumberSequence.new(0.4, 1)
+	fumes.Lifetime = NumberRange.new(0.8, 1.4)
+	fumes.Rate = 14
+	fumes.Speed = NumberRange.new(1, 3)
+	fumes.EmissionDirection = Enum.NormalId.Right
+	fumes.Parent = p
+	p.Parent = Workspace
+	local now = os.clock()
+	table.insert(puddles, { part = p, center = center, ends = now + C.PUDDLE_TIME, nextTick = now })
+end
+
+local function spit(handle: NPCService.ZombieHandle, root: BasePart)
+	lastSpit[handle.id] = os.clock()
+	NPCService.playAttack(handle.id)
+	task.delay(C.SPIT_WINDUP, function()
+		if not NPCService.isAlive(handle.id) then
+			return
+		end
+		local from = handle.root.Position + Vector3.new(0, 1.5, 0)
+		local dist = (Vector3.new(root.Position.X, 0, root.Position.Z) - Vector3.new(from.X, 0, from.Z)).Magnitude
+		local flight = ZombieVariantLogic.spitFlight(dist, C)
+		local v = root.AssemblyLinearVelocity
+		local aim = root.Position + Vector3.new(v.X, 0, v.Z) * flight * C.SPIT_LEAD
+		local ignore: { Instance } = { handle.model }
+		for _, p in Players:GetPlayers() do
+			if p.Character then
+				table.insert(ignore, p.Character)
+			end
+		end
+		local to = floorBelow(aim, ignore)
+		fxRemote:FireAllClients("spit", from, to, flight)
+		task.delay(flight, function()
+			for _, p in Players:GetPlayers() do
+				local r = standingRoot(p)
+				if r and (r.Position - to).Magnitude <= C.SPLASH_RADIUS + 2.5 then
+					hurt(p, C.SPLASH_DAMAGE)
+				end
+			end
+			makePuddle(to)
+		end)
+	end)
+end
+
+local function hasSight(from: Vector3, to: Vector3, zombie: Model, character: Model): boolean
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	-- the glob is lobbed: other zombies don't block the line, walls and windows do
+	local zombies = Workspace:FindFirstChild("Zombies")
+	params.FilterDescendantsInstances = if zombies then { zombie, zombies } else { zombie }
+	params.CollisionGroup = "Default"
+	local hit = Workspace:Raycast(from, to - from, params)
+	return hit == nil or hit.Instance:IsDescendantOf(character)
+end
+
+local function spitterStep()
+	local now = os.clock()
+	for _, handle in NPCService.getAlive() do
+		if handle.model:GetAttribute("Variant") == "spitter" then
+			if lastSpit[handle.id] == nil then
+				lastSpit[handle.id] = now - C.SPIT_COOLDOWN + rng:NextNumber(1, C.SPIT_COOLDOWN)
+			end
+			local from = handle.root.Position + Vector3.new(0, 1.5, 0)
+			local best, bestRoot, bestD = nil, nil, math.huge
+			for _, p in Players:GetPlayers() do
+				local r = standingRoot(p)
+				if r then
+					local d = (r.Position - from).Magnitude
+					if d < bestD then
+						best, bestRoot, bestD = p, r, d
+					end
+				end
+			end
+			if best and bestRoot then
+				local since = now - lastSpit[handle.id]
+				if since >= C.SPIT_COOLDOWN and bestD >= C.SPIT_MIN and bestD <= C.SPIT_MAX then
+					local sight = hasSight(from, bestRoot.Position, handle.model, bestRoot.Parent :: Model)
+					if ZombieVariantLogic.canSpit(bestD, sight, since, C) then
+						spit(handle, bestRoot)
+					end
+				end
+			end
+		end
+	end
+end
+
+local function puddleStep()
+	local now = os.clock()
+	for i = #puddles, 1, -1 do
+		local pd = puddles[i]
+		if now >= pd.ends then
+			pd.part:Destroy()
+			table.remove(puddles, i)
+		elseif now >= pd.nextTick then
+			pd.nextTick = now + C.PUDDLE_TICK
+			for _, p in Players:GetPlayers() do
+				local r = standingRoot(p)
+				if r then
+					local off = r.Position - pd.center
+					if Vector3.new(off.X, 0, off.Z).Magnitude <= C.PUDDLE_RADIUS and math.abs(off.Y) < 6 then
+						hurt(p, C.PUDDLE_DAMAGE)
+					end
+				end
+			end
+		end
+	end
+end
+
+-- New game: clear the puddles.
+function VariantService.resetGame()
+	for _, pd in puddles do
+		pd.part:Destroy()
+	end
+	table.clear(puddles)
+	table.clear(lastSpit)
+end
+
 function VariantService.init()
 	initialised = true
+	local old = ReplicatedStorage:FindFirstChild("VariantFx")
+	if old then
+		old:Destroy()
+	end
+	local r = Instance.new("RemoteEvent")
+	r.Name = "VariantFx"
+	r.Parent = ReplicatedStorage
+	fxRemote = r
 end
 
 function VariantService.start()
@@ -99,6 +286,19 @@ function VariantService.start()
 		if def and def.bonusPoints > 0 and typeof(info.attacker) == "Instance" then
 			EconomyService.award(info.attacker, def.bonusPoints, "variant:" .. def.id)
 		end
+	end)
+	local acc = 0
+	RunService.Heartbeat:Connect(function(dt: number)
+		acc += dt
+		if acc < 0.25 then
+			return
+		end
+		acc = 0
+		spitterStep()
+		puddleStep()
+	end)
+	NPCService.Despawned.connect(function(id: number)
+		lastSpit[id] = nil
 	end)
 	NPCService.Died.connect(function(id: number, _source: any, position: Vector3)
 		local handle = NPCService.getHandle(id)
