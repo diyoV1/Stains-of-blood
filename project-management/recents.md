@@ -19,7 +19,9 @@ The owner's Epidemic Sound key was NOT used (licence); owner should revoke it.
    in-game UI clicks, round bell, game-over gong, victory sting, box open / jingle / leave, forge run (`GameSounds`,
    ArmoryService, NPCService). Seen in a Studio match. Footsteps / landing stay Roblox's default sounds (no doubles).
    Not wired: ZOMBIE_HIT (bullet hits already use the flesh impact).
-3. Then the rest of the 25 list below.
+3. #1 UI overhaul mockups: DRAFTED (menu, gunsmith, PC HUD, phone HUD, with background glows) on the design canvas
+   https://claude.ai/artifact/HSCwgoXNQobKZN76EeYyvv . Waiting for owner approval or changes, then #2 build.
+4. Then the rest of the 25 list below.
 
 ## 2026-12-06 (night) — second PC
 
