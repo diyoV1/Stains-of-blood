@@ -240,6 +240,8 @@ end
 
 -- One ray of a shot (a bullet or one pellet). `quiet` = a pellet after the first few: no FX relay, no HitConfirm (the
 -- caller sends one combined confirm). Returns the result and the HitConfirm kind ("hit"/"head"/"kill"/"headkill" or nil).
+local lastZombieModel: Model? = nil -- the zombie model the last resolveRay hit (Punch Rounds skips it on the next cast)
+
 local function resolveRay(
 	player: Player,
 	def: any,
@@ -247,9 +249,13 @@ local function resolveRay(
 	dir: Vector3,
 	shotId: number,
 	confirmNow: boolean,
-	relay: boolean
+	relay: boolean,
+	travelled: number?, -- Punch Rounds: distance already flown before `origin` (falloff and range)
+	scale: number? -- Punch Rounds: damage multiplier for a zombie behind the first
 ): (ShotResult, string?)
-	local result = Workspace:Raycast(origin, dir * def.MAX_RANGE, rayParams)
+	local before = travelled or 0
+	lastZombieModel = nil
+	local result = Workspace:Raycast(origin, dir * math.max(0, def.MAX_RANGE - before), rayParams)
 	if result == nil then
 		local endPos = origin + dir * math.min(def.MAX_RANGE, def.FX_MAX_DIST)
 		if relay then
@@ -332,8 +338,12 @@ local function resolveRay(
 	end
 
 	local location = WeaponMath.locationOf(result.Instance.Name)
-	local damage = WeaponMath.damageAt(def, result.Distance, location)
+	local damage = WeaponMath.damageAt(def, before + result.Distance, location)
+	if scale then
+		damage = math.max(1, math.floor(damage * scale + 0.5))
+	end
 	local model = result.Instance:FindFirstAncestorOfClass("Model")
+	lastZombieModel = model
 	local applied, killed, kind = applyHit(
 		player,
 		def,
@@ -389,6 +399,38 @@ local function sendCombined(player: Player, shotId: number, kinds: { string })
 	if confirm and combined then
 		confirm:FireClient(player, shotId, combined)
 	end
+end
+
+-- 2026-12-07 Punch Rounds (#4, research/weapons/attachments.md row 18): a bullet with PIERCE > 1 goes through up to
+-- PIERCE zombies; each zombie behind the first takes PIERCE_DAMAGE_STEP times the one before ([ROBLOX] HYPOTHESIS).
+-- A wall or a player stops it; one combined hit confirm per shot.
+local PIERCE_DAMAGE_STEP = 0.75
+
+local function resolvePiercing(player: Player, def: any, origin: Vector3, dir: Vector3, shotId: number): ShotResult
+	local filter = rayParams.FilterDescendantsInstances
+	local kinds: { string } = {}
+	local first: ShotResult? = nil
+	local from, travelled, scale = origin, 0, 1
+	for _ = 1, math.max(1, math.floor(def.PIERCE)) do
+		local r, kind = resolveRay(player, def, from, dir, shotId, false, true, travelled, scale)
+		if kind then
+			table.insert(kinds, kind)
+		end
+		if first == nil then
+			first = r
+		end
+		local model = lastZombieModel
+		if r.kind ~= "zombie" or model == nil then
+			break
+		end
+		table.insert(filter, model)
+		rayParams.FilterDescendantsInstances = filter
+		travelled = r.distance
+		from = r.position
+		scale *= PIERCE_DAMAGE_STEP
+	end
+	sendCombined(player, shotId, kinds)
+	return first :: ShotResult
 end
 
 -- World-only line of sight (characters, zombies and corpses never block).
@@ -708,6 +750,9 @@ function DamageService.resolveShot(
 	end
 	local pellets = math.max(1, math.floor(def.PELLETS or 1))
 	if pellets == 1 then
+		if (def.PIERCE or 1) > 1 and playerHitHook == nil then
+			return resolvePiercing(player, def, origin, dir, shotId) -- Punch Rounds (zombies only, not PvP)
+		end
 		return (resolveRay(player, def, origin, dir, shotId, true, true))
 	end
 	local dirs = WeaponMath.pelletDirs({ x = dir.X, y = dir.Y, z = dir.Z }, def, shotId)

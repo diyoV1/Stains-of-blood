@@ -41,7 +41,7 @@ export type WeaponDef = {
 	ATTACK: string, -- "bullet" (hitscan) | "beam" (hitscan that pierces PIERCE zombies) | "explosive" (rocket) | "melee"
 	-- | "chain" (D-045: hitscan whose hit arcs on to CHAIN_JUMPS more zombies)
 	INFINITE_AMMO: boolean, -- melee: never spends or reloads
-	PIERCE: number, -- beam: zombies one shot can pass through (1 = stops at the first)
+	PIERCE: number, -- beam, or bullet with Punch Rounds: zombies one shot can pass through (1 = stops at the first)
 	EXPLOSION_RADIUS: number, -- explosive: studs
 	EXPLOSION_DAMAGE: number, -- explosive: damage at the centre
 	EXPLOSION_MIN_MULT: number, -- explosive: multiplier at the edge of the radius (linear in between)

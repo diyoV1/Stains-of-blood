@@ -154,6 +154,16 @@ local LIST: { Attachment } = {
 		mods = { HEADSHOT_MULT = 1.25 },
 		classes = { "rifle", "marksman", "pistol" },
 	},
+	{
+		-- 2026-12-07 from research/weapons/attachments.md row 18 (BO3 "FMJ" idea, our own name and number)
+		id = "punch_rounds",
+		name = "Punch Rounds",
+		slot = "magazine",
+		blurb = "Bullets punch through a zombie into the one behind it.",
+		kills = 200,
+		mods = { PIERCE = 2 },
+		notClasses = { "shotgun" },
+	},
 	-- STOCK
 	{
 		id = "light_stock",
@@ -201,7 +211,7 @@ local AttachmentConfig = {
 	REMOTE = "KitEquip", -- C->S (gun: string, attachmentId: string, on: boolean), ReplicatedStorage
 	STORE_NAME = "SoB_Kits_v1",
 	-- whole-number fields: rounded after the multiplier (at least 1)
-	INTEGER = { MAG_SIZE = true, RESERVE_MAX = true, RPM = false } :: { [string]: boolean },
+	INTEGER = { MAG_SIZE = true, RESERVE_MAX = true, PIERCE = true, RPM = false } :: { [string]: boolean },
 }
 
 local Logic = {}
