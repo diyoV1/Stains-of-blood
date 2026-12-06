@@ -13,7 +13,7 @@ the owner before each next one. Camos were added by the owner in the same messag
 6. **Friends + spectating**: invite button, fair late-join points, watch teammates when dead.
 7. **New boss or special zombie per map** (e.g. a gun thief, a spitter variant).
 8. **Camo mastery** (owner, 2026-12-06): 50+ camos per gun from challenges, then Silver → Gold → Ultra (animated galaxy)
-   → Devil (red floating atoms, glowing red traces, hellfire). In progress (D-105).
+   → Devil (red floating atoms, glowing red traces, hellfire). ✅ code done (D-105), needs a Studio check.
 
 ---
 
