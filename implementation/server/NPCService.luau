@@ -716,6 +716,7 @@ local function releaseModel(entry: PooledModel)
 			"HitPos",
 			"HitPart",
 			"HitCamo",
+			"SoulAura", -- D-114
 		}
 	do
 		entry.model:SetAttribute(name, nil)

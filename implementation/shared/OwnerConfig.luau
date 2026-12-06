@@ -25,6 +25,8 @@ local OwnerConfig = {
 		god = true,
 		teleport = true,
 		heal = true,
+		soulseal = true, -- D-114: start the next Soul Seal trial now
+		soulaltar = true, -- D-114: mark all five items taken and raise the Soul Altar
 	}),
 }
 

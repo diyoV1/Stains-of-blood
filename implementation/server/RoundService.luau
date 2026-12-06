@@ -57,6 +57,11 @@ export type SpecialHooks = {
 	aftermath: number, -- s between the last kill and the normal break
 }
 local specialHooks: SpecialHooks? = nil
+-- D-114: while hold() is true a round can't end (a Soul Seal trial is under way off the map)
+local roundHold: (() -> boolean)? = nil
+function RoundService.setHold(fn: (() -> boolean)?)
+	roundHold = fn
+end
 function RoundService.setSpecialHooks(hooks: SpecialHooks?)
 	specialHooks = hooks
 end
@@ -198,7 +203,7 @@ local function runGame(token: number)
 					warn("[RoundService] boss lost: finishing round as a normal round")
 					bossRound = false
 				end
-			elseif RoundLogic.roundOver(remaining, aliveZombies) then
+			elseif RoundLogic.roundOver(remaining, aliveZombies) and not (roundHold and roundHold()) then
 				break
 			end
 			task.wait(RoundConfig.ROUND_END_POLL)

@@ -295,6 +295,7 @@ thanks: "Kenney (www.kenney.nl)", "Quaternius (quaternius.com)".
 - (only if downloaded and used) "Gunshot, Distant, A.wav" by InspectorJ (www.jshaw.co.uk) of Freesound.org, licensed CC BY 4.0.
 
 - Weapon models via Sketchfab, all licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/): "SMG-M32" by Frostoise (https://sketchfab.com/3d-models/smg-m32-3a5f98f75e804e5888379cbe640cc883); "AR-181" by Frostoise (https://sketchfab.com/3d-models/ar-181-f32fe06215434fb2a159d29343079a1e); "Remington 870 (PBR|GR)" by tris09 (https://sketchfab.com/3d-models/remington-870-pbrgr-26e37df4c38c4e8a9da8adeb4b66bff6); "Low-Poly AS "Val"" by notcplkerry (https://sketchfab.com/3d-models/low-poly-as-val-2b8cda7a787d4c2ca8ea51f9baa4a1ec); "Low-Poly FN FAL" by TastyTony (https://sketchfab.com/3d-models/low-poly-fn-fal-c737946bdccf4441b558b97ede5d0e3b); "Machine Pistol MAC-11" by kutejnikov (https://sketchfab.com/3d-models/machine-pistol-mac-11-59b6839f305f44c5a9bc5c2762e7be93); "Double Barrel Shotgun" by Pepego (https://sketchfab.com/3d-models/double-barrel-shotgun-04741a40f2224cffafc343b0236d5bbe); "RPG 7 ( Free Model )" by javadbayat (https://sketchfab.com/3d-models/rpg-7-free-model-99c0af8a1803490a86edc48cd3bfc700); "Katana (*FREE*)" by Kimblyy (https://sketchfab.com/3d-models/katana-free-5d51e5d1ce734d75aa7522dad6351935); "GameReady: Colt Python Revolver" by HYQQM, CC BY 4.0; "Sci Fi Assault rifle laser blaster" by Artem.Goyko (https://sketchfab.com/3d-models/sci-fi-assault-rifle-laser-blaster-f730872e1ee843e9a3934e9e3f6719c0); "Electric Rifle" by Jerd (https://sketchfab.com/3d-models/1a940582312e41cdadca0fbe948da754); "Bio-Raygun" by 3D_Kalakar (https://sketchfab.com/3d-models/acf2437fecd4414b926599ec2197f908); "Makeshift Metal Plasma Launcher" by ChampComputings (https://sketchfab.com/3d-models/3ced1dd99efa478f8cf59539df89bddc).
+- Soul Seals items via Sketchfab, all licensed CC BY 4.0: "Vintage Kerosene Lantern" by mana5677 (https://sketchfab.com/3d-models/daf80f9b7af547d0b5a78f3f8e6e7ff1); "Anatomical Heart 3d Model" by marminap (https://sketchfab.com/3d-models/5f8489ac97bd4145a37e53d3984bc378); "Cemetery baby with white pupils of terror" by knowmatt (https://sketchfab.com/3d-models/5ab78cf5f5864a32b5c9bf7c370b4e69); "Voodoo doll" by AnnaZangieva (https://sketchfab.com/3d-models/a0e7fa322fac48f9b333234b8ccf433b); "Cursed Skull" by Nickjjscott (https://sketchfab.com/3d-models/39dab1f41dd54b95a3a7da715e86285e).
 
 ## Licence doubts (owner to decide)
 
@@ -312,3 +313,16 @@ The 58 images in `content/camos/png/` (made by `content/camos/tools/gen_camos.py
 needed) were uploaded on 2026-12-06 through Open Cloud as **Image** assets (direct texture ids, no Decal lookup needed).
 All 58 moderation **Approved** the same day. Ids are in `implementation/shared/CamoTextures.luau` (`IDS`, index = file
 number). Status: IN GAME.
+
+## 6f. Soul Seals items (Sketchfab, 2026-12-06)
+
+Shown on the soul room altar (`SoulSealsConfig.ITEM_ASSETS`), scaled to 2.2 studs. Files and licence notes in
+`Stains-of-blood-assets/import/soul_items/<key>/`.
+
+| Key | Title | Source | Author | Licence | Tris | Asset id | Status | Notes |
+|---|---|---|---|---|---|---|---|---|
+| drowned_lantern | Vintage Kerosene Lantern | https://sketchfab.com/3d-models/daf80f9b7af547d0b5a78f3f8e6e7ff1 | mana5677 | CC BY 4.0 | 3,782 | 132888851705393 | IN GAME | 2026-12-06 Soul Seals item (D-114). Approved. |
+| wrath_heart | Anatomical Heart 3d Model | https://sketchfab.com/3d-models/5f8489ac97bd4145a37e53d3984bc378 | marminap | CC BY 4.0 | 4,773 | 90306720755777 | IN GAME | 2026-12-06 Soul Seals item (D-114). Approved. |
+| cradle_child | Cemetery baby with white pupils of terror | https://sketchfab.com/3d-models/5ab78cf5f5864a32b5c9bf7c370b4e69 | knowmatt | CC BY 4.0 | 14,648 | 102035204640150 | IN GAME | 2026-12-06 Soul Seals item (D-114). Approved. |
+| hex_doll | Voodoo doll | https://sketchfab.com/3d-models/a0e7fa322fac48f9b333234b8ccf433b | AnnaZangieva | CC BY 4.0 | 5,546 | 106709805185849 | IN GAME | 2026-12-06 Soul Seals item (D-114). Approved. |
+| void_skull | Cursed Skull | https://sketchfab.com/3d-models/39dab1f41dd54b95a3a7da715e86285e | Nickjjscott | CC BY 4.0 | 1,714 | 101266657534243 | IN GAME | 2026-12-06 Soul Seals item (D-114). Approved. |

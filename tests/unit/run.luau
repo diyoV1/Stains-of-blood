@@ -55,6 +55,7 @@ local specs: { (typeof(T)) -> () } = {
 	require("./Ritual.spec"),
 	require("./Difficulty.spec"),
 	require("./SkullHunt.spec"),
+	require("./SoulSeals.spec"), -- D-114
 	require("./Daily.spec"),
 	require("./Camo.spec"),
 	require("./Keybind.spec"),

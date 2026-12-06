@@ -63,6 +63,7 @@ local RiteService: any = nil -- gap step 15
 local LootService: any = nil
 local MineService: any = nil -- D-091
 local RitualService: any = nil -- D-092
+local SoulSealsService: any = nil -- D-114
 local SkullHuntService: any = nil -- D-097
 
 local SERVICES: { { name: string, service: Service } } = {
@@ -209,6 +210,9 @@ if hasMap then
 	-- D-092 the blood rite: soul harvest, the Blood Heart, the Blood Pit arena and the Abbot's attacks.
 	RitualService = require(script.Parent:WaitForChild("RitualService"))
 	table.insert(SERVICES, { name = "RitualService", service = RitualService })
+	-- D-114 Soul Seals mission (Hollowmere only; idle on other maps)
+	SoulSealsService = require(script.Parent:WaitForChild("SoulSealsService"))
+	table.insert(SERVICES, { name = "SoulSealsService", service = SoulSealsService })
 	-- Gap step 7 (2026-12-05): Hound Night special rounds, driven by RoundService through hooks (set below).
 	HoundService = require(script.Parent:WaitForChild("HoundService"))
 	table.insert(SERVICES, { name = "HoundService", service = HoundService })
@@ -394,6 +398,18 @@ if RoundService and BossService and SpawnService then
 		RoundService.setBossHooks(BossService.hooks()) -- again: the horde share changes with the rite
 		RoundService.RoundStarted.connect(RitualService.onRound)
 		RoundService.GameStarted.connect(RitualService.reset)
+	end
+	if SoulSealsService and PlayerStateService then
+		SoulSealsService.setDeps({
+			spawnAt = SpawnService.spawnAt,
+			setPaused = SpawnService.setPaused,
+			damagePlayer = PlayerStateService.damage,
+			addStat = ProfileService.addStat,
+			currentRound = SpawnService.getRound,
+		})
+		RoundService.setHold(SoulSealsService.holding)
+		RoundService.RoundStarted.connect(SoulSealsService.onRound)
+		RoundService.GameStarted.connect(SoulSealsService.reset)
 	end
 end
 -- D-043: Bounty doubles every award; Deathtouch makes any player damage lethal (boss spared).

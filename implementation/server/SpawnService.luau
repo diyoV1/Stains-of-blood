@@ -123,6 +123,9 @@ end
 
 -- Starts the spawn loop for `round` with `players` (1..Config.MAX_PLAYERS). Stops any round already running.
 -- D-040: `budgetShare` (0..1, default 1) shrinks the round's budget (the boss round keeps a smaller horde).
+-- D-114: while paused (a Soul Seal trial pulls everyone off the map) the round's loop spawns nothing.
+local paused = false
+
 function SpawnService.startRound(round: number, players: number, budgetShare: number?)
 	assert(started, "[SpawnService] startRound() called before start()")
 	local f = assert(formulas, "[SpawnService] used before init()")
@@ -153,7 +156,7 @@ function SpawnService.startRound(round: number, players: number, budgetShare: nu
 		local reportedEmpty = false
 		while roundToken == token do
 			local now = os.clock()
-			if sched.shouldSpawn(now, NPCService.aliveCount(), #ZoneService.getActiveSpawns()) then
+			if not paused and sched.shouldSpawn(now, NPCService.aliveCount(), #ZoneService.getActiveSpawns()) then
 				if trySpawn(round) then
 					sched.onSpawned(now)
 				end
@@ -207,6 +210,10 @@ function SpawnService.spawnAt(
 	end
 	SpawnService.Spawned.fire(handle, nil)
 	return handle
+end
+
+function SpawnService.setPaused(on: boolean)
+	paused = on
 end
 
 function SpawnService.stopRound()

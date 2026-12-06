@@ -27,3 +27,8 @@ Audio quota (Open Cloud): 10 per month without ID verification, 100 per month wi
 | 2026-12-06 | arc_caster | 96088944624429 | Model | Approved | OK (loads via WeaponAssetLoader; flip = false (bones: Stock at the back); side-view picture not taken: Studio 3D view was blank) | WeaponModels.luau, CreditsConfig.luau | 0 audio |
 | 2026-12-06 | bone_lance | 96226119318317 | Model | Approved | OK (loads via WeaponAssetLoader; flip = false (thinner muzzle end); side-view picture not taken: Studio 3D view was blank) | WeaponModels.luau, CreditsConfig.luau | 0 audio |
 | 2026-12-06 | isotope_launcher | 123073741088576 | Model | Approved | OK (loads via WeaponAssetLoader; flip = false (thinner muzzle end); side-view picture not taken: Studio 3D view was blank) | WeaponModels.luau, CreditsConfig.luau | 0 audio |
+| 2026-12-06 | drowned_lantern | 132888851705393 | Model | Approved | OK (shown on the soul room altar in Studio) | SoulSealsConfig.luau, CreditsConfig.luau | 0 audio |
+| 2026-12-06 | wrath_heart | 90306720755777 | Model | Approved | NOT TESTED (same loader as drowned_lantern) | SoulSealsConfig.luau, CreditsConfig.luau | 0 audio |
+| 2026-12-06 | cradle_child | 102035204640150 | Model | Approved | NOT TESTED (same loader as drowned_lantern) | SoulSealsConfig.luau, CreditsConfig.luau | 0 audio |
+| 2026-12-06 | hex_doll | 106709805185849 | Model | Approved | NOT TESTED (same loader as drowned_lantern) | SoulSealsConfig.luau, CreditsConfig.luau | 0 audio |
+| 2026-12-06 | void_skull | 101266657534243 | Model | Approved | NOT TESTED (same loader as drowned_lantern) | SoulSealsConfig.luau, CreditsConfig.luau | 0 audio |

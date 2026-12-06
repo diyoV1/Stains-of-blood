@@ -83,8 +83,10 @@ local function killAll()
 	if NPCService == nil then
 		return
 	end
+	-- finite damage: ZombieHealth refuses math.huge (it was a no-op before 2026-12-06)
 	for _, h in NPCService.getAlive() do
-		NPCService.damage(h.id, math.huge)
+		local health = NPCService.getHealth(h.id)
+		NPCService.damage(h.id, (health or h.maxHealth) + 1)
 	end
 end
 
@@ -109,6 +111,18 @@ local handlers: { [string]: (Player, any) -> () } = {
 	end,
 	killall = function()
 		killAll()
+	end,
+	soulseal = function(player)
+		local Souls = service("SoulSealsService")
+		if Souls and Souls.devTrial then
+			Souls.devTrial(player)
+		end
+	end,
+	soulaltar = function()
+		local Souls = service("SoulSealsService")
+		if Souls and Souls.devAltar then
+			Souls.devAltar()
+		end
 	end,
 	round = function(_, arg)
 		if type(arg) ~= "number" or arg ~= arg then

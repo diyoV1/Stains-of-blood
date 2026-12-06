@@ -5,6 +5,29 @@ Claude adds an entry at the end of every session (before the last commit). Keep 
 
 ---
 
+## 2026-12-06 (night) — second PC
+
+**Done:**
+- **Soul Seals mission (D-114, Hollowmere).** From round 8, five glowing floor seals wake in five zones. Walk near one and it shows on the phone. Hold E to break it:
+  - everyone is pulled into that seal's soul room (dark blue / dark red / crimson / purple / black);
+  - 3 waves, then a big warden with a ground pulse;
+  - it drops the seal's item: Drowned Lantern, Wrath Heart, Cradle Child (zombie baby), Hex Doll or Void Skull (Sketchfab, CC BY, Approved);
+  - take it with E and the team goes home.
+- **Soul Altar.** With all five items, the Soul Altar rises at the start. Hold E: every player gets a floating Soul Companion that shoots zombies, and the profile saves SoulSeals = 1 (GOAT camo with rank 60).
+- **Owner panel (F8):** new SOUL SEAL TRIAL and SOUL ALTAR (ALL 5) buttons.
+- **Fixed:** owner KILL ALL did nothing before. It works now.
+- Tested in Studio: seal 1 from start to finish, the altar, the summon and the companion shooting.
+
+**Next:**
+1. **Owner play check:** break a seal yourself (or use F8 > SOUL SEAL TRIAL). Check:
+   - room lighting, warden size and pulse;
+   - the item models for seals 2-5 (only the lantern was seen);
+   - whether the waves are too easy or too hard.
+2. Owner check from the last session: GOAT, tracers, kill bursts, the wonder weapon models.
+3. UI overhaul mockups. Attachments that need new systems.
+
+**Notes:** players can't stand on the room altar in a scripted test, so the item can be taken from 15 studs.
+
 ## 2026-12-06 (evening) — second PC
 
 **Done:**
