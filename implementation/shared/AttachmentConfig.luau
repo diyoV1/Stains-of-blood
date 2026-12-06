@@ -173,6 +173,16 @@ local LIST: { Attachment } = {
 		mods = { RECOIL = 0.85, SPREAD_MOVE = 0.8, ADS_TIME = 1.1 },
 		notClasses = { "pistol" },
 	},
+	{
+		-- 2026-12-07 from research/weapons/attachments.md row 14 (BO3 "Stock" idea, our own name and number)
+		id = "glide_stock",
+		name = "Glide Stock",
+		slot = "stock",
+		blurb = "Walk much faster while aiming down sights.",
+		kills = 120,
+		mods = { ADS_MOVE_MULT = 1.4 },
+		notClasses = { "pistol" },
+	},
 }
 
 local byId: { [string]: Attachment } = {}

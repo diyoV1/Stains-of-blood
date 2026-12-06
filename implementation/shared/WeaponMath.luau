@@ -384,6 +384,12 @@ function WeaponMath.approachAlpha(alpha: number, wantOn: boolean, dt: number, ti
 	return math.max(0, alpha - step)
 end
 
+-- Walk-speed multiplier while aiming: 1 at hip, blends to the gun's ADS_MOVE_MULT (capped 0.1..1) as adsAlpha goes to 1.
+function WeaponMath.adsMoveMult(adsMoveMult: number, adsAlpha: number): number
+	local full = if adsMoveMult == adsMoveMult then math.clamp(adsMoveMult, 0.1, 1) else 1
+	return 1 - (1 - full) * math.clamp(adsAlpha, 0, 1)
+end
+
 -- Mouse sensitivity multiplier when zoomed from baseFov to adsFov: tan(ads/2) / tan(base/2) (same screen distance per degree).
 function WeaponMath.adsSensitivityScale(baseFov: number, adsFov: number): number
 	return math.tan(math.rad(adsFov) / 2) / math.tan(math.rad(baseFov) / 2)

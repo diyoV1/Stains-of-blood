@@ -86,6 +86,7 @@ export type WeaponDef = {
 	ADS_TIME: number,
 	ADS_FOV: number,
 	SPRINT_OUT_TIME: number,
+	ADS_MOVE_MULT: number, -- walk-speed multiplier while fully aimed in (Glide Stock raises it)
 	EQUIP_TIME: number,
 	VM_HIP_OFFSET: Vec,
 	VM_ADS_DEPTH: number,
@@ -214,6 +215,9 @@ local TEST_RIFLE: WeaponDef = {
 	ADS_TIME = 0.2, -- 0.2 s — [ROBLOX] HYPOTHESIS
 	ADS_FOV = 55, -- 55 deg — [ROBLOX] HYPOTHESIS
 	SPRINT_OUT_TIME = 0.2, -- 0.2 s — [ROBLOX] HYPOTHESIS
+	-- 2026-12-07 base ADS slowdown (needed for Glide Stock). BO3 KN-44 strafes at 68% while aiming WITH a Stock
+	-- (research/weapons/attachments.md row 14, [COMMUNITY]); base numbers are UNKNOWN, ours are [ROBLOX] HYPOTHESIS.
+	ADS_MOVE_MULT = 0.6,
 	EQUIP_TIME = 0.4, -- 0.4 s — [ROBLOX] HYPOTHESIS
 	-- Viewmodel (camera-relative)
 	VM_HIP_OFFSET = { x = 0.9, y = -0.9, z = -1.6 }, -- studs — [ROBLOX] HYPOTHESIS
@@ -357,6 +361,7 @@ local TEST_PISTOL: WeaponDef = {
 	ADS_TIME = 0.15, -- [ROBLOX] HYPOTHESIS
 	ADS_FOV = 60, -- [ROBLOX] HYPOTHESIS
 	SPRINT_OUT_TIME = 0.12, -- [ROBLOX] HYPOTHESIS
+	ADS_MOVE_MULT = 0.8, -- pistols barely slow while aiming — [ROBLOX] HYPOTHESIS
 	EQUIP_TIME = 0.3, -- [ROBLOX] HYPOTHESIS
 	VM_HIP_OFFSET = { x = 0.7, y = -0.75, z = -1.5 }, -- studs — [ROBLOX] HYPOTHESIS
 	VM_ADS_DEPTH = 1.2, -- studs — [ROBLOX] HYPOTHESIS
@@ -675,6 +680,7 @@ local EMBER_38 = variant(TEST_PISTOL, {
 -- SMG. Close-range wall gun: fast, light, weak at range.
 local HARROW_SMG = variant(TEST_RIFLE, {
 	id = "harrow_smg",
+	ADS_MOVE_MULT = 0.7, -- [ROBLOX] HYPOTHESIS
 	RARITY = "uncommon",
 	displayName = "Harrow SMG",
 	CLASS = "smg",
@@ -795,6 +801,7 @@ local GRAVEL_12 = variant(TEST_RIFLE, {
 -- LMG. Big belt box, slow to handle, strong and steady once it is firing.
 local BULWARK_LMG = variant(TEST_RIFLE, {
 	id = "bulwark_lmg",
+	ADS_MOVE_MULT = 0.5, -- [ROBLOX] HYPOTHESIS
 	RARITY = "epic",
 	displayName = "Bulwark LMG",
 	CLASS = "lmg",

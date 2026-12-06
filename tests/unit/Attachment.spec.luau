@@ -59,5 +59,13 @@ return function(T: typeof(TestHarness))
 			local both = L.apply(rifle, { "hush_can", "heavy_stock" })
 			expect(math.abs(both.RECOIL_PATTERN[1][1] - rifle.RECOIL_PATTERN[1][1] * 0.9 * 0.85) < 1e-9).toBe(true)
 		end)
+		it("Glide Stock: every gun slows while aiming, the stock lifts it, never on pistols", function()
+			for _, def in { rifle, pistol, shotgun } do
+				expect(def.ADS_MOVE_MULT > 0 and def.ADS_MOVE_MULT < 1).toBe(true)
+			end
+			local g = L.apply(rifle, { "glide_stock" })
+			expect(math.abs(g.ADS_MOVE_MULT - rifle.ADS_MOVE_MULT * 1.4) < 1e-9).toBe(true)
+			expect(L.fits(L.get("glide_stock") :: any, pistol)).toBe(false)
+		end)
 	end)
 end

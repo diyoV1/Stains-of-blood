@@ -553,6 +553,7 @@ local function onFrame(dtRaw: number)
 		Fx.playSlot(if adsWanted then "ADS_IN" else "ADS_OUT")
 	end
 	CameraFeelController.setZoom(d.ADS_FOV, adsAlpha)
+	MovementController.setAimSpeedMult(WeaponMath.adsMoveMult(d.ADS_MOVE_MULT or 1, adsAlpha))
 	local scale = WeaponMath.adsSensitivityScale(MovementConfig.FOV_BASE, d.ADS_FOV)
 	UserInputService.MouseDeltaSensitivity = baseSensitivity * (1 + (scale - 1) * adsAlpha)
 
@@ -776,6 +777,7 @@ local function unequip()
 	loadoutIds = {}
 	Fx.stop()
 	CameraFeelController.setZoom(nil, 0)
+	MovementController.setAimSpeedMult(1)
 	UserInputService.MouseDeltaSensitivity = baseSensitivity
 	if sprintBlockSent then
 		sprintBlockSent = false

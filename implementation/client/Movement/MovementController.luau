@@ -74,6 +74,7 @@ local lastSprintPressAt = -10
 local sprintBlocked = false
 local sprintMode: string = Config.SPRINT_MODE
 local leanSpeedMult = 1 -- D-049: set by CameraFeelController while peeking
+local aimSpeedMult = 1 -- set by WeaponController while aiming down sights (gun ADS_MOVE_MULT, Glide Stock)
 local refillPending = false -- refillStamina(): applied next frame with the then-current MoveStaminaMult
 
 -- movement bookkeeping
@@ -416,7 +417,10 @@ local function onFrame(dtRaw: number)
 		jumpHeld = jumpHeld,
 		locked = isLocked(r.humanoid),
 		sprintBlocked = sprintBlocked,
-		speedMult = numberAttribute("MoveSpeedMult", 1) * numberAttribute("PerkSpeedMult", 1) * leanSpeedMult,
+		speedMult = numberAttribute("MoveSpeedMult", 1)
+			* numberAttribute("PerkSpeedMult", 1)
+			* leanSpeedMult
+			* aimSpeedMult,
 		staminaMult = (numberAttribute("MoveStaminaMult", 1) * numberAttribute("PerkStaminaMult", 1)),
 	}
 	if pushOffZombies(r, flatLook) then
@@ -730,6 +734,11 @@ end
 -- CameraFeelController hook (D-049): extra speed multiplier while leaning (1 = none, client-side slowdown only).
 function MovementController.setLeanSpeedMult(mult: number)
 	leanSpeedMult = if mult == mult then math.clamp(mult, 0.1, 1) else 1
+end
+
+-- WeaponController hook: walk-speed multiplier while aiming down sights (1 = none, client-side slowdown only).
+function MovementController.setAimSpeedMult(mult: number)
+	aimSpeedMult = if mult == mult then math.clamp(mult, 0.1, 1) else 1
 end
 
 -- WeaponController hook: true while firing / aiming down sights (sprint is refused).

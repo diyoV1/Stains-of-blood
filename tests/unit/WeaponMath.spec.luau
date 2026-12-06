@@ -427,6 +427,14 @@ return function(T: typeof(TestHarness))
 			expect(WeaponMath.adsSensitivityScale(70, 55) < 1).toBeTruthy()
 		end)
 
+		it("adsMoveMult blends from full speed at hip to the gun's ADS walk speed, capped", function()
+			expect(WeaponMath.adsMoveMult(0.6, 0)).toBe(1)
+			expect(WeaponMath.adsMoveMult(0.6, 1)).toBeCloseTo(0.6, 1e-9)
+			expect(WeaponMath.adsMoveMult(0.6, 0.5)).toBeCloseTo(0.8, 1e-9)
+			expect(WeaponMath.adsMoveMult(1.4, 1)).toBe(1) -- never faster than walking
+			expect(WeaponMath.adsMoveMult(0 / 0, 1)).toBe(1)
+		end)
+
 		it("springStep converges to the target and stays stable on a long frame", function()
 			local pos, vel = 0, 0
 			for _ = 1, 120 do
