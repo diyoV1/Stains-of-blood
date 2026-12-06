@@ -310,8 +310,16 @@ if RoundService and BossService and SpawnService then
 		refreshSpeed = if ZombieAIService then ZombieAIService.refreshSpeed else nil,
 		damagePlayer = if PlayerStateService then PlayerStateService.damage else nil,
 		award = EconomyService.award,
+		dropPowerup = if PowerupService
+			then function(at: Vector3)
+				return PowerupService.dropAt(at, nil)
+			end
+			else nil,
 	})
 	RoundService.setBossHooks(BossService.hooks())
+	-- D-093: The Foreman as the mid-game mini-boss
+	RoundService.RoundStarted.connect(BossService.onRound)
+	RoundService.GameStarted.connect(BossService.resetGame)
 	if RitualService and ZombieAIService and PlayerStateService then
 		-- D-092: the final round becomes the blood rite (RitualService drives the arena boss)
 		local boss = BossService

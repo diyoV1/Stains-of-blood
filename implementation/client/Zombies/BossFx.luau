@@ -177,6 +177,38 @@ local function knock(velocity: Vector3)
 	end
 end
 
+-- D-093: a short centre banner for the mini-boss arriving / falling.
+local function banner(title: string, sub: string)
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "SoB_BossBanner"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.DisplayOrder = 6
+	local function label(text: string, y: number, h: number, color: Color3): TextLabel
+		local l = Instance.new("TextLabel")
+		l.AnchorPoint = Vector2.new(0.5, 0.5)
+		l.Position = UDim2.fromScale(0.5, y)
+		l.Size = UDim2.fromScale(0.7, h)
+		l.BackgroundTransparency = 1
+		l.Font = Enum.Font.GothamBlack
+		l.TextScaled = true
+		l.Text = text
+		l.TextColor3 = color
+		l.TextStrokeTransparency = 0.2
+		l.Parent = gui
+		return l
+	end
+	local big = label(title, 0.24, 0.07, Color3.fromRGB(220, 40, 30))
+	local small = label(sub, 0.3, 0.032, Color3.fromRGB(236, 220, 210))
+	gui.Parent = player:WaitForChild("PlayerGui")
+	task.delay(3.5, function()
+		TweenService:Create(big, TweenInfo.new(1), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+		TweenService:Create(small, TweenInfo.new(1), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+		task.wait(1.1)
+		gui:Destroy()
+	end)
+end
+
 function BossFx.start()
 	if started then
 		return
@@ -197,6 +229,10 @@ function BossFx.start()
 				roar(a)
 			elseif kind == "knock" and typeof(a) == "Vector3" and a.Magnitude < 200 then
 				knock(a)
+			elseif kind == "mini" and type(a) == "string" then
+				banner(a .. " IS HERE", "kill it for a power-up")
+			elseif kind == "felled" and type(a) == "string" then
+				banner(a .. " FALLS", "power-up dropped")
 			end
 		end)
 	end)

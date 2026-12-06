@@ -30,6 +30,7 @@ type Deps = {
 	refreshSpeed: ((id: number) -> ())?,
 	damagePlayer: ((player: Player, amount: number) -> ())?,
 	award: ((player: Player, amount: number, reason: string?) -> any)?,
+	dropPowerup: ((position: Vector3) -> boolean)?,
 }
 
 local initialised = false
@@ -51,6 +52,8 @@ local loopToken = 0
 local ritual: ((round: number, players: number) -> boolean)? = nil
 local pending = false
 local arena = false
+-- D-093: the current boss is the mid-game mini-boss (no victory; reward + power-up drop)
+local mini = false
 
 local function setAttr(name: string, value: any)
 	stateFolder:SetAttribute(name, value)
@@ -175,6 +178,7 @@ end
 local function clearBoss()
 	bossId = nil
 	arena = false
+	mini = false
 	slamming = false
 	enraged = false
 	setAttr("BossActive", false)
@@ -204,11 +208,23 @@ function BossService.spawnBoss(round: number, players: number): boolean
 		end
 		return ok
 	end
+	return BossService.spawnForeman(round, players, false)
+end
+
+-- The Foreman on the map: the final boss without the rite, or (isMini) the D-093 mid-game mini-boss.
+function BossService.spawnForeman(round: number, players: number, isMini: boolean): boolean
+	local d = deps
+	if d == nil then
+		return false
+	end
 	local handle = d.spawnSpecial(round)
 	if handle == nil then
 		return false
 	end
-	local maxHealth = BossLogic.health(BossConfig, handle.maxHealth, players)
+	local cfg: any = if isMini
+		then { HEALTH_MULT = BossConfig.MINI_HEALTH_MULT, HEALTH_PER_EXTRA_PLAYER = BossConfig.HEALTH_PER_EXTRA_PLAYER }
+		else BossConfig
+	local maxHealth = BossLogic.health(cfg, handle.maxHealth, players)
 	local ok = NPCService.makeBoss(handle.id, maxHealth, BossConfig.SCALE, {
 		SpeedMult = BossConfig.SPEED_MULT,
 		DamageMult = BossConfig.DAMAGE_MULT,
@@ -223,6 +239,7 @@ function BossService.spawnBoss(round: number, players: number): boolean
 		d.refreshSpeed(handle.id)
 	end
 	bossId = handle.id
+	mini = isMini
 	nextSlamAt = os.clock() + BossConfig.SLAM_INTERVAL
 	setAttr("BossName", BossConfig.NAME)
 	setAttr("BossHealth", maxHealth)
@@ -314,6 +331,44 @@ function BossService.voteResult(): string
 	return BossLogic.voteResult(c, r)
 end
 
+-- D-093: RoundStarted. On a MINI_ROUNDS round (not a hound night, no boss up) The Foreman walks in MINI_DELAY s later.
+function BossService.onRound(round: number)
+	if not table.find(BossConfig.MINI_ROUNDS, round) or bossId ~= nil or pending then
+		return
+	end
+	local token = loopToken
+	task.delay(BossConfig.MINI_DELAY, function()
+		-- retried every 3 s for a minute: the spawn fails while the zombie cap is full or no spawn is active
+		for _ = 1, 20 do
+			if token ~= loopToken or bossId ~= nil or pending then
+				return
+			end
+			if stateFolder:GetAttribute("SpecialRound") ~= nil or stateFolder:GetAttribute("Round") ~= round then
+				return
+			end
+			local players = 0
+			for _, p in Players:GetPlayers() do
+				if p.Character then
+					players += 1
+				end
+			end
+			if BossService.spawnForeman(round, math.max(1, players), true) then
+				bossEvent:FireAllClients("mini", BossConfig.NAME)
+				return
+			end
+			task.wait(3)
+		end
+	end)
+end
+
+-- New game: forget any mini-boss timer (the zombies themselves are cleared by RoundService).
+function BossService.resetGame()
+	loopToken += 1
+	if bossId ~= nil then
+		clearBoss()
+	end
+end
+
 function BossService.setDeps(d: Deps)
 	deps = d
 end
@@ -363,14 +418,42 @@ function BossService.init()
 end
 
 function BossService.start()
-	NPCService.Died.connect(function(id: number)
+	NPCService.Died.connect(function(id: number, _source: any, position: any)
 		if id ~= bossId then
+			return
+		end
+		local d = deps
+		if mini then
+			-- D-093: the mini-boss pays out and drops a power-up; the round goes on
+			loopToken += 1
+			clearBoss()
+			for _, player in Players:GetPlayers() do
+				if d and d.award then
+					d.award(player, BossConfig.MINI_REWARD, "boss")
+				end
+			end
+			if d and d.dropPowerup and typeof(position) == "Vector3" then
+				-- it may die outside the playable area (spawn window): then the drop goes to the nearest player
+				if not d.dropPowerup(position) then
+					local best, bestD = nil, math.huge
+					for _, player in Players:GetPlayers() do
+						local root = aliveRoot(player)
+						if root and (root.Position - position).Magnitude < bestD then
+							best, bestD = root, (root.Position - position).Magnitude
+						end
+					end
+					if best then
+						d.dropPowerup(best.Position)
+					end
+				end
+			end
+			bossEvent:FireAllClients("felled", BossConfig.NAME)
+			print("[BossService] mini-boss defeated")
 			return
 		end
 		defeated = true
 		loopToken += 1
 		clearBoss()
-		local d = deps
 		for _, player in Players:GetPlayers() do
 			if d and d.award then
 				d.award(player, BossConfig.KILL_REWARD, "boss")

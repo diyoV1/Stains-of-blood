@@ -40,6 +40,13 @@ local BossConfig = table.freeze({
 	HORDE_SHARE = 0.5,
 	-- points for every player when the boss dies
 	KILL_REWARD = 2500,
+	-- D-093 mid-game mini-boss: since D-092 the final round is the blood rite, so The Foreman (all the slam / enrage
+	-- rules above) now walks in as a mini-boss MINI_DELAY s into each MINI_ROUNDS round (skipped on a hound night). It
+	-- holds the round open until it dies; killing it pays MINI_REWARD to everyone and drops a power-up where it fell.
+	MINI_ROUNDS = { 10, 17 },
+	MINI_DELAY = 20,
+	MINI_HEALTH_MULT = 18,
+	MINI_REWARD = 1000,
 	-- victory screen: seconds to vote; ties and no votes = keep going (endless)
 	VICTORY_TIME = 20,
 })
