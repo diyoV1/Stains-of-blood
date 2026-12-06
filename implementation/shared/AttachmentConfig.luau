@@ -103,6 +103,15 @@ local LIST: { Attachment } = {
 		notClasses = { "pistol" },
 	},
 	{
+		-- 2026-12-06 from research/weapons/attachments.md (BO3 "Quickdraw" idea, our own name and number)
+		id = "snap_grip",
+		name = "Snap Grip",
+		slot = "underbarrel",
+		blurb = "Short grip: aims down sights a quarter faster.",
+		kills = 80,
+		mods = { ADS_TIME = 0.75 },
+	},
+	{
 		id = "laser_dot",
 		name = "Laser Dot",
 		slot = "underbarrel",
@@ -134,6 +143,16 @@ local LIST: { Attachment } = {
 		blurb = "Carry 40% more spare ammo.",
 		kills = 30,
 		mods = { RESERVE_MAX = 1.4 },
+	},
+	{
+		-- 2026-12-06 from research/weapons/attachments.md (BO3 "High Caliber" idea, our own name and number)
+		id = "heavy_rounds",
+		name = "Heavy Rounds",
+		slot = "magazine",
+		blurb = "Hotter loads: headshots hit a quarter harder.",
+		kills = 150,
+		mods = { HEADSHOT_MULT = 1.25 },
+		classes = { "rifle", "marksman", "pistol" },
 	},
 	-- STOCK
 	{

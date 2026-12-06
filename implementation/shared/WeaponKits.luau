@@ -260,13 +260,13 @@ function WeaponKits.addVisuals(model: Model, ids: { string })
 			MID
 		)
 	end
-	if gripL and has.fore_grip then
+	if gripL and (has.fore_grip or has.snap_grip) then
 		local g = gripL.Position
 		part(
 			model,
 			handle,
 			"Grip",
-			Vector3.new(0.07 * s, 0.24 * s, 0.08 * s),
+			Vector3.new(0.07 * s, (if has.snap_grip then 0.14 else 0.24) * s, 0.08 * s), -- Snap Grip: a stubby one
 			CFrame.new(g + Vector3.new(0, 0.02 * s, 0)), -- the left hand holds it
 			DARK
 		)
