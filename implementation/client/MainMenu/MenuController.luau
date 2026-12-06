@@ -26,6 +26,7 @@ local SceneBuilder = require(script.Parent:WaitForChild("SceneBuilder"))
 local SettingsPanel = require(script.Parent:WaitForChild("SettingsPanel"))
 local CreditsPanel = require(script.Parent:WaitForChild("CreditsPanel"))
 local CamoPanel = require(script.Parent:WaitForChild("CamoPanel")) -- D-105
+local ProfilePanel = require(script.Parent:WaitForChild("ProfilePanel")) -- D-109
 local StoryConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("StoryConfig")) -- D-107
 local CardPanel = require(script.Parent:WaitForChild("CardPanel"))
 local GumConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GumConfig"))
@@ -298,12 +299,19 @@ function MenuController.start()
 		ButtonFx.create(scaled, "CAMOS", UDim2.fromScale(settingsSize.X * 0.75, settingsSize.Y * 0.75), 6, deps)
 	camosButton.AnchorPoint = Vector2.new(1, 0)
 	camosButton.Position = UDim2.fromScale(0.98, 0.03 + settingsSize.Y * 0.75 + 0.015)
-	local mainButtons = { playButton, loadoutButton, settingsButton, creditsButton, inviteButton, camosButton }
+	-- D-109: PROFILE (card + banners), under CAMOS
+	local profileButton =
+		ButtonFx.create(scaled, "PROFILE", UDim2.fromScale(settingsSize.X * 0.75, settingsSize.Y * 0.75), 7, deps)
+	profileButton.AnchorPoint = Vector2.new(1, 0)
+	profileButton.Position = UDim2.fromScale(0.98, 0.03 + (settingsSize.Y * 0.75 + 0.015) * 2)
+	local mainButtons =
+		{ playButton, loadoutButton, settingsButton, creditsButton, inviteButton, camosButton, profileButton }
 	-- gap step 20 (2026-12-05): saved records + highest-round top 10 on the left
 	local records = require(script.Parent:WaitForChild("RecordsPanel")).new(scaled)
 	local function setMainSelectable(on: boolean)
 		for _, b in mainButtons do
 			b.Selectable = on
+			b.Visible = on -- owner bug 2026-12-06: the main buttons showed over the open panel and the gun preview
 		end
 		records.Visible = on -- hidden while a panel (settings, credits, loadout) is open
 	end
@@ -360,6 +368,23 @@ function MenuController.start()
 		end
 		setMainSelectable(false)
 		camos.open()
+	end)
+
+	local profile: ProfilePanel.Panel
+	local function closeProfile()
+		profile.close()
+		setMainSelectable(true)
+		if UserInputService.GamepadEnabled and not leaving then
+			GuiService.SelectedObject = profileButton
+		end
+	end
+	profile = ProfilePanel.new(scaled, deps, closeProfile)
+	profileButton.Activated:Connect(function()
+		if leaving or panel.isOpen() or credits.isOpen() or camos.isOpen() or profile.isOpen() then
+			return
+		end
+		setMainSelectable(false)
+		profile.open()
 	end)
 
 	---------------------------------------------------------------- 2026-12-04 LOADOUT: pick your hexball pack
@@ -423,7 +448,7 @@ function MenuController.start()
 	end, closeLoadout)
 	refreshLoadout()
 	loadoutButton.Activated:Connect(function()
-		if leaving or panel.isOpen() or credits.isOpen() or camos.isOpen() then
+		if leaving or panel.isOpen() or credits.isOpen() or camos.isOpen() or profile.isOpen() then
 			return
 		end
 		setMainSelectable(false)
@@ -712,7 +737,7 @@ function MenuController.start()
 	end
 	modes.setSubtitle("Pick a mode. Your hexball pack goes with you.")
 	playButton.Activated:Connect(function()
-		if leaving or panel.isOpen() or credits.isOpen() or loadout.isOpen() or camos.isOpen() then
+		if leaving or panel.isOpen() or credits.isOpen() or loadout.isOpen() or camos.isOpen() or profile.isOpen() then
 			return
 		end
 		setMainSelectable(false)

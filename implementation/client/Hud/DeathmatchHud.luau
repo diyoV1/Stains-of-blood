@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 
 local DeathmatchConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DeathmatchConfig"))
 local WeaponConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("WeaponConfig"))
+local BannerView = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("BannerView")) -- D-109
 
 local function gunName(id: string): string
 	local def = WeaponConfig.get(id) :: any
@@ -77,6 +78,36 @@ function DeathmatchHud.start()
 	list.Parent = feedFrame
 	gui.Parent = player:WaitForChild("PlayerGui")
 
+	-- D-109: the "killed by" / "you killed" card shows the other player's banner (bottom centre, 3 s)
+	local cardToken = 0
+	local function showCard(other: string, line: string)
+		local who = Players:FindFirstChild(other) :: Player?
+		cardToken += 1
+		local token = cardToken
+		local old = gui:FindFirstChild("KillCard")
+		if old then
+			old:Destroy()
+		end
+		local holder = Instance.new("Frame")
+		holder.Name = "KillCard"
+		holder.AnchorPoint = Vector2.new(0.5, 1)
+		holder.Position = UDim2.fromScale(0.5, 0.86)
+		holder.Size = UDim2.fromScale(0.3, 0.1)
+		holder.BackgroundTransparency = 1
+		holder.Parent = gui
+		local b = BannerView.make(holder, BannerView.idOf(who), {
+			title = if who then who.DisplayName else other,
+			sub = line,
+			zIndex = 3,
+		})
+		b.Size = UDim2.fromScale(1, 1)
+		task.delay(3, function()
+			if token == cardToken and holder.Parent then
+				holder:Destroy()
+			end
+		end)
+	end
+
 	local order = 0
 	local remote = folder:WaitForChild("KillFeed", 10)
 	if remote and remote:IsA("RemoteEvent") then
@@ -98,6 +129,11 @@ function DeathmatchHud.start()
 				then string.format("%s  %s  %s ", k, if head == true then "✛ HEADSHOT" else "✕", victim)
 				else string.format("%s  fell ", victim)
 			local involved = k == player.Name or victim == player.Name
+			if k and victim == player.Name then
+				showCard(k, if head == true then "KILLED YOU  -  HEADSHOT" else "KILLED YOU")
+			elseif k == player.Name then
+				showCard(victim, if head == true then "YOU KILLED  -  HEADSHOT" else "YOU KILLED")
+			end
 			line.TextColor3 = if involved then Color3.fromRGB(255, 214, 120) else BONE
 			line.Parent = feedFrame
 			local lines = {}

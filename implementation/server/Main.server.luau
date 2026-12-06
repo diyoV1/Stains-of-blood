@@ -33,6 +33,14 @@ type Service = { init: () -> (), start: () -> () }
 -- menu, so they are ready (or nearly) when the map is picked.
 task.spawn(require(script.Parent:WaitForChild("WeaponAssetLoader")).preload)
 task.spawn(NPCService.prepareTemplate)
+-- D-109 (2026-12-06): saved profile and camo progress load now, while players are in the menu, so PROFILE and CAMOS
+-- show real numbers and can equip before any map is picked. These two need no map and no other service at init.
+local EARLY: { [string]: boolean } = { CamoService = true, ProfileService = true }
+for _, name in { "CamoService", "ProfileService" } do
+	local svc = require(script.Parent:WaitForChild(name)) :: any
+	svc.init()
+	svc.start()
+end
 -- D-065: an all-maps place waits here for the first player's map choice (moves it to Workspace.Map).
 require(script.Parent:WaitForChild("MapSelect")).resolve()
 
@@ -219,10 +227,14 @@ if isDeathmatch then
 	)
 end
 for _, entry in SERVICES do
-	entry.service.init()
+	if not EARLY[entry.name] then
+		entry.service.init()
+	end
 end
 for _, entry in SERVICES do
-	entry.service.start()
+	if not EARLY[entry.name] then
+		entry.service.start()
+	end
 end
 print("[Main] services started; NPC rig source: " .. NPCService.getTemplateSource())
 -- D-065: clients wait for this before starting the game HUD and controllers (their remotes now exist).

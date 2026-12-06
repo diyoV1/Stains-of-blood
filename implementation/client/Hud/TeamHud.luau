@@ -15,6 +15,7 @@ local StarterGui = game:GetService("StarterGui")
 
 local KeyBind = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("KeyBind"))
 local InventoryHud = require(script.Parent:WaitForChild("InventoryHud"))
+local BannerView = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("BannerView")) -- D-109
 
 local SELECT_HOLD = 0.3 -- s: gamepad Select held this long = scoreboard; a shorter tap opens the inventory pack
 
@@ -123,10 +124,16 @@ local function fillBoard(rows: Frame, title: TextLabel)
 		row.BackgroundTransparency = 0.3
 		row.BorderSizePixel = 0
 		row.Parent = rows
-		local name = cell(row, "  " .. p.DisplayName, 0, 0.3, p == me)
-		if p:GetAttribute("LifeState") == "Downed" then
-			name.TextColor3 = OUTLINE_DOWN
-		end
+		-- D-109: the player's banner carries their name (DOWNED shown under it)
+		local downed = p:GetAttribute("LifeState") == "Downed"
+		local banner = BannerView.make(row, BannerView.idOf(p), {
+			title = p.DisplayName,
+			sub = if downed then "DOWNED" else nil,
+			tag = false,
+			zIndex = row.ZIndex,
+		})
+		banner.Position = UDim2.fromScale(0.005, 0.08)
+		banner.Size = UDim2.fromScale(0.29, 0.84)
 		for c, attr in COLUMNS do
 			cell(row, tostring(math.floor(num(p, attr))), 0.3 + (c - 1) * 0.14, 0.14, false)
 		end

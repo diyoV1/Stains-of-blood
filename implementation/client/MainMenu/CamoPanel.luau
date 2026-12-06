@@ -386,7 +386,8 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 		local nx = math.clamp(c.X / math.max(vp.X, 1) * 2 - 1, -0.95, 0.95)
 		local ny = math.clamp(c.Y / math.max(vp.Y, 1) * 2 - 1, -0.95, 0.95)
 		local frameTan = math.max(tanH * view.AbsoluteSize.X / math.max(vp.X, 1), 0.05)
-		local dist = math.max(previewSize * 0.62 / frameTan, previewSize * 1.2) / zoom
+		-- 0.95: margin, the near end of the turning gun swings toward the camera
+		local dist = math.max(previewSize * 0.95 / frameTan, previewSize * 1.2) / zoom
 		local eye = STAGE + Vector3.new(dist, dist * 0.15, 0)
 		if setCamera then
 			setCamera(

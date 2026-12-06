@@ -22,6 +22,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Profile = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ProfileConfig"))
+local Banner = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BannerConfig")) -- D-109
+local CamoConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CamoConfig"))
 
 local C = Profile.config
 local L = Profile.logic
@@ -49,6 +51,30 @@ end
 
 local rankUp: RemoteEvent? = nil
 
+-- D-109: what this player has done, for banner unlocks (camo progress = CamoService's replicated JSON attribute)
+local function bannerFacts(player: Player, p: Profile.Profile): { [string]: number }
+	local camo: { [string]: any } = {}
+	local raw = player:GetAttribute(CamoConfig.PROGRESS_ATTRIBUTE)
+	if type(raw) == "string" then
+		local ok, v = pcall(function()
+			return HttpService:JSONDecode(raw)
+		end)
+		if ok and type(v) == "table" then
+			camo = v
+		end
+	end
+	local level = L.level(p.XP)
+	return Banner.logic.facts(
+		p :: any,
+		level,
+		camo,
+		CamoConfig.logic.best,
+		CamoConfig.GOLD,
+		CamoConfig.ULTRA,
+		CamoConfig.DEVIL
+	)
+end
+
 local function mirror(player: Player, p: Profile.Profile)
 	for _, f in C.FIELDS do
 		player:SetAttribute(C.ATTRIBUTE_PREFIX .. f, (p :: any)[f])
@@ -59,6 +85,8 @@ local function mirror(player: Player, p: Profile.Profile)
 	player:SetAttribute("RankTitle", L.title(level))
 	player:SetAttribute("RankXp", into)
 	player:SetAttribute("RankXpNeed", need)
+	-- D-109: the banner everyone sees (falls back to the default while the saved one is locked)
+	player:SetAttribute(Banner.config.ATTRIBUTE, Banner.logic.shown(p.Banner, bannerFacts(player, p)))
 	local stats = player:FindFirstChild("leaderstats")
 	if stats then
 		local v = stats:FindFirstChild("Rank")
@@ -269,6 +297,52 @@ function ProfileService.init()
 	r.Name = "RankUp"
 	r.Parent = ReplicatedStorage
 	rankUp = r
+	-- D-109: equip a banner (validated: a known id the player has unlocked; rate-limited)
+	local oldB = ReplicatedStorage:FindFirstChild(Banner.config.REMOTE)
+	if oldB then
+		oldB:Destroy()
+	end
+	local equip = Instance.new("RemoteEvent")
+	equip.Name = Banner.config.REMOTE
+	equip.Parent = ReplicatedStorage
+	local lastEquip: { [Player]: number } = {}
+	equip.OnServerEvent:Connect(function(player: Player, id: any)
+		local entry = entries[player]
+		if entry == nil or type(id) ~= "number" or id ~= id or id % 1 ~= 0 then
+			return
+		end
+		local now = os.clock()
+		if now - (lastEquip[player] or -math.huge) < 0.3 then
+			return
+		end
+		lastEquip[player] = now
+		local b = Banner.logic.get(id)
+		if b == nil or not Banner.logic.unlocked(b, bannerFacts(player, entry.profile)) then
+			return
+		end
+		entry.profile.Banner = id
+		entry.dirty = true
+		mirror(player, entry.profile)
+	end)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		lastEquip[player] = nil
+	end)
+	-- camo progress can arrive after the profile: a camo banner may unlock then
+	local function watchCamo(player: Player)
+		player:GetAttributeChangedSignal(CamoConfig.PROGRESS_ATTRIBUTE):Connect(function()
+			local entry = entries[player]
+			if entry then
+				player:SetAttribute(
+					Banner.config.ATTRIBUTE,
+					Banner.logic.shown(entry.profile.Banner, bannerFacts(player, entry.profile))
+				)
+			end
+		end)
+	end
+	Players.PlayerAdded:Connect(watchCamo)
+	for _, p in Players:GetPlayers() do
+		watchCamo(p)
+	end
 end
 
 function ProfileService.start()

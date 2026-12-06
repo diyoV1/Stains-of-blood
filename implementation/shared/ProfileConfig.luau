@@ -15,11 +15,13 @@ export type Profile = {
 	HighestRound: number,
 	XP: number, -- D-098
 	Story1: number, -- D-107: 1 = STORY chapter 1 finished
+	Banner: number, -- D-109: equipped banner id (BannerConfig; 0 = default)
 }
 
 export type Badge = { key: string, name: string, id: number, stat: string, atLeast: number }
 
-local FIELDS = { "Kills", "Headshots", "Downs", "Revives", "Games", "Victories", "HighestRound", "XP", "Story1" }
+local FIELDS =
+	{ "Kills", "Headshots", "Downs", "Revives", "Games", "Victories", "HighestRound", "XP", "Story1", "Banner" }
 
 local ProfileConfig = {
 	STORE_NAME = "SoB_Profile_v1",
@@ -62,7 +64,18 @@ local ProfileConfig = {
 local Logic = {}
 
 function Logic.defaults(): Profile
-	return { Kills = 0, Headshots = 0, Downs = 0, Revives = 0, Games = 0, Victories = 0, HighestRound = 0, XP = 0 }
+	return {
+		Kills = 0,
+		Headshots = 0,
+		Downs = 0,
+		Revives = 0,
+		Games = 0,
+		Victories = 0,
+		HighestRound = 0,
+		XP = 0,
+		Story1 = 0,
+		Banner = 0,
+	}
 end
 
 -- Any stored value -> a valid profile (unknown keys dropped, bad numbers -> 0, whole and >= 0).
@@ -81,7 +94,13 @@ end
 
 function Logic.add(p: Profile, stat: string, by: number): boolean
 	local t = p :: any
-	if type(t[stat]) ~= "number" or stat == "HighestRound" or stat == "Games" or stat == "Victories" then
+	if
+		type(t[stat]) ~= "number"
+		or stat == "HighestRound"
+		or stat == "Games"
+		or stat == "Victories"
+		or stat == "Banner"
+	then
 		return false
 	end
 	t[stat] += math.max(0, math.floor(by))

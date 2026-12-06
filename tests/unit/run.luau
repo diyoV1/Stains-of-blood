@@ -12,6 +12,7 @@ local specs: { (typeof(T)) -> () } = {
 	require("./Config.spec"),
 	require("./Phone.spec"),
 	require("./Story.spec"),
+	require("./Banner.spec"),
 	require("./BossLogic.spec"),
 	require("./ArmoryLogic.spec"),
 	require("./PeekLogic.spec"),

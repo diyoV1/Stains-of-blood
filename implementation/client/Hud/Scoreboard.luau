@@ -7,6 +7,7 @@
 local Players = game:GetService("Players")
 
 local HudConfig = require(script.Parent:WaitForChild("HudConfig"))
+local BannerView = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("BannerView")) -- D-109
 
 local Scoreboard = {}
 
@@ -94,6 +95,17 @@ function Scoreboard.create(parent: Instance, position: UDim2, size: UDim2): Boar
 			row.Parent = frame
 			table.insert(rows, row)
 			for _, c in COLUMNS do
+				if c.key == "name" then
+					-- D-109: the player's banner behind their name
+					local b = BannerView.make(row, BannerView.idOf(p), {
+						title = (if i == 1 and number(p, "Kills") > 0 then "MVP  " else "") .. p.DisplayName,
+						tag = false,
+						zIndex = row.ZIndex,
+					})
+					b.Position = UDim2.fromScale(c.x, 0.06)
+					b.Size = UDim2.fromScale(c.w - 0.01, 0.88)
+					continue
+				end
 				local text = if c.key == "name"
 					then (if i == 1 and number(p, "Kills") > 0 then "MVP  " else "") .. p.DisplayName
 					else tostring(number(p, c.key))
