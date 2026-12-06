@@ -24,7 +24,7 @@ return function(T: typeof(TestHarness))
 	describe("CamoConfig", function()
 		it("has more than 50 base camos, unique names, then Silver, Gold, Ultra, Devil", function()
 			expect(C.BASE_COUNT >= 50).toBe(true)
-			expect(#C.CAMOS).toBe(C.BASE_COUNT + 5) -- + GOAT (2026-12-06)
+			expect(#C.CAMOS).toBe(C.BASE_COUNT + 5 + 5) -- + GOAT, + 5 elemental (2026-12-06)
 			expect(C.CAMOS[C.SILVER].name).toBe("Silver")
 			expect(C.CAMOS[C.GOLD].name).toBe("Gold")
 			expect(C.CAMOS[C.ULTRA].name).toBe("Ultra")
@@ -40,6 +40,28 @@ return function(T: typeof(TestHarness))
 					expect(t.steps[i] > t.steps[i - 1]).toBe(true)
 				end
 			end
+		end)
+		it("elemental camos come after Devil, each needing the one before and more kills after Ultra", function()
+			expect(#C.ELEMENTS).toBe(5)
+			local full: { [string]: number } = { g = C.GOLD_NEED, u = C.ULTRA_NEED, d = C.DEVIL_NEED }
+			for _, t in C.TRACKS do
+				full[t.id] = t.steps[#t.steps]
+			end
+			expect(L.unlocked(full, C.DEVIL)).toBe(true)
+			expect(L.unlocked(full, C.ELEMENTS[1])).toBe(false)
+			full.d = C.ELEMENT_NEED[1]
+			expect(L.unlocked(full, C.ELEMENTS[1])).toBe(true)
+			expect(L.unlocked(full, C.ELEMENTS[2])).toBe(false)
+			full.d = C.ELEMENT_NEED[5]
+			for i = 1, 5 do
+				expect(L.unlocked(full, C.ELEMENTS[i])).toBe(true)
+			end
+			expect(L.best(full)).toBe(C.ELEMENTS[5])
+			local have, need = L.progress(full, C.ELEMENTS[3])
+			expect(have).toBe(need)
+			local none = { d = 5000 } -- no Devil: elemental counters show 0
+			expect(L.unlocked(none, C.ELEMENTS[1])).toBe(false)
+			expect((L.progress(none, C.ELEMENTS[1]))).toBe(0)
 		end)
 		it("a track step unlocks at its count", function()
 			local s = { k = 24 }

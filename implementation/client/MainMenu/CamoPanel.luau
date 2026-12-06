@@ -52,6 +52,11 @@ local MASTERY_COLOR: { [string]: Color3 } = {
 	ultra = Color3.fromRGB(170, 120, 255),
 	devil = Color3.fromRGB(255, 40, 30),
 	goat = Color3.fromRGB(255, 225, 120), -- 2026-12-06
+	void = Color3.fromRGB(170, 120, 255), -- 2026-12-06 elemental camos
+	fire = Color3.fromRGB(255, 140, 40),
+	water = Color3.fromRGB(120, 200, 255),
+	light = Color3.fromRGB(255, 245, 200),
+	storm = Color3.fromRGB(180, 195, 255),
 }
 
 local function rgb(c: { number }): Color3
@@ -553,7 +558,7 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 	end
 
 	-- build the swatches: 6 rows of 9, then the mastery row
-	local rows = #CamoConfig.TRACKS + 1
+	local rows = #CamoConfig.TRACKS + 2 -- + mastery row + elemental row (2026-12-06)
 	local rowH = 1 / rows
 	local function swatch(index: number, x: number, y: number, w: number, h: number)
 		local camo = CamoConfig.CAMOS[index]
@@ -612,11 +617,28 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 		end
 	end
 	do
-		local y = (rows - 1) * rowH
+		local y = (rows - 2) * rowH
 		local head = text(grid, UDim2.fromScale(1, rowH * 0.28), UDim2.fromScale(0, y), MenuConfig.COLOR_EMBER)
 		head.Text = "MASTERY  -  each one unlocks the next   |   GOAT: Soul Seals + rank 60"
 		local order = { CamoConfig.SILVER, CamoConfig.GOLD, CamoConfig.ULTRA, CamoConfig.DEVIL, CamoConfig.GOAT }
 		for i, index in order do
+			swatch(index, (i - 1) / 5 + 0.006, y + rowH * 0.3, 1 / 5 - 0.012, rowH * 0.66)
+			local name = text(
+				swatches[index].button,
+				UDim2.fromScale(0.9, 0.4),
+				UDim2.fromScale(0.05, 0.05),
+				MASTERY_COLOR[CamoConfig.CAMOS[index].mastery :: string]
+			)
+			name.Text = string.upper(CamoConfig.CAMOS[index].name)
+			name.TextStrokeTransparency = 0.3
+			name.ZIndex = 24
+		end
+	end
+	do -- 2026-12-06 elemental camos: void, fire, water, light, storm
+		local y = (rows - 1) * rowH
+		local head = text(grid, UDim2.fromScale(1, rowH * 0.28), UDim2.fromScale(0, y), MenuConfig.COLOR_EMBER)
+		head.Text = "ELEMENTAL  -  after Devil, each one unlocks the next"
+		for i, index in CamoConfig.ELEMENTS do
 			swatch(index, (i - 1) / 5 + 0.006, y + rowH * 0.3, 1 / 5 - 0.012, rowH * 0.66)
 			local name = text(
 				swatches[index].button,

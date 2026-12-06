@@ -75,6 +75,52 @@ local STYLES: { [string]: Style } = {
 		kind = "goat",
 		freeze = 0.6,
 	},
+	-- 2026-12-06 elemental camos (kill bursts reuse the existing kinds in the element's colours)
+	void = {
+		tracer = rgb(120, 60, 255),
+		tracer2 = rgb(10, 6, 20),
+		width = 2.6,
+		trail = 2,
+		burst = { rgb(90, 40, 220), rgb(20, 10, 40) },
+		kind = "violet",
+		freeze = 0.55,
+	},
+	fire = {
+		tracer = rgb(255, 140, 30),
+		tracer2 = rgb(255, 60, 10),
+		width = 2.6,
+		trail = 2,
+		burst = { rgb(255, 150, 30), rgb(255, 60, 10) },
+		kind = "hell",
+		freeze = 0.45,
+	},
+	water = {
+		tracer = rgb(90, 190, 255),
+		tracer2 = rgb(210, 245, 255),
+		width = 2.4,
+		trail = 2,
+		burst = { rgb(80, 180, 255), rgb(220, 245, 255) },
+		kind = "frost",
+		freeze = 0.5,
+	},
+	light = {
+		tracer = rgb(255, 250, 220),
+		tracer2 = rgb(255, 215, 110),
+		width = 2.8,
+		trail = 2.1,
+		burst = { rgb(255, 250, 225), rgb(255, 210, 100) },
+		kind = "gold",
+		freeze = 0.5,
+	},
+	storm = {
+		tracer = rgb(170, 190, 255),
+		tracer2 = rgb(255, 255, 255),
+		width = 2.4,
+		trail = 2.2,
+		burst = { rgb(160, 180, 255), rgb(240, 245, 255) },
+		kind = "violet",
+		freeze = 0.4,
+	},
 }
 
 local CamoStyle = { STYLES = STYLES }

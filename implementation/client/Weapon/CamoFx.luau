@@ -35,6 +35,8 @@ type State = {
 	textures: { Texture }, -- D-108 camo images (scrolled / tinted)
 	scroll: number,
 	highlight: Highlight?,
+	piece: Model?, -- 2026-12-06 elemental camos: the floating 3D piece beside the gun
+	pieceLight: PointLight?,
 }
 
 local states: { [Model]: State } = {}
@@ -47,7 +49,8 @@ local function folder(): Folder
 	end
 	local nf = Instance.new("Folder")
 	nf.Name = "SoB_CamoAtoms"
-	nf.Parent = Workspace.CurrentCamera or Workspace
+	-- in Workspace, not the camera: the menu replaces the camera, which would delete the atoms and pieces with it
+	nf.Parent = Workspace
 	atomFolder = nf
 	return nf
 end
@@ -107,6 +110,135 @@ local function makeAtom(s: number, i: number, parent: Instance?): Atom
 	-- each atom on its own ring, tilted 60 degrees further round the gun's long axis (Z of the bounding box)
 	local plane = CFrame.Angles(0, 0, math.rad(60 * (i - 1))) * CFrame.Angles(math.rad(70), 0, 0)
 	return { ball = ball, plane = plane, speed = 2.2 + 0.5 * i, phase = i * 2.1 }
+end
+
+-- 2026-12-06 elemental camos ------------------------------------------------------------------------------------------
+local ELEMENT_COLOR: { [string]: Color3 } = {
+	void = Color3.fromRGB(120, 60, 255),
+	fire = Color3.fromRGB(255, 120, 30),
+	water = Color3.fromRGB(90, 180, 255),
+	light = Color3.fromRGB(255, 240, 200),
+	storm = Color3.fromRGB(160, 180, 255),
+}
+local PIECE_SHARE = 0.3 -- piece size as a share of the gun length
+
+local function plainPart(model: Model, shape: Enum.PartType, size: Vector3, color: Color3, mat: Enum.Material): Part
+	local p = Instance.new("Part")
+	p.Shape = shape
+	p.Size = size
+	p.Color = color
+	p.Material = mat
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Parent = model
+	return p
+end
+
+-- The black hole: a black core, a glowing accretion ring (two, tilted) and dark matter falling into it.
+local function makeVoid(d: number): Model
+	local m = Instance.new("Model")
+	m.Name = "VoidPiece"
+	local core =
+		plainPart(m, Enum.PartType.Ball, Vector3.one * d * 0.55, Color3.new(0, 0, 0), Enum.Material.SmoothPlastic)
+	core.Name = "Core"
+	local rim =
+		plainPart(m, Enum.PartType.Ball, Vector3.one * d * 0.68, Color3.fromRGB(150, 80, 255), Enum.Material.Neon)
+	rim.Name = "PhotonRing" -- a violet glow around the black core
+	rim.Transparency = 0.72
+	local ring = plainPart(
+		m,
+		Enum.PartType.Cylinder,
+		Vector3.new(d * 0.03, d * 1.05, d * 1.05),
+		Color3.fromRGB(150, 80, 255),
+		Enum.Material.Neon
+	)
+	ring.Name = "Ring"
+	ring.Transparency = 0
+	ring.CFrame = core.CFrame * CFrame.Angles(0, 0, math.rad(62))
+	local halo = plainPart(
+		m,
+		Enum.PartType.Cylinder,
+		Vector3.new(d * 0.02, d * 1.35, d * 1.35),
+		Color3.fromRGB(70, 30, 170),
+		Enum.Material.Neon
+	)
+	halo.Name = "Halo"
+	halo.Transparency = 0.45
+	halo.CFrame = core.CFrame * CFrame.Angles(0, 0, math.rad(62))
+	local shell =
+		plainPart(m, Enum.PartType.Ball, Vector3.one * d * 2.2, Color3.new(0, 0, 0), Enum.Material.SmoothPlastic)
+	shell.Name = "Pull"
+	shell.Transparency = 1
+	local pull = Instance.new("ParticleEmitter") -- specks born on a wide sphere, falling inward
+	pull.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	pull.Shape = Enum.ParticleEmitterShape.Sphere
+	pull.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
+	pull.ShapeInOut = Enum.ParticleEmitterShapeInOut.Inward
+	pull.Rate = 30
+	pull.Lifetime = NumberRange.new(0.7, 1)
+	pull.Speed = NumberRange.new(d * 1.1, d * 1.4)
+	pull.LightEmission = 0.4
+	pull.Size = NumberSequence.new(d * 0.06, 0)
+	pull.Color = ColorSequence.new(Color3.fromRGB(140, 90, 255), Color3.fromRGB(20, 6, 40))
+	pull.Parent = shell
+	m.PrimaryPart = core
+	return m
+end
+
+-- A copy of the Sketchfab piece (loaded by the server into ReplicatedStorage.CamoElementModels), scaled to `d`.
+local function makeModelPiece(fx: string, d: number): Model?
+	local models = ReplicatedStorage:FindFirstChild("CamoElementModels")
+	local src = models and models:FindFirstChild(fx)
+	if src == nil or not src:IsA("Model") or #src:GetChildren() == 0 then
+		return nil
+	end
+	local m = src:Clone()
+	local _, ext = m:GetBoundingBox()
+	local big = math.max(ext.X, ext.Y, ext.Z, 0.01)
+	pcall(function()
+		m:ScaleTo(m:GetScale() * d / big)
+	end)
+	-- the Sketchfab textures do not come through the import, so each piece is coloured here
+	for _, part in m:GetDescendants() do
+		if part:IsA("BasePart") then
+			if fx == "water" then
+				part.Material = Enum.Material.Neon -- glass picked up the scene colour (red), so it glows instead
+				part.Color = Color3.fromRGB(70, 170, 255)
+				part.Transparency = 0.1
+			else
+				part.Material = Enum.Material.Neon -- fire, light and storm glow
+				part.Color = ELEMENT_COLOR[fx]
+			end
+		end
+	end
+	return m
+end
+
+local function makePiece(fx: string, s: number, parent: Instance?): (Model?, PointLight?)
+	if ELEMENT_COLOR[fx] == nil then
+		return nil, nil
+	end
+	local d = math.max(PIECE_SHARE * s * (if fx == "void" then 1.15 elseif fx == "storm" then 1.8 else 1), 0.35)
+	local m = if fx == "void" then makeVoid(d) else makeModelPiece(fx, d)
+	if m == nil then
+		return nil, nil
+	end
+	local anchor = m:FindFirstChildWhichIsA("BasePart", true)
+	local l: PointLight? = nil
+	if anchor then
+		local nl = Instance.new("PointLight")
+		nl.Color = ELEMENT_COLOR[fx]
+		nl.Range = d * 6
+		nl.Brightness = 2
+		nl.Shadows = false
+		nl.Parent = anchor
+		l = nl
+	end
+	m.Parent = parent or folder()
+	return m, l
 end
 
 -- The animation state of a painted gun. atomParent: where the Devil atoms go (nil = the camera folder).
@@ -170,6 +302,7 @@ local function makeState(model: Model, fx: string, atomParent: Instance?): State
 	end
 	local index = model:GetAttribute("CamoIndex")
 	local scroll = if type(index) == "number" then CamoTextures.SCROLL[index] or 0 else 0
+	local piece, pieceLight = makePiece(fx, s, atomParent)
 	return {
 		model = model,
 		fx = fx,
@@ -180,6 +313,8 @@ local function makeState(model: Model, fx: string, atomParent: Instance?): State
 		textures = textures,
 		scroll = scroll,
 		highlight = highlight,
+		piece = piece,
+		pieceLight = pieceLight,
 	}
 end
 
@@ -203,6 +338,58 @@ local function remove(inst: Instance)
 	states[inst :: any] = nil
 	for _, a in st.atoms do
 		a.ball:Destroy()
+	end
+	if st.piece then
+		st.piece:Destroy()
+	end
+end
+
+-- The elemental piece hovers beside the gun (its right side, a little up: never across the sights), bobs and spins;
+-- the void ring turns, the storm light flickers, the fire light breathes.
+local function pieceStep(st: State, t: number)
+	local m = st.piece
+	if m == nil then
+		return
+	end
+	local cf = st.model:GetBoundingBox()
+	local s = st.size
+	-- beside the gun on the viewer's right, a little up (never across the sights or along the barrel)
+	local camera = Workspace.CurrentCamera
+	local side = if camera then camera.CFrame.RightVector else cf.RightVector
+	local at = cf.Position + side * 0.32 * s + Vector3.yAxis * (0.18 * s + math.sin(t * 1.6) * 0.03 * s)
+	local spin = if st.fx == "void" then CFrame.Angles(0, t * 1.5, 0) else CFrame.Angles(0, t * 0.9, math.sin(t) * 0.2)
+	m:PivotTo(CFrame.new(at) * spin)
+	local l = st.pieceLight
+	if l then
+		if st.fx == "storm" then
+			l.Brightness = if math.random() < 0.12 then 6 else 1.2
+		elseif st.fx == "fire" then
+			l.Brightness = 2 + math.sin(t * 7) * 0.6 + math.sin(t * 13) * 0.4
+		end
+	end
+end
+
+local function setPieceVisible(st: State, on: boolean)
+	local m = st.piece
+	if m == nil then
+		return
+	end
+	local want = if on then st.model.Parent ~= nil else false
+	if m:GetAttribute("Shown") == want then
+		return
+	end
+	m:SetAttribute("Shown", want)
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			local base = d:GetAttribute("BaseT")
+			if type(base) ~= "number" then
+				base = d.Transparency
+				d:SetAttribute("BaseT", base)
+			end
+			d.LocalTransparencyModifier = if want then 0 else 1
+		elseif d:IsA("ParticleEmitter") or d:IsA("PointLight") then
+			d.Enabled = want
+		end
 	end
 end
 
@@ -278,6 +465,47 @@ local function colorStep(st: State, t: number)
 		if l then
 			l.Brightness = 2 + 2 * pulse
 			l.Color = goatColor(t * 0.25)
+		end
+	elseif st.fx == "void" then
+		-- violet veins pulse slowly along the black gun, like light bending round the hole
+		for _, info in st.parts do
+			local wave = 0.5 + 0.5 * math.sin(2 * math.pi * (t * 0.35 - info.u))
+			info.part.Color = if info.second
+				then Color3.fromRGB(40, 10, 90):Lerp(Color3.fromRGB(150, 80, 255), wave)
+				else Color3.fromRGB(4, 2, 10):Lerp(Color3.fromRGB(30, 12, 60), wave * 0.5)
+		end
+	elseif st.fx == "fire" then
+		for _, info in st.parts do
+			local f = 0.5 + 0.25 * math.sin(t * 9 + info.u * 13) + 0.25 * math.sin(t * 5.3 + info.u * 7)
+			info.part.Color = if info.second
+				then Color3.fromRGB(40, 12, 6):Lerp(Color3.fromRGB(120, 30, 8), f)
+				else Color3.fromRGB(255, 70, 10):Lerp(Color3.fromRGB(255, 210, 80), f)
+		end
+	elseif st.fx == "water" then
+		for _, info in st.parts do
+			local wave = 0.5 + 0.5 * math.sin(2 * math.pi * (t * 0.5 + info.u * 1.2))
+			info.part.Color = Color3.fromHSV(
+				0.55 + 0.04 * wave,
+				0.75 - 0.5 * wave * (if info.second then 1 else 0.3),
+				0.6 + 0.4 * wave
+			)
+		end
+	elseif st.fx == "light" then
+		local band = (t % 2) / 1.3 * 1.4 - 0.2
+		for _, info in st.parts do
+			local bump = math.max(0, 1 - math.abs(info.u - band) / 0.18)
+			info.part.Color = info.color:Lerp(Color3.new(1, 1, 1), 0.7 * bump)
+			info.part.Reflectance = math.min(1, info.reflectance + 0.4 * bump)
+		end
+	elseif st.fx == "storm" then
+		local flash = math.random() < 0.08
+		local at = math.random()
+		for _, info in st.parts do
+			local hit = flash and math.abs(info.u - at) < 0.25
+			info.part.Color = if hit
+				then Color3.fromRGB(235, 240, 255)
+				elseif info.second then Color3.fromRGB(110, 130, 230)
+				else info.color
 		end
 	elseif st.fx == "hell" then
 		-- heartbeat: two quick throbs a second and a rest
@@ -380,6 +608,7 @@ function CamoFx.preview(model: Model, parent: Instance): Preview
 		step = function(t: number)
 			colorStep(st, t)
 			atomStep(st, t)
+			pieceStep(st, t)
 			for i, atom in st.atoms do
 				local h = history[i]
 				table.insert(h, 1, atom.ball.Position)
@@ -412,6 +641,9 @@ function CamoFx.preview(model: Model, parent: Instance): Preview
 		destroy = function()
 			for _, a in st.atoms do
 				a.ball:Destroy()
+			end
+			if st.piece then
+				st.piece:Destroy()
 			end
 			for _, e in extras do
 				e:Destroy()
@@ -449,14 +681,17 @@ function CamoFx.start()
 				for _, atom in st.atoms do
 					atom.ball.Transparency = 1
 				end
+				setPieceVisible(st, false)
 				continue
 			end
 			local near = (model:GetPivot().Position - eye).Magnitude <= FAR
 			for _, atom in st.atoms do
 				atom.ball.Transparency = if near then 0 else 1
 			end
+			setPieceVisible(st, near)
 			if near then
 				atomStep(st, t)
+				pieceStep(st, t)
 				if doColor then
 					colorStep(st, t)
 				end

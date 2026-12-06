@@ -22,10 +22,10 @@ export type Look = {
 	material: string,
 	material2: string?,
 	reflectance: number?,
-	fx: string?, -- "shine" | "galaxy" | "hell" (client animation, CamoFx)
+	fx: string?, -- "shine" | "galaxy" | "hell" | "goat" | "void" | "fire" | "water" | "light" | "storm" (CamoFx)
 }
 export type Track = { id: string, name: string, text: string, steps: { number }, looks: { Look } }
-export type Camo = Look & { index: number, track: string?, need: number?, mastery: string? }
+export type Camo = Look & { index: number, track: string?, need: number?, mastery: string?, element: number? }
 export type Stats = { [string]: number } -- k h s m c l g u d (counts) + eq (picked camo index, 0 = auto)
 
 local function look(name: string, material: string, c: { number }, extra: any?): Look
@@ -167,6 +167,18 @@ local CamoConfig = {
 	GOAT = 0,
 	GOAT_RANK = 60, -- 2026-12-06 owner pick: the GOAT camo = Soul Seals mission finished + top rank (60)
 	GOAT_TEXT = "Finish the Soul Seals mission and reach rank 60",
+	-- 2026-12-06 (owner: "another 5 camos ... like a dark hole with dark matter floating particles ... fire element and
+	-- water and light ... with a 3d model"): the ELEMENTAL camos, after Devil, each needs the one before and more kills
+	-- after Ultra (the Devil counter keeps running). Each has a 3D piece floating around the gun (CamoFx) and particles.
+	ELEMENT_NEED = { 800, 1000, 1250, 1500, 2000 } :: { number },
+	ELEMENTS = {} :: { number }, -- camo indices, in unlock order
+	-- Sketchfab models (CC BY 4.0, uploaded 2026-12-06, see content/asset-register.md 6g); void is built from parts
+	ELEMENT_MODELS = {
+		fire = 86873221532863,
+		water = 103394013953717,
+		light = 80921931041838,
+		storm = 95684403584852,
+	} :: { [string]: number },
 }
 
 -- build the list: 54 base camos, then the four mastery camos
@@ -226,6 +238,64 @@ for _, m in MASTERY do
 	table.insert(CamoConfig.CAMOS, camo)
 	CamoConfig[string.upper(m.id)] = camo.index
 end
+local ELEMENTS: { any } = {
+	{
+		id = "void",
+		name = "Event Horizon",
+		material = "Glass",
+		material2 = "ForceField",
+		color = { 6, 4, 12 },
+		color2 = { 90, 40, 200 },
+		reflectance = 0.4,
+		fx = "void",
+	},
+	{
+		id = "fire",
+		name = "Fire Heart",
+		material = "CrackedLava",
+		material2 = "Basalt",
+		color = { 255, 110, 20 },
+		color2 = { 40, 12, 6 },
+		fx = "fire",
+	},
+	{
+		id = "water",
+		name = "Deep Tide",
+		material = "Glass",
+		material2 = "Foil",
+		color = { 30, 140, 220 },
+		color2 = { 180, 235, 255 },
+		reflectance = 0.45,
+		fx = "water",
+	},
+	{
+		id = "light",
+		name = "Radiance",
+		material = "Foil",
+		material2 = "Glass",
+		color = { 255, 248, 225 },
+		color2 = { 255, 215, 120 },
+		reflectance = 0.5,
+		fx = "light",
+	},
+	{
+		id = "storm",
+		name = "Thunderhead",
+		material = "Slate",
+		material2 = "Glass",
+		color = { 40, 44, 66 },
+		color2 = { 150, 170, 255 },
+		fx = "storm",
+	},
+}
+for i, e in ELEMENTS do
+	local camo: any = table.clone(e)
+	camo.mastery = e.id
+	camo.element = i
+	camo.index = #CamoConfig.CAMOS + 1
+	table.insert(CamoConfig.CAMOS, camo)
+	table.insert(CamoConfig.ELEMENTS, camo.index)
+end
 
 local Logic = {}
 
@@ -266,6 +336,9 @@ function Logic.unlocked(stats: Stats, index: number): boolean
 		return Logic.unlocked(stats, CamoConfig.ULTRA) and n(stats, "d") >= CamoConfig.DEVIL_NEED
 	elseif index == CamoConfig.GOAT then
 		return n(stats, "G") >= 1
+	elseif camo.element then
+		local before = if camo.element == 1 then CamoConfig.DEVIL else CamoConfig.ELEMENTS[camo.element - 1]
+		return Logic.unlocked(stats, before) and n(stats, "d") >= CamoConfig.ELEMENT_NEED[camo.element]
 	end
 	return false
 end
@@ -292,6 +365,14 @@ function Logic.progress(stats: Stats, index: number): (number, number, string)
 	end
 	if index == CamoConfig.GOAT then
 		return math.min(n(stats, "G"), 1), 1, CamoConfig.GOAT_TEXT
+	end
+	if camo.element then
+		local e = camo.element :: number
+		local need = CamoConfig.ELEMENT_NEED[e]
+		local before = if e == 1 then CamoConfig.DEVIL else CamoConfig.ELEMENTS[e - 1]
+		local have = if Logic.unlocked(stats, before) then math.min(n(stats, "d"), need) else 0
+		local prev = CamoConfig.CAMOS[before].name
+		return have, need, string.format("%d kills after Ultra, with %s unlocked", need, prev)
 	end
 	local key, need, text, before
 	if index == CamoConfig.GOLD then

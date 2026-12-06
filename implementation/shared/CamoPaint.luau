@@ -208,7 +208,175 @@ local function addFx(model: Model, list: { BasePart }, fx: string)
 		})
 		light(body, Color3.fromRGB(255, 200, 80), 1.5 * s + 5, 3)
 	end
-	-- a glowing outline for the top two (Roblox Highlight; at most 31 are drawn per screen)
+	-- 2026-12-06 elemental camos: particles here (everyone sees them); the floating 3D piece is client-side (CamoFx)
+	if fx == "void" then
+		emitter(body, { -- dark matter: dark violet motes drifting slowly around the gun
+			Texture = SPARKLE,
+			Rate = 26,
+			LightEmission = 0.2,
+			Brightness = 1,
+			Lifetime = NumberRange.new(1.5, 3),
+			Speed = NumberRange.new(0.02 * s, 0.06 * s),
+			RotSpeed = NumberRange.new(-60, 60),
+			Size = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0),
+				NumberSequenceKeypoint.new(0.3, sz(s, 0.05, 0.12)),
+				NumberSequenceKeypoint.new(1, 0),
+			}),
+			Color = ColorSequence.new(Color3.fromRGB(60, 20, 120), Color3.fromRGB(10, 4, 20)),
+		})
+		emitter(body, { -- black haze
+			Texture = SMOKE,
+			Rate = 6,
+			LightEmission = 0,
+			Lifetime = NumberRange.new(1.4, 2.4),
+			Speed = NumberRange.new(0.02 * s),
+			RotSpeed = NumberRange.new(-20, 20),
+			Size = NumberSequence.new(sz(s, 0.25, 0.5), sz(s, 0.5, 1)),
+			Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.4, 0.4),
+				NumberSequenceKeypoint.new(1, 1),
+			}),
+			Color = ColorSequence.new(Color3.fromRGB(8, 2, 16)),
+		})
+		light(body, Color3.fromRGB(110, 50, 255), 1 * s + 3, 1.5)
+	elseif fx == "fire" then
+		emitter(body, { -- flames running along the gun
+			Texture = FIRE,
+			Rate = 30,
+			Brightness = 4,
+			Lifetime = NumberRange.new(0.3, 0.6),
+			Speed = NumberRange.new(0.05 * s, 0.12 * s),
+			Acceleration = Vector3.new(0, 1 * s, 0),
+			Size = NumberSequence.new(sz(s, 0.2, 0.4), 0),
+			Transparency = NumberSequence.new(0.2, 1),
+			Color = ColorSequence.new(Color3.fromRGB(255, 200, 60), Color3.fromRGB(255, 60, 10)),
+		})
+		emitter(body, { -- sparks
+			Texture = SPARKLE,
+			Rate = 30,
+			Brightness = 5,
+			Lifetime = NumberRange.new(0.5, 1.1),
+			Speed = NumberRange.new(0.1 * s, 0.3 * s),
+			Acceleration = Vector3.new(0, 0.8 * s, 0),
+			Size = NumberSequence.new(sz(s, 0.05, 0.12), 0),
+			Color = ColorSequence.new(Color3.fromRGB(255, 220, 120), Color3.fromRGB(255, 90, 20)),
+		})
+		light(body, Color3.fromRGB(255, 120, 30), 1.3 * s + 4, 3)
+	elseif fx == "water" then
+		emitter(body, { -- bubbles rising
+			Texture = SPARKLE,
+			Rate = 18,
+			Brightness = 2,
+			Lifetime = NumberRange.new(1, 2),
+			Speed = NumberRange.new(0.02 * s, 0.05 * s),
+			Acceleration = Vector3.new(0, 0.3 * s, 0),
+			Size = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0),
+				NumberSequenceKeypoint.new(0.3, sz(s, 0.06, 0.14)),
+				NumberSequenceKeypoint.new(1, sz(s, 0.03, 0.06)),
+			}),
+			Color = ColorSequence.new(Color3.fromRGB(200, 240, 255), Color3.fromRGB(80, 170, 255)),
+		})
+		emitter(body, { -- drips falling off the gun
+			Texture = SPARKLE,
+			Rate = 10,
+			Brightness = 2,
+			Lifetime = NumberRange.new(0.5, 0.8),
+			Speed = NumberRange.new(0),
+			Acceleration = Vector3.new(0, -2.5 * s, 0),
+			Size = NumberSequence.new(sz(s, 0.04, 0.1), sz(s, 0.02, 0.05)),
+			Color = ColorSequence.new(Color3.fromRGB(120, 200, 255)),
+		})
+		emitter(body, { -- sea mist
+			Texture = SMOKE,
+			Rate = 4,
+			Lifetime = NumberRange.new(1.2, 2),
+			Speed = NumberRange.new(0.03 * s),
+			Size = NumberSequence.new(sz(s, 0.2, 0.4), sz(s, 0.45, 0.9)),
+			Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.4, 0.6),
+				NumberSequenceKeypoint.new(1, 1),
+			}),
+			Color = ColorSequence.new(Color3.fromRGB(90, 180, 255)),
+		})
+		light(body, Color3.fromRGB(80, 170, 255), 1.1 * s + 3, 2)
+	elseif fx == "light" then
+		emitter(body, { -- big white-gold glints
+			Texture = SPARKLE,
+			Rate = 30,
+			Brightness = 7,
+			Lifetime = NumberRange.new(0.4, 0.9),
+			Speed = NumberRange.new(0.03 * s, 0.1 * s),
+			Size = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0),
+				NumberSequenceKeypoint.new(0.4, sz(s, 0.18, 0.4)),
+				NumberSequenceKeypoint.new(1, 0),
+			}),
+			Color = ColorSequence.new(Color3.fromRGB(255, 255, 240), Color3.fromRGB(255, 215, 110)),
+		})
+		emitter(body, { -- soft halo
+			Texture = SMOKE,
+			Rate = 5,
+			Brightness = 3,
+			Lifetime = NumberRange.new(1, 1.6),
+			Speed = NumberRange.new(0.02 * s),
+			Size = NumberSequence.new(sz(s, 0.3, 0.6), sz(s, 0.6, 1.2)),
+			Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.4, 0.7),
+				NumberSequenceKeypoint.new(1, 1),
+			}),
+			Color = ColorSequence.new(Color3.fromRGB(255, 245, 210)),
+		})
+		light(body, Color3.fromRGB(255, 240, 200), 1.6 * s + 6, 3.5)
+	elseif fx == "storm" then
+		emitter(body, { -- electric sparks jumping off the gun
+			Texture = SPARKLE,
+			Rate = 45,
+			Brightness = 6,
+			Lifetime = NumberRange.new(0.08, 0.2),
+			Speed = NumberRange.new(0.3 * s, 0.7 * s),
+			Size = NumberSequence.new(sz(s, 0.08, 0.18), 0),
+			Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(140, 160, 255)),
+		})
+		emitter(body, { -- storm cloud haze
+			Texture = SMOKE,
+			Rate = 5,
+			LightEmission = 0.3,
+			Lifetime = NumberRange.new(1, 1.8),
+			Speed = NumberRange.new(0.03 * s),
+			Size = NumberSequence.new(sz(s, 0.25, 0.5), sz(s, 0.5, 1)),
+			Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.4, 0.55),
+				NumberSequenceKeypoint.new(1, 1),
+			}),
+			Color = ColorSequence.new(Color3.fromRGB(60, 66, 100)),
+		})
+		light(body, Color3.fromRGB(150, 170, 255), 1.2 * s + 4, 2)
+	end
+	-- a glowing outline for the top ones (Roblox Highlight; at most 31 are drawn per screen)
+	local ELEMENT_OUTLINE: { [string]: Color3 } = {
+		void = Color3.fromRGB(130, 70, 255),
+		fire = Color3.fromRGB(255, 140, 40),
+		water = Color3.fromRGB(110, 200, 255),
+		light = Color3.fromRGB(255, 245, 200),
+		storm = Color3.fromRGB(170, 190, 255),
+	}
+	if ELEMENT_OUTLINE[fx] then
+		local h = Instance.new("Highlight")
+		h.Name = "CamoFx"
+		h.DepthMode = Enum.HighlightDepthMode.Occluded
+		h.FillColor = ELEMENT_OUTLINE[fx]
+		h.OutlineColor = ELEMENT_OUTLINE[fx]
+		h.FillTransparency = 0.9
+		h.OutlineTransparency = 0.15
+		h.Adornee = model
+		h.Parent = model
+	end
 	if fx == "galaxy" or fx == "hell" or fx == "goat" then
 		local h = Instance.new("Highlight")
 		h.Name = "CamoFx"

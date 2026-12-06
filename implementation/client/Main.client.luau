@@ -7,6 +7,8 @@ local Players = game:GetService("Players")
 
 local MenuController = require(script.Parent:WaitForChild("MainMenu"):WaitForChild("MenuController"))
 require(script.Parent:WaitForChild("Weapon"):WaitForChild("CamoPreload")).start() -- 2026-12-06 camo images load early
+-- 2026-12-06: camo animations (atoms, elemental pieces) also run in the menu's gunsmith preview, not only in a match
+require(script.Parent:WaitForChild("Weapon"):WaitForChild("CamoFx")).start()
 
 local player = Players.LocalPlayer
 

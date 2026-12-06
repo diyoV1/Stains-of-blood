@@ -295,6 +295,7 @@ thanks: "Kenney (www.kenney.nl)", "Quaternius (quaternius.com)".
 - (only if downloaded and used) "Gunshot, Distant, A.wav" by InspectorJ (www.jshaw.co.uk) of Freesound.org, licensed CC BY 4.0.
 
 - Weapon models via Sketchfab, all licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/): "SMG-M32" by Frostoise (https://sketchfab.com/3d-models/smg-m32-3a5f98f75e804e5888379cbe640cc883); "AR-181" by Frostoise (https://sketchfab.com/3d-models/ar-181-f32fe06215434fb2a159d29343079a1e); "Remington 870 (PBR|GR)" by tris09 (https://sketchfab.com/3d-models/remington-870-pbrgr-26e37df4c38c4e8a9da8adeb4b66bff6); "Low-Poly AS "Val"" by notcplkerry (https://sketchfab.com/3d-models/low-poly-as-val-2b8cda7a787d4c2ca8ea51f9baa4a1ec); "Low-Poly FN FAL" by TastyTony (https://sketchfab.com/3d-models/low-poly-fn-fal-c737946bdccf4441b558b97ede5d0e3b); "Machine Pistol MAC-11" by kutejnikov (https://sketchfab.com/3d-models/machine-pistol-mac-11-59b6839f305f44c5a9bc5c2762e7be93); "Double Barrel Shotgun" by Pepego (https://sketchfab.com/3d-models/double-barrel-shotgun-04741a40f2224cffafc343b0236d5bbe); "RPG 7 ( Free Model )" by javadbayat (https://sketchfab.com/3d-models/rpg-7-free-model-99c0af8a1803490a86edc48cd3bfc700); "Katana (*FREE*)" by Kimblyy (https://sketchfab.com/3d-models/katana-free-5d51e5d1ce734d75aa7522dad6351935); "GameReady: Colt Python Revolver" by HYQQM, CC BY 4.0; "Sci Fi Assault rifle laser blaster" by Artem.Goyko (https://sketchfab.com/3d-models/sci-fi-assault-rifle-laser-blaster-f730872e1ee843e9a3934e9e3f6719c0); "Electric Rifle" by Jerd (https://sketchfab.com/3d-models/1a940582312e41cdadca0fbe948da754); "Bio-Raygun" by 3D_Kalakar (https://sketchfab.com/3d-models/acf2437fecd4414b926599ec2197f908); "Makeshift Metal Plasma Launcher" by ChampComputings (https://sketchfab.com/3d-models/3ced1dd99efa478f8cf59539df89bddc).
+- Elemental camo pieces via Sketchfab, all licensed CC BY 4.0: "FireBall" by tamminen (https://sketchfab.com/3d-models/1db91a370a33485dac4a764ea8eb91b9); "CC0 - Drops" by plaggy (https://sketchfab.com/3d-models/f8f24228aebf41f297c878ad82ea7db0); "Enchanted Crystal" by TheTallOne (https://sketchfab.com/3d-models/6b01945a041d4ed3b80e14274f0e68c9); "3 Pack of Storm Lightning" by incg5764 (https://sketchfab.com/3d-models/8acf90c132754b6bb9ab2b60ebd9465f).
 - Soul Seals items via Sketchfab, all licensed CC BY 4.0: "Vintage Kerosene Lantern" by mana5677 (https://sketchfab.com/3d-models/daf80f9b7af547d0b5a78f3f8e6e7ff1); "Anatomical Heart 3d Model" by marminap (https://sketchfab.com/3d-models/5f8489ac97bd4145a37e53d3984bc378); "Cemetery baby with white pupils of terror" by knowmatt (https://sketchfab.com/3d-models/5ab78cf5f5864a32b5c9bf7c370b4e69); "Voodoo doll" by AnnaZangieva (https://sketchfab.com/3d-models/a0e7fa322fac48f9b333234b8ccf433b); "Cursed Skull" by Nickjjscott (https://sketchfab.com/3d-models/39dab1f41dd54b95a3a7da715e86285e).
 
 ## Licence doubts (owner to decide)
@@ -326,6 +327,20 @@ Shown on the soul room altar (`SoulSealsConfig.ITEM_ASSETS`), scaled to 2.2 stud
 | cradle_child | Cemetery baby with white pupils of terror | https://sketchfab.com/3d-models/5ab78cf5f5864a32b5c9bf7c370b4e69 | knowmatt | CC BY 4.0 | 14,648 | 102035204640150 | IN GAME | 2026-12-06 Soul Seals item (D-114). Approved. |
 | hex_doll | Voodoo doll | https://sketchfab.com/3d-models/a0e7fa322fac48f9b333234b8ccf433b | AnnaZangieva | CC BY 4.0 | 5,546 | 106709805185849 | IN GAME | 2026-12-06 Soul Seals item (D-114). Approved. |
 | void_skull | Cursed Skull | https://sketchfab.com/3d-models/39dab1f41dd54b95a3a7da715e86285e | Nickjjscott | CC BY 4.0 | 1,714 | 101266657534243 | IN GAME | 2026-12-06 Soul Seals item (D-114). Approved. |
+
+## 6g. Elemental camo pieces (Sketchfab, 2026-12-06)
+
+The 3D piece that floats beside a gun wearing an elemental camo (`CamoConfig.ELEMENT_MODELS`, loaded by CamoService into
+`ReplicatedStorage.CamoElementModels`, coloured in code because the textures do not come through the import). The
+Event Horizon black hole is built from parts in code (no asset). Files and licence notes in
+`Stains-of-blood-assets/import/camo_fx/<key>/`.
+
+| Key | Title | Source | Author | Licence | Tris | Asset id | Status | Notes |
+|---|---|---|---|---|---|---|---|---|
+| fire_orb | FireBall | https://sketchfab.com/3d-models/1db91a370a33485dac4a764ea8eb91b9 | tamminen | CC BY 4.0 | 11,904 | 86873221532863 | IN GAME | Fire Heart camo. Approved. |
+| water_drop | CC0 - Drops | https://sketchfab.com/3d-models/f8f24228aebf41f297c878ad82ea7db0 | plaggy | CC BY 4.0 (Sketchfab label) | 960 | 103394013953717 | IN GAME | Deep Tide camo. Approved. |
+| light_crystal | Enchanted Crystal | https://sketchfab.com/3d-models/6b01945a041d4ed3b80e14274f0e68c9 | TheTallOne | CC BY 4.0 | 336 | 80921931041838 | IN GAME | Radiance camo. Approved. |
+| storm_bolt | 3 Pack of Storm Lightning | https://sketchfab.com/3d-models/8acf90c132754b6bb9ab2b60ebd9465f | incg5764 | CC BY 4.0 | 1,347 | 95684403584852 | IN GAME | Thunderhead camo. Approved. |
 
 ## 8. Sound effects from Roblox's licensed library (2026-12-06)
 

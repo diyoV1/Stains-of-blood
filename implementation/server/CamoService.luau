@@ -284,7 +284,54 @@ function CamoService.init()
 	e.OnServerEvent:Connect(onEquip)
 end
 
+-- 2026-12-06 elemental camos: load the floating 3D pieces (Sketchfab, CamoConfig.ELEMENT_MODELS) into
+-- ReplicatedStorage.CamoElementModels so every client's CamoFx can copy them. Scripts that came with a model are removed.
+local function loadElementModels()
+	local InsertService = game:GetService("InsertService")
+	local folder = Instance.new("Folder")
+	folder.Name = "CamoElementModels"
+	folder.Parent = ReplicatedStorage
+	for elementId, assetId in CamoConfig.ELEMENT_MODELS do
+		task.spawn(function()
+			local ok, result = pcall(InsertService.LoadAsset, InsertService, assetId)
+			if not ok then
+				warn(
+					string.format(
+						"[CamoService] element model %s (%d) failed: %s",
+						elementId,
+						assetId,
+						tostring(result)
+					)
+				)
+				return
+			end
+			local container = result :: Instance
+			for _, d in container:GetDescendants() do
+				if d:IsA("LuaSourceContainer") then
+					d:Destroy()
+				end
+			end
+			local model = Instance.new("Model")
+			model.Name = elementId
+			for _, d in container:GetDescendants() do
+				if d:IsA("BasePart") then
+					d.Anchored = true
+					d.CanCollide = false
+					d.CanQuery = false
+					d.CanTouch = false
+					d.CastShadow = false
+					d.Massless = true
+					d.Parent = model
+				end
+			end
+			container:Destroy()
+			model.Parent = folder
+		end)
+	end
+end
+
 function CamoService.start()
+	loadElementModels()
 	local ok, result = pcall(function()
 		return DataStoreService:GetDataStore(C.STORE_NAME)
 	end)
