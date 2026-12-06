@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CollectionService = game:GetService("CollectionService")
 
 local CamoConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CamoConfig"))
+local CamoTextures = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CamoTextures")) -- D-108
 
 local CamoPaint = {}
 
@@ -66,7 +67,9 @@ local function emitter(parent: BasePart, props: { [string]: any }): ParticleEmit
 	e.SpreadAngle = Vector2.new(180, 180)
 	e.Rotation = NumberRange.new(0, 360)
 	for k, v in props do
-		(e :: any)[k] = v
+		pcall(function()
+			(e :: any)[k] = v -- pcall: a property this Roblox version lacks is skipped
+		end)
 	end
 	e.Parent = parent
 	return e
@@ -82,6 +85,11 @@ local function light(parent: BasePart, color: Color3, range: number, brightness:
 	l.Parent = parent
 end
 
+-- Effect size in studs: follows the gun length but never so small that it vanishes on screen.
+local function sz(s: number, share: number, floor: number): number
+	return math.max(share * s, floor)
+end
+
 local function addFx(model: Model, list: { BasePart }, fx: string)
 	local body = biggest(list)
 	if body == nil then
@@ -91,26 +99,29 @@ local function addFx(model: Model, list: { BasePart }, fx: string)
 	local s = math.max(ext.X, ext.Y, ext.Z, 0.5) -- gun length in studs: effect sizes follow it
 	if fx == "shine" then
 		local gold = model:GetAttribute("Camo") == "Gold"
-		emitter(body, {
+		emitter(body, { -- glints popping on the metal
 			Texture = SPARKLE,
-			Rate = 5,
-			Lifetime = NumberRange.new(0.3, 0.7),
+			Rate = 9,
+			Brightness = 3,
+			Lifetime = NumberRange.new(0.25, 0.5),
 			Size = NumberSequence.new({
 				NumberSequenceKeypoint.new(0, 0),
-				NumberSequenceKeypoint.new(0.5, 0.07 * s),
+				NumberSequenceKeypoint.new(0.4, sz(s, 0.12, 0.3)),
 				NumberSequenceKeypoint.new(1, 0),
 			}),
-			Color = ColorSequence.new(if gold then Color3.fromRGB(255, 220, 120) else Color3.fromRGB(235, 245, 255)),
+			Color = ColorSequence.new(if gold then Color3.fromRGB(255, 225, 130) else Color3.fromRGB(240, 248, 255)),
 		})
+		light(body, if gold then Color3.fromRGB(255, 200, 90) else Color3.fromRGB(220, 235, 255), 0.6 * s + 2, 0.6)
 	elseif fx == "galaxy" then
 		emitter(body, { -- stars
 			Texture = SPARKLE,
-			Rate = 14,
+			Rate = 28,
+			Brightness = 4,
 			Lifetime = NumberRange.new(0.8, 1.8),
-			Speed = NumberRange.new(0.02 * s, 0.08 * s),
+			Speed = NumberRange.new(0.03 * s, 0.1 * s),
 			Size = NumberSequence.new({
 				NumberSequenceKeypoint.new(0, 0),
-				NumberSequenceKeypoint.new(0.3, 0.035 * s),
+				NumberSequenceKeypoint.new(0.3, sz(s, 0.07, 0.16)),
 				NumberSequenceKeypoint.new(1, 0),
 			}),
 			Color = ColorSequence.new({
@@ -121,43 +132,82 @@ local function addFx(model: Model, list: { BasePart }, fx: string)
 		})
 		emitter(body, { -- nebula haze
 			Texture = SMOKE,
-			Rate = 3,
+			Rate = 5,
+			Brightness = 2,
 			Lifetime = NumberRange.new(1.2, 2),
-			Speed = NumberRange.new(0.02 * s),
-			RotSpeed = NumberRange.new(-20, 20),
-			Size = NumberSequence.new(0.12 * s, 0.25 * s),
+			Speed = NumberRange.new(0.03 * s),
+			RotSpeed = NumberRange.new(-25, 25),
+			Size = NumberSequence.new(sz(s, 0.2, 0.4), sz(s, 0.4, 0.8)),
 			Transparency = NumberSequence.new({
 				NumberSequenceKeypoint.new(0, 1),
-				NumberSequenceKeypoint.new(0.4, 0.75),
+				NumberSequenceKeypoint.new(0.4, 0.55),
 				NumberSequenceKeypoint.new(1, 1),
 			}),
 			Color = ColorSequence.new(Color3.fromRGB(120, 60, 255), Color3.fromRGB(255, 70, 200)),
 		})
-		light(body, Color3.fromRGB(140, 90, 255), 0.9 * s + 2, 1)
+		light(body, Color3.fromRGB(150, 90, 255), 1.2 * s + 4, 2.5)
 	elseif fx == "hell" then
 		emitter(body, { -- rising embers
 			Texture = SPARKLE,
-			Rate = 16,
+			Rate = 40,
+			Brightness = 5,
 			Lifetime = NumberRange.new(0.8, 1.6),
-			Speed = NumberRange.new(0.05 * s, 0.15 * s),
-			Acceleration = Vector3.new(0, 0.6 * s, 0),
+			Speed = NumberRange.new(0.08 * s, 0.25 * s),
+			Acceleration = Vector3.new(0, 0.9 * s, 0),
 			Size = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 0.04 * s),
+				NumberSequenceKeypoint.new(0, sz(s, 0.06, 0.14)),
 				NumberSequenceKeypoint.new(1, 0),
 			}),
-			Color = ColorSequence.new(Color3.fromRGB(255, 60, 20), Color3.fromRGB(160, 0, 0)),
+			Color = ColorSequence.new(Color3.fromRGB(255, 90, 20), Color3.fromRGB(200, 0, 0)),
 		})
-		emitter(body, { -- hell scorch haze
+		emitter(body, { -- hellfire licking off the gun
 			Texture = FIRE,
-			Rate = 6,
-			Lifetime = NumberRange.new(0.4, 0.8),
-			Speed = NumberRange.new(0.05 * s),
-			Acceleration = Vector3.new(0, 0.4 * s, 0),
-			Size = NumberSequence.new(0.1 * s, 0.02 * s),
-			Transparency = NumberSequence.new(0.6, 1),
-			Color = ColorSequence.new(Color3.fromRGB(255, 30, 10), Color3.fromRGB(90, 0, 0)),
+			Rate = 18,
+			Brightness = 3,
+			Lifetime = NumberRange.new(0.35, 0.7),
+			Speed = NumberRange.new(0.05 * s, 0.12 * s),
+			Acceleration = Vector3.new(0, 0.8 * s, 0),
+			Size = NumberSequence.new(sz(s, 0.18, 0.35), 0),
+			Transparency = NumberSequence.new(0.3, 1),
+			Color = ColorSequence.new(Color3.fromRGB(255, 40, 10), Color3.fromRGB(120, 0, 0)),
 		})
-		light(body, Color3.fromRGB(255, 30, 20), 0.9 * s + 2, 1.6)
+		emitter(body, { -- dark smoke
+			Texture = SMOKE,
+			Rate = 4,
+			LightEmission = 0,
+			Lifetime = NumberRange.new(1, 1.6),
+			Speed = NumberRange.new(0.05 * s),
+			Acceleration = Vector3.new(0, 0.5 * s, 0),
+			Size = NumberSequence.new(sz(s, 0.2, 0.4), sz(s, 0.5, 1)),
+			Transparency = NumberSequence.new(0.6, 1),
+			Color = ColorSequence.new(Color3.fromRGB(30, 4, 4)),
+		})
+		light(body, Color3.fromRGB(255, 30, 20), 1.2 * s + 4, 3)
+	end
+	-- a glowing outline for the top two (Roblox Highlight; at most 31 are drawn per screen)
+	if fx == "galaxy" or fx == "hell" then
+		local h = Instance.new("Highlight")
+		h.Name = "CamoFx"
+		h.DepthMode = Enum.HighlightDepthMode.Occluded
+		h.FillColor = if fx == "hell" then Color3.fromRGB(255, 20, 10) else Color3.fromRGB(150, 80, 255)
+		h.OutlineColor = if fx == "hell" then Color3.fromRGB(255, 60, 30) else Color3.fromRGB(200, 150, 255)
+		h.FillTransparency = 0.88
+		h.OutlineTransparency = 0.1
+		h.Adornee = model
+		h.Parent = model
+	end
+end
+
+-- D-108: wraps a part in the camo image (a Texture on each of its 6 faces, tiled in studs).
+local function wrap(part: BasePart, texture: string, studs: number)
+	for _, face in Enum.NormalId:GetEnumItems() do
+		local t = Instance.new("Texture")
+		t.Name = "CamoTex"
+		t.Texture = texture
+		t.Face = face
+		t.StudsPerTileU = studs
+		t.StudsPerTileV = studs
+		t.Parent = part
 	end
 end
 
@@ -170,12 +220,10 @@ function CamoPaint.apply(model: Model, index: number)
 	local c2 = if camo.color2 then rgb(camo.color2) else c1
 	local m1 = material(camo.material)
 	local m2 = if camo.material2 then material(camo.material2) else m1
+	local texture = CamoTextures.get(index)
+	local studs = CamoTextures.TILE[index] or CamoTextures.STUDS_PER_TILE
 	local list = CamoPaint.parts(model)
 	for i, d in list do
-		local second = i % 2 == 0
-		d.Color = if second then c2 else c1
-		d.Material = if second then m2 else m1
-		d.Reflectance = camo.reflectance or 0
 		if d:IsA("MeshPart") then
 			d.TextureID = ""
 			local sa = d:FindFirstChildOfClass("SurfaceAppearance")
@@ -183,8 +231,24 @@ function CamoPaint.apply(model: Model, index: number)
 				sa:Destroy()
 			end
 		end
+		if texture ~= "" then
+			-- D-108: the camo image; the part colour (seen in any gap the projection misses) is the camo's main
+			-- colour, the material stays smooth so the image reads clearly; mastery metals keep their shine
+			d.Color = c1
+			d.Material = if camo.mastery == "silver" or camo.mastery == "gold"
+				then Enum.Material.Metal
+				else Enum.Material.SmoothPlastic
+			d.Reflectance = if camo.mastery then 0.15 else 0
+			wrap(d, texture, studs)
+		else
+			local second = i % 2 == 0
+			d.Color = if second then c2 else c1
+			d.Material = if second then m2 else m1
+			d.Reflectance = camo.reflectance or 0
+		end
 	end
 	model:SetAttribute("Camo", camo.name)
+	model:SetAttribute("CamoIndex", index)
 	if camo.fx then
 		model:SetAttribute("CamoFx", camo.fx)
 		addFx(model, list, camo.fx)

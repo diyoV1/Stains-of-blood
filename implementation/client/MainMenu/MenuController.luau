@@ -351,7 +351,9 @@ function MenuController.start()
 			GuiService.SelectedObject = camosButton
 		end
 	end
-	camos = CamoPanel.new(scaled, deps, closeCamos)
+	camos = CamoPanel.new(scaled, deps, closeCamos, function(cf: CFrame?)
+		scene.setCameraOverride(cf) -- D-108 the gunsmith view
+	end)
 	camosButton.Activated:Connect(function()
 		if leaving or panel.isOpen() or credits.isOpen() then
 			return

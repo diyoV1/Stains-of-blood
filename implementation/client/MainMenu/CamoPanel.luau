@@ -12,13 +12,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CamoConfig = require(Shared:WaitForChild("CamoConfig"))
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
 local WeaponModels = require(Shared:WaitForChild("WeaponModels"))
 local CamoPaint = require(Shared:WaitForChild("CamoPaint"))
-local CamoFx = require(script.Parent.Parent:WaitForChild("Weapon"):WaitForChild("CamoFx"))
 local ButtonFx = require(script.Parent:WaitForChild("ButtonFx"))
 local MenuConfig = require(script.Parent:WaitForChild("MenuConfig"))
 
@@ -95,25 +95,33 @@ local function decode(raw: any): { [string]: any }
 	return if ok and type(v) == "table" then v else {}
 end
 
-function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> ()): Panel
+-- setCamera: the menu scene's camera override (D-108 gunsmith view); nil CFrame = back to the menu camera.
+function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (), setCamera: ((CFrame?) -> ())?): Panel
 	local player = Players.LocalPlayer
 	local panel = Instance.new("Frame")
 	panel.Name = "CamoPanel"
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
 	panel.Size = UDim2.fromScale(0.9, 0.92)
 	panel.Position = HIDDEN
-	panel.BackgroundColor3 = Color3.fromRGB(14, 10, 10)
-	panel.BackgroundTransparency = 0.01
+	panel.BackgroundTransparency = 1 -- D-108: the right side shows the 3D gunsmith scene behind the menu
 	panel.BorderSizePixel = 0
 	panel.Visible = false
 	panel.ZIndex = 20
-	panel.Active = true
 	panel.Parent = parent
-	corner(panel, 12)
+	local left = Instance.new("Frame")
+	left.Name = "Back"
+	left.Size = UDim2.fromScale(0.69, 1)
+	left.BackgroundColor3 = Color3.fromRGB(14, 10, 10)
+	left.BackgroundTransparency = 0.04
+	left.BorderSizePixel = 0
+	left.ZIndex = 20
+	left.Active = true
+	left.Parent = panel
+	corner(left, 12)
 	local stroke = Instance.new("UIStroke")
 	stroke.Color = MenuConfig.COLOR_BLOOD
 	stroke.Thickness = 3
-	stroke.Parent = panel
+	stroke.Parent = left
 
 	local title =
 		text(panel, UDim2.fromScale(0.5, 0.07), UDim2.fromScale(0.03, 0.02), MenuConfig.COLOR_EMBER, FONT_TITLE)
@@ -147,34 +155,16 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> ())
 	grid.Parent = panel
 
 	-- 3D preview (owner request 2026-12-06: "a 3d preview model you can drag … so people can watch their gun before
-	-- they apply the camo"): the selected gun wearing the selected camo, locked or not
-	local view = Instance.new("ViewportFrame")
+	-- they apply the camo"). D-108: shown in the real world (a gunsmith stage far above the menu scene, its own
+	-- lights), so particles, trails, glow and lights all show; this frame only catches the drag input.
+	local view = Instance.new("Frame")
 	view.Name = "Preview"
-	view.Position = UDim2.fromScale(0.695, 0.1)
-	view.Size = UDim2.fromScale(0.285, 0.76)
-	view.BackgroundColor3 = Color3.fromRGB(22, 14, 14)
-	view.BackgroundTransparency = 0
-	view.Ambient = Color3.fromRGB(150, 140, 140)
-	view.LightColor = Color3.fromRGB(255, 240, 225)
-	view.LightDirection = Vector3.new(-1, -1.4, -0.8)
+	view.BackgroundTransparency = 1
+	view.Position = UDim2.fromScale(0.7, 0.08)
+	view.Size = UDim2.fromScale(0.3, 0.78)
 	view.Active = true
 	view.ZIndex = 22
 	view.Parent = panel
-	corner(view, 10)
-	local viewStroke = Instance.new("UIStroke")
-	viewStroke.Color = Color3.fromRGB(60, 30, 28)
-	viewStroke.Thickness = 2
-	viewStroke.Parent = view
-	local viewGrad = Instance.new("UIGradient")
-	viewGrad.Color = ColorSequence.new(Color3.fromRGB(60, 40, 40), Color3.fromRGB(12, 8, 8))
-	viewGrad.Rotation = 90
-	viewGrad.Parent = view
-	local world = Instance.new("WorldModel")
-	world.Parent = view
-	local cam = Instance.new("Camera")
-	cam.FieldOfView = 30
-	cam.Parent = view
-	view.CurrentCamera = cam
 	local viewHint = text(panel, UDim2.fromScale(0.285, 0.025), UDim2.fromScale(0.695, 0.865), MenuConfig.COLOR_ASH)
 	viewHint.TextXAlignment = Enum.TextXAlignment.Center
 	viewHint.Text = if UserInputService.TouchEnabled and not UserInputService.MouseEnabled
@@ -220,28 +210,134 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> ())
 	local swatches: { [number]: { button: TextButton, stroke: UIStroke, lock: TextLabel, grad: UIGradient } } = {}
 	local gunButtons: { [string]: TextButton } = {}
 
-	-- preview state
+	-- preview state (D-108 gunsmith stage)
+	local STAGE = Vector3.new(0, 2500, 0)
+	local stage: Folder? = nil
 	local previewModel: Model? = nil
-	local previewFx: CamoFx.Preview? = nil
 	local previewKey = ""
 	local centerToPivot = CFrame.new()
 	local previewSize = 3
-	local yaw, pitch, zoom = math.rad(-30), math.rad(12), 1
+	local yaw, pitch, zoom = math.rad(-30), math.rad(10), 1
 	local dragging = false
 	local lastDrag = Vector2.zero
 	local lastTouch = 0
 	local stick = Vector2.zero
 
+	local function stagePart(name: string, size: Vector3, color: Color3, material: Enum.Material, at: CFrame): Part
+		local p = Instance.new("Part")
+		p.Name = name
+		p.Size = size
+		p.Color = color
+		p.Material = material
+		p.CFrame = at
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.Parent = stage
+		return p
+	end
+
+	local function buildStage()
+		if stage and stage.Parent then
+			return
+		end
+		local f = Instance.new("Folder")
+		f.Name = "SoB_Gunsmith"
+		f.Parent = Workspace
+		stage = f
+		-- a dark room: back wall, floor with a blood-red rim light, warm key light, red rim lights
+		stagePart(
+			"Wall",
+			Vector3.new(2, 40, 60),
+			Color3.fromRGB(16, 10, 10),
+			Enum.Material.Concrete,
+			CFrame.new(STAGE + Vector3.new(-14, 0, 0))
+		)
+		stagePart(
+			"Floor",
+			Vector3.new(60, 1, 60),
+			Color3.fromRGB(12, 8, 8),
+			Enum.Material.Slate,
+			CFrame.new(STAGE + Vector3.new(0, -4, 0))
+		)
+		local ring = stagePart(
+			"Ring",
+			Vector3.new(0.2, 7, 7),
+			Color3.fromRGB(200, 20, 12),
+			Enum.Material.Neon,
+			CFrame.new(STAGE + Vector3.new(0, -3.4, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		)
+		ring.Shape = Enum.PartType.Cylinder
+		ring.Transparency = 0.5
+		local key = stagePart(
+			"Key",
+			Vector3.new(0.2, 0.2, 0.2),
+			Color3.new(),
+			Enum.Material.SmoothPlastic,
+			CFrame.lookAt(STAGE + Vector3.new(8, 7, 5), STAGE)
+		)
+		key.Transparency = 1
+		local spot = Instance.new("SpotLight")
+		spot.Face = Enum.NormalId.Front
+		spot.Angle = 50
+		spot.Range = 30
+		spot.Brightness = 6
+		spot.Color = Color3.fromRGB(255, 236, 214)
+		spot.Shadows = true
+		spot.Parent = key
+		for i, at in { Vector3.new(-6, 3, 7), Vector3.new(-6, 3, -7) } do
+			local rim = stagePart(
+				"Rim" .. i,
+				Vector3.new(0.2, 0.2, 0.2),
+				Color3.new(),
+				Enum.Material.SmoothPlastic,
+				CFrame.new(STAGE + at)
+			)
+			rim.Transparency = 1
+			local l = Instance.new("PointLight")
+			l.Color = Color3.fromRGB(255, 40, 30)
+			l.Range = 14
+			l.Brightness = 3
+			l.Parent = rim
+		end
+		local fill = stagePart(
+			"Fill",
+			Vector3.new(0.2, 0.2, 0.2),
+			Color3.new(),
+			Enum.Material.SmoothPlastic,
+			CFrame.new(STAGE + Vector3.new(6, 1, 0))
+		)
+		fill.Transparency = 1
+		local fl = Instance.new("PointLight")
+		fl.Color = Color3.fromRGB(200, 210, 255)
+		fl.Range = 12
+		fl.Brightness = 1.2
+		fl.Parent = fill
+	end
+
+	local function destroyStage()
+		if previewModel then
+			previewModel:Destroy()
+			previewModel = nil
+		end
+		previewKey = ""
+		if stage then
+			stage:Destroy()
+			stage = nil
+		end
+		if setCamera then
+			setCamera(nil)
+		end
+	end
+
 	local function buildPreview()
+		buildStage()
 		local key = selectedGun .. "#" .. selectedCamo
 		if key == previewKey and previewModel and previewModel.Parent then
 			return
 		end
 		previewKey = key
-		if previewFx then
-			previewFx.destroy()
-			previewFx = nil
-		end
 		if previewModel then
 			previewModel:Destroy()
 			previewModel = nil
@@ -251,12 +347,9 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> ())
 			return
 		end
 		local m = model :: Model
-		m:SetAttribute("CamoPreview", true) -- CamoFx's world loop leaves it alone
 		for _, d in m:GetDescendants() do
 			if d:IsA("BasePart") then
 				d.Anchored = true
-			elseif d:IsA("ParticleEmitter") or d:IsA("Light") then
-				d.Enabled = false -- viewports draw neither
 			end
 		end
 		if selectedCamo > 0 then
@@ -266,9 +359,9 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> ())
 		local box, size = m:GetBoundingBox()
 		centerToPivot = box:Inverse() * m:GetPivot()
 		previewSize = math.max(size.X, size.Y, size.Z, 0.5)
-		m.Parent = world
+		m:PivotTo(CFrame.new(STAGE) * centerToPivot)
+		m.Parent = stage -- in the world: CamoFx animates it like any gun
 		previewModel = m
-		previewFx = CamoFx.preview(m, world)
 	end
 
 	local function stepPreview(dt: number)
@@ -281,12 +374,12 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> ())
 		if not dragging and os.clock() - lastTouch > 2.5 and stick.Magnitude < 0.1 then
 			yaw += dt * math.rad(18) -- slow turntable when nobody touches it
 		end
-		m:PivotTo(CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0) * centerToPivot)
-		local dist = previewSize * 2.1 / zoom
-		cam.CFrame = CFrame.lookAt(Vector3.new(dist, dist * 0.12, 0), Vector3.zero)
-		local fx = previewFx
-		if fx then
-			fx.step(os.clock())
+		m:PivotTo(CFrame.new(STAGE) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0) * centerToPivot)
+		local dist = previewSize * 1.9 / zoom
+		local eye = STAGE + Vector3.new(dist, dist * 0.15, 0)
+		-- turned a little to the left so the gun sits in the right third, next to the camo list
+		if setCamera then
+			setCamera(CFrame.lookAt(eye, STAGE) * CFrame.Angles(0, math.rad(17), 0))
 		end
 	end
 
@@ -543,6 +636,7 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> ())
 			a:Disconnect()
 			anim = nil
 		end
+		destroyStage()
 		local tw = slideTo(HIDDEN, Enum.EasingDirection.In)
 		tw.Completed:Once(function(state: Enum.PlaybackState)
 			if state == Enum.PlaybackState.Completed and not isOpen then
@@ -656,9 +750,7 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> ())
 		if a then
 			a:Disconnect()
 		end
-		if previewFx then
-			previewFx.destroy()
-		end
+		destroyStage()
 		if slide then
 			slide:Cancel()
 		end

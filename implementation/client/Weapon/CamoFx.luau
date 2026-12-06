@@ -14,6 +14,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local CamoPaint = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CamoPaint"))
+local CamoTextures = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CamoTextures")) -- D-108
 
 local CamoFx = {}
 local started = false
@@ -31,6 +32,9 @@ type State = {
 	size: number,
 	light: PointLight?,
 	atoms: { Atom },
+	textures: { Texture }, -- D-108 camo images (scrolled / tinted)
+	scroll: number,
+	highlight: Highlight?,
 }
 
 local states: { [Model]: State } = {}
@@ -54,7 +58,7 @@ local function makeAtom(s: number, i: number, parent: Instance?): Atom
 	ball.Shape = Enum.PartType.Ball
 	ball.Material = Enum.Material.Neon
 	ball.Color = Color3.fromRGB(255, 24, 12)
-	local d = math.max(0.05 * s, 0.04)
+	local d = math.max(0.08 * s, 0.14)
 	ball.Size = Vector3.new(d, d, d)
 	ball.Anchored = true
 	ball.CanCollide = false
@@ -62,21 +66,29 @@ local function makeAtom(s: number, i: number, parent: Instance?): Atom
 	ball.CanTouch = false
 	ball.CastShadow = false
 	local a0 = Instance.new("Attachment")
-	a0.Position = Vector3.new(0, d * 0.5, 0)
+	a0.Position = Vector3.new(0, d * 0.9, 0)
 	a0.Parent = ball
 	local a1 = Instance.new("Attachment")
-	a1.Position = Vector3.new(0, -d * 0.5, 0)
+	a1.Position = Vector3.new(0, -d * 0.9, 0)
 	a1.Parent = ball
 	local trail = Instance.new("Trail")
 	trail.Attachment0 = a0
 	trail.Attachment1 = a1
-	trail.Lifetime = 0.35
+	trail.Lifetime = 0.55
+	trail.MinLength = 0
+	trail.Brightness = 4
 	trail.LightEmission = 1
 	trail.FaceCamera = true
 	trail.Color = ColorSequence.new(Color3.fromRGB(255, 50, 20), Color3.fromRGB(140, 0, 0))
 	trail.Transparency = NumberSequence.new(0, 1)
 	trail.WidthScale = NumberSequence.new(1, 0)
 	trail.Parent = ball
+	local glow = Instance.new("PointLight")
+	glow.Color = Color3.fromRGB(255, 30, 10)
+	glow.Range = math.max(3 * d * 4, 3)
+	glow.Brightness = 2
+	glow.Shadows = false
+	glow.Parent = ball
 	ball.Parent = parent or folder()
 	-- each atom on its own ring, tilted 60 degrees further round the gun's long axis (Z of the bounding box)
 	local plane = CFrame.Angles(0, 0, math.rad(60 * (i - 1))) * CFrame.Angles(math.rad(70), 0, 0)
@@ -106,9 +118,11 @@ local function makeState(model: Model, fx: string, atomParent: Instance?): State
 			p:SetAttribute("CamoBaseColor", base)
 			p:SetAttribute("CamoBaseRefl", refl)
 		end
+		local u = (p.Position - cf.Position):Dot(axis) / length + 0.5
+		p:SetAttribute("CamoU", u)
 		table.insert(parts, {
 			part = p,
-			u = (p.Position - cf.Position):Dot(axis) / length + 0.5,
+			u = u,
 			color = base :: Color3,
 			reflectance = refl :: number,
 			second = i % 2 == 0,
@@ -127,7 +141,28 @@ local function makeState(model: Model, fx: string, atomParent: Instance?): State
 			table.insert(atoms, makeAtom(s, i, atomParent))
 		end
 	end
-	return { model = model, fx = fx, parts = parts, size = s, light = light, atoms = atoms }
+	local textures: { Texture } = {}
+	local highlight: Highlight? = nil
+	for _, dd in model:GetDescendants() do
+		if dd:IsA("Texture") and dd.Name == "CamoTex" then
+			table.insert(textures, dd)
+		elseif dd:IsA("Highlight") and dd.Name == "CamoFx" then
+			highlight = dd
+		end
+	end
+	local index = model:GetAttribute("CamoIndex")
+	local scroll = if type(index) == "number" then CamoTextures.SCROLL[index] or 0 else 0
+	return {
+		model = model,
+		fx = fx,
+		parts = parts,
+		size = s,
+		light = light,
+		atoms = atoms,
+		textures = textures,
+		scroll = scroll,
+		highlight = highlight,
+	}
 end
 
 local function add(inst: Instance)
@@ -153,7 +188,44 @@ local function remove(inst: Instance)
 	end
 end
 
+-- D-108: camo images. shine: the image brightens as the band passes; galaxy / hell: the image drifts (flowing space,
+-- flowing lava veins) and is tinted with the pulse; the Highlight outline breathes with it.
+local function textureStep(st: State, t: number)
+	if #st.textures == 0 then
+		return
+	end
+	local beat = t % 1.1
+	local pulse = math.max(0, 1 - math.abs(beat - 0.1) / 0.1) + 0.6 * math.max(0, 1 - math.abs(beat - 0.35) / 0.1)
+	local off = t * st.scroll
+	for _, tex in st.textures do
+		if st.scroll ~= 0 then
+			tex.OffsetStudsU = off
+			tex.OffsetStudsV = off * 0.6
+		end
+		if st.fx == "hell" then
+			local v = 0.7 + 0.3 * pulse
+			tex.Color3 = Color3.new(math.min(1, v + 0.1), v * 0.85, v * 0.85)
+		elseif st.fx == "galaxy" then
+			local v = 0.85 + 0.15 * math.sin(t * 2)
+			tex.Color3 = Color3.new(v, v, 1)
+		elseif st.fx == "shine" then
+			local band = (t % 2.4) / 1.6 * 1.4 - 0.2
+			local part = tex.Parent
+			local u = if part and part:IsA("BasePart") then part:GetAttribute("CamoU") else nil
+			local bump = if type(u) == "number" then math.max(0, 1 - math.abs(u - band) / 0.14) else 0
+			local v = 0.8 + 0.2 * bump
+			tex.Color3 = Color3.new(v, v, v)
+		end
+	end
+	local h = st.highlight
+	if h then
+		h.OutlineTransparency = if st.fx == "hell" then 0.35 - 0.35 * pulse else 0.15 + 0.15 * math.sin(t * 2)
+		h.FillTransparency = if st.fx == "hell" then 0.9 - 0.15 * pulse else 0.88
+	end
+end
+
 local function colorStep(st: State, t: number)
+	textureStep(st, t)
 	if st.fx == "shine" then
 		local band = (t % 2.4) / 1.6 * 1.4 - 0.2 -- runs -0.2..1.2, then rests
 		for _, info in st.parts do

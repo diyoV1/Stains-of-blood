@@ -13,6 +13,7 @@ local SceneBuilder = {}
 export type Scene = {
 	update: (dt: number, t: number) -> (),
 	setDensity: (density: number) -> (),
+	setCameraOverride: (cf: CFrame?) -> (),
 	destroy: () -> (),
 }
 
@@ -299,6 +300,14 @@ function SceneBuilder.build(): Scene
 	local density = 1
 	local scene = {} :: Scene
 	local destroyed = false
+	local override: CFrame? = nil -- D-108: another view (CAMOS gunsmith) holds the camera
+
+	function scene.setCameraOverride(cf: CFrame?)
+		override = cf
+		if cf then
+			camera.CFrame = cf
+		end
+	end
 
 	function scene.setDensity(value: number)
 		density = math.clamp(value, 0, 1)
@@ -320,6 +329,10 @@ function SceneBuilder.build(): Scene
 			b.light.Brightness = math.max(0.4, MenuConfig.LIGHT_BASE_BRIGHTNESS + n * 2 * MenuConfig.LIGHT_FLICKER)
 		end
 		radLight.Brightness = 1.2 + 0.6 * (0.5 + 0.5 * math.sin(t * 1.7))
+		if override then
+			camera.CFrame = override
+			return
+		end
 		local s = t * MenuConfig.CAMERA_DRIFT_SPEED
 		local pos = origin
 			+ Vector3.new(math.sin(s * 0.12) * 7, 5.5 + math.sin(s * 0.09) * 0.8, 26 + math.cos(s * 0.1) * 2)
