@@ -10,6 +10,7 @@ local T = require("../TestHarness")
 
 local specs: { (typeof(T)) -> () } = {
 	require("./Config.spec"),
+	require("./Phone.spec"),
 	require("./BossLogic.spec"),
 	require("./ArmoryLogic.spec"),
 	require("./PeekLogic.spec"),

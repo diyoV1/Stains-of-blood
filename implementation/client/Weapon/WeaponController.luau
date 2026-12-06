@@ -909,7 +909,41 @@ local function onReloadAction(
 	return Enum.ContextActionResult.Sink
 end
 
+-- D-104: gamepad Y is shared with the tracker phone: a TAP swaps (on release), a hold of padHoldTime s runs the hook.
+local padHoldHook: (() -> ())? = nil
+local padHoldTime = 0.35
+local padYPress = 0
+local padYDown = false
+local padYUsed = false
+
+function WeaponController.setPadHoldY(fn: (() -> ())?, holdTime: number?)
+	padHoldHook = fn
+	padHoldTime = holdTime or padHoldTime
+end
+
 local function onSlotAction(name: string, inputState: Enum.UserInputState, input: InputObject): Enum.ContextActionResult
+	if input and input.KeyCode == Enum.KeyCode.ButtonY and padHoldHook then
+		if inputState == Enum.UserInputState.Begin then
+			padYPress += 1
+			local my = padYPress
+			padYDown, padYUsed = true, false
+			task.delay(padHoldTime, function()
+				local hook = padHoldHook
+				if my == padYPress and padYDown and hook then
+					padYUsed = true
+					hook()
+				end
+			end)
+		elseif inputState == Enum.UserInputState.End then
+			padYDown = false
+			if not padYUsed then
+				requestSlot(cycleSlot(switch.wanted, 1))
+			end
+		else
+			padYDown = false
+		end
+		return Enum.ContextActionResult.Sink
+	end
 	if inputState ~= Enum.UserInputState.Begin then
 		return Enum.ContextActionResult.Sink
 	end
@@ -1158,9 +1192,13 @@ function WeaponController.getSpreadDeg(): number
 	return if active then spreadNow else 0
 end
 
--- Lowers the gun and blocks firing / aiming / reloading while true (Adrenaline Shot inject, D-021).
-function WeaponController.setHolstered(on: boolean)
-	holstered = on
+-- Lowers the gun and blocks firing / aiming / reloading while true (Adrenaline Shot inject, D-021). D-104: several
+-- things may lower it at once (the inject, the tracker phone), so each passes its own reason; the gun comes back up
+-- when no reason is left. No reason = "adrenaline" (the original caller).
+local holsterReasons: { [string]: boolean } = {}
+function WeaponController.setHolstered(on: boolean, reason: string?)
+	holsterReasons[reason or "adrenaline"] = if on then true else nil
+	holstered = next(holsterReasons) ~= nil
 end
 
 -- Equipped slot (the gun shown) and whether a switch is in progress.

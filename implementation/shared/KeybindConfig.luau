@@ -22,6 +22,7 @@ local ACTIONS: { Action } = {
 	{ id = "medkit", label = "Use medkit", default = "Four" },
 	{ id = "mine", label = "Plant Grave Charge", default = "Five" },
 	{ id = "inventory", label = "Inventory", default = "B" },
+	{ id = "phone", label = "Tracker phone", default = "M" }, -- D-104
 	{ id = "scoreboard", label = "Team scoreboard (hold)", default = "Tab" },
 	{ id = "peekLeft", label = "Peek left", default = "Q" },
 	{ id = "peekRight", label = "Peek right", default = "E" },

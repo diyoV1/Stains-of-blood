@@ -52,6 +52,7 @@ local SLOTS: { Slot } = {
 	{ action = "SoB_Scoreboard", title = "Team", col = 2, row = 2, left = true },
 	{ action = "SoB_Hexball", title = "Hex", col = 3, row = 2, left = true },
 	{ action = "SoB_Flashlight", title = "Light", col = 3, row = 3, left = true },
+	{ action = "SoB_Phone", title = "Phone", col = 4, row = 1, left = true }, -- D-104
 }
 local ROWS = { 0.45, 0.59 } -- right rows' centres (share of height): clear of the objective line and the item cards
 local LEFT_TOP = 0.32 -- left block first row centre (share of height): under the minimap, above the health bar

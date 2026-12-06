@@ -10,6 +10,7 @@
 -- clients): (kind: "cell" | "ready" | "charging" | "done" | "claim", text: string).
 -- Hooks (Main): dropPowerup(position) -> boolean (PowerupService.dropAt).
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -32,6 +33,7 @@ local function weaponName(): string
 	return if def then def.displayName else theme().weapon
 end
 local QuestLogic = require(Shared:WaitForChild("QuestLogic"))
+local PhoneConfig = require(Shared:WaitForChild("PhoneConfig")) -- D-104 tracker phone targets
 local MapMarkers = require(script.Parent:WaitForChild("MapMarkers"))
 local WeaponService = require(script.Parent:WaitForChild("WeaponService"))
 
@@ -235,12 +237,39 @@ local function addPrompt(parent: BasePart, action: string, object: string, hold:
 	return prompt
 end
 
+-- D-104: marks a part as a tracker-phone objective (PhoneConfig.TAG + attributes; tags replicate to clients).
+local function trackable(part: BasePart, label: string, priority: number, active: boolean)
+	part:SetAttribute(PhoneConfig.LABEL_ATTR, label)
+	part:SetAttribute(PhoneConfig.PRIORITY_ATTR, priority)
+	part:SetAttribute(PhoneConfig.ACTIVE_ATTR, active)
+	CollectionService:AddTag(part, PhoneConfig.TAG)
+end
+
+local function everyoneClaimed(): boolean
+	for _, p in Players:GetPlayers() do
+		if not state.claimed[p.UserId] then
+			return false
+		end
+	end
+	return true
+end
+
 local function refreshAltar()
 	local prompt = altarPrompt
 	local core = altarCore
 	if prompt == nil or core == nil then
 		return
 	end
+	-- D-104: what the phone shows for the altar at this stage (hidden while items are still missing)
+	local label = if state.stage == "charging"
+		then "Defend " .. theme().altar
+		elseif state.stage == "done" then "Take the " .. weaponName()
+		else theme().charge .. " " .. theme().altar
+	core:SetAttribute(PhoneConfig.LABEL_ATTR, label)
+	core:SetAttribute(
+		PhoneConfig.ACTIVE_ATTR,
+		state.stage == "charge" or state.stage == "charging" or (state.stage == "done" and not everyoneClaimed())
+	)
 	if state.stage == "cells" then
 		prompt.Enabled = false
 		core.Transparency = 0.6
@@ -295,6 +324,7 @@ local function onAltar(player: Player)
 		if QuestLogic.claim(state, player.UserId) then
 			if WeaponService.giveWeapon(player, rewardId) then
 				announce("claim", player.Name .. " took the " .. weaponName())
+				refreshAltar() -- D-104: the phone stops pointing here once everyone has it
 			else
 				state.claimed[player.UserId] = nil -- could not give it (no loadout): try again later
 			end
@@ -326,6 +356,7 @@ local function build()
 		prompt.Triggered:Connect(function(player: Player)
 			onCell(i, player)
 		end)
+		trackable(cell, theme().item, 1, true) -- D-104
 		cell.Parent = f
 		cellParts[i] = cell
 	end
@@ -353,6 +384,7 @@ local function build()
 		prompt.Triggered:Connect(onAltar)
 		altarPrompt = prompt
 		altarCore = core
+		trackable(core, theme().altar, 2, false) -- D-104 (refreshAltar sets label / active)
 	end
 	refreshAltar()
 end

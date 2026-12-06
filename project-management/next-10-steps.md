@@ -1,3 +1,22 @@
+# Big new features (owner list, 2026-12-06)
+
+Owner asked for "other things that need to get created, big steps like the phone". Order agreed: 1 first, then ask
+the owner before each next one. Camos were added by the owner in the same message (D-105).
+
+1. **Tracker phone** — pull it out (M / hold Y / touch "Phone"), radar arrow + distance to the current objective, ping
+   speeds up when close, battery, gun lowered while out. ✅ code done (D-104), needs a Studio check.
+2. **Main story quest with a real ending** per map: multi-step (find items, fix a machine, defend it, final boss), a win
+   screen; the phone guides every step.
+3. **Escape / extraction ending**: from a set round, call a rescue, survive 2 min at the landing zone, leave with bonus XP.
+4. **Lore collectibles**: notes / tapes / radios per map, a saved list in the phone.
+5. **Ping wheel**: mark spot / zombie / item / "help", no typing (phone + gamepad friendly).
+6. **Friends + spectating**: invite button, fair late-join points, watch teammates when dead.
+7. **New boss or special zombie per map** (e.g. a gun thief, a spitter variant).
+8. **Camo mastery** (owner, 2026-12-06): 50+ camos per gun from challenges, then Silver → Gold → Ultra (animated galaxy)
+   → Devil (red floating atoms, glowing red traces, hellfire). In progress (D-105).
+
+---
+
 # Next 20 steps (updated 2026-12-06)
 
 Owner asked "what's the next 20 steps" on 2026-12-06. Focus: play, sound, publish. Few new features until these are done.
