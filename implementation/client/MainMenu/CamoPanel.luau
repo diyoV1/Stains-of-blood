@@ -23,6 +23,7 @@ local AttachmentConfig = require(Shared:WaitForChild("AttachmentConfig")) -- D-1
 local WeaponKits = require(Shared:WaitForChild("WeaponKits"))
 local ButtonFx = require(script.Parent:WaitForChild("ButtonFx"))
 local MenuConfig = require(script.Parent:WaitForChild("MenuConfig"))
+local UiGlow = require(script.Parent:WaitForChild("UiGlow"))
 
 local L = CamoConfig.logic
 local function isOwner(): boolean
@@ -198,15 +199,48 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 	barFill.ZIndex = 23
 	barFill.Parent = barBack
 
+	-- D-116: fixed action bar under the 3D preview (right side), drawn above every panel so EQUIP is never covered
+	local actionBar = Instance.new("Frame")
+	actionBar.Name = "ActionBar"
+	actionBar.AnchorPoint = Vector2.new(0, 1)
+	actionBar.Position = UDim2.fromScale(0.705, 1)
+	actionBar.Size = UDim2.fromScale(0.295, 0.095)
+	actionBar.BackgroundColor3 = Color3.fromRGB(8, 3, 3)
+	actionBar.BackgroundTransparency = 0.12
+	actionBar.BorderSizePixel = 0
+	actionBar.ZIndex = 24
+	actionBar.Parent = panel
+	corner(actionBar, 10)
+	UiGlow.add(
+		panel,
+		UDim2.fromScale(0.85, 0.45),
+		UDim2.fromScale(0.34, 0.6),
+		Color3.fromRGB(255, 90, 30),
+		0.22,
+		19,
+		true
+	)
+	local function onTop(b: GuiObject)
+		b.ZIndex = 25
+		for _, d in b:GetDescendants() do
+			if d:IsA("GuiObject") then
+				d.ZIndex = 26
+			end
+		end
+	end
 	local equip = ButtonFx.create(panel, "EQUIP", UDim2.fromScale(0.1, 0.065), 1, deps)
+	equip:SetAttribute("Primary", true)
 	equip.AnchorPoint = Vector2.new(0, 1)
-	equip.Position = UDim2.fromScale(0.62, 0.975)
+	equip.Position = UDim2.fromScale(0.715, 0.985)
 	local auto = ButtonFx.create(panel, "AUTO", UDim2.fromScale(0.08, 0.065), 2, deps)
 	auto.AnchorPoint = Vector2.new(0, 1)
-	auto.Position = UDim2.fromScale(0.73, 0.975)
-	local none = ButtonFx.create(panel, "NONE", UDim2.fromScale(0.07, 0.065), 3, deps)
+	auto.Position = UDim2.fromScale(0.825, 0.985)
+	local none = ButtonFx.create(panel, "NONE", UDim2.fromScale(0.075, 0.065), 3, deps)
 	none.AnchorPoint = Vector2.new(0, 1)
-	none.Position = UDim2.fromScale(0.82, 0.975)
+	none.Position = UDim2.fromScale(0.915, 0.985)
+	for _, b in { equip, auto, none } do
+		onTop(b)
+	end
 	local back = ButtonFx.create(panel, "BACK", UDim2.fromScale(0.1, 0.065), 4, deps)
 	back.AnchorPoint = Vector2.new(1, 0)
 	back.Position = UDim2.fromScale(0.98, 0.02)
@@ -610,7 +644,10 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 	-- the action button for the picked attachment: EQUIP / REMOVE / LOCKED (kills) / KIT FULL
 	local kitAct = ButtonFx.create(panel, "EQUIP", UDim2.fromScale(0.2, 0.065), 5, deps)
 	kitAct.AnchorPoint = Vector2.new(0, 1)
-	kitAct.Position = UDim2.fromScale(0.62, 0.975)
+	kitAct.Position = UDim2.fromScale(0.715, 0.985)
+	kitAct.Size = UDim2.fromScale(0.275, 0.065)
+	kitAct:SetAttribute("Primary", true)
+	onTop(kitAct)
 	kitAct.Visible = false
 	kitAct.Name = "KitActionButton"
 	local kitActState = "none" -- "equip" | "remove" | "locked" | "full" | "none"

@@ -20,6 +20,7 @@ local DifficultyConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitFo
 local DeathmatchConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DeathmatchConfig")) -- D-103
 local ButtonFx = require(script.Parent:WaitForChild("ButtonFx"))
 local MenuConfig = require(script.Parent:WaitForChild("MenuConfig"))
+local UiGlow = require(script.Parent:WaitForChild("UiGlow"))
 local MenuSounds = require(script.Parent:WaitForChild("MenuSounds"))
 local MenuState = require(script.Parent:WaitForChild("MenuState"))
 local SceneBuilder = require(script.Parent:WaitForChild("SceneBuilder"))
@@ -178,17 +179,55 @@ function MenuController.start()
 
 	local emberLayer = fullFrame(scaled, "EmberLayer", 5)
 
+	-- D-116: dark shade behind the left button column, and soft glows (fire, title, column, a violet haze)
+	local shade = Instance.new("Frame")
+	shade.Name = "ColumnShade"
+	shade.Size = UDim2.fromScale(0.42, 1)
+	shade.BackgroundColor3 = Color3.fromRGB(8, 3, 3)
+	shade.BorderSizePixel = 0
+	shade.ZIndex = 2
+	shade.Parent = scaled
+	local shadeFade = Instance.new("UIGradient")
+	shadeFade.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.1),
+		NumberSequenceKeypoint.new(0.65, 0.3),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	shadeFade.Parent = shade
+	UiGlow.add(
+		scaled,
+		UDim2.fromScale(0.72, 0.95),
+		UDim2.fromScale(0.55, 0.7),
+		Color3.fromRGB(255, 110, 30),
+		0.55,
+		3,
+		true
+	)
+	UiGlow.add(
+		scaled,
+		UDim2.fromScale(0.25, 0.13),
+		UDim2.fromScale(0.5, 0.36),
+		Color3.fromRGB(220, 20, 10),
+		0.5,
+		3,
+		true
+	)
+	UiGlow.add(scaled, UDim2.fromScale(0.17, 0.4), UDim2.fromScale(0.3, 0.2), Color3.fromRGB(255, 90, 30), 0.4, 3)
+	UiGlow.add(scaled, UDim2.fromScale(0.68, 0.3), UDim2.fromScale(0.3, 0.42), Color3.fromRGB(120, 30, 140), 0.3, 3)
+
 	-- title: gradient text, glow copy behind it, sparks falling off it
 	local function titleLabel(name: string, zindex: number): TextLabel
 		local l = Instance.new("TextLabel")
 		l.Name = name
-		l.AnchorPoint = Vector2.new(0.5, 0.5)
-		l.Position = UDim2.fromScale(0.5, 0.17)
-		l.Size = UDim2.fromScale(0.6, 0.17)
+		-- D-116: title top-left, over the button column
+		l.AnchorPoint = Vector2.new(0, 0.5)
+		l.Position = UDim2.fromScale(0.035, 0.15)
+		l.Size = UDim2.fromScale(0.5, 0.15)
 		l.BackgroundTransparency = 1
 		l.FontFace = FONT
 		l.Text = MenuConfig.TITLE_TEXT
 		l.TextScaled = true
+		l.TextXAlignment = Enum.TextXAlignment.Left
 		l.ZIndex = zindex
 		l.Parent = scaled
 		return l
@@ -264,22 +303,27 @@ function MenuController.start()
 	local playSize = MenuConfig.PLAY_SIZE * m
 	local settingsSize = MenuConfig.SETTINGS_SIZE * m
 	local playButton = ButtonFx.create(scaled, "PLAY", UDim2.fromScale(playSize.X, playSize.Y), 1, deps)
-	playButton.AnchorPoint = Vector2.new(0.5, 0.5)
-	playButton.Position = UDim2.fromScale(0.5, 0.52)
+	-- D-116: one column on the left: PLAY, LOADOUT, GUNSMITH, PROFILE, SETTINGS, CREDITS
+	local COLUMN_X = 0.045
+	local PLAY_Y = 0.37
+	settingsSize = Vector2.new(settingsSize.X, settingsSize.Y * 0.8)
+	playButton:SetAttribute("Primary", true)
+	playButton.AnchorPoint = Vector2.new(0, 0.5)
+	playButton.Position = UDim2.fromScale(COLUMN_X, PLAY_Y)
 	local function rowY(i: number): number
-		return 0.52 + playSize.Y / 2 + 0.03 + (i - 1) * (settingsSize.Y + 0.02) + settingsSize.Y / 2
+		return PLAY_Y + playSize.Y / 2 + 0.02 + (i - 1) * (settingsSize.Y + 0.012) + settingsSize.Y / 2
 	end
 	-- 2026-12-04: LOADOUT (hexball pack) under PLAY
 	local loadoutButton = ButtonFx.create(scaled, "LOADOUT", UDim2.fromScale(settingsSize.X, settingsSize.Y), 2, deps)
-	loadoutButton.AnchorPoint = Vector2.new(0.5, 0.5)
-	loadoutButton.Position = UDim2.fromScale(0.5, rowY(1))
+	loadoutButton.AnchorPoint = Vector2.new(0, 0.5)
+	loadoutButton.Position = UDim2.fromScale(COLUMN_X, rowY(1))
 	local settingsButton = ButtonFx.create(scaled, "SETTINGS", UDim2.fromScale(settingsSize.X, settingsSize.Y), 3, deps)
-	settingsButton.AnchorPoint = Vector2.new(0.5, 0.5)
-	settingsButton.Position = UDim2.fromScale(0.5, rowY(2))
+	settingsButton.AnchorPoint = Vector2.new(0, 0.5)
+	settingsButton.Position = UDim2.fromScale(COLUMN_X, rowY(4))
 	-- next-steps #17: credits (CC BY licences) under SETTINGS, same size
 	local creditsButton = ButtonFx.create(scaled, "CREDITS", UDim2.fromScale(settingsSize.X, settingsSize.Y), 4, deps)
-	creditsButton.AnchorPoint = Vector2.new(0.5, 0.5)
-	creditsButton.Position = UDim2.fromScale(0.5, rowY(3))
+	creditsButton.AnchorPoint = Vector2.new(0, 0.5)
+	creditsButton.Position = UDim2.fromScale(COLUMN_X, rowY(5))
 	-- gap step 19 (2026-12-05): invite friends (Roblox invite prompt), top-right corner
 	local inviteButton =
 		ButtonFx.create(scaled, "INVITE", UDim2.fromScale(settingsSize.X * 0.75, settingsSize.Y * 0.75), 5, deps)
@@ -294,16 +338,14 @@ function MenuController.start()
 			end
 		end
 	end)
-	-- D-105: CAMOS, top-right under INVITE
-	local camosButton =
-		ButtonFx.create(scaled, "CAMOS", UDim2.fromScale(settingsSize.X * 0.75, settingsSize.Y * 0.75), 6, deps)
-	camosButton.AnchorPoint = Vector2.new(1, 0)
-	camosButton.Position = UDim2.fromScale(0.98, 0.03 + settingsSize.Y * 0.75 + 0.015)
-	-- D-109: PROFILE (card + banners), under CAMOS
-	local profileButton =
-		ButtonFx.create(scaled, "PROFILE", UDim2.fromScale(settingsSize.X * 0.75, settingsSize.Y * 0.75), 7, deps)
-	profileButton.AnchorPoint = Vector2.new(1, 0)
-	profileButton.Position = UDim2.fromScale(0.98, 0.03 + (settingsSize.Y * 0.75 + 0.015) * 2)
+	-- D-105 camos (D-116: named GUNSMITH, in the left column)
+	local camosButton = ButtonFx.create(scaled, "GUNSMITH", UDim2.fromScale(settingsSize.X, settingsSize.Y), 6, deps)
+	camosButton.AnchorPoint = Vector2.new(0, 0.5)
+	camosButton.Position = UDim2.fromScale(COLUMN_X, rowY(2))
+	-- D-109: PROFILE (card + banners)
+	local profileButton = ButtonFx.create(scaled, "PROFILE", UDim2.fromScale(settingsSize.X, settingsSize.Y), 7, deps)
+	profileButton.AnchorPoint = Vector2.new(0, 0.5)
+	profileButton.Position = UDim2.fromScale(COLUMN_X, rowY(3))
 	local mainButtons =
 		{ playButton, loadoutButton, settingsButton, creditsButton, inviteButton, camosButton, profileButton }
 	-- gap step 20 (2026-12-05): saved records + highest-round top 10 on the left

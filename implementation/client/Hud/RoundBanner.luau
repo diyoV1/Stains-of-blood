@@ -32,8 +32,9 @@ function RoundBanner.new(root: Frame, ctx: HudUi.Ctx, onChanged: () -> ()): Inst
 		name = "RoundBanner",
 		parent = root,
 		size = UDim2.fromScale(0.14, 0.24),
-		position = UDim2.fromScale(1 - HudConfig.MARGIN, HudConfig.MARGIN * 1.8),
-		anchor = Vector2.new(1, 0),
+		-- D-116: round top-left (the minimap moved to the top-right)
+		position = UDim2.fromScale(HudConfig.MARGIN, HudConfig.MARGIN * 1.8),
+		anchor = Vector2.new(0, 0),
 		transparency = 1,
 		zindex = 2,
 	})

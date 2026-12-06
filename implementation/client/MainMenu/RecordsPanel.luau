@@ -39,14 +39,21 @@ function RecordsPanel.new(parent: Instance): Frame
 	local player = Players.LocalPlayer
 	local frame = Instance.new("Frame")
 	frame.Name = "Records"
-	frame.AnchorPoint = Vector2.new(0, 0.5)
-	frame.Position = UDim2.fromScale(0.02, 0.62)
-	frame.Size = UDim2.fromScale(0.2, 0.5)
-	frame.BackgroundColor3 = Color3.fromRGB(10, 6, 6)
-	frame.BackgroundTransparency = 0.35
+	-- D-116: player card, bottom-right
+	frame.AnchorPoint = Vector2.new(1, 1)
+	frame.Position = UDim2.fromScale(0.97, 0.93)
+	frame.Size = UDim2.fromScale(0.25, 0.42)
+	frame.BackgroundColor3 = Color3.fromRGB(10, 4, 4)
+	frame.BackgroundTransparency = 0.15
 	frame.BorderSizePixel = 0
 	frame.ZIndex = 7
 	frame.Parent = parent
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 6)
+	corner.Parent = frame
+	local edge = Instance.new("UIStroke")
+	edge.Color = Color3.fromRGB(74, 29, 22)
+	edge.Parent = frame
 	label(frame, 0.03, 0.06, true).Text = "YOUR RECORD"
 	local mine = label(frame, 0.11, 0.22, false)
 	label(frame, 0.37, 0.06, true).Text = "LONGEST NIGHTS"

@@ -92,16 +92,20 @@ function ButtonFx.create(parent: Instance, text: string, size: UDim2, layoutOrde
 		end
 		if ignited then
 			tween(button, 0.15, {
-				BackgroundColor3 = Color3.fromRGB(70, 26, 12),
+				BackgroundColor3 = if button:GetAttribute("Primary") == true
+					then Color3.fromRGB(178, 24, 10)
+					else Color3.fromRGB(70, 26, 12),
 				TextColor3 = MenuConfig.COLOR_FLASH,
 				TextStrokeTransparency = 0.55,
 			})
 			tween(stroke, 0.15, { Color = MenuConfig.COLOR_EMBER, Thickness = 4 })
 			tween(scale, 0.15, { Scale = 1.07 })
 		else
+			-- D-116: a "Primary" button (PLAY) rests blood red with white text
+			local primary = button:GetAttribute("Primary") == true
 			tween(button, 0.25, {
-				BackgroundColor3 = MenuConfig.COLOR_CHAR,
-				TextColor3 = MenuConfig.COLOR_ASH,
+				BackgroundColor3 = if primary then Color3.fromRGB(128, 14, 8) else MenuConfig.COLOR_CHAR,
+				TextColor3 = if primary then Color3.new(1, 1, 1) else MenuConfig.COLOR_ASH,
 				TextStrokeTransparency = 1,
 			})
 			tween(stroke, 0.25, { Color = MenuConfig.COLOR_BLOOD, Thickness = 2 })
@@ -143,6 +147,8 @@ function ButtonFx.create(parent: Instance, text: string, size: UDim2, layoutOrde
 	button.SelectionLost:Connect(function()
 		setIgnited(false)
 	end)
+
+	button:GetAttributeChangedSignal("Primary"):Connect(look)
 
 	button.MouseButton1Down:Connect(function()
 		pressed = true

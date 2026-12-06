@@ -82,7 +82,8 @@ function Minimap.new(root: Frame, touch: boolean): Instance_
 		name = "Minimap",
 		parent = root,
 		size = UDim2.fromScale(sizeY, sizeY),
-		position = UDim2.fromScale(HudConfig.MARGIN, HudConfig.MARGIN * 1.8),
+		position = UDim2.fromScale(1 - HudConfig.MARGIN, HudConfig.MARGIN * 1.8), -- D-116: top-right
+		anchor = Vector2.new(1, 0),
 		transparency = 0.25,
 		zindex = 2,
 	})
