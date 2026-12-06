@@ -207,13 +207,19 @@ with Open Cloud as Model assets (owner user account), moderation **Approved** fo
 | hushline_pdw | Low-Poly AS "Val" | https://sketchfab.com/3d-models/low-poly-as-val-2b8cda7a787d4c2ca8ea51f9baa4a1ec | notcplkerry | CC BY 4.0 | 6,363 | 112439411722025 | IN GAME | No textures in the file: tinted dark by IMPORT_TINT. flip = true. |
 | ridgeback_ar | Low-Poly FN FAL | https://sketchfab.com/3d-models/low-poly-fn-fal-c737946bdccf4441b558b97ede5d0e3b | TastyTony | CC BY 4.0 | 7,190 | 133757841950955 | IN GAME | Replaces an on-disk file of unknown source (a WW2 SMG, moved to `_REJECTED`). No textures in the file: tinted dark. flip = true. First upload 125431830142176 is unused (same meshes). |
 | ember_38 | GameReady: Colt Python Revolver | https://sketchfab.com/3d-models/gameready-colt-python-revolver-3def6e3980e64dfa832f298004ce1b94 | HYQQM | CC BY 4.0 | 7,986 | 90106725419234 | IN GAME | Starter revolver (owner 2026-12-04). Display name in game: Ember .38 (no real gun names). Cylinder = Magazine, hammer = Bolt. Textures failed on upload: SurfaceAppearance removed, tinted gunmetal. flip = true. |
-| slash_knife | Combat Knife | https://sketchfab.com/3d-models/combat-knife-48e00da7aeb94530a5d0e0c3d58ca274 | San.Dro (OverLord) | CC BY 4.0 | 1,200 | 103814005820733 | IN GAME | Quick knife (melee key H, owner 2026-12-05). Moderation Approved 2026-12-05. SurfaceAppearance removed and tinted in MeleeController. |
-| frag_grenade | M67 Fragmentation Grenade | https://sketchfab.com/3d-models/m67-fragmentation-grenade-05e2a29118c3408eaa574bcec6997aba | Vextin | CC BY 4.0 | 1,610 | 75757464894021 | IN GAME | Frag grenade, first person + thrown (owner 2026-12-05). Moderation Approved 2026-12-05. In game called "Frag" (no real model name). Pin ring is a separate code part. |
+| slash_knife | Combat Knife | https://sketchfab.com/3d-models/combat-knife-48e00da7aeb94530a5d0e0c3d58ca274 | San.Dro (OverLord) | CC BY 4.0 | 1,200 | 103814005820733 | REPLACED 2026-12-06 | Quick knife (melee key H, owner 2026-12-05). Moderation Approved 2026-12-05. SurfaceAppearance removed and tinted in MeleeController. |
+| frag_grenade | M67 Fragmentation Grenade | https://sketchfab.com/3d-models/m67-fragmentation-grenade-05e2a29118c3408eaa574bcec6997aba | Vextin | CC BY 4.0 | 1,610 | 75757464894021 | REPLACED 2026-12-06 | Frag grenade, first person + thrown (owner 2026-12-05). Moderation Approved 2026-12-05. In game called "Frag" (no real model name). Pin ring is a separate code part. |
 | wasp_mp | Machine Pistol MAC-11 | https://sketchfab.com/3d-models/machine-pistol-mac-11-59b6839f305f44c5a9bc5c2762e7be93 | kutejnikov | CC BY 4.0 | 3,634 | 91228148302588 | IN GAME | Replaces the on-disk file, which was a byte-identical copy of the old ridgeback_ar. Tinted dark. |
 | quartet_sg | Double Barrel Shotgun | https://sketchfab.com/3d-models/double-barrel-shotgun-04741a40f2224cffafc343b0236d5bbe | Pepego | CC BY 4.0 | 4,982 | 105662605350448 | IN GAME | flip = true. |
 | sunder_rl | RPG 7 ( Free Model ) | https://sketchfab.com/3d-models/rpg-7-free-model-99c0af8a1803490a86edc48cd3bfc700 | javadbayat | CC BY 4.0 | 13,623 | 76902454889843 | IN GAME | Spare rocket part dropped (IMPORT_DROP). |
 | nightcleaver | Katana (*FREE*) | https://sketchfab.com/3d-models/katana-free-5d51e5d1ce734d75aa7522dad6351935 | Kimblyy | CC BY 4.0 | 5,748 | 139300556948299 | IN GAME | File has two katanas; one dropped (IMPORT_DROP). The "Katanas" pick by Andrewlxlxl99 was rejected (display set, material named after a commercial game). |
 | lumen_lance | Sci Fi Assault rifle laser blaster | https://sketchfab.com/3d-models/sci-fi-assault-rifle-laser-blaster-f730872e1ee843e9a3934e9e3f6719c0 | Artem.Goyko | CC BY 4.0 | 9,526 | 73928306953246 | IN GAME |  |
+| slash_knife (v2) | Fighting Ka-Bar knifes | https://sketchfab.com/3d-models/b3c3a8c7c28349268f6631567cf01d8a | vitvitskyi | CC BY 4.0 | 16,454 (3 knives, 1 kept) | 71883857637549 | IN GAME | 2026-12-06, owner: old knife looked poor. Only part Object_22 is used (MeleeConfig.KNIFE_KEEP), textures kept. Approved. |
+| frag_grenade (v2) | M69 Frag Grenade | https://sketchfab.com/3d-models/e94d90f68bdb4fd68d7a0aac6d9c5dd0 | Riley Lewand | CC BY 4.0 | 5,516 | 120604977917931 | IN GAME | 2026-12-06, owner: grenade showed no model. Approved. |
+| cinder_p9 | Pistol 9mm - semi auto | https://sketchfab.com/3d-models/7d363c3cf2f74a9a9fb0cab9874898eb | Hitansh 3D | CC BY 4.0 | 18,038 | 89351128533526 | IN GAME | 2026-12-06. flip = true; loose rounds dropped; slide = Bolt, magazine named. Check the textures for a maker logo (rule: no real brands). |
+| bulwark_lmg | Low-Poly M249 SAW | https://sketchfab.com/3d-models/76011c365636451c90a8e3a46c2d8ca5 | TastyTony | CC BY 4.0 | 12,281 | 107867206076136 | IN GAME | 2026-12-06. flip = true, no texture in file: tinted dark. |
+| warden_dmr | Low-Poly SR-25 | https://sketchfab.com/3d-models/81976c51d61543a288cf135fd7485951 | TastyTony | CC BY 4.0 | 13,760 | 100999702383887 | IN GAME | 2026-12-06. flip = true, no texture in file: tinted dark. |
+| thresher_rx | Minigun M-134 | https://sketchfab.com/3d-models/2961cd5d09844921b045761108956470 | Nik Vega | CC BY 4.0 | 32,202 | 70993893147517 | IN GAME | 2026-12-06. Also the Grinder power-up gun. One mesh, uploaded and Approved despite >20k tris. |
 
 ## 7. TO DOWNLOAD BY OWNER (Freesound, login needed for originals)
 
@@ -296,3 +302,10 @@ thanks: "Kenney (www.kenney.nl)", "Quaternius (quaternius.com)".
 3. **erik90mx modern soldier**: CC0 as listed on OGA, re-hosted from BlendSwap. The original BlendSwap licence was not checked.
 4. Several **source filenames** contain real firearm model names (sks, mosin, cz, 22 Magnum). Rename them on upload; no
    names should appear in-game.
+
+## 6e. Camo textures (our own art, 2026-12-06)
+
+The 58 images in `content/camos/png/` (made by `content/camos/tools/gen_camos.py`, original procedural art, no licence
+needed) were uploaded on 2026-12-06 through Open Cloud as **Image** assets (direct texture ids, no Decal lookup needed).
+All 58 moderation **Approved** the same day. Ids are in `implementation/shared/CamoTextures.luau` (`IDS`, index = file
+number). Status: IN GAME.

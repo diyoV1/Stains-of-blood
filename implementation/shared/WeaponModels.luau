@@ -507,8 +507,14 @@ WeaponModels.IMPORT_FOLDER = "SoBWeapons"
 -- so nothing has to be imported by hand and Rojo rebuilds keep them. A model the owner put in that folder by hand wins.
 WeaponModels.IMPORT_ASSET_IDS = table.freeze({
 	ember_38 = 90106725419234, -- "GameReady: Colt Python Revolver" HYQQM CC BY 4.0
-	frag_grenade = 75757464894021, -- "M67 Fragmentation Grenade" Vextin CC BY 4.0 — thrown frag (Grenade*), not a gun
-	slash_knife = 103814005820733, -- "Combat Knife" San.Dro (OverLord) CC BY 4.0 — melee knife (MeleeController), not a gun
+	-- 2026-12-06 v2 (owner: grenade had no model, knife was poor): replaced, Sketchfab CC BY 4.0
+	frag_grenade = 120604977917931, -- "M69 Frag Grenade" Riley Lewand — thrown frag (Grenade*), not a gun
+	slash_knife = 71883857637549, -- "Fighting Ka-Bar knifes" vitvitskyi — melee knife (MeleeController KNIFE_KEEP)
+	-- 2026-12-06: guns that only had the block stand-in (Sketchfab CC BY 4.0, uploaded and Approved)
+	cinder_p9 = 89351128533526, -- "Pistol 9mm - semi auto" Hitansh 3D
+	bulwark_lmg = 107867206076136, -- "Low-Poly M249 SAW" TastyTony
+	warden_dmr = 100999702383887, -- "Low-Poly SR-25" TastyTony
+	thresher_rx = 70993893147517, -- "Minigun M-134" Nik Vega (also the Grinder power-up)
 	wasp_mp = 91228148302588,
 	harrow_smg = 86315399478693,
 	bastion_ar = 81411866016150,
@@ -532,6 +538,11 @@ WeaponModels.IMPORT_FIT = {
 	sunder_rl = { length = 4.0, flip = false, roll = 0 },
 	nightcleaver = { length = 3.8, flip = true, roll = 0, grip = 0.36, gripL = 0.24 },
 	lumen_lance = { length = 3.2, flip = false, roll = 0 },
+	-- 2026-12-06 flips checked in Studio (side view, barrel vs stock)
+	cinder_p9 = { length = 1.2, flip = true, roll = 0 },
+	bulwark_lmg = { length = 3.7, flip = true, roll = 0 },
+	warden_dmr = { length = 3.6, flip = true, roll = 0 },
+	thresher_rx = { length = 3.0, flip = false, roll = 0, grip = 0.2, gripL = -0.05 },
 } :: { [string]: { length: number, flip: boolean, roll: number, grip: number?, gripL: number? } }
 -- grip = where the right hand goes, as a fraction of the length behind the centre (default 0.12; the katana handle is at the back);
 -- gripL = the same for the left hand (default grip - 0.37, i.e. under the barrel).
@@ -554,6 +565,7 @@ WeaponModels.IMPORT_PARTS = table.freeze({
 	bastion_ar = { Magazine = "clip_lo_Scope_0", Bolt = "charge_lo_ADD_0" },
 	gravel_12 = { Magazine = "12ge_low_12ge_0", Bolt = "action_low_remington_0", pumpHand = true },
 	quartet_sg = { Bolt = "release_low_realese_low_0" },
+	cinder_p9 = { Magazine = "GL_Magazine_GL19_Metal_0", Bolt = "GL_Slide_GL19_Metal_0" },
 }) :: { [string]: { Magazine: string?, Bolt: string?, pumpHand: boolean? } }
 
 -- Imported models whose file has no colour texture come in pale grey: their MeshParts get this colour instead.
@@ -562,10 +574,13 @@ WeaponModels.IMPORT_TINT = table.freeze({
 	ember_38 = Color3.fromRGB(58, 58, 62), -- textures did not come through the upload
 	hushline_pdw = Color3.fromRGB(52, 50, 46),
 	ridgeback_ar = Color3.fromRGB(50, 50, 48),
+	bulwark_lmg = Color3.fromRGB(46, 46, 44), -- 2026-12-06: no texture in the file
+	warden_dmr = Color3.fromRGB(52, 50, 46),
 }) :: { [string]: Color3 }
 
 WeaponModels.IMPORT_DROP = table.freeze({
 	sunder_rl = { "pCylinder8_rocket_0" },
+	cinder_p9 = { "Bullet_Casing_Bullet_0", "Bullet.017_Bullet_0" }, -- loose rounds beside the pistol
 	nightcleaver = { "Cube.005_0", "Cube.010_0", "Cube.011_0", "Cube.012_0", "Cube.013_0", "Cylinder.001_0" },
 }) :: { [string]: { string } }
 

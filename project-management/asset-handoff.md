@@ -17,3 +17,10 @@ Audio quota (Open Cloud): 10 per month without ID verification, 100 per month wi
 | 2026-12-04 | nightcleaver | 139300556948299 | Model | Approved | OK (Edit fit check + playtest load) | implementation/shared/WeaponModels.luau | 0 (models) |
 | 2026-12-04 | lumen_lance | 73928306953246 | Model | Approved | OK (Edit fit check + playtest load) | implementation/shared/WeaponModels.luau | 0 (models) |
 | 2026-12-04 | ember_38 (starter revolver) | 90106725419234 | Model | Approved | OK (Studio playtest: loads, faces forward after flip; textures broken, tinted) | WeaponModels.luau, WeaponConfig.luau | 0 audio |
+| 2026-12-06 | camo textures 01..58 | see CamoTextures.luau | Image x58 | Approved (all) | NOT TESTED in a match (owner) | implementation/shared/CamoTextures.luau | 0 audio |
+| 2026-12-06 | slash_knife v2 | 71883857637549 | Model | Approved | OK (Studio: loads, 3 knives, Object_22 kept, blade on -Z) | MeleeConfig.luau, MeleeController.luau, WeaponModels.luau | 0 audio |
+| 2026-12-06 | frag_grenade v2 | 120604977917931 | Model | Approved | OK (Studio: loads, 1 textured mesh) | WeaponModels.luau, GrenadeConfig.luau | 0 audio |
+| 2026-12-06 | cinder_p9 | 89351128533526 | Model | Approved | OK (Studio side view: flip = true) | WeaponModels.luau | 0 audio |
+| 2026-12-06 | bulwark_lmg | 107867206076136 | Model | Approved | OK (Studio side view: flip = true, untextured, tinted) | WeaponModels.luau | 0 audio |
+| 2026-12-06 | warden_dmr | 100999702383887 | Model | Approved | OK (Studio side view: flip = true, untextured, tinted) | WeaponModels.luau | 0 audio |
+| 2026-12-06 | thresher_rx | 70993893147517 | Model | Approved | OK (Studio side view: flip = false) | WeaponModels.luau | 0 audio |

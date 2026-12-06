@@ -34,7 +34,7 @@ local GrenadeConfig = table.freeze({
 	DAMAGE_MAX = 3000,
 	BALL_SIZE = 0.8,
 	-- 2026-12-05 owner: "open the bomb, hold it and it marks where it will land, then throw" (client animation)
-	MODEL_ID = "frag_grenade", -- ReplicatedStorage.SoBWeapons.<id>: "M67 Fragmentation Grenade" by Vextin, CC BY 4.0
+	MODEL_ID = "frag_grenade", -- ReplicatedStorage.SoBWeapons.<id>: "M69 Frag Grenade" by Riley Lewand, CC BY 4.0 (v2 2026-12-06)
 	MODEL_LENGTH = 0.75, -- studs, longest side of the world model (the thrown one)
 	VIEW_LENGTH = 0.42, -- studs, longest side of the first-person one
 	PIN_TIME = 0.32, -- s: raise + pull the pin (a quick tap pulls, then throws)

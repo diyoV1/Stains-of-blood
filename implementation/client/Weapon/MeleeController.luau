@@ -105,7 +105,27 @@ local function buildKnife(): (Model, { Piece })
 	local pieces: { Piece } = {}
 	local folder = ReplicatedStorage:FindFirstChild("SoBWeapons")
 	local source = folder and folder:FindFirstChild(MeleeConfig.MODEL_ID)
-	if source and source:IsA("Model") then
+	local keep = source and source:FindFirstChild(MeleeConfig.KNIFE_KEEP, true)
+	if keep and keep:IsA("BasePart") then
+		-- knife v2: one textured mesh, blade along its -Z, handle at +Z
+		local part = keep:Clone()
+		for _, d in part:GetDescendants() do
+			if d:IsA("LuaSourceContainer") then
+				d:Destroy()
+			end
+		end
+		local s = MeleeConfig.KNIFE_LENGTH / math.max(part.Size.X, part.Size.Y, part.Size.Z)
+		part.Size *= s
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.CastShadow = false
+		part.CFrame = CFrame.new()
+		local grip = CFrame.new(0, 0, part.Size.Z * MeleeConfig.KNIFE_GRIP)
+		table.insert(pieces, { part = part, offset = grip:Inverse() })
+		part.Parent = model
+	elseif source and source:IsA("Model") then
 		local copy = source:Clone()
 		for _, d in copy:GetDescendants() do
 			if d:IsA("SurfaceAppearance") or d:IsA("LuaSourceContainer") then

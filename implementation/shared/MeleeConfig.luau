@@ -24,6 +24,11 @@ local MeleeConfig = table.freeze({
 	ARC_DEG = 70,
 	MAX_TARGETS = 1,
 	KNIFE_LENGTH = 1.05, -- studs, viewmodel size of the knife's longest side
+	-- 2026-12-06 knife v2 (owner: "the knife is crap"): "Fighting Ka-Bar knifes" by vitvitskyi (Sketchfab, CC BY 4.0).
+	-- The file holds three knives; KNIFE_KEEP is the one kept (silver blade, checked in Studio 2026-12-06), its blade
+	-- runs along the part's -Z and the handle sits at +Z. It keeps its own textures (SurfaceAppearance).
+	KNIFE_KEEP = "Object_22",
+	KNIFE_GRIP = 0.3, -- grip point, as a share of the length behind the knife's centre (on the handle)
 	-- Gap step 23 (2026-12-05): lunge. BO3 pulls the player toward a zombie in front when knifing (engine melee lunge,
 	-- dvar-driven: distances UNKNOWN) -> numbers [HYPOTHESIS]. The client moves its own character during the wind-up
 	-- (before HIT_AT); the server allows the stab origin LUNGE_TRAVEL further from the head when the stab says it lunged.
