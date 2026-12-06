@@ -25,6 +25,34 @@ local DeathmatchConfig = {
 	SIDEARM = "cinder_p9",
 	SPAWN_TAG_FOLDER = "DMSpawns", -- Workspace.Map.DMSpawns: parts that mark spawn points (hidden at start)
 	KILLFEED_KEEP = 5,
+	-- D-103 rules, picked in the menu with the PvP map (MapSelect.Choose(mapId, rulesId)) and published as
+	-- ReplicatedStorage attribute RULES_ATTRIBUTE. "ffa" = the D-090 free-for-all. "gungame" = everyone starts with the
+	-- first gun of GUN_GAME; each kill swaps you to the next one; a kill with the last gun wins (your kills are your
+	-- place on the ladder, so the leader / limit / results logic is shared). [HYPOTHESIS] ladder order.
+	RULES_ATTRIBUTE = "PvpRules",
+	DEFAULT_RULES = "ffa",
+	RULES = {
+		{ id = "ffa", name = "Free-for-all", blurb = "Every player for themselves. First to 20 kills wins the pit." },
+		{
+			id = "gungame",
+			name = "Gun Game",
+			blurb = "Every kill swaps your gun for the next one. Score a kill with the last gun to win.",
+		},
+	},
+	GUN_GAME = {
+		"bulwark_lmg",
+		"ridgeback_ar",
+		"bastion_ar",
+		"thresher_rx",
+		"warden_dmr",
+		"harrow_smg",
+		"wasp_mp",
+		"hushline_pdw",
+		"quartet_sg",
+		"gravel_12",
+		"ember_38",
+		"cinder_p9",
+	},
 }
 
 local Logic = {}
@@ -80,9 +108,30 @@ function Logic.leader(scores: { Score }): Score?
 	return best
 end
 
--- Has the match ended? (kills reached the limit, or time ran out)
-function Logic.isOver(topKills: number, elapsed: number): boolean
-	return topKills >= DeathmatchConfig.KILL_LIMIT or elapsed >= DeathmatchConfig.TIME_LIMIT
+-- Has the match ended? (kills reached the limit, or time ran out). `limit` defaults to KILL_LIMIT.
+function Logic.isOver(topKills: number, elapsed: number, limit: number?): boolean
+	return topKills >= (limit or DeathmatchConfig.KILL_LIMIT) or elapsed >= DeathmatchConfig.TIME_LIMIT
+end
+
+-- D-103: a valid rules id? (anything else plays the default)
+function Logic.isRules(id: any): boolean
+	for _, r in DeathmatchConfig.RULES do
+		if r.id == id then
+			return true
+		end
+	end
+	return false
+end
+
+-- Kills needed to win under these rules.
+function Logic.killLimit(rules: string): number
+	return if rules == "gungame" then #DeathmatchConfig.GUN_GAME else DeathmatchConfig.KILL_LIMIT
+end
+
+-- Gun Game: the gun for a player with `kills` kills (the last gun once at or past the end).
+function Logic.gunFor(kills: number): string
+	local ladder = DeathmatchConfig.GUN_GAME
+	return ladder[math.clamp(math.floor(kills) + 1, 1, #ladder)]
 end
 
 DeathmatchConfig.logic = table.freeze(Logic)

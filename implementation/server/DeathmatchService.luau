@@ -42,6 +42,8 @@ local credited: { [Model]: boolean } = {}
 local spawnToken: { [Player]: number } = {}
 local state = "Playing"
 local matchStart = 0
+local rules = C.DEFAULT_RULES -- D-103: "ffa" | "gungame" (read at start)
+local limit = C.KILL_LIMIT
 
 local function now(): number
 	return Workspace:GetServerTimeNow()
@@ -114,8 +116,12 @@ local function spawnPlayer(player: Player)
 	shieldUntil[player] = os.clock() + C.SPAWN_SHIELD
 	lastHit[player] = -math.huge
 	lastAttacker[player] = nil
-	local primary = C.PRIMARIES[math.random(1, #C.PRIMARIES)]
-	WeaponService.giveLoadout(player, { primary, C.SIDEARM })
+	if rules == "gungame" then
+		WeaponService.giveLoadout(player, { L.gunFor(stat(player, "DMKills")) }) -- D-103: your place on the ladder
+	else
+		local primary = C.PRIMARIES[math.random(1, #C.PRIMARIES)]
+		WeaponService.giveLoadout(player, { primary, C.SIDEARM })
+	end
 	humanoid.Died:Connect(function()
 		WeaponService.take(player)
 		if not credited[character] then
@@ -136,7 +142,12 @@ end
 function DeathmatchService.recordKill(killer: Player?, victim: Player, weaponId: string, head: boolean)
 	victim:SetAttribute("DMDeaths", stat(victim, "DMDeaths") + 1)
 	if killer and killer ~= victim and state == "Playing" then
-		killer:SetAttribute("DMKills", stat(killer, "DMKills") + 1)
+		local kills = stat(killer, "DMKills") + 1
+		killer:SetAttribute("DMKills", kills)
+		-- D-103 Gun Game: the next gun right away (the winning kill ends the match instead)
+		if rules == "gungame" and kills < limit and humanoidOf(killer) then
+			task.defer(WeaponService.giveLoadout, killer, { L.gunFor(kills) })
+		end
 	end
 	refreshLeader()
 	local feed = killFeed
@@ -277,6 +288,12 @@ function DeathmatchService.start()
 	end
 	started = true
 	ReplicatedStorage:SetAttribute("GameMode", C.MODE)
+	local wanted = ReplicatedStorage:GetAttribute(C.RULES_ATTRIBUTE)
+	rules = if L.isRules(wanted) then wanted :: string else C.DEFAULT_RULES
+	limit = L.killLimit(rules)
+	local f = folder :: Folder
+	f:SetAttribute("KillLimit", limit)
+	f:SetAttribute("Rules", rules)
 	resetMatch()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		ready[player] = nil
@@ -303,12 +320,12 @@ function DeathmatchService.start()
 		end
 		if state == "Playing" then
 			local lead = refreshLeader()
-			if L.isOver(if lead then lead.kills else 0, now() - matchStart) then
+			if L.isOver(if lead then lead.kills else 0, now() - matchStart, limit) then
 				endMatch()
 			end
 		end
 	end)
-	print(string.format("[DeathmatchService] %d spawn point(s), first to %d kills", #spawns, C.KILL_LIMIT))
+	print(string.format("[DeathmatchService] %d spawn point(s), rules %s, first to %d kills", #spawns, rules, limit))
 end
 
 return DeathmatchService

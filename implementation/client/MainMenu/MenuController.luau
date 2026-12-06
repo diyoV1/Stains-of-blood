@@ -17,6 +17,7 @@ local Workspace = game:GetService("Workspace")
 
 local MenuSettings = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MenuSettings"))
 local DifficultyConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DifficultyConfig"))
+local DeathmatchConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DeathmatchConfig")) -- D-103
 local ButtonFx = require(script.Parent:WaitForChild("ButtonFx"))
 local MenuConfig = require(script.Parent:WaitForChild("MenuConfig"))
 local MenuSounds = require(script.Parent:WaitForChild("MenuSounds"))
@@ -452,7 +453,7 @@ function MenuController.start()
 			}
 			if ok and type(list) == "table" then
 				for i, info in list do
-					if type(info) == "table" and type(info.id) == "string" then
+					if type(info) == "table" and type(info.id) == "string" and info.mode ~= "Deathmatch" then
 						table.insert(mapIds, info.id)
 						table.insert(cards, {
 							title = tostring(info.name),
@@ -493,6 +494,56 @@ function MenuController.start()
 			end
 		end)
 	end
+	-- D-103 Versus: pick the rules, then the PvP map loads (the first map whose mode is Deathmatch).
+	local rulesPanel: CardPanel.Panel? = nil
+	local function openVersus()
+		player:SetAttribute("ChosenMode", "versus")
+		local select = ReplicatedStorage:FindFirstChild("MapSelect")
+		if select == nil or select:GetAttribute("Pending") ~= true then
+			startWhenReady(nil) -- this server already plays a map: join it
+			return
+		end
+		local ok, list = pcall(HttpService.JSONDecode, HttpService, select:GetAttribute("Maps") :: any)
+		local pvpMap: string? = nil
+		if ok and type(list) == "table" then
+			for _, info in list do
+				if type(info) == "table" and info.mode == "Deathmatch" and type(info.id) == "string" then
+					pvpMap = info.id
+					break
+				end
+			end
+		end
+		if pvpMap == nil then
+			modes.open()
+			return
+		end
+		if rulesPanel == nil then
+			local colors = { Color3.fromRGB(190, 30, 30), Color3.fromRGB(200, 140, 40) }
+			local cards: { CardPanel.Card } = {}
+			for k, r in DeathmatchConfig.RULES do
+				table.insert(cards, { title = r.name, body = r.blurb, color = colors[k] or colors[1] })
+			end
+			local remote = select:FindFirstChild("Choose")
+			rulesPanel = CardPanel.new(scaled, deps, "WHICH RULES?", cards, #cards, function(k: number)
+				if starting then
+					return
+				end
+				if remote and remote:IsA("RemoteEvent") then
+					remote:FireServer(pvpMap, DeathmatchConfig.RULES[k].id)
+				end
+				startWhenReady("Loading the pit...")
+			end, function()
+				if starting then
+					return
+				end
+				local rp = rulesPanel :: CardPanel.Panel
+				rp.close()
+				modes.open()
+			end)
+			rulesPanel.setSubtitle("Everyone on this server plays these rules.")
+		end
+		(rulesPanel :: CardPanel.Panel).open()
+	end
 	local function closeModes()
 		modes.close()
 		setMainSelectable(true)
@@ -517,14 +568,17 @@ function MenuController.start()
 			},
 			{
 				title = "Versus",
-				body = "Player against player in the dark. Coming in a later update.",
-				color = Color3.fromRGB(90, 90, 110),
-				disabled = true,
-				tag = "SOON",
+				body = "Player against player in the pit. Free-for-all or Gun Game.",
+				color = Color3.fromRGB(120, 60, 160),
 			},
 		},
 		3,
 		function(i: number)
+			if i == 3 then
+				modes.close()
+				openVersus() -- D-103
+				return
+			end
 			player:SetAttribute("ChosenMode", if i == 1 then "solo" else "coop")
 			modes.close()
 			local select = ReplicatedStorage:FindFirstChild("MapSelect")
@@ -543,7 +597,9 @@ function MenuController.start()
 					table.insert(cards, { title = preset.name, body = preset.blurb, color = colors[k] or colors[2] })
 				end
 				difficultyPanel = CardPanel.new(scaled, deps, "HOW HARD?", cards, #cards, function(k: number)
-					chosenDifficulty = DifficultyConfig.PRESETS[k].id(difficultyPanel :: CardPanel.Panel).close()
+					chosenDifficulty = DifficultyConfig.PRESETS[k].id
+					local dp = difficultyPanel :: CardPanel.Panel
+					dp.close()
 					openMaps()
 				end, function()
 					(difficultyPanel :: CardPanel.Panel).close()
@@ -628,6 +684,9 @@ function MenuController.start()
 		end
 		if mapsPanel then
 			mapsPanel.destroy()
+		end
+		if rulesPanel then
+			rulesPanel.destroy()
 		end
 		sounds.destroy()
 		scene.destroy() -- restores Lighting, Atmosphere, FOV and the previous camera type

@@ -11,6 +11,12 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local DeathmatchConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DeathmatchConfig"))
+local WeaponConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("WeaponConfig"))
+
+local function gunName(id: string): string
+	local def = WeaponConfig.get(id) :: any
+	return string.upper(if def and def.displayName then def.displayName else id)
+end
 
 local DeathmatchHud = {}
 local started = false
@@ -131,14 +137,31 @@ function DeathmatchHud.start()
 			local lk = if lp then lp:GetAttribute("DMKills") else nil
 			leadText = string.format("   ·   LEADER %s (%s)", leader, tostring(lk or "?"))
 		end
+		local limit = folder:GetAttribute("KillLimit")
+		local gunGame = folder:GetAttribute("Rules") == "gungame" -- D-103
 		top.Text = string.format(
-			"FIRST TO %d   ·   %d:%02d%s",
-			DeathmatchConfig.KILL_LIMIT,
+			if gunGame then "GUN GAME  ·  %d GUNS   ·   %d:%02d%s" else "FIRST TO %d   ·   %d:%02d%s",
+			if type(limit) == "number" then limit else DeathmatchConfig.KILL_LIMIT,
 			math.floor(left / 60),
 			math.floor(left % 60),
 			leadText
 		)
-		mine.Text = string.format("YOU  %d KILLS  ·  %d DEATHS", num("DMKills"), num("DMDeaths"))
+		if gunGame then
+			local k = num("DMKills")
+			local ladder = DeathmatchConfig.GUN_GAME
+			local nextGun = if k + 1 < #ladder
+				then "   ·   NEXT " .. gunName(DeathmatchConfig.logic.gunFor(k + 1))
+				else "   ·   LAST GUN"
+			mine.Text = string.format(
+				"GUN %d/%d  %s%s",
+				math.min(k + 1, #ladder),
+				#ladder,
+				gunName(DeathmatchConfig.logic.gunFor(k)),
+				nextGun
+			)
+		else
+			mine.Text = string.format("YOU  %d KILLS  ·  %d DEATHS", num("DMKills"), num("DMDeaths"))
+		end
 		if stateName == "Results" then
 			local w = folder:GetAttribute("Winner")
 			if type(w) == "string" and w ~= "" then

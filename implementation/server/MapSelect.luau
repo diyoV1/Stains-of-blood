@@ -19,6 +19,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local DifficultyConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DifficultyConfig"))
+local DeathmatchConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DeathmatchConfig")) -- D-103
 
 local MapSelect = {}
 
@@ -36,6 +37,7 @@ local function entries(maps: Instance): { Entry }
 				name = if type(name) == "string" then name else f.Name,
 				blurb = if type(blurb) == "string" then blurb else "",
 				order = if type(order) == "number" then order else 99,
+				mode = if type(f:GetAttribute("Mode")) == "string" then f:GetAttribute("Mode") else "Zombies", -- D-103
 			})
 		end
 	end
@@ -127,6 +129,10 @@ function MapSelect.resolve(): string?
 		-- D-094: the difficulty comes with the map choice (unknown -> Normal)
 		if DifficultyConfig.logic.isValid(wanted) then
 			difficulty = wanted
+		end
+		-- D-103: a PvP map comes with its rules instead (unknown -> free-for-all)
+		if DeathmatchConfig.logic.isRules(wanted) then
+			ReplicatedStorage:SetAttribute(DeathmatchConfig.RULES_ATTRIBUTE, wanted)
 		end
 		signal:Fire()
 	end)
