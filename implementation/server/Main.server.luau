@@ -53,7 +53,7 @@ local RiteService: any = nil -- gap step 15
 local LootService: any = nil
 local MineService: any = nil -- D-091
 local RitualService: any = nil -- D-092
-local SecretService: any = nil -- D-097
+local SkullHuntService: any = nil -- D-097
 
 local SERVICES: { { name: string, service: Service } } = {
 	{
@@ -161,8 +161,8 @@ if hasMap then
 	QuestService = require(script.Parent:WaitForChild("QuestService"))
 	table.insert(SERVICES, { name = "QuestService", service = QuestService })
 	-- D-097 map secret "The Watching Skulls": needs MapMarkers; shots reach it through DamageService's world-hit hook.
-	SecretService = require(script.Parent:WaitForChild("SecretService"))
-	table.insert(SERVICES, { name = "SecretService", service = SecretService })
+	SkullHuntService = require(script.Parent:WaitForChild("SkullHuntService"))
+	table.insert(SERVICES, { name = "SkullHuntService", service = SkullHuntService })
 	-- Reliquary box + Blood Forge (D-041): needs InteractionService, EconomyService, WeaponService.
 	ArmoryService = require(script.Parent:WaitForChild("ArmoryService"))
 	table.insert(SERVICES, { name = "ArmoryService", service = ArmoryService })
@@ -415,14 +415,14 @@ if SpawnService and VariantService then
 	end
 end
 -- D-046: the charged Conduit drops a power-up.
-if SecretService then
-	SecretService.setDeps({
+if SkullHuntService then
+	SkullHuntService.setDeps({
 		award = EconomyService.award,
 		grantPerk = if PerkService then PerkService.grantRandom else nil,
 	})
-	DamageService.setWorldHitHook(SecretService.onWorldHit)
+	DamageService.setWorldHitHook(SkullHuntService.onWorldHit)
 	if RoundService then
-		RoundService.GameStarted.connect(SecretService.resetGame)
+		RoundService.GameStarted.connect(SkullHuntService.resetGame)
 	end
 end
 if QuestService then
