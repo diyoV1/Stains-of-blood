@@ -1,8 +1,8 @@
 --!strict
 -- SoundConfig (run items 4 + 8): every game sound id in one place, plus the mix (volume, random pitch / volume spread).
--- All ids are EMPTY placeholders: the owner uploads the downloaded files (content/asset-register.md, keys in the "Key"
--- column match the slot names below in lower case) and pastes the rbxassetid:// strings here. An empty id plays nothing,
--- so the game runs silently until then. Pure data + pure helpers (Lune-tested). [ROBLOX] HYPOTHESIS mix values.
+-- 2026-12-06: ids come from Roblox's free licensed sound library (Creator Store audio by ProSoundEffects, free for any
+-- Roblox experience; content/asset-register.md section 8). Each pick was measured in Studio (one clean burst, attack,
+-- length). An empty id plays nothing. Pure data + pure helpers (Lune-tested). [ROBLOX] HYPOTHESIS mix values.
 --
 -- Weapon sound sets: each gun names a SOUND_SET (WeaponConfig). A set only lists what is specific to that class; anything
 -- missing falls back to SHARED (e.g. one empty click for every gun).
@@ -36,69 +36,97 @@ SoundConfig.SLOTS = SLOTS
 
 -- Shared fallbacks for every gun.
 SoundConfig.SHARED = {
-	FIRE = "",
-	FIRE_TAIL = "",
-	FIRE_TAIL_INDOOR = "",
-	MAG_OUT = "", -- key mag_out
-	MAG_IN = "", -- key mag_in
-	BOLT = "", -- key bolt
-	RAISE = "", -- key weapon_raise
-	DRY = "", -- key empty_click
-	SHELL = "", -- key shell_brass
+	FIRE = "rbxassetid://9114727268",
+	FIRE_TAIL = "rbxassetid://9114698092",
+	FIRE_TAIL_INDOOR = "rbxassetid://9114691035",
+	MAG_OUT = "rbxassetid://9113104337", -- key mag_out
+	MAG_IN = "rbxassetid://9113104208", -- key mag_in
+	BOLT = "rbxassetid://9116357621", -- key bolt
+	RAISE = "rbxassetid://9114702107", -- key weapon_raise
+	DRY = "rbxassetid://9119717523", -- key empty_click
+	SHELL = "rbxassetid://9113631209", -- key shell_brass
 	ADS_IN = "",
 	ADS_OUT = "",
-	HIT = "", -- body hit marker tick
-	HEADSHOT = "", -- headshot marker tick
-	KILL = "", -- key kill_thump: short soft low thump on any kill
-	HEADSHOT_KILL = "", -- key headshot_kill: distinct wet crack on a headshot kill
+	HIT = "rbxassetid://9119717529", -- body hit marker tick
+	HEADSHOT = "rbxassetid://9114788607", -- headshot marker tick
+	KILL = "rbxassetid://9118598240", -- key kill_thump: short soft low thump on any kill
+	HEADSHOT_KILL = "rbxassetid://9114788747", -- key headshot_kill: distinct wet crack on a headshot kill
 }
 
 -- Per class (keys pistol_fire_close, pistol_fire_tail, ...). Fill only what differs from SHARED.
 SoundConfig.WEAPON_SETS = {
-	pistol = { FIRE = "", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "" },
-	smg = { FIRE = "", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "" },
-	rifle = { FIRE = "", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "" },
-	shotgun = { FIRE = "", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "", MAG_IN = "", BOLT = "", SHELL = "" }, -- shell_insert, pump, shell_shotgun
-	lmg = { FIRE = "", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "" },
-	sniper = { FIRE = "", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "", BOLT = "" },
-	heavy = { FIRE = "", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "", RAISE = "" }, -- RAISE = motor spin-up
+	pistol = { FIRE = "rbxassetid://9118164105", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "" },
+	smg = { FIRE = "rbxassetid://9114729252", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "" },
+	rifle = { FIRE = "rbxassetid://9114727268", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "" },
+	shotgun = {
+		FIRE = "rbxassetid://9112910526",
+		FIRE_TAIL = "",
+		FIRE_TAIL_INDOOR = "",
+		MAG_IN = "rbxassetid://9117396156",
+		BOLT = "rbxassetid://9116357355",
+		SHELL = "rbxassetid://9113631717",
+	}, -- shell_insert, pump, shell_shotgun
+	lmg = { FIRE = "rbxassetid://9116335315", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "" },
+	sniper = {
+		FIRE = "rbxassetid://9113177786",
+		FIRE_TAIL = "",
+		FIRE_TAIL_INDOOR = "",
+		BOLT = "rbxassetid://9116357355",
+	},
+	heavy = { FIRE = "rbxassetid://9114727096", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "", RAISE = "" }, -- RAISE = motor spin-up
 	-- D-039 asset drop
-	suppressed = { FIRE = "", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "" }, -- quiet thump, short tail
-	launcher = { FIRE = "", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "", MAG_IN = "" }, -- rocket whoosh; MAG_IN = rocket loaded
-	melee = { FIRE = "", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "", RAISE = "", HIT = "" }, -- FIRE = blade swing; RAISE = unsheathe
-	energy = { FIRE = "", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "", MAG_IN = "" }, -- laser zap; MAG_IN = cell click
+	suppressed = { FIRE = "rbxassetid://9119135796", FIRE_TAIL = "", FIRE_TAIL_INDOOR = "rbxassetid://9117396156" }, -- quiet thump, short tail
+	launcher = {
+		FIRE = "rbxassetid://9126229255",
+		FIRE_TAIL = "",
+		FIRE_TAIL_INDOOR = "",
+		MAG_IN = "rbxassetid://9113104176",
+	}, -- rocket whoosh; MAG_IN = rocket loaded
+	melee = {
+		FIRE = "rbxassetid://9120742716",
+		FIRE_TAIL = "",
+		FIRE_TAIL_INDOOR = "",
+		RAISE = "rbxassetid://9114701864",
+		HIT = "rbxassetid://9118167124",
+	}, -- FIRE = blade swing; RAISE = unsheathe
+	energy = {
+		FIRE = "rbxassetid://9118792325",
+		FIRE_TAIL = "",
+		FIRE_TAIL_INDOOR = "",
+		MAG_IN = "rbxassetid://9119717529",
+	}, -- laser zap; MAG_IN = cell click
 }
 
 -- Bullet impacts by surface (WeaponFxClient picks the surface from the hit material).
 SoundConfig.IMPACT = {
-	flesh = "", -- impact_flesh
-	concrete = "", -- impact_concrete
-	metal = "", -- impact_metal
-	wood = "", -- impact_wood
-	dirt = "", -- falls back to concrete when empty
+	flesh = "rbxassetid://9118167124", -- impact_flesh
+	concrete = "rbxassetid://9113632382", -- impact_concrete
+	metal = "rbxassetid://9116684830", -- impact_metal
+	wood = "rbxassetid://9120962232", -- impact_wood
+	dirt = "rbxassetid://9118598279", -- falls back to concrete when empty
 }
 
 -- Player / zombie / UI one-shots.
 SoundConfig.MISC = {
-	PLAYER_HURT = "", -- player_hurt
-	ZOMBIE_GROAN = "",
-	ZOMBIE_ATTACK = "",
-	ZOMBIE_HIT = "",
-	UI_CLICK = "",
-	UI_HOVER = "",
-	UI_PURCHASE = "",
-	ROUND_START = "",
-	GAME_OVER = "",
+	PLAYER_HURT = "rbxassetid://9120417632", -- player_hurt
+	ZOMBIE_GROAN = "rbxassetid://9125467848",
+	ZOMBIE_ATTACK = "rbxassetid://9125475729",
+	ZOMBIE_HIT = "rbxassetid://9118167969",
+	UI_CLICK = "rbxassetid://9119717523",
+	UI_HOVER = "rbxassetid://9113880475",
+	UI_PURCHASE = "rbxassetid://9113728625",
+	ROUND_START = "rbxassetid://9113803541",
+	GAME_OVER = "rbxassetid://9114630822",
 	-- D-039 asset drop
-	EXPLOSION = "", -- explosion_close: rocket blast (3D at the blast)
-	EXPLOSION_FAR = "", -- explosion_far: distant boom tail
-	BOSS_ROAR = "", -- boss_roar: boss spawn / phase change
-	BOSS_SLAM = "", -- boss_slam: ground slam impact
-	VICTORY = "", -- victory_sting: boss killed, game won
-	BOX_OPEN = "", -- box_open: Reliquary lid + cycling
-	BOX_JINGLE = "", -- box_jingle: weapon cycling loop
-	BOX_MOVE = "", -- box_move: box leaves
-	FORGE_RUN = "", -- forge_run: Blood Forge machine running
+	EXPLOSION = "rbxassetid://9116973611", -- explosion_close: rocket blast (3D at the blast)
+	EXPLOSION_FAR = "rbxassetid://9125484367", -- explosion_far: distant boom tail
+	BOSS_ROAR = "rbxassetid://9116302511", -- boss_roar: boss spawn / phase change
+	BOSS_SLAM = "rbxassetid://9120900126", -- boss_slam: ground slam impact
+	VICTORY = "rbxassetid://9125641284", -- victory_sting: boss killed, game won
+	BOX_OPEN = "rbxassetid://9120872602", -- box_open: Reliquary lid + cycling
+	BOX_JINGLE = "rbxassetid://9117040377", -- box_jingle: weapon cycling loop
+	BOX_MOVE = "rbxassetid://9125805579", -- box_move: box leaves
+	FORGE_RUN = "rbxassetid://9125698754", -- forge_run: Blood Forge machine running
 }
 
 -- Mix per slot. pitchVar / volumeVar are +- fractions picked at random every play so no two shots sound the same.
@@ -121,6 +149,21 @@ SoundConfig.MIX = {
 	IMPACT = { volume = 0.55, pitchVar = 0.1, volumeVar = 0.15 },
 	DEFAULT = { volume = 0.5, pitchVar = 0.03, volumeVar = 0.05 },
 } :: { [string]: Mix }
+
+-- Seconds of silence to skip at the start of a recording (measured in Studio): keyed by the full id.
+SoundConfig.START = {
+	["rbxassetid://9112910526"] = 0.22, -- shotgun blast starts late
+	["rbxassetid://9114788747"] = 0.42, -- headshot kill crack
+	["rbxassetid://9118167124"] = 0.3, -- body hit (melee, flesh impact)
+	["rbxassetid://9118167969"] = 0.3, -- zombie hit
+	["rbxassetid://9120900126"] = 0.33, -- boss slam
+	["rbxassetid://9119135796"] = 0.08, -- suppressed shot
+} :: { [string]: number }
+
+-- Where to start playing `id` (0 = the start).
+function SoundConfig.startOf(id: string): number
+	return SoundConfig.START[id] or 0
+end
 
 -- Max 3D distance for others' gunshots (studs) and how far up a "roof" counts as indoors.
 SoundConfig.FIRE_MAX_DISTANCE = 400
@@ -194,6 +237,7 @@ deepFreeze(SoundConfig.WEAPON_SETS)
 deepFreeze(SoundConfig.IMPACT)
 deepFreeze(SoundConfig.MISC)
 deepFreeze(SoundConfig.MIX)
+deepFreeze(SoundConfig.START)
 deepFreeze(SLOTS)
 
 return table.freeze(SoundConfig)

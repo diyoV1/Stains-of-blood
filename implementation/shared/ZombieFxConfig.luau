@@ -114,7 +114,7 @@ local ZombieFxConfig: ZombieFxConfig = {
 	-- 6 — [ROBLOX] HYPOTHESIS: pooled mist emitters
 	MIST_POOL = 6,
 	-- "" — empty slot until an audio asset is approved (content-pipeline): the 3D headshot sound heard at the zombie
-	SOUND_HEADSHOT = "",
+	SOUND_HEADSHOT = "rbxassetid://9114788607", -- ProSoundEffects head impact
 	-- 0.8 — [ROBLOX] HYPOTHESIS
 	SOUND_HEADSHOT_VOLUME = 0.8,
 	-- true — owner request 2026-12-04: a headshot kill removes the head from the corpse (burst of red mist, no stump or

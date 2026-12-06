@@ -39,12 +39,13 @@ return function(T: typeof(TestHarness))
 			expect(MovementConfig.GUARD_SAMPLE_HZ).toBe(10)
 		end)
 
-		it("keeps debug off, sound slots empty, Toggle sprint by default and Shift bound", function()
+		it("keeps debug off, sound slots empty or a Roblox id, Toggle sprint by default and Shift bound", function()
 			expect(MovementConfig.DEBUG_MOVEMENT_HUD).toBe(false)
 			expect(MovementConfig.SPRINT_MODE).toBe("Toggle")
 			for key, value in MovementConfig :: any do
 				if string.sub(key, 1, 6) == "SOUND_" then
-					expect(value).toBe("")
+					local ok = value == "" or string.sub(value, 1, 8) == "rbxasset"
+					expect(ok).toBe(true)
 				end
 			end
 			expect(MovementConfig.BINDINGS.SPRINT_KEYS[1]).toBe("LeftShift")

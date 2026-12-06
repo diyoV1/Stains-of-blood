@@ -416,6 +416,7 @@ function playAt(id: string, pos: Vector3, mix: SoundConfig.Mix)
 	sound.SoundId = id
 	sound.PlaybackSpeed = pitch
 	sound.Volume = volume
+	sound.TimePosition = SoundConfig.startOf(id)
 	sound:Play()
 end
 
@@ -515,6 +516,7 @@ function WeaponFxClient.playSlot(slot: string)
 	local pitch, volume = SoundConfig.vary(mix, rand01)
 	sound.PlaybackSpeed = pitch
 	sound.Volume = volume
+	sound.TimePosition = SoundConfig.startOf(id)
 	local delay = mix.delay
 	if delay and delay > 0 then
 		task.delay(delay, function()

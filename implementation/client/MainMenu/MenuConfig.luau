@@ -7,10 +7,10 @@ local MenuConfig = {}
 -- Placeholder sound ids. Empty = silent. Third-party/licensed ids need owner approval (content-pipeline rule),
 -- then are pasted here and nowhere else.
 MenuConfig.SOUND_IDS = {
-	whoosh = "", -- button ignite (hover / gamepad select)
-	thud = "", -- button press
-	sweep = "", -- fire-sweep transition
-	ambience = "", -- looping fire crackle under the menu
+	whoosh = "rbxassetid://9120742716", -- button ignite (hover / gamepad select)
+	thud = "rbxassetid://9118598240", -- button press
+	sweep = "rbxassetid://9126229255", -- fire-sweep transition
+	ambience = "rbxassetid://9114574159", -- looping dark wind under the menu (ProSoundEffects "Ghost Wind")
 } :: { [string]: string }
 MenuConfig.SOUND_BASE_VOLUME = { whoosh = 0.6, thud = 0.9, sweep = 0.9, ambience = 0.5 } :: { [string]: number }
 

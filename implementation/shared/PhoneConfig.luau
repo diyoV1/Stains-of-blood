@@ -35,8 +35,8 @@ local PhoneConfig = {
 	SLIDE_TIME = 0.25, -- s to raise / lower the phone
 
 	-- sounds: empty until the owner uploads them (like SoundConfig); an empty id plays nothing
-	SOUND_PING = "",
-	SOUND_RAISE = "",
+	SOUND_PING = "rbxassetid://9113880475", -- ProSoundEffects monitor beep
+	SOUND_RAISE = "rbxassetid://9125434359", -- ProSoundEffects phone button clicks
 }
 
 -- Positions are plain { X, Y, Z } tables (a Vector3 works too), so the rules run in Lune without Roblox types.

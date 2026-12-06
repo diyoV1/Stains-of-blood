@@ -103,6 +103,7 @@ local function playSound(id: string, pos: Vector3?)
 	local s = Instance.new("Sound")
 	s.SoundId = id
 	s.Volume = 1
+	s.TimePosition = SoundConfig.startOf(id)
 	if pos then
 		local holder = Instance.new("Attachment")
 		holder.WorldPosition = pos

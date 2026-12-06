@@ -183,11 +183,11 @@ return function(T: typeof(TestHarness))
 			end
 		end)
 
-		it("run item 4: sounds come from SoundConfig sets (all empty until imported)", function()
+		it("run item 4: sounds come from SoundConfig sets (empty or a Roblox asset id)", function()
 			for _, set in { "pistol", "smg", "rifle", "shotgun", "lmg", "sniper", "heavy", "unknown" } do
 				local map = SoundConfig.weaponSounds(set)
 				for _, slot in SoundConfig.SLOTS do
-					expect(map[slot]).toBe("")
+					expect(map[slot] == "" or string.sub(map[slot], 1, 13) == "rbxassetid://").toBe(true)
 				end
 			end
 			local pitch, volume = SoundConfig.vary(SoundConfig.mixFor("FIRE"), function()

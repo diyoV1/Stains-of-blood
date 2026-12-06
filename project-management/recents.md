@@ -5,6 +5,20 @@ Claude adds an entry at the end of every session (before the last commit). Keep 
 
 ---
 
+## 2026-12-06 (late night) — second PC
+
+**Done:** sounds (#21 on the 25 list, first pass). Every sound slot now has a sound from Roblox's free licensed library
+(ProSoundEffects): all guns by class, reloads, bolt, raise, dry click, shells, hit / headshot / kill ticks, impacts by
+surface, explosions, boss roar / slam, menu, footsteps, breathing, adrenaline, phone. Each pick was measured in Studio (one
+clean shot, punchy, short); silent starts are skipped (`SoundConfig.START`). Tested: gun sounds load and play, no load errors.
+The owner's Epidemic Sound key was NOT used (licence); owner should revoke it.
+
+**Next:**
+1. Owner: listen in a match and name any sound that feels wrong.
+2. Wire the sounds that have ids but no code yet: zombie groan / attack / hit, player hurt, UI click / buy, round start,
+   game over, victory, box open / jingle / move, forge.
+3. Then the rest of the 25 list below.
+
 ## 2026-12-06 (night) — second PC
 
 **Done:**

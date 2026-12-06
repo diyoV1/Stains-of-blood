@@ -78,8 +78,8 @@ local AdrenalineConfig: AdrenalineConfig = {
 	-- 0.3 s — [ROBLOX] HYPOTHESIS: blend in / out of the colour changes
 	FX_BLEND_TIME = 0.3,
 	-- empty slots until audio is approved (content-pipeline)
-	SOUND_INJECT = "",
-	SOUND_HEARTBEAT = "",
+	SOUND_INJECT = "rbxassetid://9117895522", -- ProSoundEffects pressure hiss
+	SOUND_HEARTBEAT = "rbxassetid://9113042060", -- ProSoundEffects low thump
 }
 
 local function deepFreeze<T>(value: T): T

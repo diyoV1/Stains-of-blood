@@ -326,3 +326,11 @@ Shown on the soul room altar (`SoulSealsConfig.ITEM_ASSETS`), scaled to 2.2 stud
 | cradle_child | Cemetery baby with white pupils of terror | https://sketchfab.com/3d-models/5ab78cf5f5864a32b5c9bf7c370b4e69 | knowmatt | CC BY 4.0 | 14,648 | 102035204640150 | IN GAME | 2026-12-06 Soul Seals item (D-114). Approved. |
 | hex_doll | Voodoo doll | https://sketchfab.com/3d-models/a0e7fa322fac48f9b333234b8ccf433b | AnnaZangieva | CC BY 4.0 | 5,546 | 106709805185849 | IN GAME | 2026-12-06 Soul Seals item (D-114). Approved. |
 | void_skull | Cursed Skull | https://sketchfab.com/3d-models/39dab1f41dd54b95a3a7da715e86285e | Nickjjscott | CC BY 4.0 | 1,714 | 101266657534243 | IN GAME | 2026-12-06 Soul Seals item (D-114). Approved. |
+
+## 8. Sound effects from Roblox's licensed library (2026-12-06)
+
+All game sound ids (SoundConfig, MenuConfig, MovementConfig, AdrenalineConfig, PhoneConfig, ZombieFxConfig) are Creator
+Store audio uploaded by **ProSoundEffects** (user 7462895450), Roblox's licensed partner library, free to use in any Roblox
+experience; no upload, no credit needed. Footsteps and landing use Roblox built-in `rbxasset://sounds/...`. Each pick was
+measured in Studio (PlaybackLoudness: one clean burst, attack time, length); silent starts are skipped with
+`SoundConfig.START`. Status: IN GAME, owner listen-check pending.

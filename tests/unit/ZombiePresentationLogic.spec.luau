@@ -94,7 +94,7 @@ return function(T: typeof(TestHarness))
 			expect(Fx.CLIENT_RAGDOLL).toBe(true)
 			expect(Fx.RAGDOLL_MAX >= 1).toBeTruthy()
 			expect(Fx.DEATH_HANDOFF_TIME > 0 and Fx.DEATH_HANDOFF_TIME < 2).toBeTruthy()
-			expect(Fx.SOUND_HEADSHOT).toBe("")
+			expect(string.sub(Fx.SOUND_HEADSHOT, 1, 13)).toBe("rbxassetid://")
 		end)
 	end)
 end
