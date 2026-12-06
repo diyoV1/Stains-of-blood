@@ -65,6 +65,7 @@ end)
 if not PVP then
 	require(script.Parent:WaitForChild("Hud"):WaitForChild("RoundStatus")).start()
 	task.spawn(require(script.Parent:WaitForChild("Hud"):WaitForChild("RankHud")).start) -- D-098 rank
+	task.spawn(require(script.Parent:WaitForChild("Hud"):WaitForChild("DailyHud")).start) -- D-099 daily
 end -- round state line (D-022)
 if not PVP then
 	require(script.Parent:WaitForChild("Hud"):WaitForChild("LastStandHud")).start()

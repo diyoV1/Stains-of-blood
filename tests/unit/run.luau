@@ -51,6 +51,7 @@ local specs: { (typeof(T)) -> () } = {
 	require("./Ritual.spec"),
 	require("./Difficulty.spec"),
 	require("./SkullHunt.spec"),
+	require("./Daily.spec"),
 	require("./Keybind.spec"),
 	require("./WeaponMath.spec"),
 	require("./WeaponAnim.spec"),
