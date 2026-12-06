@@ -19,6 +19,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local DifficultyConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DifficultyConfig"))
+local StoryConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("StoryConfig")) -- D-107
 local DeathmatchConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DeathmatchConfig")) -- D-103
 
 local MapSelect = {}
@@ -112,7 +113,8 @@ function MapSelect.resolve(): string?
 	local lastTry: { [Player]: number } = {}
 	local signal = Instance.new("BindableEvent")
 	local difficulty = DifficultyConfig.DEFAULT
-	local conn = choose.OnServerEvent:Connect(function(player: Player, id: any, wanted: any)
+	local storyChapter: number? = nil
+	local conn = choose.OnServerEvent:Connect(function(player: Player, id: any, wanted: any, mode: any)
 		if chosen ~= nil or type(id) ~= "string" or #id > 64 then
 			return
 		end
@@ -134,6 +136,8 @@ function MapSelect.resolve(): string?
 		if DeathmatchConfig.logic.isRules(wanted) then
 			ReplicatedStorage:SetAttribute(DeathmatchConfig.RULES_ATTRIBUTE, wanted)
 		end
+		-- D-107: STORY mode (3rd argument "story"); only for the chapter's own map, anything else plays normal rounds
+		storyChapter = StoryConfig.logic.chapterFor(id, mode, 1)
 		signal:Fire()
 	end)
 	print(string.format("[MapSelect] waiting for a map choice (%d maps)", #list))
@@ -154,6 +158,9 @@ function MapSelect.resolve(): string?
 	ReplicatedStorage:SetAttribute(DifficultyConfig.ATTRIBUTE, difficulty)
 	local mode = entry:GetAttribute("Mode") -- D-090: "Deathmatch" maps run the PvP mode (Main.server reads this)
 	ReplicatedStorage:SetAttribute("GameMode", if type(mode) == "string" then mode else "Zombies")
+	if storyChapter and mode == nil then
+		ReplicatedStorage:SetAttribute(StoryConfig.ATTRIBUTE, storyChapter) -- D-107 StoryService runs the chapter
+	end
 	print("[MapSelect] map: " .. id .. ", difficulty: " .. difficulty)
 	return id
 end

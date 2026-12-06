@@ -1,0 +1,247 @@
+--!strict
+-- StoryConfig (D-107, owner approved 2026-12-06, architecture/story-mode.md): STORY mode chapters. A chapter is an
+-- ordered list of steps on one map; StoryService (server) runs them, the phone shows the texts and the target.
+-- Original story and characters ([HYPOTHESIS] design). Numbers are [ROBLOX] HYPOTHESIS balance values.
+-- Step kinds:
+--   intro       just the texts, then the next step after `wait` s
+--   round       reach round `round`
+--   power       the map power is on (GameState PowerOn)
+--   items       the map quest items are all found (QuestStage leaves "cells")
+--   charge      the altar is charged (QuestStage "done")
+--   claim       any player took the map's wonder weapon
+--   bell        hold the prompt at the bell, then survive `time` s of a horde (`rate` extra zombies a second)
+--   sigils      `count` blood sigils, each fed by `kills` kills within `radius` studs
+--   rite        the blood rite: harvest now, the Blood Abbot on the next round (RitualService / BossService)
+--   ending      the epilogue screen
+-- Each step: id, kind, title (the goal line + phone), texts (sent by the contact when the step starts).
+-- Pure data + rules, no Roblox APIs (Lune: Story.spec).
+
+export type Step = {
+	id: string,
+	kind: string,
+	title: string,
+	texts: { string },
+	round: number?,
+	time: number?,
+	rate: number?,
+	count: number?,
+	kills: number?,
+	radius: number?,
+	wait: number?,
+}
+export type Chapter = {
+	number: number,
+	name: string,
+	map: string, -- MapSelect id
+	contact: string, -- who texts the phone
+	blurb: string,
+	steps: { Step },
+	epilogue: { string },
+	hook: string, -- the last text (next chapter)
+	xp: number, -- paid once per player on the first finish
+	sigilGroups: { string }, -- map part-name prefixes for the sigil spots (by zone); empty = random zones
+}
+
+local SEXTON = "THE SEXTON"
+
+local CHAPTER_1: Chapter = {
+	number = 1,
+	name = "The Hollow Bell",
+	map = "Hollowmere",
+	contact = SEXTON,
+	blurb = "Hollowmere has bled for forty nights. Someone on the hill wants you to stop it.",
+	xp = 5000,
+	sigilGroups = { "Nave_Sigil", "Scriptorium_Sigil", "Ossuary_Sigil" },
+	steps = {
+		{
+			id = "arrival",
+			kind = "intro",
+			title = "Answer the phone",
+			wait = 12, -- s: the three intro texts go out first
+			texts = {
+				"You came. Good. Don't say anything, they hear voices.",
+				"I'm the sexton. I rang the bell here for thirty years. I'm hiding under the chapel.",
+				"The Abbot let something in. A heart. It beats under the hill, and the dead walk to it.",
+			},
+		},
+		{
+			id = "first_night",
+			kind = "round",
+			round = 3,
+			title = "Survive the first night (reach round 3)",
+			texts = { "First, live. Board the windows, keep moving. They are slow at the start." },
+		},
+		{
+			id = "power",
+			kind = "power",
+			title = "Restart the bell engine (turn on the power)",
+			texts = {
+				"The bell engine in the tower runs every light on this hill. Get it going.",
+				"Open the doors toward the belfry. The lever is by the furnace.",
+			},
+		},
+		{
+			id = "bones",
+			kind = "items",
+			title = "Find the three Saint's Bones",
+			texts = {
+				"Lights. Good. Now you'll see them glowing: three bones of the first saint.",
+				"The Choir hid them around the chapel. Your phone can find them, it hears their hum.",
+			},
+		},
+		{
+			id = "ossuary",
+			kind = "charge",
+			title = "Wake the Ossuary and hold it",
+			texts = {
+				"Bring them to the Ossuary. Lay them down and stay close while it wakes.",
+				"It will call the dead. Do not leave it.",
+			},
+		},
+		{
+			id = "lance",
+			kind = "claim",
+			title = "Take the Bone Lance",
+			texts = { "It's awake. The saint gives you his lance. Take it. You'll need it." },
+		},
+		{
+			id = "bell",
+			kind = "bell",
+			time = 60,
+			rate = 1.2,
+			title = "Ring the Hollow Bell, then survive",
+			texts = {
+				"Now the bell. Pull the rope in the belfry. One ring and the heart will show itself.",
+				"They will all come when it rings. All of them. Hold the tower.",
+			},
+		},
+		{
+			id = "sigils",
+			kind = "sigils",
+			count = 3,
+			kills = 12,
+			radius = 22,
+			title = "Feed the three blood sigils",
+			texts = {
+				"See the marks on the floors? Nave, scriptorium, ossuary. They're drinking.",
+				"Kill them close to the marks. Let the sigils take their blood.",
+			},
+		},
+		{
+			id = "rite",
+			kind = "rite",
+			title = "Go down. Kill the Blood Abbot",
+			texts = {
+				"Yes. YES. The hollow is open. Thank you for your hands.",
+				"Did you think I was hiding from him? I was waiting for you to do the work.",
+				"Kneel, little ringers. The Abbot is hungry.",
+			},
+		},
+		{
+			id = "ending",
+			kind = "ending",
+			title = "The bell is silent",
+			texts = { "..." },
+		},
+	},
+	epilogue = {
+		"The Blood Heart split in two, and the red light went out of the pit.",
+		"By morning the fog had left the hill. The bell hung still and cracked.",
+		"Nobody found the sexton. His phone was on the altar, the screen still on.",
+	},
+	hook = "Zone-7. The core is beating.",
+}
+
+local StoryConfig = {
+	ATTRIBUTE = "StoryChapter", -- ReplicatedStorage attribute: chapter number while STORY mode runs (nil = not story)
+	FINAL_ATTRIBUTE = "StoryFinalRound", -- ReplicatedStorage attribute: the round the Abbot comes (set by the rite step)
+	FOLDER = "Story", -- ReplicatedStorage folder: attributes Step (index), StepId, Title, Progress, Done; RemoteEvent Event
+	DONE_PREFIX = "StoryDone_", -- profile flag per chapter
+	MODE_ID = "story", -- MapSelect.Choose 3rd argument
+	OBJECTIVE_PRIORITY = -1, -- the story target goes before every other phone objective
+	CHAPTERS = { CHAPTER_1 } :: { Chapter },
+	BELL_HOLD = 2, -- s on the bell rope prompt
+	BELL_CAP = 26, -- extra bell zombies stop while this many zombies are alive
+}
+
+local Logic = {}
+
+function Logic.chapter(n: any): Chapter?
+	if type(n) ~= "number" then
+		return nil
+	end
+	return StoryConfig.CHAPTERS[n]
+end
+
+-- The chapter number for a map + mode choice (nil = no story): the mode must be MODE_ID and the map the chapter's.
+function Logic.chapterFor(mapId: any, mode: any, chapter: any): number?
+	if mode ~= StoryConfig.MODE_ID or type(mapId) ~= "string" then
+		return nil
+	end
+	local n = if type(chapter) == "number" then math.floor(chapter) else 1
+	local c = StoryConfig.CHAPTERS[n]
+	if c and c.map == mapId then
+		return n
+	end
+	return nil
+end
+
+-- Goal line with progress, e.g. "Feed the three blood sigils (1/3)".
+function Logic.goalText(step: Step, have: number?, need: number?): string
+	if have and need and need > 0 then
+		return string.format("%s (%d/%d)", step.title, math.min(have, need), need)
+	end
+	return step.title
+end
+
+-- Sigil progress: count of sigils fed (kills each >= need).
+function Logic.sigilsDone(counts: { number }, need: number): number
+	local n = 0
+	for _, c in counts do
+		if c >= need then
+			n += 1
+		end
+	end
+	return n
+end
+
+-- The sigil a kill at distance list `dists` (one per sigil) feeds: the nearest one still hungry within radius, or 0.
+function Logic.sigilFor(dists: { number }, counts: { number }, need: number, radius: number): number
+	local best, bestD = 0, math.huge
+	for i, d in dists do
+		if d <= radius and (counts[i] or 0) < need and d < bestD then
+			best, bestD = i, d
+		end
+	end
+	return best
+end
+
+-- Spread-out pick: from `points` (list of {X, Z}), choose `count` indices greedily maximising the smallest distance.
+function Logic.spread(points: { { number } }, count: number): { number }
+	local chosen: { number } = {}
+	if #points == 0 then
+		return chosen
+	end
+	table.insert(chosen, 1)
+	while #chosen < math.min(count, #points) do
+		local bestI, bestD = 0, -1
+		for i, p in points do
+			if not table.find(chosen, i) then
+				local nearest = math.huge
+				for _, j in chosen do
+					local q = points[j]
+					local d = math.sqrt((p[1] - q[1]) ^ 2 + (p[2] - q[2]) ^ 2)
+					nearest = math.min(nearest, d)
+				end
+				if nearest > bestD then
+					bestI, bestD = i, nearest
+				end
+			end
+		end
+		table.insert(chosen, bestI)
+	end
+	return chosen
+end
+
+StoryConfig.logic = table.freeze(Logic)
+return StoryConfig

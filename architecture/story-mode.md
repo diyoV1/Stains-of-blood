@@ -1,4 +1,4 @@
-# Story mode — design (PROPOSED, waiting for owner approval)
+# Story mode — design (APPROVED by the owner 2026-12-06, built as D-107)
 
 Owner choices (2026-12-06): a **separate STORY mode in the menu**; the story is told through **messages on the tracker
 phone** (D-104); the **first chapter is Hollowmere**. Original story, names and characters `[HYPOTHESIS]` design.

@@ -1,0 +1,75 @@
+--!strict
+-- Unit tests for implementation/shared/StoryConfig.luau (D-107 story mode).
+
+local TestHarness = require("../TestHarness")
+local C = require("../../implementation/shared/StoryConfig")
+
+local KINDS = {
+	intro = true,
+	round = true,
+	power = true,
+	items = true,
+	charge = true,
+	claim = true,
+	bell = true,
+	sigils = true,
+	rite = true,
+	ending = true,
+}
+
+return function(T: typeof(TestHarness))
+	local describe, it, expect = T.describe, T.it, T.expect
+	local L = C.logic
+
+	describe("StoryConfig", function()
+		it("chapter 1 is Hollowmere, steps are known kinds with titles and texts, ends with the rite then ending", function()
+			local c = L.chapter(1)
+			expect(c ~= nil).toBe(true)
+			local ch = c :: any
+			expect(ch.map).toBe("Hollowmere")
+			local ids = {}
+			for _, s in ch.steps do
+				expect(KINDS[s.kind]).toBe(true)
+				expect(#s.title > 0).toBe(true)
+				expect(#s.texts > 0).toBe(true)
+				expect(ids[s.id]).toBe(nil)
+				ids[s.id] = true
+			end
+			expect(ch.steps[#ch.steps].kind).toBe("ending")
+			expect(ch.steps[#ch.steps - 1].kind).toBe("rite")
+			expect(#ch.epilogue > 0).toBe(true)
+			expect(L.chapter(99)).toBe(nil)
+			expect(L.chapter("1")).toBe(nil)
+		end)
+		it("chapterFor needs the story mode and the chapter's map", function()
+			expect(L.chapterFor("Hollowmere", C.MODE_ID, 1)).toBe(1)
+			expect(L.chapterFor("Hollowmere", C.MODE_ID, nil)).toBe(1)
+			expect(L.chapterFor("Zone7", C.MODE_ID, 1)).toBe(nil)
+			expect(L.chapterFor("Hollowmere", "normal", 1)).toBe(nil)
+			expect(L.chapterFor("Hollowmere", C.MODE_ID, 7)).toBe(nil)
+			expect(L.chapterFor(5, C.MODE_ID, 1)).toBe(nil)
+		end)
+		it("goal text shows progress", function()
+			local s = { id = "x", kind = "sigils", title = "Feed", texts = { "a" } }
+			expect(L.goalText(s, 1, 3)).toBe("Feed (1/3)")
+			expect(L.goalText(s, 5, 3)).toBe("Feed (3/3)")
+			expect(L.goalText(s)).toBe("Feed")
+		end)
+		it("sigil kills go to the nearest hungry sigil in range", function()
+			expect(L.sigilFor({ 5, 3, 50 }, { 0, 0, 0 }, 12, 22)).toBe(2)
+			expect(L.sigilFor({ 5, 3, 50 }, { 0, 12, 0 }, 12, 22)).toBe(1)
+			expect(L.sigilFor({ 30, 40, 50 }, { 0, 0, 0 }, 12, 22)).toBe(0)
+			expect(L.sigilsDone({ 12, 3, 20 }, 12)).toBe(2)
+		end)
+		it("spread picks far-apart points", function()
+			local pts = { { 0, 0 }, { 1, 0 }, { 100, 0 }, { 50, 80 } }
+			local pick = L.spread(pts, 3)
+			expect(#pick).toBe(3)
+			expect(table.find(pick, 3) ~= nil).toBe(true)
+			expect(table.find(pick, 4) ~= nil).toBe(true)
+			expect(table.find(pick, 2)).toBe(nil)
+			expect(#L.spread({}, 3)).toBe(0)
+			expect(#L.spread({ { 0, 0 } }, 3)).toBe(1)
+		end)
+	end)
+end

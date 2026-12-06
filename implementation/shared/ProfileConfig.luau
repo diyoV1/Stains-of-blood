@@ -14,11 +14,12 @@ export type Profile = {
 	Victories: number,
 	HighestRound: number,
 	XP: number, -- D-098
+	Story1: number, -- D-107: 1 = STORY chapter 1 finished
 }
 
 export type Badge = { key: string, name: string, id: number, stat: string, atLeast: number }
 
-local FIELDS = { "Kills", "Headshots", "Downs", "Revives", "Games", "Victories", "HighestRound", "XP" }
+local FIELDS = { "Kills", "Headshots", "Downs", "Revives", "Games", "Victories", "HighestRound", "XP", "Story1" }
 
 local ProfileConfig = {
 	STORE_NAME = "SoB_Profile_v1",
@@ -38,6 +39,7 @@ local ProfileConfig = {
 		{ key = "round_20", name = "Night Without End (round 20)", id = 0, stat = "HighestRound", atLeast = 20 },
 		{ key = "medic", name = "Field Medic", id = 0, stat = "Revives", atLeast = 1 },
 		{ key = "victory", name = "The Last Light", id = 0, stat = "Victories", atLeast = 1 },
+		{ key = "story_1", name = "The Hollow Bell", id = 0, stat = "Story1", atLeast = 1 }, -- D-107
 	} :: { Badge },
 	-- D-098 XP and ranks (20-step list item 7). XP is saved with the profile. Sources: 1 XP per POINTS_PER_XP points
 	-- earned in a game (kills, repairs, revives, bosses, secrets... anything that pays points; spending and penalties

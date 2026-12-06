@@ -26,6 +26,7 @@ local SceneBuilder = require(script.Parent:WaitForChild("SceneBuilder"))
 local SettingsPanel = require(script.Parent:WaitForChild("SettingsPanel"))
 local CreditsPanel = require(script.Parent:WaitForChild("CreditsPanel"))
 local CamoPanel = require(script.Parent:WaitForChild("CamoPanel")) -- D-105
+local StoryConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("StoryConfig")) -- D-107
 local CardPanel = require(script.Parent:WaitForChild("CardPanel"))
 local GumConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GumConfig"))
 local UiEmbers = require(script.Parent:WaitForChild("UiEmbers"))
@@ -567,6 +568,9 @@ function MenuController.start()
 		end
 		(rulesPanel :: CardPanel.Panel).open()
 	end
+	local storyPick = false -- D-107: the difficulty cards lead to the STORY chapter instead of the map list
+	local openDifficulty: () -> ()
+	local openStory: () -> ()
 	local function closeModes()
 		modes.close()
 		setMainSelectable(true)
@@ -594,14 +598,25 @@ function MenuController.start()
 				body = "Player against player in the pit. Free-for-all or Gun Game.",
 				color = Color3.fromRGB(120, 60, 160),
 			},
+			{
+				title = "Story",
+				body = "Chapter 1: The Hollow Bell. A stranger texts your phone. Do what he says.",
+				color = Color3.fromRGB(150, 10, 10),
+			},
 		},
-		3,
+		4,
 		function(i: number)
 			if i == 3 then
 				modes.close()
 				openVersus() -- D-103
 				return
 			end
+			if i == 4 then
+				modes.close()
+				openStory() -- D-107
+				return
+			end
+			storyPick = false
 			player:SetAttribute("ChosenMode", if i == 1 then "solo" else "coop")
 			modes.close()
 			local select = ReplicatedStorage:FindFirstChild("MapSelect")
@@ -609,31 +624,90 @@ function MenuController.start()
 				openMaps() -- the map (and so the difficulty) is already set on this server
 				return
 			end
-			if difficultyPanel == nil then
-				local colors = {
-					Color3.fromRGB(70, 150, 90),
-					Color3.fromRGB(200, 140, 40),
-					Color3.fromRGB(190, 30, 30),
-				}
-				local cards: { CardPanel.Card } = {}
-				for k, preset in DifficultyConfig.PRESETS do
-					table.insert(cards, { title = preset.name, body = preset.blurb, color = colors[k] or colors[2] })
-				end
-				difficultyPanel = CardPanel.new(scaled, deps, "HOW HARD?", cards, #cards, function(k: number)
-					chosenDifficulty = DifficultyConfig.PRESETS[k].id
-					local dp = difficultyPanel :: CardPanel.Panel
-					dp.close()
-					openMaps()
-				end, function()
-					(difficultyPanel :: CardPanel.Panel).close()
-					modes.open()
-				end)
-				difficultyPanel.setSubtitle("Everyone on this server plays it. Normal is the game as designed.")
-			end
-			(difficultyPanel :: CardPanel.Panel).open()
+			openDifficulty()
 		end,
 		closeModes
 	)
+	-- the difficulty cards (zombie modes and STORY); afterwards the map list, or for STORY the chapter's map loads
+	openDifficulty = function()
+		if difficultyPanel == nil then
+			local colors = {
+				Color3.fromRGB(70, 150, 90),
+				Color3.fromRGB(200, 140, 40),
+				Color3.fromRGB(190, 30, 30),
+			}
+			local cards: { CardPanel.Card } = {}
+			for k, preset in DifficultyConfig.PRESETS do
+				table.insert(cards, { title = preset.name, body = preset.blurb, color = colors[k] or colors[2] })
+			end
+			difficultyPanel = CardPanel.new(scaled, deps, "HOW HARD?", cards, #cards, function(k: number)
+				chosenDifficulty = DifficultyConfig.PRESETS[k].id
+				local dp = difficultyPanel :: CardPanel.Panel
+				if storyPick then
+					-- D-107: the chapter's map in STORY mode
+					if starting then
+						return
+					end
+					local select = ReplicatedStorage:FindFirstChild("MapSelect")
+					local remote = select and select:FindFirstChild("Choose")
+					local chapter = StoryConfig.CHAPTERS[1]
+					if remote and remote:IsA("RemoteEvent") then
+						remote:FireServer(chapter.map, chosenDifficulty, StoryConfig.MODE_ID)
+					end
+					startWhenReady("Chapter 1: " .. chapter.name .. "...")
+					return
+				end
+				dp.close()
+				openMaps()
+			end, function()
+				(difficultyPanel :: CardPanel.Panel).close()
+				modes.open()
+			end)
+			difficultyPanel.setSubtitle("Everyone on this server plays it. Normal is the game as designed.")
+		end
+		(difficultyPanel :: CardPanel.Panel).open()
+	end
+
+	-- D-107 STORY: chapter cards, then the difficulty
+	local storyPanel: CardPanel.Panel? = nil
+	openStory = function()
+		player:SetAttribute("ChosenMode", "story")
+		local select = ReplicatedStorage:FindFirstChild("MapSelect")
+		if select == nil or select:GetAttribute("Pending") ~= true then
+			startWhenReady(nil) -- this server already plays a map: join it
+			return
+		end
+		if storyPanel == nil then
+			local c1 = StoryConfig.CHAPTERS[1]
+			local done = player:GetAttribute("Life_Story1")
+			local cards: { CardPanel.Card } = {
+				{
+					title = "Chapter 1: " .. c1.name,
+					body = c1.blurb .. (if type(done) == "number" and done >= 1 then "  (COMPLETED)" else ""),
+					color = Color3.fromRGB(170, 20, 20),
+				},
+				{
+					title = "Chapter 2",
+					body = "Zone-7. Coming soon.",
+					color = Color3.fromRGB(60, 60, 64),
+				},
+			}
+			storyPanel = CardPanel.new(scaled, deps, "STORY", cards, 2, function(k: number)
+				if k ~= 1 then
+					return -- not out yet
+				end
+				storyPick = true
+				local sp = storyPanel :: CardPanel.Panel
+				sp.close()
+				openDifficulty()
+			end, function()
+				(storyPanel :: CardPanel.Panel).close()
+				modes.open()
+			end)
+			storyPanel.setSubtitle("Follow the texts on your phone (M). Everyone on this server plays the chapter.")
+		end
+		(storyPanel :: CardPanel.Panel).open()
+	end
 	modes.setSubtitle("Pick a mode. Your hexball pack goes with you.")
 	playButton.Activated:Connect(function()
 		if leaving or panel.isOpen() or credits.isOpen() or loadout.isOpen() or camos.isOpen() then

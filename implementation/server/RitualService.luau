@@ -110,12 +110,24 @@ end
 
 ------------------------------------------------------------------------------------------------- harvest
 
+-- D-107: the harvest now, whatever the round (STORY mode's rite step). False when a rite is already under way.
+function RitualService.startHarvest(): boolean
+	if state ~= "Idle" then
+		return false
+	end
+	folder:SetAttribute("Point", gatherPoint())
+	folder:SetAttribute("Souls", 0)
+	setState("Harvest")
+	event:FireAllClients("harvest", folder:GetAttribute("Point"))
+	return true
+end
+
 function RitualService.onRound(round: number)
+	if ReplicatedStorage:GetAttribute("StoryChapter") ~= nil then
+		return -- D-107: in STORY mode the story starts the harvest (startHarvest)
+	end
 	if round == BossConfig.FINAL_ROUND - 1 and state == "Idle" then
-		folder:SetAttribute("Point", gatherPoint())
-		folder:SetAttribute("Souls", 0)
-		setState("Harvest")
-		event:FireAllClients("harvest", folder:GetAttribute("Point"))
+		RitualService.startHarvest()
 	end
 end
 

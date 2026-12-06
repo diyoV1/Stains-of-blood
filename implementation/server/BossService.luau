@@ -188,6 +188,10 @@ end
 -- RoundService hooks -------------------------------------------------------------------------------------------
 
 function BossService.isBossRound(round: number, endless: boolean): boolean
+	-- D-107 STORY mode: no fixed final round; the story's rite step sets the round the Abbot comes
+	if ReplicatedStorage:GetAttribute("StoryChapter") ~= nil then
+		return not endless and ReplicatedStorage:GetAttribute("StoryFinalRound") == round
+	end
 	return not endless and round == BossConfig.FINAL_ROUND
 end
 

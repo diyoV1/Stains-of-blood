@@ -239,6 +239,113 @@ function PhoneController.start()
 		Enum.Font.Gotham,
 		Color3.fromRGB(150, 120, 115)
 	)
+	-- D-107 MESSAGES page (STORY mode texts): tap the top bar (or a new text while the phone is out) to switch pages
+	local msgs = Instance.new("ScrollingFrame")
+	msgs.Name = "Messages"
+	msgs.BackgroundTransparency = 1
+	msgs.BorderSizePixel = 0
+	msgs.Position = UDim2.fromScale(0.04, 0.09)
+	msgs.Size = UDim2.fromScale(0.92, 0.86)
+	msgs.CanvasSize = UDim2.new()
+	msgs.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	msgs.ScrollBarThickness = 3
+	msgs.ScrollBarImageColor3 = RED
+	msgs.Visible = false
+	msgs.ZIndex = 6
+	msgs.Parent = screen
+	local ml = Instance.new("UIListLayout")
+	ml.Padding = UDim.new(0, 4)
+	ml.SortOrder = Enum.SortOrder.LayoutOrder
+	ml.Parent = msgs
+	local tab = Instance.new("TextButton")
+	tab.Name = "Tab"
+	tab.BackgroundTransparency = 1
+	tab.Text = ""
+	tab.Size = UDim2.fromScale(1, 0.08)
+	tab.ZIndex = 7
+	tab.Parent = screen
+	local radarParts: { GuiObject } = { radar, what, far, hint, foot }
+	local page = "radar"
+	local unread = 0
+	local count = 0
+	local function setPage(p: string)
+		page = p
+		msgs.Visible = p == "msgs"
+		for _, g in radarParts do
+			g.Visible = p == "radar"
+		end
+		if p == "msgs" then
+			unread = 0
+			msgs.CanvasPosition = Vector2.new(0, math.huge)
+		end
+		title.Text = if p == "msgs"
+			then "MESSAGES"
+			elseif unread > 0 then string.format("TRACKER ✉%d", unread)
+			else "TRACKER"
+	end
+	tab.Activated:Connect(function()
+		setPage(if page == "radar" then "msgs" else "radar")
+	end)
+	local backTo = 0
+	local function addMessage(contact: string, text: string)
+		count += 1
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency = 0.3
+		l.BackgroundColor3 = Color3.fromRGB(50, 14, 16)
+		l.BorderSizePixel = 0
+		l.Size = UDim2.new(1, -6, 0, 0)
+		l.AutomaticSize = Enum.AutomaticSize.Y
+		l.Font = Enum.Font.Gotham
+		l.TextSize = 13
+		l.TextWrapped = true
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.TextColor3 = TEXT
+		l.RichText = true
+		l.Text = string.format('<font color="#e6322a"><b>%s</b></font>\n%s', contact, text)
+		l.LayoutOrder = count
+		l.ZIndex = 6
+		local lc = Instance.new("UICorner")
+		lc.CornerRadius = UDim.new(0, 6)
+		lc.Parent = l
+		local lp = Instance.new("UIPadding")
+		lp.PaddingLeft = UDim.new(0, 5)
+		lp.PaddingRight = UDim.new(0, 5)
+		lp.PaddingTop = UDim.new(0, 3)
+		lp.PaddingBottom = UDim.new(0, 3)
+		lp.Parent = l
+		l.Parent = msgs
+		if page ~= "msgs" then
+			unread += 1
+		end
+		setPage(page)
+	end
+	task.spawn(function()
+		local story = ReplicatedStorage:WaitForChild("Story", 30)
+		local ev = story and story:WaitForChild("Event", 10)
+		if ev and ev:IsA("RemoteEvent") then
+			ev.OnClientEvent:Connect(function(kind: any, contact: any, text: any)
+				if kind == "text" and type(contact) == "string" and type(text) == "string" then
+					addMessage(contact, text)
+					if gui.Enabled then
+						-- the phone is out: show the new text for a moment
+						setPage("msgs")
+						backTo = os.clock() + 5
+					end
+				end
+			end)
+		end
+	end)
+	task.spawn(function()
+		while true do
+			task.wait(0.5)
+			if backTo > 0 and os.clock() >= backTo then
+				backTo = 0
+				if page == "msgs" then
+					setPage("radar")
+				end
+			end
+		end
+	end)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	------------------------------------------------------------------------------------------------ state

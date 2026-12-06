@@ -66,6 +66,7 @@ local SERVICES: { { name: string, service: Service } } = {
 local ZoneService, SpawnService, ZombieAIService, InteractionService, RoundService, PlayerStateService
 local BarricadeService, PerkService, BossService, ArmoryService, VariantService, QuestService
 local HoundService: any = nil -- gap step 7
+local StoryService: any = nil -- D-107
 if hasMap then
 	ZoneService = require(script.Parent:WaitForChild("ZoneService"))
 	table.insert(SERVICES, { name = "ZoneService", service = ZoneService })
@@ -201,6 +202,9 @@ if hasMap then
 	-- Gap step 7 (2026-12-05): Hound Night special rounds, driven by RoundService through hooks (set below).
 	HoundService = require(script.Parent:WaitForChild("HoundService"))
 	table.insert(SERVICES, { name = "HoundService", service = HoundService })
+	-- D-107 STORY mode (inactive unless MapSelect set ReplicatedStorage.StoryChapter)
+	StoryService = require(script.Parent:WaitForChild("StoryService"))
+	table.insert(SERVICES, { name = "StoryService", service = StoryService })
 end
 
 if isDeathmatch then
@@ -361,6 +365,18 @@ if RoundService and BossService and SpawnService then
 			stopSpawns = SpawnService.stopRound,
 		})
 		BossService.setRitual(RitualService.begin)
+		if StoryService and QuestService then
+			StoryService.setDeps({
+				roundSignals = RoundService,
+				questClaimed = QuestService.Claimed,
+				startHarvest = RitualService.startHarvest,
+				spawnSpecial = SpawnService.spawnSpecial,
+				aliveCount = NPCService.aliveCount,
+				zombieDamaged = DamageService.ZombieDamaged,
+				addStat = ProfileService.addStat,
+				addXp = ProfileService.addXp,
+			})
+		end
 		RoundService.setBossHooks(BossService.hooks()) -- again: the horde share changes with the rite
 		RoundService.RoundStarted.connect(RitualService.onRound)
 		RoundService.GameStarted.connect(RitualService.reset)

@@ -34,12 +34,14 @@ local function weaponName(): string
 end
 local QuestLogic = require(Shared:WaitForChild("QuestLogic"))
 local PhoneConfig = require(Shared:WaitForChild("PhoneConfig")) -- D-104 tracker phone targets
+local Signal = require(Shared:WaitForChild("Signal"))
 local MapMarkers = require(script.Parent:WaitForChild("MapMarkers"))
 local WeaponService = require(script.Parent:WaitForChild("WeaponService"))
 
 local TICK = 0.2 -- s — [ROBLOX]
 
 local QuestService = {}
+QuestService.Claimed = Signal.new() -- D-107: (player: Player) took the wonder weapon from the altar
 local initialised = false
 local started = false
 local rng = Random.new()
@@ -324,6 +326,7 @@ local function onAltar(player: Player)
 		if QuestLogic.claim(state, player.UserId) then
 			if WeaponService.giveWeapon(player, rewardId) then
 				announce("claim", player.Name .. " took the " .. weaponName())
+				QuestService.Claimed.fire(player)
 				refreshAltar() -- D-104: the phone stops pointing here once everyone has it
 			else
 				state.claimed[player.UserId] = nil -- could not give it (no loadout): try again later

@@ -6,7 +6,10 @@
 - **Tracker phone** (D-104): M / hold Y / touch "Phone"; radar to the map quest items, altar, blood rite point; battery.
 - **Camo mastery** (D-105): 54 base camos per gun from 6 challenge tracks, then Silver → Gold → Ultra (galaxy) → Devil
   (red orbiting atoms with trails); CAMOS menu to pick one.
-- Checks: Lune 543/544 (the 1 = `DEBUG_MOVEMENT_HUD`, owner's choice), StyLua clean, Selene 0/0, all-maps build OK.
+- **3D camo preview** (D-106) in the CAMOS menu: drag / wheel / right stick, faked atoms + stars in the viewport.
+- **STORY mode Chapter 1 "The Hollow Bell"** (D-107) on Hollowmere: the Sexton texts the phone through 10 steps, new
+  bell-defence and blood-sigil steps, the Blood Abbot finale, epilogue + 5000 XP.
+- Checks: Lune 548/549 (the 1 = `DEBUG_MOVEMENT_HUD`, owner's choice), StyLua clean, Selene 0/0, all-maps build OK.
 - **Not checked in Studio**: the Roblox Studio MCP timed out this session. Owner test list: press M in a zombie game
   (phone up, gun down, arrow to the glowing quest items, then to the altar), hold Y on a controller, battery empty
   notice; open CAMOS in the menu; give yourself camo progress to see Silver / Gold / Ultra / Devil on a gun.

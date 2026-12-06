@@ -123,7 +123,16 @@ function GuideHud.start()
 			local menu = player:GetAttribute("MenuOpen") == true
 			local sit = situation()
 			goal.Visible = not menu
-			goal.Text = Guide.logic.nextGoal(sit)
+			-- D-107 STORY mode: the story's goal replaces the generic one
+			local story = ReplicatedStorage:FindFirstChild("Story")
+			local storyGoal = story and story:GetAttribute("Goal")
+			if type(storyGoal) == "string" and story and story:GetAttribute("Done") ~= true then
+				goal.Text = "STORY: " .. storyGoal
+				goal.TextColor3 = Color3.fromRGB(255, 120, 100)
+			else
+				goal.Text = Guide.logic.nextGoal(sit)
+				goal.TextColor3 = Color3.fromRGB(225, 210, 195)
+			end
 			if sit.round >= 1 then
 				showHint("round1")
 			end

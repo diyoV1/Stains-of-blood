@@ -5,8 +5,8 @@ the owner before each next one. Camos were added by the owner in the same messag
 
 1. **Tracker phone** — pull it out (M / hold Y / touch "Phone"), radar arrow + distance to the current objective, ping
    speeds up when close, battery, gun lowered while out. ✅ code done (D-104), needs a Studio check.
-2. **Main story quest with a real ending** per map: multi-step (find items, fix a machine, defend it, final boss), a win
-   screen; the phone guides every step.
+2. **Story mode** (owner: a separate STORY mode, phone texts, Hollowmere first): Chapter 1 "The Hollow Bell"
+   ✅ code done (D-107), needs a Studio playthrough. Also done on the way: 3D camo preview (D-106). Next: Chapter 2 (Zone-7).
 3. **Escape / extraction ending**: from a set round, call a rescue, survive 2 min at the landing zone, leave with bonus XP.
 4. **Lore collectibles**: notes / tapes / radios per map, a saved list in the phone.
 5. **Ping wheel**: mark spot / zombie / item / "help", no typing (phone + gamepad friendly).
