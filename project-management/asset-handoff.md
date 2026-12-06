@@ -24,3 +24,6 @@ Audio quota (Open Cloud): 10 per month without ID verification, 100 per month wi
 | 2026-12-06 | bulwark_lmg | 107867206076136 | Model | Approved | OK (Studio side view: flip = true, untextured, tinted) | WeaponModels.luau | 0 audio |
 | 2026-12-06 | warden_dmr | 100999702383887 | Model | Approved | OK (Studio side view: flip = true, untextured, tinted) | WeaponModels.luau | 0 audio |
 | 2026-12-06 | thresher_rx | 70993893147517 | Model | Approved | OK (Studio side view: flip = false) | WeaponModels.luau | 0 audio |
+| 2026-12-06 | arc_caster | 96088944624429 | Model | Approved | OK (loads via WeaponAssetLoader; flip = false (bones: Stock at the back); side-view picture not taken: Studio 3D view was blank) | WeaponModels.luau, CreditsConfig.luau | 0 audio |
+| 2026-12-06 | bone_lance | 96226119318317 | Model | Approved | OK (loads via WeaponAssetLoader; flip = false (thinner muzzle end); side-view picture not taken: Studio 3D view was blank) | WeaponModels.luau, CreditsConfig.luau | 0 audio |
+| 2026-12-06 | isotope_launcher | 123073741088576 | Model | Approved | OK (loads via WeaponAssetLoader; flip = false (thinner muzzle end); side-view picture not taken: Studio 3D view was blank) | WeaponModels.luau, CreditsConfig.luau | 0 audio |

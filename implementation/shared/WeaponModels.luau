@@ -525,6 +525,10 @@ WeaponModels.IMPORT_ASSET_IDS = table.freeze({
 	lumen_lance = 73928306953246,
 	nightcleaver = 139300556948299,
 	ridgeback_ar = 133757841950955,
+	-- 2026-12-06 wonder weapons (owner: "arc caster and bone lance isotope launcher have no model"), CC BY 4.0
+	arc_caster = 96088944624429, -- "Electric Rifle" Jerd
+	bone_lance = 96226119318317, -- "Bio-Raygun" 3D_Kalakar
+	isotope_launcher = 123073741088576, -- "Makeshift Metal Plasma Launcher" ChampComputings
 }) :: { [string]: number }
 WeaponModels.IMPORT_FIT = {
 	harrow_smg = { length = 2.6, flip = false, roll = 0 },
@@ -543,6 +547,10 @@ WeaponModels.IMPORT_FIT = {
 	bulwark_lmg = { length = 3.7, flip = true, roll = 0 },
 	warden_dmr = { length = 3.6, flip = true, roll = 0 },
 	thresher_rx = { length = 3.0, flip = false, roll = 0, grip = 0.2, gripL = -0.05 },
+	-- 2026-12-06 wonder weapons (flips checked in Studio)
+	arc_caster = { length = 3.0, flip = false, roll = 0 },
+	bone_lance = { length = 2.4, flip = false, roll = 0 },
+	isotope_launcher = { length = 3.4, flip = false, roll = 0 },
 } :: { [string]: { length: number, flip: boolean, roll: number, grip: number?, gripL: number? } }
 -- grip = where the right hand goes, as a fraction of the length behind the centre (default 0.12; the katana handle is at the back);
 -- gripL = the same for the left hand (default grip - 0.37, i.e. under the barrel).
