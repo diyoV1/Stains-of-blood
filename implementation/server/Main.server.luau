@@ -109,6 +109,10 @@ table.insert(SERVICES, { name = "DailyService", service = DailyService })
 DailyService.setDeps({ addXp = ProfileService.addXp })
 EconomyService.Changed.connect(DailyService.onPoints)
 DamageService.ZombieDamaged.connect(DailyService.onZombieDamaged)
+-- D-100 weapon camos: kills per gun unlock camo tiers (cosmetic).
+local CamoService = require(script.Parent:WaitForChild("CamoService"))
+table.insert(SERVICES, { name = "CamoService", service = CamoService })
+DamageService.ZombieDamaged.connect(CamoService.onZombieDamaged)
 -- D-043 power-up drops (needs NPCService, EconomyService, WeaponService; map zones optional) and D-047 combos.
 local PowerupService = require(script.Parent:WaitForChild("PowerupService"))
 table.insert(SERVICES, { name = "PowerupService", service = PowerupService })

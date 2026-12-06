@@ -4,11 +4,13 @@
 -- Presentation only. WeaponController decides the gun's camera-relative CFrame and the animation pose each frame; this module
 -- places the parts, moves the magazine / bolt from the pose, keeps the arms reaching the grips and drives the muzzle flash.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WeaponAnim = require(Shared:WaitForChild("WeaponAnim"))
 local WeaponModels = require(Shared:WaitForChild("WeaponModels"))
+local CamoPaint = require(Shared:WaitForChild("CamoPaint")) -- D-100
 local CharacterConfig = require(Shared:WaitForChild("CharacterConfig"))
 
 export type VM = {
@@ -99,6 +101,11 @@ end
 -- Builds the viewmodel for weaponId under `parent` (the Camera). setVisible(vm, false, ...) unparents it (two-slot loadout).
 function Viewmodel.create(parent: Instance, weaponId: string): VM
 	local model = WeaponModels.build(weaponId)
+	-- D-100: wear this gun's camo
+	local camo = CamoPaint.tierFor(Players.LocalPlayer, weaponId)
+	if camo > 0 then
+		CamoPaint.apply(model, camo)
+	end
 	model.Name = "Viewmodel"
 	for _, d in model:GetDescendants() do
 		if d:IsA("Weld") then

@@ -11,10 +11,12 @@
 --   * whether the raised arm survives the default Animate script (it should: Animate only writes Transform).
 -- R15 characters (no "Right Arm") get the gun welded to RightHand without an arm pose.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WeaponModels = require(Shared:WaitForChild("WeaponModels"))
+local CamoPaint = require(Shared:WaitForChild("CamoPaint")) -- D-100
 
 local ThirdPersonGun = {}
 
@@ -47,6 +49,12 @@ function ThirdPersonGun.attach(character: Model, armRaiseDeg: number, weaponId: 
 	end
 
 	local gun = WeaponModels.build(weaponId)
+	-- D-100: the camo the player wears on this gun
+	local owner = Players:GetPlayerFromCharacter(character)
+	local camo = if owner then CamoPaint.tierFor(owner, weaponId) else 0
+	if camo > 0 then
+		CamoPaint.apply(gun, camo)
+	end
 	gun.Name = ThirdPersonGun.MODEL_NAME
 	local handle = gun.PrimaryPart :: BasePart
 	local gripR = handle:FindFirstChild("GripR") :: Attachment

@@ -77,23 +77,37 @@ function RankHud.start()
 	end
 	refresh()
 
+	local token = 0
+	local function show(text: string)
+		token += 1
+		local my = token
+		banner.Text = text
+		banner.TextTransparency, banner.TextStrokeTransparency = 0, 0.2
+		task.delay(3.5, function()
+			if my == token then
+				TweenService:Create(banner, TweenInfo.new(1), { TextTransparency = 1, TextStrokeTransparency = 1 })
+					:Play()
+			end
+		end)
+	end
+	task.spawn(function()
+		-- D-100: a new camo
+		local camo = ReplicatedStorage:WaitForChild("CamoUnlocked", 30)
+		if camo and camo:IsA("RemoteEvent") then
+			camo.OnClientEvent:Connect(function(weapon: any, name: any)
+				if type(weapon) == "string" and type(name) == "string" then
+					show(string.format("CAMO UNLOCKED  -  %s  (%s)", string.upper(name), weapon))
+				end
+			end)
+		end
+	end)
 	local remote = ReplicatedStorage:WaitForChild("RankUp", 30)
 	if remote and remote:IsA("RemoteEvent") then
-		local token = 0
 		remote.OnClientEvent:Connect(function(level: any, title: any)
 			if type(level) ~= "number" or type(title) ~= "string" then
 				return
 			end
-			token += 1
-			local my = token
-			banner.Text = string.format("RANK UP  -  LVL %d  %s", level, string.upper(title))
-			banner.TextTransparency, banner.TextStrokeTransparency = 0, 0.2
-			task.delay(3.5, function()
-				if my == token then
-					TweenService:Create(banner, TweenInfo.new(1), { TextTransparency = 1, TextStrokeTransparency = 1 })
-						:Play()
-				end
-			end)
+			show(string.format("RANK UP  -  LVL %d  %s", level, string.upper(title)))
 		end)
 	end
 end
