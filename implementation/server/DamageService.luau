@@ -59,6 +59,11 @@ local SURFACE_WORLD, SURFACE_ZOMBIE, SURFACE_NONE = 0, 1, 2
 local DamageService = {}
 -- Fired as (info: DamageInfo) for every hit that damaged a zombie. EconomyService subscribes later.
 DamageService.ZombieDamaged = Signal.new()
+-- D-097: called (async) when a validated shot hits the world, not a zombie: (shooter, instance hit, position).
+local worldHitHook: ((player: Player, instance: Instance, position: Vector3) -> ())? = nil
+function DamageService.setWorldHitHook(fn: ((player: Player, instance: Instance, position: Vector3) -> ())?)
+	worldHitHook = fn
+end
 
 local initialised = false
 local rayParams = RaycastParams.new()
@@ -289,6 +294,10 @@ local function resolveRay(
 	if zombieId == nil then
 		if relay then
 			relayFx(player, def, origin, result.Position, SURFACE_WORLD)
+		end
+		local worldHook = worldHitHook
+		if worldHook then
+			task.spawn(worldHook, player, result.Instance, result.Position)
 		end
 		return {
 			kind = "world",
@@ -633,6 +642,10 @@ local function resolveExplosive(player: Player, def: any, origin: Vector3, dir: 
 	local result = Workspace:Raycast(origin, dir * def.MAX_RANGE, rayParams)
 	local impact = if result then result.Position else origin + dir * def.MAX_RANGE
 	local distance = (impact - origin).Magnitude
+	local worldHook = worldHitHook
+	if result and worldHook and zombieOf(result.Instance) == nil then
+		task.spawn(worldHook, player, result.Instance, result.Position)
+	end
 	local flight = WeaponMath.rocketFlightTime(def, distance)
 	-- back off a little from the wall so the line-of-sight checks start in open air
 	local center = if result then impact + result.Normal * 0.6 else impact

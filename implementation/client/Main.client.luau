@@ -102,6 +102,7 @@ if not PVP then
 	require(script.Parent:WaitForChild("Zombies"):WaitForChild("HoundFx")).start()
 	task.spawn(require(script.Parent:WaitForChild("Zombies"):WaitForChild("RitualFx")).start) -- D-092 blood rite
 	task.spawn(require(script.Parent:WaitForChild("Zombies"):WaitForChild("SpitterFx")).start) -- D-095 spitter
+	task.spawn(require(script.Parent:WaitForChild("Zombies"):WaitForChild("SecretFx")).start) -- D-097 secret
 end -- 2026-12-05 gap step 7
 if not PVP then
 	require(script.Parent:WaitForChild("Hud"):WaitForChild("HexballKey")).start()
