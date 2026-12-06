@@ -268,10 +268,28 @@ local function resolveRay(
 	local zombieId = zombieOf(result.Instance)
 	local pvp = playerHitHook
 	if zombieId == nil and pvp then
-		local victimModel = result.Instance:FindFirstAncestorOfClass("Model")
-		local victim = victimModel and Players:GetPlayerFromCharacter(victimModel)
+		-- D-102: the owning character, not the nearest Model (a held gun is a Model inside the character), and an
+		-- accessory (hat, hair) counts as the body part it is attached to (its part is named "Handle").
+		local victim: Player? = nil
+		local node: Instance? = result.Instance.Parent
+		while node and node ~= Workspace do
+			local owner = if node:IsA("Model") then Players:GetPlayerFromCharacter(node) else nil
+			if owner then
+				victim = owner
+				break
+			end
+			node = node.Parent
+		end
+		local partName = result.Instance.Name
+		local accessory = result.Instance:FindFirstAncestorOfClass("Accessory")
+		if accessory then
+			local weld = result.Instance:FindFirstChildWhichIsA("JointInstance")
+			local j = weld :: JointInstance?
+			local attached = if j then (if j.Part1 ~= result.Instance then j.Part1 else j.Part0) else nil
+			partName = if attached then attached.Name else "Head"
+		end
 		if victim and victim ~= player then
-			local kind = pvp(player, victim, def, result.Distance, result.Instance.Name, result.Position)
+			local kind = pvp(player, victim, def, result.Distance, partName, result.Position)
 			local confirm = hitConfirm
 			if kind and confirm and confirmNow then
 				confirm:FireClient(player, shotId, kind)
@@ -284,7 +302,7 @@ local function resolveRay(
 				position = result.Position,
 				distance = result.Distance,
 				zombieId = nil,
-				location = WeaponMath.locationOf(result.Instance.Name),
+				location = WeaponMath.locationOf(partName),
 				damage = 0,
 				killed = kind == "kill" or kind == "headkill",
 			},
