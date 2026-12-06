@@ -5,6 +5,34 @@ Claude adds an entry at the end of every session (before the last commit). Keep 
 
 ---
 
+## 2026-12-06 (evening) — second PC
+
+**Done:**
+- **Gunsmith attachments:** click an attachment to see it on the gun, even while locked. Then use the button:
+  - EQUIP / SWAP IN / REMOVE;
+  - LOCKED x/y KILLS, or KIT FULL, when it can't be added.
+  - Rows fit 4 attachments now.
+- **Owner menus:** your account sees every camo, attachment and banner as unlocked.
+- **Wonder weapon models** (Sketchfab, CC BY, Approved):
+  - Arc Caster = "Electric Rifle";
+  - Bone Lance = "Bio-Raygun" (bloody, organic);
+  - Isotope Launcher = "Makeshift Metal Plasma Launcher";
+  - credits added.
+- **GOAT camo (D-113):** camo 59. Finish Soul Seals and reach rank 60 to unlock it on every gun; the owner always has it. Every mastery effect at once, in gold, violet and crimson.
+- **Camo tracers and kill bursts (D-113):** for Silver, Gold, Ultra, Devil and GOAT:
+  - coloured tracers with sparks;
+  - kills freeze, glow, then burst (frost / gold sparks / violet pop / hellfire / GOAT all-in-one).
+
+**Next:**
+1. **Owner check in a match:** GOAT on your guns, the tracers and the kill bursts, and the three new wonder weapon models. Studio's 3D view was blank for part of this session, so I couldn't take pictures.
+2. **Soul Seals mission** on Hollowmere: design doc first, then build. When the mission is done it must call `ProfileService.addStat(player, "SoulSeals", 1)` (that unlocks GOAT).
+3. UI overhaul mockups. Attachments that need new systems.
+
+**Notes:**
+- Git cleanup still fails on 2 old broken commits kept only in the reflog (no branch uses them). Fix (you run it): `! git reflog expire --expire-unreachable=now --all && git gc --prune=now`.
+
+---
+
 ## 2026-12-06 (later) — second PC
 
 **Done:**
