@@ -24,6 +24,8 @@ Project memory for Claude Code. Read this first in every session.
 8. **Ask the owner before:** installing software, downloading large repositories, modifying important existing files, major architectural changes, and **starting the first gameplay implementation**.
 9. **Inspect before overwriting** any existing file.
 10. **Git:** small commits with clear messages. Never commit secrets, `.env`, game files, or `ext/` research clones.
+11. **Session hand-off:** at the end of every session, add an entry at the top of `project-management/recents.md`
+    (done / next steps / notes) and commit it. The owner reads it with `/recent` (skill `.claude/skills/recent/`).
 
 ## Confidence labels
 
