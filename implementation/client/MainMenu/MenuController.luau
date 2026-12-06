@@ -25,6 +25,7 @@ local MenuState = require(script.Parent:WaitForChild("MenuState"))
 local SceneBuilder = require(script.Parent:WaitForChild("SceneBuilder"))
 local SettingsPanel = require(script.Parent:WaitForChild("SettingsPanel"))
 local CreditsPanel = require(script.Parent:WaitForChild("CreditsPanel"))
+local CamoPanel = require(script.Parent:WaitForChild("CamoPanel")) -- D-105
 local CardPanel = require(script.Parent:WaitForChild("CardPanel"))
 local GumConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GumConfig"))
 local UiEmbers = require(script.Parent:WaitForChild("UiEmbers"))
@@ -291,7 +292,12 @@ function MenuController.start()
 			end
 		end
 	end)
-	local mainButtons = { playButton, loadoutButton, settingsButton, creditsButton, inviteButton }
+	-- D-105: CAMOS, top-right under INVITE
+	local camosButton =
+		ButtonFx.create(scaled, "CAMOS", UDim2.fromScale(settingsSize.X * 0.75, settingsSize.Y * 0.75), 6, deps)
+	camosButton.AnchorPoint = Vector2.new(1, 0)
+	camosButton.Position = UDim2.fromScale(0.98, 0.03 + settingsSize.Y * 0.75 + 0.015)
+	local mainButtons = { playButton, loadoutButton, settingsButton, creditsButton, inviteButton, camosButton }
 	-- gap step 20 (2026-12-05): saved records + highest-round top 10 on the left
 	local records = require(script.Parent:WaitForChild("RecordsPanel")).new(scaled)
 	local function setMainSelectable(on: boolean)
@@ -334,6 +340,23 @@ function MenuController.start()
 		end
 		setMainSelectable(false)
 		credits.open()
+	end)
+
+	local camos: CamoPanel.Panel
+	local function closeCamos()
+		camos.close()
+		setMainSelectable(true)
+		if UserInputService.GamepadEnabled and not leaving then
+			GuiService.SelectedObject = camosButton
+		end
+	end
+	camos = CamoPanel.new(scaled, deps, closeCamos)
+	camosButton.Activated:Connect(function()
+		if leaving or panel.isOpen() or credits.isOpen() then
+			return
+		end
+		setMainSelectable(false)
+		camos.open()
 	end)
 
 	---------------------------------------------------------------- 2026-12-04 LOADOUT: pick your hexball pack
@@ -397,7 +420,7 @@ function MenuController.start()
 	end, closeLoadout)
 	refreshLoadout()
 	loadoutButton.Activated:Connect(function()
-		if leaving or panel.isOpen() or credits.isOpen() then
+		if leaving or panel.isOpen() or credits.isOpen() or camos.isOpen() then
 			return
 		end
 		setMainSelectable(false)
@@ -613,7 +636,7 @@ function MenuController.start()
 	)
 	modes.setSubtitle("Pick a mode. Your hexball pack goes with you.")
 	playButton.Activated:Connect(function()
-		if leaving or panel.isOpen() or credits.isOpen() or loadout.isOpen() then
+		if leaving or panel.isOpen() or credits.isOpen() or loadout.isOpen() or camos.isOpen() then
 			return
 		end
 		setMainSelectable(false)
@@ -677,6 +700,7 @@ function MenuController.start()
 		embers.destroy()
 		panel.destroy()
 		credits.destroy()
+		camos.destroy()
 		loadout.destroy()
 		modes.destroy()
 		if difficultyPanel then

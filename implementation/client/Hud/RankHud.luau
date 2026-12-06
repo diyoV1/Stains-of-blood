@@ -78,10 +78,11 @@ function RankHud.start()
 	refresh()
 
 	local token = 0
-	local function show(text: string)
+	local function show(text: string, color: Color3?)
 		token += 1
 		local my = token
 		banner.Text = text
+		banner.TextColor3 = color or GOLD
 		banner.TextTransparency, banner.TextStrokeTransparency = 0, 0.2
 		task.delay(3.5, function()
 			if my == token then
@@ -94,9 +95,21 @@ function RankHud.start()
 		-- D-100: a new camo
 		local camo = ReplicatedStorage:WaitForChild("CamoUnlocked", 30)
 		if camo and camo:IsA("RemoteEvent") then
+			-- D-105: mastery camos get their own colour and wording
+			local MASTERY_COLOR: { [string]: Color3 } = {
+				Silver = Color3.fromRGB(225, 232, 240),
+				Gold = Color3.fromRGB(255, 200, 60),
+				Ultra = Color3.fromRGB(170, 120, 255),
+				Devil = Color3.fromRGB(255, 40, 30),
+			}
 			camo.OnClientEvent:Connect(function(weapon: any, name: any)
 				if type(weapon) == "string" and type(name) == "string" then
-					show(string.format("CAMO UNLOCKED  -  %s  (%s)", string.upper(name), weapon))
+					local c = MASTERY_COLOR[name]
+					if c then
+						show(string.format("%s MASTERY  -  %s", string.upper(name), string.upper(weapon)), c)
+					else
+						show(string.format("CAMO UNLOCKED  -  %s  (%s)", string.upper(name), weapon))
+					end
 				end
 			end)
 		end

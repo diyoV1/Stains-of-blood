@@ -1,0 +1,489 @@
+--!strict
+-- CamoPanel (client, D-105): main menu > CAMOS. Left: every gun (base guns, no test or forged twins) with how many
+-- camos it has. Right: that gun's 54 base camos in 6 challenge rows of 9, then the mastery row (Silver, Gold, Ultra,
+-- Devil, animated while the panel is open). Pick a swatch to see its name, challenge and progress; EQUIP wears it
+-- (ReplicatedStorage.CamoEquip, the server checks it is unlocked), AUTO wears the best one, NONE wears no camo.
+-- Reads the server-owned Player attributes CamoProgress / Camos. Same open / close behaviour as CreditsPanel.
+
+local GuiService = game:GetService("GuiService")
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local CamoConfig = require(Shared:WaitForChild("CamoConfig"))
+local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
+local ButtonFx = require(script.Parent:WaitForChild("ButtonFx"))
+local MenuConfig = require(script.Parent:WaitForChild("MenuConfig"))
+
+local L = CamoConfig.logic
+
+local CamoPanel = {}
+
+export type Panel = {
+	open: () -> (),
+	close: () -> (),
+	isOpen: () -> boolean,
+	destroy: () -> (),
+}
+
+local FONT_TITLE = Font.fromEnum(Enum.Font.Creepster)
+local FONT_BODY = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Bold)
+local SHOWN = UDim2.fromScale(0.5, 0.5)
+local HIDDEN = UDim2.fromScale(0.5, 1.6) -- comes up from below
+local MASTERY_COLOR: { [string]: Color3 } = {
+	silver = Color3.fromRGB(225, 232, 240),
+	gold = Color3.fromRGB(255, 200, 60),
+	ultra = Color3.fromRGB(170, 120, 255),
+	devil = Color3.fromRGB(255, 40, 30),
+}
+
+local function rgb(c: { number }): Color3
+	return Color3.fromRGB(c[1], c[2], c[3])
+end
+
+local function text(parent: Instance, size: UDim2, pos: UDim2, color: Color3, font: Font?): TextLabel
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Size = size
+	l.Position = pos
+	l.FontFace = font or FONT_BODY
+	l.TextScaled = true
+	l.TextColor3 = color
+	l.TextXAlignment = Enum.TextXAlignment.Left
+	l.ZIndex = 22
+	l.Text = ""
+	l.Parent = parent
+	return l
+end
+
+local function corner(parent: Instance, px: number)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, px)
+	c.Parent = parent
+end
+
+-- the guns that wear camos, by rarity then name
+local function gunList(): { string }
+	local out = {}
+	for _, id in WeaponConfig.ids() do
+		local def = WeaponConfig.get(id) :: any
+		if def and not def.FORGED and string.sub(id, 1, 5) ~= "test_" then
+			table.insert(out, id)
+		end
+	end
+	table.sort(out, function(a: string, b: string)
+		local da, db = WeaponConfig.get(a) :: any, WeaponConfig.get(b) :: any
+		return da.displayName < db.displayName
+	end)
+	return out
+end
+
+local function decode(raw: any): { [string]: any }
+	if type(raw) ~= "string" then
+		return {}
+	end
+	local ok, v = pcall(function()
+		return HttpService:JSONDecode(raw)
+	end)
+	return if ok and type(v) == "table" then v else {}
+end
+
+function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> ()): Panel
+	local player = Players.LocalPlayer
+	local panel = Instance.new("Frame")
+	panel.Name = "CamoPanel"
+	panel.AnchorPoint = Vector2.new(0.5, 0.5)
+	panel.Size = UDim2.fromScale(0.9, 0.92)
+	panel.Position = HIDDEN
+	panel.BackgroundColor3 = Color3.fromRGB(14, 10, 10)
+	panel.BackgroundTransparency = 0.01
+	panel.BorderSizePixel = 0
+	panel.Visible = false
+	panel.ZIndex = 20
+	panel.Active = true
+	panel.Parent = parent
+	corner(panel, 12)
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = MenuConfig.COLOR_BLOOD
+	stroke.Thickness = 3
+	stroke.Parent = panel
+
+	local title =
+		text(panel, UDim2.fromScale(0.5, 0.07), UDim2.fromScale(0.03, 0.02), MenuConfig.COLOR_EMBER, FONT_TITLE)
+	title.Text = "CAMOS"
+
+	-- gun list
+	local guns = Instance.new("ScrollingFrame")
+	guns.Name = "Guns"
+	guns.BackgroundTransparency = 1
+	guns.BorderSizePixel = 0
+	guns.Position = UDim2.fromScale(0.02, 0.11)
+	guns.Size = UDim2.fromScale(0.2, 0.74)
+	guns.CanvasSize = UDim2.new()
+	guns.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	guns.ScrollBarThickness = 6
+	guns.ScrollBarImageColor3 = MenuConfig.COLOR_BLOOD
+	guns.ZIndex = 21
+	guns.Parent = panel
+	local gl = Instance.new("UIListLayout")
+	gl.Padding = UDim.new(0, 4)
+	gl.SortOrder = Enum.SortOrder.LayoutOrder
+	gl.Parent = guns
+
+	-- camo grid
+	local grid = Instance.new("Frame")
+	grid.Name = "Grid"
+	grid.BackgroundTransparency = 1
+	grid.Position = UDim2.fromScale(0.24, 0.1)
+	grid.Size = UDim2.fromScale(0.74, 0.76)
+	grid.ZIndex = 21
+	grid.Parent = panel
+
+	-- info bar
+	local infoName =
+		text(panel, UDim2.fromScale(0.36, 0.045), UDim2.fromScale(0.24, 0.87), MenuConfig.COLOR_FLASH, FONT_TITLE)
+	local infoText = text(panel, UDim2.fromScale(0.36, 0.03), UDim2.fromScale(0.24, 0.92), MenuConfig.COLOR_ASH)
+	local barBack = Instance.new("Frame")
+	barBack.BackgroundColor3 = Color3.fromRGB(40, 30, 28)
+	barBack.BorderSizePixel = 0
+	barBack.Position = UDim2.fromScale(0.24, 0.955)
+	barBack.Size = UDim2.fromScale(0.36, 0.012)
+	barBack.ZIndex = 22
+	barBack.Parent = panel
+	local barFill = Instance.new("Frame")
+	barFill.BackgroundColor3 = MenuConfig.COLOR_EMBER
+	barFill.BorderSizePixel = 0
+	barFill.Size = UDim2.fromScale(0, 1)
+	barFill.ZIndex = 23
+	barFill.Parent = barBack
+
+	local equip = ButtonFx.create(panel, "EQUIP", UDim2.fromScale(0.1, 0.065), 1, deps)
+	equip.AnchorPoint = Vector2.new(0, 1)
+	equip.Position = UDim2.fromScale(0.62, 0.975)
+	local auto = ButtonFx.create(panel, "AUTO", UDim2.fromScale(0.08, 0.065), 2, deps)
+	auto.AnchorPoint = Vector2.new(0, 1)
+	auto.Position = UDim2.fromScale(0.73, 0.975)
+	local none = ButtonFx.create(panel, "NONE", UDim2.fromScale(0.07, 0.065), 3, deps)
+	none.AnchorPoint = Vector2.new(0, 1)
+	none.Position = UDim2.fromScale(0.82, 0.975)
+	local back = ButtonFx.create(panel, "BACK", UDim2.fromScale(0.1, 0.065), 4, deps)
+	back.AnchorPoint = Vector2.new(1, 0)
+	back.Position = UDim2.fromScale(0.98, 0.02)
+
+	------------------------------------------------------------------------------------------------ state
+	local gunIds = gunList()
+	local selectedGun = gunIds[1] or ""
+	local selectedCamo = 1
+	local progress: { [string]: any } = {}
+	local swatches: { [number]: { button: TextButton, stroke: UIStroke, lock: TextLabel, grad: UIGradient } } = {}
+	local gunButtons: { [string]: TextButton } = {}
+
+	local function stats(): CamoConfig.Stats
+		local s = progress[selectedGun]
+		return if type(s) == "table" then s else {}
+	end
+
+	local function sendEquip(index: number)
+		local r = ReplicatedStorage:FindFirstChild("CamoEquip")
+		if r and r:IsA("RemoteEvent") then
+			r:FireServer(selectedGun, index)
+		end
+	end
+
+	local function refresh()
+		progress = decode(player:GetAttribute(CamoConfig.PROGRESS_ATTRIBUTE))
+		local st = stats()
+		local worn = L.worn(st)
+		for i, sw in swatches do
+			local open = L.unlocked(st, i)
+			sw.lock.Visible = not open
+			if not open then
+				local have, need = L.progress(st, i)
+				sw.lock.Text = string.format("%d/%d", have, need)
+			end
+			sw.stroke.Color = if i == worn
+				then MenuConfig.COLOR_EMBER
+				elseif i == selectedCamo then MenuConfig.COLOR_FLASH
+				else Color3.fromRGB(40, 30, 30)
+			sw.stroke.Thickness = if i == worn or i == selectedCamo then 3 else 1
+		end
+		for id, b in gunButtons do
+			local s = progress[id]
+			local count = 0
+			if type(s) == "table" then
+				for i = 1, #CamoConfig.CAMOS do
+					if L.unlocked(s, i) then
+						count += 1
+					end
+				end
+			end
+			local def = WeaponConfig.get(id) :: any
+			b.Text = string.format("%s  %d/%d", def.displayName, count, #CamoConfig.CAMOS)
+			b.BackgroundColor3 = if id == selectedGun then MenuConfig.COLOR_BLOOD else Color3.fromRGB(28, 22, 22)
+		end
+		local camo = CamoConfig.CAMOS[selectedCamo]
+		if camo then
+			local have, need, challenge = L.progress(st, selectedCamo)
+			local open = L.unlocked(st, selectedCamo)
+			infoName.Text = string.upper(camo.name) .. (if worn == selectedCamo then "  (WORN)" else "")
+			infoName.TextColor3 = if camo.mastery then MASTERY_COLOR[camo.mastery] else MenuConfig.COLOR_FLASH
+			infoText.Text = if open
+				then challenge .. "  -  UNLOCKED"
+				else string.format("%s  (%d/%d)", challenge, have, need)
+			barFill.Size = UDim2.fromScale(if need > 0 then math.clamp(have / need, 0, 1) else 1, 1)
+			equip.Visible = open
+		end
+	end
+
+	-- build the gun buttons
+	for order, id in gunIds do
+		local def = WeaponConfig.get(id) :: any
+		local b = Instance.new("TextButton")
+		b.Name = id
+		b.LayoutOrder = order
+		b.Size = UDim2.new(1, -8, 0, 34)
+		b.BackgroundColor3 = Color3.fromRGB(28, 22, 22)
+		b.BorderSizePixel = 0
+		b.AutoButtonColor = true
+		b.FontFace = FONT_BODY
+		b.TextScaled = true
+		b.TextColor3 = MenuConfig.COLOR_ASH
+		b.Text = def.displayName
+		b.ZIndex = 22
+		corner(b, 6)
+		local pad = Instance.new("UIPadding")
+		pad.PaddingLeft = UDim.new(0, 8)
+		pad.PaddingRight = UDim.new(0, 8)
+		pad.PaddingTop = UDim.new(0, 6)
+		pad.PaddingBottom = UDim.new(0, 6)
+		pad.Parent = b
+		b.Parent = guns
+		gunButtons[id] = b
+		b.Activated:Connect(function()
+			selectedGun = id
+			refresh()
+		end)
+	end
+
+	-- build the swatches: 6 rows of 9, then the mastery row
+	local rows = #CamoConfig.TRACKS + 1
+	local rowH = 1 / rows
+	local function swatch(index: number, x: number, y: number, w: number, h: number)
+		local camo = CamoConfig.CAMOS[index]
+		local b = Instance.new("TextButton")
+		b.Name = "Camo" .. index
+		b.Text = ""
+		b.AutoButtonColor = false
+		b.BorderSizePixel = 0
+		b.Position = UDim2.fromScale(x, y)
+		b.Size = UDim2.fromScale(w, h)
+		b.BackgroundColor3 = Color3.new(1, 1, 1)
+		b.ZIndex = 22
+		corner(b, 6)
+		local grad = Instance.new("UIGradient")
+		local c1 = rgb(camo.color)
+		local c2 = if camo.color2 then rgb(camo.color2) else c1:Lerp(Color3.new(0, 0, 0), 0.35)
+		grad.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, c1),
+			ColorSequenceKeypoint.new(0.5, c2),
+			ColorSequenceKeypoint.new(1, c1),
+		})
+		grad.Rotation = 35
+		grad.Parent = b
+		local st = Instance.new("UIStroke")
+		st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		st.Parent = b
+		local lock = Instance.new("TextLabel")
+		lock.Size = UDim2.fromScale(1, 1)
+		lock.BackgroundColor3 = Color3.new(0, 0, 0)
+		lock.BackgroundTransparency = 0.45
+		lock.TextColor3 = MenuConfig.COLOR_ASH
+		lock.FontFace = FONT_BODY
+		lock.TextScaled = true
+		lock.ZIndex = 23
+		corner(lock, 6)
+		local lp = Instance.new("UIPadding")
+		lp.PaddingTop = UDim.new(0.25, 0)
+		lp.PaddingBottom = UDim.new(0.25, 0)
+		lp.Parent = lock
+		lock.Parent = b
+		b.Parent = grid
+		swatches[index] = { button = b, stroke = st, lock = lock, grad = grad }
+		b.Activated:Connect(function()
+			selectedCamo = index
+			refresh()
+		end)
+	end
+	for t, track in CamoConfig.TRACKS do
+		local y = (t - 1) * rowH
+		local head = text(grid, UDim2.fromScale(1, rowH * 0.28), UDim2.fromScale(0, y), MenuConfig.COLOR_ASH)
+		head.Text = string.format("%s  -  %s", string.upper(track.name), track.text)
+		for i = 1, #track.steps do
+			local index = (t - 1) * #track.steps + i
+			swatch(index, (i - 1) / 9 + 0.004, y + rowH * 0.3, 1 / 9 - 0.008, rowH * 0.66)
+		end
+	end
+	do
+		local y = (rows - 1) * rowH
+		local head = text(grid, UDim2.fromScale(1, rowH * 0.28), UDim2.fromScale(0, y), MenuConfig.COLOR_EMBER)
+		head.Text = "MASTERY  -  each one unlocks the next"
+		local order = { CamoConfig.SILVER, CamoConfig.GOLD, CamoConfig.ULTRA, CamoConfig.DEVIL }
+		for i, index in order do
+			swatch(index, (i - 1) / 4 + 0.006, y + rowH * 0.3, 1 / 4 - 0.012, rowH * 0.66)
+			local name = text(
+				swatches[index].button,
+				UDim2.fromScale(0.9, 0.4),
+				UDim2.fromScale(0.05, 0.05),
+				MASTERY_COLOR[CamoConfig.CAMOS[index].mastery :: string]
+			)
+			name.Text = string.upper(CamoConfig.CAMOS[index].name)
+			name.TextStrokeTransparency = 0.3
+			name.ZIndex = 24
+		end
+	end
+
+	------------------------------------------------------------------------------------------------ animation
+	local anim: RBXScriptConnection? = nil
+	local function animate()
+		local t = os.clock()
+		for _, index in { CamoConfig.SILVER, CamoConfig.GOLD } do
+			local g = swatches[index].grad
+			g.Offset = Vector2.new(((t * 0.6) % 2) - 1, 0)
+			local base = rgb(CamoConfig.CAMOS[index].color)
+			g.Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, base:Lerp(Color3.new(0, 0, 0), 0.3)),
+				ColorSequenceKeypoint.new(0.5, Color3.new(1, 1, 1)),
+				ColorSequenceKeypoint.new(1, base:Lerp(Color3.new(0, 0, 0), 0.3)),
+			})
+		end
+		local u = swatches[CamoConfig.ULTRA].grad
+		local h = 0.62 + 0.14 * (1 + math.sin(t * 0.9))
+		u.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromHSV(h % 1, 0.9, 0.25)),
+			ColorSequenceKeypoint.new(0.5, Color3.fromHSV((h + 0.12) % 1, 0.8, 1)),
+			ColorSequenceKeypoint.new(1, Color3.fromHSV((h + 0.25) % 1, 0.9, 0.3)),
+		})
+		u.Rotation = (t * 25) % 360
+		local d = swatches[CamoConfig.DEVIL].grad
+		local beat = t % 1.1
+		local pulse = math.max(0, 1 - math.abs(beat - 0.1) / 0.1) + 0.6 * math.max(0, 1 - math.abs(beat - 0.35) / 0.1)
+		d.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(10, 2, 2)),
+			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(90, 0, 0):Lerp(Color3.fromRGB(255, 30, 10), pulse * 0.8)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 2, 2)),
+		})
+	end
+
+	------------------------------------------------------------------------------------------------ open / close
+	local connections: { RBXScriptConnection } = {}
+	local isOpen = false
+	local slide: Tween? = nil
+	local function slideTo(target: UDim2, style: Enum.EasingDirection): Tween
+		if slide then
+			slide:Cancel()
+		end
+		local tw = TweenService:Create(
+			panel,
+			TweenInfo.new(MenuConfig.PANEL_SLIDE_TIME, Enum.EasingStyle.Back, style),
+			{ Position = target }
+		)
+		slide = tw
+		tw:Play()
+		return tw
+	end
+
+	local api = {} :: Panel
+	function api.isOpen()
+		return isOpen
+	end
+	function api.open()
+		if isOpen then
+			return
+		end
+		isOpen = true
+		panel.Visible = true
+		refresh()
+		slideTo(SHOWN, Enum.EasingDirection.Out)
+		if anim == nil then
+			anim = RunService.RenderStepped:Connect(animate)
+		end
+		if UserInputService.GamepadEnabled then
+			GuiService.SelectedObject = gunButtons[selectedGun] or back
+		end
+	end
+	function api.close()
+		if not isOpen then
+			return
+		end
+		isOpen = false
+		local a = anim
+		if a then
+			a:Disconnect()
+			anim = nil
+		end
+		local tw = slideTo(HIDDEN, Enum.EasingDirection.In)
+		tw.Completed:Once(function(state: Enum.PlaybackState)
+			if state == Enum.PlaybackState.Completed and not isOpen then
+				panel.Visible = false
+			end
+		end)
+	end
+	table.insert(connections, back.Activated:Connect(onBack))
+	table.insert(
+		connections,
+		equip.Activated:Connect(function()
+			if L.unlocked(stats(), selectedCamo) then
+				sendEquip(selectedCamo)
+			end
+		end)
+	)
+	table.insert(
+		connections,
+		auto.Activated:Connect(function()
+			sendEquip(0)
+		end)
+	)
+	table.insert(
+		connections,
+		none.Activated:Connect(function()
+			sendEquip(-1)
+		end)
+	)
+	table.insert(
+		connections,
+		player:GetAttributeChangedSignal(CamoConfig.PROGRESS_ATTRIBUTE):Connect(function()
+			if isOpen then
+				refresh()
+			end
+		end)
+	)
+	table.insert(
+		connections,
+		UserInputService.InputBegan:Connect(function(input: InputObject)
+			if isOpen and input.KeyCode == Enum.KeyCode.ButtonB then
+				onBack()
+			end
+		end)
+	)
+	function api.destroy()
+		for _, c in connections do
+			c:Disconnect()
+		end
+		table.clear(connections)
+		local a = anim
+		if a then
+			a:Disconnect()
+		end
+		if slide then
+			slide:Cancel()
+		end
+		panel:Destroy()
+	end
+	return api
+end
+
+return CamoPanel

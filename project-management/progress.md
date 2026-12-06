@@ -1,5 +1,16 @@
 # Progress log
 
+## 2026-12-06 (later) — Big-feature list, tracker phone (D-104), camo mastery (D-105)
+- Owner's big-feature list saved at the top of `next-10-steps.md` (phone, main quest + ending, escape, lore, ping wheel,
+  friends + spectate, map bosses, camos). Owner wants to be asked before each next one.
+- **Tracker phone** (D-104): M / hold Y / touch "Phone"; radar to the map quest items, altar, blood rite point; battery.
+- **Camo mastery** (D-105): 54 base camos per gun from 6 challenge tracks, then Silver → Gold → Ultra (galaxy) → Devil
+  (red orbiting atoms with trails); CAMOS menu to pick one.
+- Checks: Lune 543/544 (the 1 = `DEBUG_MOVEMENT_HUD`, owner's choice), StyLua clean, Selene 0/0, all-maps build OK.
+- **Not checked in Studio**: the Roblox Studio MCP timed out this session. Owner test list: press M in a zombie game
+  (phone up, gun down, arrow to the glowing quest items, then to the altar), hold Y on a controller, battery empty
+  notice; open CAMOS in the menu; give yourself camo progress to see Silver / Gold / Ultra / Devil on a gun.
+
 ## 2026-12-06 — Catch-up entry (12-05 and 12-06 were not logged); health check
 - **Built since 12-04** (details in `decisions.md`): zombie posture, looks, blood and UI pass (D-060, D-061); Hexball machine,
   loadout, mode select (D-062); map **Hollowmere** (D-063); flashlight, loot, inventory, kevlar (D-064); **map select**, all

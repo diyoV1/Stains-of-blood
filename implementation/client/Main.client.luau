@@ -97,6 +97,7 @@ require(script.Parent:WaitForChild("Weapon"):WaitForChild("GrenadeController")).
 require(script.Parent:WaitForChild("Weapon"):WaitForChild("FlashlightController")).start() -- 2026-12-04 (V)
 require(script.Parent:WaitForChild("Weapon"):WaitForChild("MineController")).start() -- D-091 Grave Charge (5 / hold D-pad down)
 require(script.Parent:WaitForChild("Weapon"):WaitForChild("MeleeController")).start() -- 2026-12-05 knife (H)
+require(script.Parent:WaitForChild("Weapon"):WaitForChild("CamoFx")).start() -- D-105 animated mastery camos
 if not PVP then
 	require(script.Parent:WaitForChild("Hud"):WaitForChild("SpectateController")).start()
 end -- 2026-12-05 gap step 6

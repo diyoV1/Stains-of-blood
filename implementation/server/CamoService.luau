@@ -1,8 +1,15 @@
 --!strict
--- CamoService (server, D-100): counts each player's kills per weapon (DamageService.ZombieDamaged, forged twins count
--- for the base gun), publishes the unlocked tier per gun as Player attribute "Camos" (JSON) for CamoPaint, and tells the
--- player when a new camo unlocks (ReplicatedStorage.CamoUnlocked: weapon name, camo name). Saved in DataStore
--- STORE_NAME (load on join, save on leave / every 60 s / shutdown; none in Studio before publishing = session only).
+-- CamoService (server, D-100, rebuilt for D-105): counts each player's camo challenges per gun on every kill
+-- (DamageService.ZombieDamaged; forged twins count for the base gun): kills, headshots, special zombies (Variant
+-- attribute), multi-kills (CamoConfig.logic.chain per player + gun), close / long kills, and the mastery counters.
+-- Publishes per player:
+--   Player attribute "Camos"        JSON { [gun] = worn camo index }  (CamoPaint, first and third person)
+--   Player attribute "CamoProgress" JSON { [gun] = Stats }            (menu CAMOS; at most once a second)
+-- Tells the player about each unlock (ReplicatedStorage.CamoUnlocked: gun name, camo name, camo index) and takes the
+-- camo picked in the menu (ReplicatedStorage.CamoEquip: gunId, index; index 0 = auto / best, -1 = none). Validated:
+-- types, a known base gun, an unlocked camo, 10 picks a second at most. A new mastery camo is put on by itself.
+-- Saved in DataStore STORE_NAME (load on join, save on leave / every 60 s / shutdown; none in Studio before
+-- publishing = session only). The D-100 save (kills per gun) is read as the kills track.
 
 local DataStoreService = game:GetService("DataStoreService")
 local HttpService = game:GetService("HttpService")
@@ -12,16 +19,28 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CamoConfig = require(Shared:WaitForChild("CamoConfig"))
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
+local NPCService = require(script.Parent:WaitForChild("NPCService"))
 
 local C = CamoConfig
 local L = CamoConfig.logic
 
 local CamoService = {}
-type Entry = { kills: { [string]: number }, dirty: boolean, loaded: boolean }
+type Stats = CamoConfig.Stats
+type Entry = {
+	guns: { [string]: Stats },
+	chains: { [string]: { last: number, count: number } },
+	dirty: boolean,
+	loaded: boolean,
+	progressDirty: boolean,
+	picks: number,
+	pickWindow: number,
+}
 local entries: { [Player]: Entry } = {}
 local store: DataStore? = nil
 local warned = false
 local unlocked: RemoteEvent
+
+local PICKS_PER_SEC = 10
 
 local function warnOnce(msg: string)
 	if not warned then
@@ -34,15 +53,25 @@ local function key(player: Player): string
 	return "u" .. tostring(player.UserId)
 end
 
-local function publish(player: Player, entry: Entry)
-	local tiers = {}
-	for id, n in entry.kills do
-		local t = L.tier(n)
-		if t > 0 then
-			tiers[id] = t
+local function publishWorn(player: Player, entry: Entry)
+	local worn = {}
+	for id, stats in entry.guns do
+		local w = L.worn(stats)
+		if w > 0 then
+			worn[id] = w
 		end
 	end
-	player:SetAttribute(C.ATTRIBUTE, HttpService:JSONEncode(tiers))
+	player:SetAttribute(C.ATTRIBUTE, HttpService:JSONEncode(worn))
+end
+
+local function publishProgress(player: Player, entry: Entry)
+	entry.progressDirty = false
+	player:SetAttribute(C.PROGRESS_ATTRIBUTE, HttpService:JSONEncode(entry.guns))
+end
+
+local function isSpecial(zombieId: number): boolean
+	local handle = NPCService.getHandle(zombieId)
+	return handle ~= nil and type(handle.model:GetAttribute("Variant")) == "string"
 end
 
 function CamoService.onZombieDamaged(info: any)
@@ -58,19 +87,83 @@ function CamoService.onZombieDamaged(info: any)
 		return
 	end
 	local id = L.baseId(info.weaponId)
-	local before = L.tier(entry.kills[id] or 0)
-	entry.kills[id] = (entry.kills[id] or 0) + 1
+	local stats = entry.guns[id]
+	if stats == nil then
+		stats = {}
+		entry.guns[id] = stats
+	end
+	local chain = entry.chains[id]
+	if chain == nil then
+		chain = { last = -math.huge, count = 0 }
+		entry.chains[id] = chain
+	end
+	local new = L.record(stats, {
+		head = info.hitLocation == "head",
+		special = isSpecial(info.zombieId),
+		multi = L.chain(chain, os.clock()),
+		distance = if type(info.distance) == "number" then info.distance else 20,
+	})
 	entry.dirty = true
-	local after = L.tier(entry.kills[id])
-	if after > before then
-		publish(player, entry)
+	entry.progressDirty = true
+	if #new > 0 then
 		local def = WeaponConfig.get(id) :: any
-		unlocked:FireClient(player, if def then def.displayName else id, C.TIERS[after].name)
+		local gunName = if def then def.displayName else id
+		for _, index in new do
+			if CamoConfig.CAMOS[index].mastery and (stats.eq or 0) > 0 then
+				stats.eq = 0 -- a new mastery camo goes on by itself (0 = wear the best)
+			end
+			unlocked:FireClient(player, gunName, CamoConfig.CAMOS[index].name, index)
+		end
+		publishWorn(player, entry)
+		publishProgress(player, entry)
 	end
 end
 
+local function onEquip(player: Player, gunId: any, index: any)
+	local entry = entries[player]
+	if entry == nil or not entry.loaded then
+		return
+	end
+	local now = os.clock()
+	if now - entry.pickWindow >= 1 then
+		entry.pickWindow, entry.picks = now, 0
+	end
+	entry.picks += 1
+	if entry.picks > PICKS_PER_SEC then
+		return
+	end
+	if type(gunId) ~= "string" or #gunId > 64 or type(index) ~= "number" or index ~= index then
+		return
+	end
+	index = math.floor(index)
+	if index < -1 or index > #CamoConfig.CAMOS then
+		return
+	end
+	local id = L.baseId(gunId)
+	if WeaponConfig.get(id) == nil then
+		return
+	end
+	local stats = entry.guns[id] or {}
+	if index > 0 and not L.unlocked(stats, index) then
+		return
+	end
+	stats.eq = index
+	entry.guns[id] = stats
+	entry.dirty = true
+	publishWorn(player, entry)
+	publishProgress(player, entry)
+end
+
 local function load(player: Player)
-	local entry: Entry = { kills = {}, dirty = false, loaded = false }
+	local entry: Entry = {
+		guns = {},
+		chains = {},
+		dirty = false,
+		loaded = false,
+		progressDirty = false,
+		picks = 0,
+		pickWindow = 0,
+	}
 	entries[player] = entry
 	local s = store
 	if s then
@@ -79,17 +172,25 @@ local function load(player: Player)
 		end)
 		if ok then
 			local loaded = L.sanitize(result)
-			for id, n in entry.kills do
-				loaded[id] = (loaded[id] or 0) + n
+			-- kills made while loading are added on top
+			for id, stats in entry.guns do
+				local into = loaded[id] or {}
+				for k, v in stats do
+					if k ~= "eq" then
+						into[k] = (into[k] or 0) + v
+					end
+				end
+				loaded[id] = into
 			end
-			entry.kills = loaded
+			entry.guns = loaded
 		else
 			warnOnce("load failed: " .. tostring(result))
 		end
 	end
 	entry.loaded = true
 	if player.Parent then
-		publish(player, entry)
+		publishWorn(player, entry)
+		publishProgress(player, entry)
 	end
 end
 
@@ -99,7 +200,10 @@ local function save(player: Player, entry: Entry)
 		return
 	end
 	entry.dirty = false
-	local data = table.clone(entry.kills)
+	local data = {}
+	for id, stats in entry.guns do
+		data[id] = table.clone(stats)
+	end
 	local ok, err = pcall(function()
 		s:SetAsync(key(player), data, { player.UserId })
 	end)
@@ -110,14 +214,20 @@ local function save(player: Player, entry: Entry)
 end
 
 function CamoService.init()
-	local old = ReplicatedStorage:FindFirstChild("CamoUnlocked")
-	if old then
-		old:Destroy()
+	for _, name in { "CamoUnlocked", "CamoEquip" } do
+		local old = ReplicatedStorage:FindFirstChild(name)
+		if old then
+			old:Destroy()
+		end
 	end
 	local r = Instance.new("RemoteEvent")
 	r.Name = "CamoUnlocked"
 	r.Parent = ReplicatedStorage
 	unlocked = r
+	local e = Instance.new("RemoteEvent")
+	e.Name = "CamoEquip"
+	e.Parent = ReplicatedStorage
+	e.OnServerEvent:Connect(onEquip)
 end
 
 function CamoService.start()
@@ -145,6 +255,17 @@ function CamoService.start()
 	game:BindToClose(function()
 		for player, entry in entries do
 			save(player, entry)
+		end
+	end)
+	-- menu progress at most once a second
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			for player, entry in entries do
+				if entry.progressDirty and player.Parent then
+					publishProgress(player, entry)
+				end
+			end
 		end
 	end)
 	task.spawn(function()
