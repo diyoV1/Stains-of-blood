@@ -1,5 +1,26 @@
 # Progress log
 
+## 2026-12-06 — Catch-up entry (12-05 and 12-06 were not logged); health check
+- **Built since 12-04** (details in `decisions.md`): zombie posture, looks, blood and UI pass (D-060, D-061); Hexball machine,
+  loadout, mode select (D-062); map **Hollowmere** (D-063); flashlight, loot, inventory, kevlar (D-064); **map select**, all
+  maps in one place (D-065); keybinds, knife, hotbar (D-066, D-067); BO3 gap steps: health regen, perks, box move chance,
+  Hound Night, Wailing Doll, Shock Gate trap, Coffin Lid shield, Forge rites, Wrath meter, co-op scoreboard, saved stats +
+  leaderboard + badges, onboarding hints, crawlers, knife lunge, grenade cooking, phone + gamepad pass (D-068..D-084);
+  stuck-zombie fix on all maps (D-085); aim assist (D-086); 3 perks (D-087); repair animation, shots through windows
+  (D-088); perk orbs (D-089); **PvP deathmatch + The Pit** (D-090); Grave Charge mines (D-091); **blood rite final
+  boss** (D-092); Foreman mini-boss (D-093); difficulty modes (D-094); Spitter (D-095); wonder weapon quest per map
+  (D-096); Watching Skulls secret (D-097); XP and ranks (D-098); daily challenges (D-099); camos (D-100); end-of-game
+  scoreboard (D-101); PvP hit fixes (D-102); **Gun Game + Versus menu** (D-103).
+- **Owner confusion fixed:** map select and PvP only exist in `builds/all-maps.rbxlx`; the owner had the single-map
+  test-arena build open. CLAUDE.md status line updated with the build commands.
+- **Health check (next-steps #9):** Lune 532/533 pass (the 1 failure is `DEBUG_MOVEMENT_HUD = true`, owner's choice);
+  StyLua clean; Selene 0 errors / 0 warnings; reference model exit 0; `validate_map` passes Zone-7, Hollowmere, Test
+  Arena. **Fixed:** `maps/tools/route_check.py` crashed on every map since D-085 (attachments now saved as `CFrame`);
+  now reads both, all 3 zombie maps 0 hard failures. The Pit fails `validate_map` (no PlayerSpawn 3/4) — not a game bug:
+  PvP spawns from `DMSpawns` and the zombie marker services do not start in Deathmatch; the validator is zombie-only.
+- **Still true:** no human full run, no sounds, not published, performance not re-measured since the 12-01 benchmark.
+
+
 ## 2026-12-04 — Game-design-researcher agent; Warzone-style weapon switch (D-051)
 - New subagent `.claude/agents/game-design-researcher.md`: researches design fundamentals, writes `research/game-design/`, `project-management/game-audit.md` (scored) and `design-backlog.md` (impact vs effort). CLAUDE.md agent table updated.
 - Weapon switch feel (D-051, owner request): faster drop (7 Hz), swap at 50 %, the new gun rises from the other side with a counter-roll, a small overshoot "landing" and a catch kick. Tests: 2 new WeaponSwitch specs pass (404/405; the 1 failure is the owner's `DEBUG_MOVEMENT_HUD = true`). Not yet felt in Studio.

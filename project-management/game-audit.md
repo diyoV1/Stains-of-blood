@@ -4,6 +4,24 @@ Owner: `game-design-researcher`. Scores 0–5 against game-design fundamentals. 
 Scale: 0 missing · 1 placeholder / blocked · 2 exists, clear problems · 3 solid on paper, unverified by play · 4 verified
 good in play with small gaps · 5 verified strong.
 
+## Update 2026-12-06 (paper re-score, nothing played)
+
+Only rows whose evidence changed. Still capped at 3 (no human full run). Re-score properly after next-steps #2 / #18.
+
+| # | Fundamental | Was | Now | Why |
+|---|---|---|---|---|
+| 3 | Session-to-session | 1 | 3 | Saved stats, leaderboard, badges (D-079), XP + 60 ranks (D-098), daily challenges (D-099), camos (D-100); all need a published place (DataStore) |
+| 4 | Difficulty and pacing | 2 | 3 | Easy/Normal/Hard (D-094), Foreman mini-boss on R10/R17 (D-093) gives an earlier climax |
+| 5 | Onboarding | 1 | 3 | Hints + next-goal line (D-080); round 1 waits for PLAY (D-053) |
+| 6 | Readable goals | 2 | 3 | Next-goal line (D-080) |
+| 10 | Social | 1 | 3 | Invite button, team scoreboard, teammate outlines (D-078); end-of-game scoreboard (D-101) |
+| 12 | Variety | 3 | 3 | Much more (3 zombie maps, PvP x2 modes, Spitter, Hound Night, traps, quests, secrets) but unplayed |
+| 13 | Mobile + gamepad | 1 | 2 | Device Simulator pass (D-084), aim assist (D-086); not on a real phone; new HUD since then unchecked |
+| 20 | Boss / climax | 2 | 3 | Blood rite final boss (D-092) + Foreman mini-boss (D-093); Foreman model still placeholder |
+
+Unchanged and still the weakest: **Audio 1/5** (0 sound ids), **Discovery 0/5** (not published), **Performance 2/5**
+(not re-measured since many systems were added). Biggest risk now: feature count far ahead of playtesting.
+
 ## Audit 2026-12-04
 
 **Method.** Read CLAUDE.md, `project-management/` (progress, next-10-steps, decisions D-000…D-051, run reports,

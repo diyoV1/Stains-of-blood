@@ -416,7 +416,14 @@ def main(map_dir):
             continue
         cf = frame["properties"]["CFrame"]["CFrame"]
         fp, fr = cf["position"], cf["orientation"]
-        att = {c["name"]: c["properties"]["Position"] for c in frame.get("children", [])}
+        # D-085: attachments are saved as CFrame (Roblox ignores a saved Position); older files used Position.
+        att = {}
+        for c in frame.get("children", []):
+            props = c.get("properties", {})
+            if "CFrame" in props:
+                att[c["name"]] = props["CFrame"]["CFrame"]["position"]
+            elif "Position" in props:
+                att[c["name"]] = props["Position"]
 
         def world(l):
             return tuple(fp[i] + fr[i][0] * l[0] + fr[i][1] * l[1] + fr[i][2] * l[2] for i in range(3))

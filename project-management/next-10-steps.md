@@ -1,3 +1,36 @@
+# Next 20 steps (updated 2026-12-06)
+
+Owner asked "what's the next 20 steps" on 2026-12-06. Focus: play, sound, publish. Few new features until these are done.
+(The earlier 20-step list, items 1-12, became D-093..D-103; items 13-20 of it were never saved here.)
+
+## You (owner)
+1. Fix the Roblox Studio MCP (remove + re-add with `MSYS_NO_PATHCONV=1`), restart Claude.
+2. Play `builds/all-maps.rbxlx`: Hollowmere and Zone-7 solo on Normal, one Versus game. Note bugs, round reached, what felt bad.
+3. Copy the 45 picked sound files onto this PC.
+4. Roblox ID verification (audio upload limit 10/month -> 100/month; 45 sounds need it).
+5. Publish a private test place + Game Settings > Security > Studio access to API services.
+6. Content-maturity questionnaire (target Moderate).
+7. Paste the Sketchfab links for UQ-032; pick a legal zombie model/animations and a Foreman model.
+
+## Claude (no input needed)
+8. ✅ (2026-12-06) Bring the docs up to date: progress.md (12-05, 12-06), CLAUDE.md status, re-score game-audit.md.
+9. ✅ (2026-12-06: 532/533, the 1 = DEBUG_MOVEMENT_HUD; route_check fixed) Full check: Lune tests, StyLua, Selene on everything; fix failures.
+10. Smoke test in Studio via MCP: menu -> difficulty -> each map -> round 1; Versus FFA and Gun Game. Fix crashes.
+11. Upload + wire core sounds: guns, zombie groans/attacks, round start/end.
+12. Wire the rest: box, forge, bosses, power-ups, mines, PvP, UI clicks.
+13. Music: menu, round start, blood rite boss.
+14. Performance pass with all new systems: 24 zombies, find what costs frames, fix.
+15. Phone + gamepad re-check of the new HUD parts (rank, daily list, scoreboard, Versus menu).
+16. Save-data check on the published place: XP, dailies, camos, stats survive rejoin.
+17. Exploit pass (qa-engineer) on remotes added since D-060: mines, PvP hits, Gun Game, dailies, difficulty pick.
+
+## Together
+18. 2-4 player test: co-op zombies + PvP, with FPS numbers.
+19. Balance from the test: prices, difficulty, round pace, boss health.
+20. Store page (icon, thumbnails, description), then a soft launch to friends.
+
+---
+
 # Next 20 steps (updated 2026-12-04)
 
 (File name kept so old links work.) Owner asked for "the next 20 steps" on 2026-12-03. ✅ = done today by Claude.
