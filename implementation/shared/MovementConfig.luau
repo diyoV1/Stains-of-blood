@@ -295,12 +295,13 @@ local MovementConfig: MovementConfig = {
 	LOW_STAMINA_BREATH = 1.0,
 
 	-- Sounds: empty SoundId = silent slot (architecture/movement.md §5; assets via content-pipeline registry) ----------
-	SOUND_FOOTSTEP_WALK = "rbxasset://sounds/action_footsteps_plastic.mp3", -- Roblox built-in
-	SOUND_FOOTSTEP_SPRINT = "rbxasset://sounds/action_footsteps_plastic.mp3",
-	SOUND_FOOTSTEP_CROUCH = "rbxasset://sounds/action_footsteps_plastic.mp3",
+	-- footsteps and landing: Roblox's default character sounds already play them (empty here so they don't double)
+	SOUND_FOOTSTEP_WALK = "",
+	SOUND_FOOTSTEP_SPRINT = "",
+	SOUND_FOOTSTEP_CROUCH = "",
 	SOUND_SLIDE_START = "rbxassetid://9114658416", -- ProSoundEffects gravel slide
 	SOUND_SLIDE_LOOP = "",
-	SOUND_LAND = "rbxasset://sounds/action_jump_land.mp3", -- Roblox built-in
+	SOUND_LAND = "",
 	SOUND_MANTLE = "",
 	SOUND_BREATH_LOW_STAMINA = "rbxassetid://9113586280", -- ProSoundEffects breath exhale
 

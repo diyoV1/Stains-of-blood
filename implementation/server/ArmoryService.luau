@@ -22,6 +22,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local EconomyConfig = require(Shared:WaitForChild("EconomyConfig"))
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
 local WeaponModels = require(Shared:WaitForChild("WeaponModels"))
+local SoundConfig = require(Shared:WaitForChild("SoundConfig"))
 local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
 local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
 local MapMarkers = require(script.Parent:WaitForChild("MapMarkers"))
@@ -251,6 +252,25 @@ local function placeBox(index: number)
 	end)
 end
 
+-- A 3D sound at `at` (server-made, so every player hears it). Returns it so a loop can be stopped early.
+local function sfx(at: BasePart?, id: string, volume: number, looped: boolean?, life: number?): Sound?
+	if at == nil or id == "" then
+		return nil
+	end
+	local s = Instance.new("Sound")
+	s.SoundId = id
+	s.Volume = volume
+	s.Looped = looped == true
+	s.RollOffMaxDistance = 140
+	s.TimePosition = SoundConfig.startOf(id)
+	s.Parent = at
+	s:Play()
+	task.delay(life or 8, function()
+		s:Destroy()
+	end)
+	return s
+end
+
 local function setLid(open: boolean)
 	local lid = box.lid
 	local spot = box.spots[box.active]
@@ -332,6 +352,8 @@ function ArmoryService._onBoxTriggered(player: Player)
 	box.rollsHere += 1
 	pp.Enabled = false
 	setLid(true)
+	sfx(spot.anchor, SoundConfig.MISC.BOX_OPEN, 0.8)
+	local jingle = sfx(spot.anchor, SoundConfig.MISC.BOX_JINGLE, 0.5, true, ArmoryConfig.BOX_CYCLE_TIME + 1)
 	task.spawn(function()
 		-- spin through random guns, slowing down
 		local started = os.clock()
@@ -356,6 +378,9 @@ function ArmoryService._onBoxTriggered(player: Player)
 		if shown then
 			shown:Destroy()
 		end
+		if jingle then
+			jingle:Stop()
+		end
 		local final = displayAt(result, 1.5, 0)
 		if leaving then
 			EconomyService.award(player, spot.cost, "box_refund")
@@ -372,6 +397,7 @@ function ArmoryService._onBoxTriggered(player: Player)
 				box.model:Destroy()
 				box.model = nil
 			end
+			sfx(spot.anchor, SoundConfig.MISC.BOX_MOVE, 0.9)
 			print("[ArmoryService] the Reliquary leaves " .. spot.slotId)
 			task.wait(ArmoryConfig.BOX_MOVE_TIME)
 			if token ~= box.token then
@@ -507,6 +533,7 @@ local function buildForge(anchor: BasePart, cost: number)
 			pp.Enabled = false
 			glow.Brightness = 4
 			mouth.Color = EMBER
+			sfx(anchor, SoundConfig.MISC.FORGE_RUN, 0.7, true, ArmoryConfig.FORGE_TIME)
 			task.delay(ArmoryConfig.FORGE_TIME, function()
 				if player.Parent and WeaponService.equippedId(player) == held then
 					local name = hook.apply(player, held)
@@ -531,6 +558,7 @@ local function buildForge(anchor: BasePart, cost: number)
 		pp.Enabled = false
 		glow.Brightness = 4
 		mouth.Color = EMBER
+		sfx(anchor, SoundConfig.MISC.FORGE_RUN, 0.7, true, ArmoryConfig.FORGE_TIME)
 		task.delay(ArmoryConfig.FORGE_TIME, function()
 			local ok = player.Parent ~= nil and WeaponService.replaceWeapon(player, held :: string, forgedId :: string)
 			if not ok and player.Parent then

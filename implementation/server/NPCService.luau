@@ -48,6 +48,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local SoundConfig = require(Shared:WaitForChild("SoundConfig"))
 local ZombieFxConfig = require(Shared:WaitForChild("ZombieFxConfig"))
 local RoundFormulas = require(Shared:WaitForChild("RoundFormulas"))
 local Signal = require(Shared:WaitForChild("Signal"))
@@ -1224,6 +1225,24 @@ function NPCService.playAttack(id: number)
 	local tracks = record.pooled.tracks
 	if tracks and record.pooled.animating then
 		tracks.attack:Play(ANIM_FADE)
+	end
+	-- 2026-12-06 sound: a snarl with the swing (one Sound per pooled body, made on first use)
+	local snarl = SoundConfig.MISC.ZOMBIE_ATTACK
+	local root = record.handle.root
+	if snarl ~= "" and root then
+		local snd = root:FindFirstChild("AttackSound") :: Sound?
+		if snd == nil then
+			local made = Instance.new("Sound")
+			made.Name = "AttackSound"
+			made.SoundId = snarl
+			made.Volume = 0.6
+			made.RollOffMaxDistance = 80
+			made.Parent = root
+			snd = made
+		end
+		local sound = snd :: Sound
+		sound.PlaybackSpeed = 0.75 + math.random() * 0.2 -- lower and different each time
+		sound:Play()
 	end
 end
 

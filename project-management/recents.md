@@ -15,8 +15,10 @@ The owner's Epidemic Sound key was NOT used (licence); owner should revoke it.
 
 **Next:**
 1. Owner: listen in a match and name any sound that feels wrong.
-2. Wire the sounds that have ids but no code yet: zombie groan / attack / hit, player hurt, UI click / buy, round start,
-   game over, victory, box open / jingle / move, forge.
+2. DONE (same night): wired zombie groans (client, random near zombie) and attack snarls (server), player hurt, buy,
+   in-game UI clicks, round bell, game-over gong, victory sting, box open / jingle / leave, forge run (`GameSounds`,
+   ArmoryService, NPCService). Seen in a Studio match. Footsteps / landing stay Roblox's default sounds (no doubles).
+   Not wired: ZOMBIE_HIT (bullet hits already use the flesh impact).
 3. Then the rest of the 25 list below.
 
 ## 2026-12-06 (night) — second PC
