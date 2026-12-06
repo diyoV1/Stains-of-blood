@@ -5,6 +5,33 @@ Claude adds an entry at the end of every session (before the last commit). Keep 
 
 ---
 
+## 2026-12-06 — second PC (the one with the API keys)
+
+**Done:**
+- Fixed: guns stopped doing damage after the Grinder or last stand. Fixed: the camo preview gun was hidden behind the menu.
+- Phone: you now pick which mission to track (wonder weapon, shield, story, rite).
+- New Sketchfab models for the starter pistol, LMG, DMR, rotary gun, knife and grenade. 58 camo textures uploaded (all Approved).
+- Profile with 14 normal and 7 animated legendary banners, shown on the scoreboards and the PvP kill card (D-109).
+- Gun attachments (D-110): CAMOS is now GUNSMITH with an ATTACHMENTS tab. 14 attachments unlock from kills with each gun, up to 3 per gun.
+
+**Next:**
+1. **Owner playtest:**
+   - the Grinder fix;
+   - the new guns, knife and grenade in your hands;
+   - the phone mission pick;
+   - equipping a banner;
+   - camos in a match;
+   - attachments: get 25+ kills with a gun, then add a Pinpoint Sight.
+2. Tune the attachment numbers and the kill costs after playing. The attachment parts are simple placeholder blocks; real models could come later.
+3. The wonder weapons (Arc Caster, Bone Lance, Isotope Launcher) still use code-built models.
+4. Older list: PvP map work, flashlight button, shooting through windows, hold-F repair and its animation (see memory "pending work").
+
+**Notes:**
+- A changed kit only applies the next time you get the gun (a wall buy, the box, or a new match).
+- One unit test was already failing before this work and is not from it: "MovementConfig > keeps debug off...".
+
+---
+
 ## 2026-12-06 — main PC (no API keys here)
 
 **Done:** tracker phone (D-104), camo ladder of 58 camos (D-105), 3D camo preview (D-106), Story mode Chapter 1 "The Hollow

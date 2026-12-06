@@ -19,6 +19,8 @@ local CamoConfig = require(Shared:WaitForChild("CamoConfig"))
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
 local WeaponModels = require(Shared:WaitForChild("WeaponModels"))
 local CamoPaint = require(Shared:WaitForChild("CamoPaint"))
+local AttachmentConfig = require(Shared:WaitForChild("AttachmentConfig")) -- D-110
+local WeaponKits = require(Shared:WaitForChild("WeaponKits"))
 local ButtonFx = require(script.Parent:WaitForChild("ButtonFx"))
 local MenuConfig = require(script.Parent:WaitForChild("MenuConfig"))
 
@@ -333,7 +335,8 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 
 	local function buildPreview()
 		buildStage()
-		local key = selectedGun .. "#" .. selectedCamo
+		local kit = WeaponKits.kitOf(player, selectedGun) -- D-110 attachments on the preview
+		local key = selectedGun .. "#" .. selectedCamo .. "#" .. table.concat(kit, ",")
 		if key == previewKey and previewModel and previewModel.Parent then
 			return
 		end
@@ -355,6 +358,7 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 		if selectedCamo > 0 then
 			CamoPaint.apply(m, selectedCamo)
 		end
+		WeaponKits.addVisuals(m, kit)
 		m:PivotTo(CFrame.new())
 		local box, size = m:GetBoundingBox()
 		centerToPivot = box:Inverse() * m:GetPivot()
@@ -410,6 +414,8 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 		end
 	end
 
+	local kitMode = "camos" -- D-110: mirrors `mode` below (refresh is defined before the tab code)
+	local refreshKitHook: (() -> ())? = nil
 	local function refresh()
 		progress = decode(player:GetAttribute(CamoConfig.PROGRESS_ATTRIBUTE))
 		local st = stats()
@@ -451,7 +457,10 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 				then challenge .. "  -  UNLOCKED"
 				else string.format("%s  (%d/%d)", challenge, have, need)
 			barFill.Size = UDim2.fromScale(if need > 0 then math.clamp(have / need, 0, 1) else 1, 1)
-			equip.Visible = open
+			equip.Visible = open and kitMode ~= "kits"
+		end
+		if refreshKitHook then
+			refreshKitHook()
 		end
 	end
 
@@ -563,6 +572,209 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 			name.ZIndex = 24
 		end
 	end
+
+	------------------------------------------------------------------------------------------------ D-110 attachments
+	-- Two tabs: CAMOS (the grid above) and ATTACHMENTS (this frame, same place). One row per slot; a button per
+	-- attachment that fits the gun: click to put on / take off (KitEquip remote; the server re-checks everything).
+	local AC, AL = AttachmentConfig.config, AttachmentConfig.logic
+	local MOD_NAMES: { [string]: string } = {
+		SPREAD_ADS = "aim spread",
+		SPREAD_HIP = "hip spread",
+		SPREAD_MOVE = "moving spread",
+		SPREAD_BLOOM_PER_SHOT = "spread per shot",
+		ADS_FOV = "zoom view",
+		ADS_TIME = "aim time",
+		RECOIL = "recoil",
+		RECOIL_ADS_MULT = "aimed recoil",
+		FALLOFF_START = "full-damage range",
+		FALLOFF_END = "damage range",
+		MAX_RANGE = "max range",
+		RPM = "fire rate",
+		MAG_SIZE = "mag size",
+		RELOAD_TIME = "reload time",
+		RELOAD_EMPTY_TIME = "",
+		RESERVE_MAX = "spare ammo",
+		SPRINT_OUT_TIME = "sprint-out time",
+		VM_SWAY_GAIN = "sway",
+		PELLET_SPREAD = "pellet spread",
+	}
+	local function modsText(a: AttachmentConfig.Attachment): string
+		local parts = {}
+		for field, m in a.mods do
+			local n = MOD_NAMES[field]
+			if n and n ~= "" then
+				local pct = math.round((m - 1) * 100)
+				table.insert(parts, string.format("%s%d%% %s", if pct >= 0 then "+" else "", pct, n))
+			end
+		end
+		table.sort(parts)
+		return table.concat(parts, ",  ")
+	end
+
+	local mode = "camos"
+	local tabCamos = ButtonFx.create(panel, "CAMOS", UDim2.fromScale(0.11, 0.055), 5, deps)
+	tabCamos.Position = UDim2.fromScale(0.24, 0.025)
+	local tabKits = ButtonFx.create(panel, "ATTACHMENTS", UDim2.fromScale(0.16, 0.055), 6, deps)
+	tabKits.Position = UDim2.fromScale(0.36, 0.025)
+	for _, t in { tabCamos, tabKits } do -- above the panel background
+		t.ZIndex = 22
+		for _, d in t:GetDescendants() do
+			if d:IsA("GuiObject") then
+				d.ZIndex = 23
+			end
+		end
+	end
+	title.Text = "GUNSMITH"
+	title.Size = UDim2.fromScale(0.2, 0.07)
+
+	local kitFrame = Instance.new("Frame")
+	kitFrame.Name = "Kit"
+	kitFrame.BackgroundTransparency = 1
+	kitFrame.Position = UDim2.fromScale(0.24, 0.1)
+	kitFrame.Size = UDim2.fromScale(0.44, 0.88)
+	kitFrame.Visible = false
+	kitFrame.ZIndex = 21
+	kitFrame.Parent = panel
+	local kitHead = text(kitFrame, UDim2.fromScale(1, 0.045), UDim2.fromScale(0, 0), MenuConfig.COLOR_FLASH, FONT_TITLE)
+	local kitInfoName =
+		text(kitFrame, UDim2.fromScale(1, 0.045), UDim2.fromScale(0, 0.86), MenuConfig.COLOR_EMBER, FONT_TITLE)
+	local kitInfo = text(kitFrame, UDim2.fromScale(1, 0.075), UDim2.fromScale(0, 0.91), MenuConfig.COLOR_ASH)
+	kitInfo.TextWrapped = true
+	local slotRows: { [string]: Frame } = {}
+	local kitButtons: { [string]: { b: TextButton, name: TextLabel, sub: TextLabel, stroke: UIStroke } } = {}
+	for i, slot in AC.SLOTS do
+		local row = Instance.new("Frame")
+		row.BackgroundTransparency = 1
+		row.Position = UDim2.fromScale(0, 0.06 + (i - 1) * 0.133)
+		row.Size = UDim2.fromScale(1, 0.12)
+		row.ZIndex = 21
+		row.Parent = kitFrame
+		slotRows[slot] = row
+		local l = text(row, UDim2.fromScale(0.19, 0.35), UDim2.fromScale(0, 0.32), MenuConfig.COLOR_ASH)
+		l.Text = AC.SLOT_NAMES[slot]
+	end
+	local slotCount: { [string]: number } = {}
+	for _, a in AC.LIST do
+		local row = slotRows[a.slot]
+		local n = (slotCount[a.slot] or 0) + 1
+		slotCount[a.slot] = n
+		local b = Instance.new("TextButton")
+		b.Name = a.id
+		b.Text = ""
+		b.AutoButtonColor = true
+		b.BorderSizePixel = 0
+		b.BackgroundColor3 = Color3.fromRGB(30, 22, 22)
+		b.Position = UDim2.fromScale(0.2 + (n - 1) * 0.27, 0.04)
+		b.Size = UDim2.fromScale(0.26, 0.92)
+		b.ZIndex = 22
+		corner(b, 6)
+		local kStroke = Instance.new("UIStroke")
+		kStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		kStroke.Thickness = 1
+		kStroke.Color = Color3.fromRGB(60, 40, 40)
+		kStroke.Parent = b
+		local name = text(b, UDim2.fromScale(0.9, 0.42), UDim2.fromScale(0.05, 0.08), MenuConfig.COLOR_FLASH)
+		name.Text = a.name
+		name.ZIndex = 23
+		local sub = text(b, UDim2.fromScale(0.9, 0.32), UDim2.fromScale(0.05, 0.58), MenuConfig.COLOR_ASH)
+		sub.ZIndex = 23
+		b.Parent = row
+		kitButtons[a.id] = { b = b, name = name, sub = sub, stroke = kStroke }
+		b.Activated:Connect(function()
+			local def = WeaponConfig.get(selectedGun)
+			kitInfoName.Text = string.upper(a.name)
+			kitInfo.Text = a.blurb .. "   (" .. modsText(a) .. ")"
+			local st = stats()
+			local kills = if type(st.k) == "number" then st.k else 0
+			if not AL.fits(a, def) or kills < a.kills then
+				return
+			end
+			local on = not table.find(WeaponKits.kitOf(player, selectedGun), a.id)
+			local r = ReplicatedStorage:FindFirstChild(AC.REMOTE)
+			if r and r:IsA("RemoteEvent") then
+				r:FireServer(selectedGun, a.id, on)
+			end
+		end)
+	end
+
+	local function refreshKit()
+		local def = WeaponConfig.get(selectedGun) :: any
+		local kit = WeaponKits.kitOf(player, selectedGun)
+		local st = stats()
+		local kills = if type(st.k) == "number" then st.k else 0
+		local takes = AL.takesKits(def)
+		kitHead.Text = if takes
+			then string.format(
+				"%s KIT  %d/%d   -   %d kills with it",
+				string.upper(def.displayName),
+				#kit,
+				AC.MAX_PER_GUN,
+				kills
+			)
+			else string.upper(def.displayName) .. " TAKES NO ATTACHMENTS"
+		for _, row in slotRows do
+			row.Visible = takes
+		end
+		-- hide attachments that do not fit this gun; pack the rest to the left of their row
+		local shown: { [string]: number } = {}
+		for _, a in AC.LIST do
+			local kb = kitButtons[a.id]
+			local fits = takes and AL.fits(a, def)
+			kb.b.Visible = fits
+			if fits then
+				local n = (shown[a.slot] or 0) + 1
+				shown[a.slot] = n
+				kb.b.Position = UDim2.fromScale(0.2 + (n - 1) * 0.27, 0.04)
+				local on = table.find(kit, a.id) ~= nil
+				local open = kills >= a.kills
+				kb.sub.Text = if on
+					then "ON"
+					elseif open then "Click to add"
+					else string.format("%d/%d kills", kills, a.kills)
+				kb.sub.TextColor3 = if on then MenuConfig.COLOR_EMBER else MenuConfig.COLOR_ASH
+				kb.name.TextTransparency = if open then 0 else 0.45
+				kb.stroke.Color = if on then MenuConfig.COLOR_EMBER else Color3.fromRGB(60, 40, 40)
+				kb.stroke.Thickness = if on then 3 else 1
+				kb.b.BackgroundColor3 = if on then Color3.fromRGB(70, 22, 16) else Color3.fromRGB(30, 22, 22)
+			end
+		end
+	end
+
+	refreshKitHook = function()
+		if mode == "kits" then
+			refreshKit()
+		end
+	end
+	local function setMode(m: string)
+		mode = m
+		kitMode = m
+		local kits = m == "kits"
+		kitFrame.Visible = kits
+		grid.Visible = not kits
+		for _, g in { infoName, infoText, barBack } :: { GuiObject } do
+			g.Visible = not kits
+		end
+		auto.Visible = not kits
+		none.Visible = not kits
+		tabCamos.BackgroundColor3 = if kits then Color3.fromRGB(28, 22, 22) else MenuConfig.COLOR_BLOOD
+		tabKits.BackgroundColor3 = if kits then MenuConfig.COLOR_BLOOD else Color3.fromRGB(28, 22, 22)
+		if kits then
+			equip.Visible = false
+			kitInfoName.Text = ""
+			kitInfo.Text = "Kills with a gun unlock its attachments. Up to "
+				.. AC.MAX_PER_GUN
+				.. " per gun, one per slot. Your kit is on the gun whenever you get it."
+			refreshKit()
+		else
+			refresh()
+		end
+	end
+	tabCamos.Activated:Connect(function()
+		setMode("camos")
+	end)
+	tabKits.Activated:Connect(function()
+		setMode("kits")
+	end)
 
 	------------------------------------------------------------------------------------------------ animation
 	local anim: RBXScriptConnection? = nil
@@ -745,6 +957,15 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 		player:GetAttributeChangedSignal(CamoConfig.PROGRESS_ATTRIBUTE):Connect(function()
 			if isOpen then
 				refresh()
+			end
+		end)
+	)
+	table.insert(
+		connections,
+		player:GetAttributeChangedSignal(AttachmentConfig.config.ATTRIBUTE):Connect(function()
+			if isOpen then
+				refresh()
+				buildPreview() -- D-110: show the new attachment on the gun
 			end
 		end)
 	)

@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WeaponAnim = require(Shared:WaitForChild("WeaponAnim"))
 local WeaponModels = require(Shared:WaitForChild("WeaponModels"))
+local WeaponKits = require(Shared:WaitForChild("WeaponKits")) -- D-110
 local CamoPaint = require(Shared:WaitForChild("CamoPaint")) -- D-100
 local CharacterConfig = require(Shared:WaitForChild("CharacterConfig"))
 
@@ -101,6 +102,7 @@ end
 -- Builds the viewmodel for weaponId under `parent` (the Camera). setVisible(vm, false, ...) unparents it (two-slot loadout).
 function Viewmodel.create(parent: Instance, weaponId: string): VM
 	local model = WeaponModels.build(weaponId)
+	WeaponKits.addVisuals(model, WeaponKits.kitOf(Players.LocalPlayer, weaponId)) -- D-110 attachments
 	-- D-100: wear this gun's camo
 	local camo = CamoPaint.tierFor(Players.LocalPlayer, weaponId)
 	if camo > 0 then

@@ -30,6 +30,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local MovementConfig = require(Shared:WaitForChild("MovementConfig"))
 local WeaponAnim = require(Shared:WaitForChild("WeaponAnim"))
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
+local WeaponKits = require(Shared:WaitForChild("WeaponKits")) -- D-110
 local WeaponFeelConfig = require(Shared:WaitForChild("WeaponFeelConfig"))
 local WeaponMath = require(Shared:WaitForChild("WeaponMath"))
 local SoundConfig = require(Shared:WaitForChild("SoundConfig"))
@@ -788,7 +789,7 @@ local function equipLoadout(ids: { string }, slot: number)
 	end
 	local first: WeaponDef? = nil
 	for i, id in ids do
-		local d = WeaponConfig.get(id)
+		local d = WeaponKits.defFor(player, id) :: WeaponDef? -- D-110: same kit numbers as the server
 		if d then
 			slotDefs[i] = d
 			slotVms[i] = Viewmodel.create(camera, id)

@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WeaponModels = require(Shared:WaitForChild("WeaponModels"))
+local WeaponKits = require(Shared:WaitForChild("WeaponKits")) -- D-110
 local CamoPaint = require(Shared:WaitForChild("CamoPaint")) -- D-100
 
 local ThirdPersonGun = {}
@@ -49,6 +50,8 @@ function ThirdPersonGun.attach(character: Model, armRaiseDeg: number, weaponId: 
 	end
 
 	local gun = WeaponModels.build(weaponId)
+	-- D-110: the owner's attachments show on the gun in their hand too
+	WeaponKits.addVisuals(gun, WeaponKits.kitOf(Players:GetPlayerFromCharacter(character), weaponId))
 	-- D-100: the camo the player wears on this gun
 	local owner = Players:GetPlayerFromCharacter(character)
 	local camo = if owner then CamoPaint.tierFor(owner, weaponId) else 0

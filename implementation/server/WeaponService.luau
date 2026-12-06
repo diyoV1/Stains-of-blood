@@ -30,6 +30,7 @@ local Signal = require(Shared:WaitForChild("Signal"))
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
 local WeaponFeelConfig = require(Shared:WaitForChild("WeaponFeelConfig"))
 local WeaponMath = require(Shared:WaitForChild("WeaponMath"))
+local WeaponKits = require(Shared:WaitForChild("WeaponKits")) -- D-110 weapon kits
 local DamageService = require(script.Parent:WaitForChild("DamageService"))
 local ThirdPersonGun = require(script.Parent:WaitForChild("ThirdPersonGun"))
 
@@ -181,7 +182,9 @@ end
 
 ---------------------------------------------------------------------------------------------------- give / take
 
-local function newSlotState(def: WeaponDef, now: number): State
+-- D-110: the gun's numbers come with the player's weapon kit applied (WeaponKits.defFor; the client does the same).
+local function newSlotState(player: Player, base: WeaponDef, now: number): State
+	local def = (WeaponKits.defFor(player, base.id) or base) :: WeaponDef
 	return {
 		def = def,
 		mag = def.MAG_SIZE,
@@ -275,7 +278,7 @@ function WeaponService.giveLoadout(player: Player, weaponIds: { string }): boole
 		attachToken = 0,
 	}
 	for i, def in defs do
-		loadout.slots[i] = newSlotState(def, now)
+		loadout.slots[i] = newSlotState(player, def, now)
 	end
 	loadouts[player] = loadout
 	publish(player, loadout)
@@ -475,7 +478,7 @@ function WeaponService.giveWeapon(player: Player, weaponId: string): boolean
 	if old then
 		old.reloadToken += 1 -- cancels its pending reload
 	end
-	loadout.slots[slot] = newSlotState(def :: WeaponDef, os.clock())
+	loadout.slots[slot] = newSlotState(player, def :: WeaponDef, os.clock())
 	loadout.equipped = slot
 	publish(player, loadout)
 	refreshThirdPerson(player, loadout)
@@ -545,7 +548,7 @@ function WeaponService.replaceWeapon(player: Player, oldId: string, newId: strin
 	end
 	local old = loadout.slots[slot :: number]
 	old.reloadToken += 1
-	loadout.slots[slot :: number] = newSlotState(def :: WeaponDef, os.clock())
+	loadout.slots[slot :: number] = newSlotState(player, def :: WeaponDef, os.clock())
 	publish(player, loadout)
 	refreshThirdPerson(player, loadout)
 	WeaponService.Given.fire(player, newId)

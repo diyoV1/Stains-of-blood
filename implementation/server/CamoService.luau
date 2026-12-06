@@ -213,6 +213,14 @@ local function save(player: Player, entry: Entry)
 	end
 end
 
+-- D-110: kills with a gun (forged twins count for the base gun), for attachment unlocks. 0 before the save loads.
+function CamoService.kills(player: Player, weaponId: string): number
+	local entry = entries[player]
+	local stats = entry and entry.guns[L.baseId(weaponId)]
+	local k = stats and (stats :: any).k
+	return if type(k) == "number" then k else 0
+end
+
 function CamoService.init()
 	for _, name in { "CamoUnlocked", "CamoEquip" } do
 		local old = ReplicatedStorage:FindFirstChild(name)
