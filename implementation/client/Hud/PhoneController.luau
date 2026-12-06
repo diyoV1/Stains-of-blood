@@ -9,6 +9,7 @@
 -- Put away by itself in menus and when you go down. Presentation only: it reads replicated tags / attributes.
 
 local CollectionService = game:GetService("CollectionService")
+local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -86,10 +87,12 @@ local function objectives(): { C.Objective }
 		if inst:IsA("BasePart") and inst:IsDescendantOf(Workspace) and inst:GetAttribute(C.ACTIVE_ATTR) ~= false then
 			local text = inst:GetAttribute(C.LABEL_ATTR)
 			local prio = inst:GetAttribute(C.PRIORITY_ATTR)
+			local mission = inst:GetAttribute(C.MISSION_ATTR)
 			table.insert(list, {
 				position = inst.Position,
 				label = if type(text) == "string" then text else "Objective",
 				priority = if type(prio) == "number" then prio else 5,
+				mission = if type(mission) == "string" then mission else nil,
 			})
 		end
 	end
@@ -99,7 +102,7 @@ local function objectives(): { C.Objective }
 		local stateName = ritual:GetAttribute("State")
 		local point = ritual:GetAttribute("Point")
 		if (stateName == "Harvest" or stateName == "Rite") and typeof(point) == "Vector3" then
-			table.insert(list, { position = point, label = "The Blood Rite", priority = 0 })
+			table.insert(list, { position = point, label = "The Blood Rite", priority = 0, mission = "The Blood Rite" })
 		end
 	end
 	return list
@@ -264,13 +267,87 @@ function PhoneController.start()
 	tab.Size = UDim2.fromScale(1, 0.08)
 	tab.ZIndex = 7
 	tab.Parent = screen
-	local radarParts: { GuiObject } = { radar, what, far, hint, foot }
+	-- Mission pick page (owner request 2026-12-06: choose which mission to trace before the radar follows it).
+	-- Rows are buttons; the first one is Modal so the first-person mouse is freed to click them. Keys 1..6, D-pad
+	-- up / down + A on a gamepad, or a tap also pick.
+	local pick = frame(screen, "Pick", UDim2.fromScale(0.92, 0.86), UDim2.fromScale(0.04, 0.09), SCREEN, 1)
+	pick.Visible = false
+	pick.ZIndex = 6
+	local pickHead =
+		label(pick, "Head", UDim2.fromScale(1, 0.07), UDim2.fromScale(0, 0.01), Enum.Font.GothamBlack, TEXT)
+	pickHead.Text = "PICK A MISSION"
+	pickHead.ZIndex = 6
+	local pickFoot = label(
+		pick,
+		"Foot",
+		UDim2.fromScale(1, 0.05),
+		UDim2.fromScale(0, 0.93),
+		Enum.Font.Gotham,
+		Color3.fromRGB(150, 120, 115)
+	)
+	pickFoot.Text = "Click / tap  -  keys 1-6  -  D-pad + A"
+	pickFoot.ZIndex = 6
+	local rows: { TextButton } = {}
+	for i = 1, C.MAX_MISSIONS do
+		local b = Instance.new("TextButton")
+		b.Name = "Row" .. i
+		b.Size = UDim2.fromScale(1, 0.12)
+		b.Position = UDim2.fromScale(0, 0.1 + (i - 1) * 0.135)
+		b.BackgroundColor3 = Color3.fromRGB(50, 14, 16)
+		b.BackgroundTransparency = 0.3
+		b.BorderSizePixel = 0
+		b.AutoButtonColor = true
+		b.Font = Enum.Font.GothamBold
+		b.TextScaled = true
+		b.TextColor3 = TEXT
+		b.TextXAlignment = Enum.TextXAlignment.Left
+		b.ZIndex = 7
+		b.Visible = false
+		local bc = Instance.new("UICorner")
+		bc.CornerRadius = UDim.new(0.2, 0)
+		bc.Parent = b
+		local bp = Instance.new("UIPadding")
+		bp.PaddingLeft = UDim.new(0.05, 0)
+		bp.PaddingTop = UDim.new(0.15, 0)
+		bp.PaddingBottom = UDim.new(0.15, 0)
+		bp.Parent = b
+		local bs = Instance.new("UIStroke")
+		bs.Name = "Sel"
+		bs.Color = RED
+		bs.Thickness = 2
+		bs.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		bs.Enabled = false
+		bs.Parent = b
+		b.Parent = pick
+		rows[i] = b
+	end
+	-- "MISSIONS" button on the radar page: back to the pick page
+	local switchBtn = Instance.new("TextButton")
+	switchBtn.Name = "Switch"
+	switchBtn.Size = UDim2.fromScale(0.9, 0.045)
+	switchBtn.Position = UDim2.fromScale(0.05, 0.855)
+	switchBtn.BackgroundColor3 = Color3.fromRGB(50, 14, 16)
+	switchBtn.BackgroundTransparency = 0.3
+	switchBtn.BorderSizePixel = 0
+	switchBtn.Font = Enum.Font.GothamBold
+	switchBtn.TextScaled = true
+	switchBtn.TextColor3 = TEXT
+	switchBtn.Text = "MISSIONS  (1-6)"
+	switchBtn.ZIndex = 6
+	local sc = Instance.new("UICorner")
+	sc.CornerRadius = UDim.new(0.3, 0)
+	sc.Parent = switchBtn
+	switchBtn.Parent = screen
+
+	local radarParts: { GuiObject } = { radar, what, far, hint, foot, switchBtn }
 	local page = "radar"
 	local unread = 0
 	local count = 0
 	local function setPage(p: string)
 		page = p
 		msgs.Visible = p == "msgs"
+		pick.Visible = p == "pick"
+		rows[1].Modal = p == "pick" and gui.Enabled -- frees the first-person mouse to click a row
 		for _, g in radarParts do
 			g.Visible = p == "radar"
 		end
@@ -280,12 +357,61 @@ function PhoneController.start()
 		end
 		title.Text = if p == "msgs"
 			then "MESSAGES"
+			elseif p == "pick" then "MISSIONS"
 			elseif unread > 0 then string.format("TRACKER ✉%d", unread)
 			else "TRACKER"
 	end
 	tab.Activated:Connect(function()
-		setPage(if page == "radar" then "msgs" else "radar")
+		setPage(if page == "msgs" then "radar" else "msgs")
 	end)
+
+	local chosen: string? = nil -- the mission the radar follows; nil = the most urgent one
+	local listed: { string } = {} -- missions on the pick page, in row order
+	local highlight = 1
+	local function refreshRows()
+		for i, b in rows do
+			local m = listed[i]
+			b.Visible = m ~= nil
+			if m then
+				b.Text = string.format("%d   %s", i, string.upper(m))
+				local sel = b:FindFirstChild("Sel") :: UIStroke?
+				if sel then
+					sel.Enabled = i == highlight
+				end
+				b.BackgroundColor3 = if m == chosen then Color3.fromRGB(110, 22, 20) else Color3.fromRGB(50, 14, 16)
+			end
+		end
+		pickHead.Text = if #listed == 0 then "NO MISSION RIGHT NOW" else "PICK A MISSION"
+	end
+	local function openPick()
+		listed = L.missions(objectives())
+		while #listed > C.MAX_MISSIONS do
+			table.remove(listed)
+		end
+		highlight = 1
+		for i, m in listed do
+			if m == chosen then
+				highlight = i
+			end
+		end
+		refreshRows()
+		setPage("pick")
+	end
+	local function choose(i: number)
+		local m = listed[i]
+		if m == nil then
+			return
+		end
+		chosen = m
+		NoticeToast.show("TRACKING: " .. string.upper(m), Color3.fromRGB(255, 190, 120))
+		setPage("radar")
+	end
+	for i, b in rows do
+		b.Activated:Connect(function()
+			choose(i)
+		end)
+	end
+	switchBtn.Activated:Connect(openPick)
 	local backTo = 0
 	local function addMessage(contact: string, text: string)
 		count += 1
@@ -377,6 +503,23 @@ function PhoneController.start()
 		if on then
 			gui.Enabled = true
 			playSound(C.SOUND_RAISE)
+			-- owner 2026-12-06: pick the mission first when there is more than one to choose from
+			local missions = L.missions(objectives())
+			if chosen and not table.find(missions, chosen) then
+				chosen = nil
+			end
+			if chosen == nil and #missions >= 2 then
+				openPick()
+			else
+				if chosen == nil then
+					chosen = missions[1]
+				end
+				if page == "pick" then
+					setPage("radar")
+				end
+			end
+		else
+			rows[1].Modal = false
 		end
 		local t = TweenService:Create(
 			body,
@@ -446,7 +589,22 @@ function PhoneController.start()
 		local camera = Workspace.CurrentCamera
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		local target = if root then L.pick(objectives(), root.Position) else nil
+		local all = objectives()
+		if chosen and page ~= "pick" then
+			local still = false
+			for _, o in all do
+				if L.missionOf(o) == chosen then
+					still = true
+					break
+				end
+			end
+			if not still then
+				NoticeToast.show(string.upper(chosen) .. ": NOTHING LEFT TO TRACK", Color3.fromRGB(255, 190, 120))
+				chosen = nil
+			end
+		end
+		switchBtn.Text = string.format("%s  -  MISSIONS (1-6)", string.upper(chosen or "Auto"))
+		local target = if root then L.pick(all, root.Position, chosen) else nil
 		if camera == nil or root == nil or target == nil then
 			for _, b in bars do
 				b.BackgroundTransparency = 0.8
@@ -502,6 +660,60 @@ function PhoneController.start()
 		{}
 	)
 	WeaponController.setPadHoldY(toggle, C.GAMEPAD_HOLD)
+
+	-- Mission pick keys, live only while the phone is up (else they pass on to the gun slots / bandage / mine):
+	-- radar page: any of 1-6 or D-pad up opens the pick page; pick page: 1-6 choose, D-pad up / down + A.
+	local numberKeys = {
+		Enum.KeyCode.One,
+		Enum.KeyCode.Two,
+		Enum.KeyCode.Three,
+		Enum.KeyCode.Four,
+		Enum.KeyCode.Five,
+		Enum.KeyCode.Six,
+	}
+	ContextActionService:BindActionAtPriority(
+		"SoB_PhonePick",
+		function(_n: string, state: Enum.UserInputState, input: InputObject): Enum.ContextActionResult
+			if not shown or page == "msgs" then
+				return Enum.ContextActionResult.Pass
+			end
+			if state ~= Enum.UserInputState.Begin then
+				return Enum.ContextActionResult.Sink
+			end
+			local key = input.KeyCode
+			local n = table.find(numberKeys, key)
+			if page == "radar" then
+				if n or key == Enum.KeyCode.DPadUp then
+					openPick()
+					return Enum.ContextActionResult.Sink
+				end
+				return Enum.ContextActionResult.Pass -- A = jump as usual
+			end
+			if n then
+				choose(n)
+			elseif key == Enum.KeyCode.DPadUp then
+				highlight = math.max(1, highlight - 1)
+				refreshRows()
+			elseif key == Enum.KeyCode.DPadDown then
+				highlight = math.min(math.max(#listed, 1), highlight + 1)
+				refreshRows()
+			elseif key == Enum.KeyCode.ButtonA then
+				choose(highlight)
+			end
+			return Enum.ContextActionResult.Sink
+		end,
+		false,
+		Enum.ContextActionPriority.High.Value + 5,
+		Enum.KeyCode.One,
+		Enum.KeyCode.Two,
+		Enum.KeyCode.Three,
+		Enum.KeyCode.Four,
+		Enum.KeyCode.Five,
+		Enum.KeyCode.Six,
+		Enum.KeyCode.DPadUp,
+		Enum.KeyCode.DPadDown,
+		Enum.KeyCode.ButtonA
+	)
 end
 
 return PhoneController

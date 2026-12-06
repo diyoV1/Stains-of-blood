@@ -375,11 +375,25 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 			yaw += dt * math.rad(18) -- slow turntable when nobody touches it
 		end
 		m:PivotTo(CFrame.new(STAGE) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0) * centerToPivot)
-		local dist = previewSize * 1.9 / zoom
+		-- Aim the camera so the gun lands on the centre of the Preview frame (the clear area right of the camo list),
+		-- whatever the screen shape or FOV, and back off far enough that the whole gun fits inside that frame
+		-- (owner bug 2026-12-06: the gun sat behind the camo menu with a fixed 17 degree turn).
+		local cam = workspace.CurrentCamera
+		local vp = if cam then cam.ViewportSize else Vector2.new(1920, 1080)
+		local tanV = math.tan(math.rad((if cam then cam.FieldOfView else 70) / 2))
+		local tanH = tanV * vp.X / math.max(vp.Y, 1)
+		local c = view.AbsolutePosition + view.AbsoluteSize / 2 -- the menu ScreenGui ignores the top inset
+		local nx = math.clamp(c.X / math.max(vp.X, 1) * 2 - 1, -0.95, 0.95)
+		local ny = math.clamp(c.Y / math.max(vp.Y, 1) * 2 - 1, -0.95, 0.95)
+		local frameTan = math.max(tanH * view.AbsoluteSize.X / math.max(vp.X, 1), 0.05)
+		local dist = math.max(previewSize * 0.62 / frameTan, previewSize * 1.2) / zoom
 		local eye = STAGE + Vector3.new(dist, dist * 0.15, 0)
-		-- turned a little to the left so the gun sits in the right third, next to the camo list
 		if setCamera then
-			setCamera(CFrame.lookAt(eye, STAGE) * CFrame.Angles(0, math.rad(17), 0))
+			setCamera(
+				CFrame.lookAt(eye, STAGE)
+					* CFrame.Angles(0, math.atan(nx * tanH), 0)
+					* CFrame.Angles(math.atan(ny * tanV), 0, 0)
+			)
 		end
 	end
 

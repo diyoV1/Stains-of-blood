@@ -117,6 +117,7 @@ local function trackable(p: BasePart, label: string)
 	p:SetAttribute(PhoneConfig.LABEL_ATTR, label)
 	p:SetAttribute(PhoneConfig.PRIORITY_ATTR, StoryConfig.OBJECTIVE_PRIORITY)
 	p:SetAttribute(PhoneConfig.ACTIVE_ATTR, true)
+	p:SetAttribute(PhoneConfig.MISSION_ATTR, "Story")
 	CollectionService:AddTag(p, PhoneConfig.TAG)
 end
 

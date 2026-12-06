@@ -22,25 +22,28 @@ return function(T: typeof(TestHarness))
 	local L = C.logic
 
 	describe("StoryConfig", function()
-		it("chapter 1 is Hollowmere, steps are known kinds with titles and texts, ends with the rite then ending", function()
-			local c = L.chapter(1)
-			expect(c ~= nil).toBe(true)
-			local ch = c :: any
-			expect(ch.map).toBe("Hollowmere")
-			local ids = {}
-			for _, s in ch.steps do
-				expect(KINDS[s.kind]).toBe(true)
-				expect(#s.title > 0).toBe(true)
-				expect(#s.texts > 0).toBe(true)
-				expect(ids[s.id]).toBe(nil)
-				ids[s.id] = true
+		it(
+			"chapter 1 is Hollowmere, steps are known kinds with titles and texts, ends with the rite then ending",
+			function()
+				local c = L.chapter(1)
+				expect(c ~= nil).toBe(true)
+				local ch = c :: any
+				expect(ch.map).toBe("Hollowmere")
+				local ids = {}
+				for _, s in ch.steps do
+					expect(KINDS[s.kind]).toBe(true)
+					expect(#s.title > 0).toBe(true)
+					expect(#s.texts > 0).toBe(true)
+					expect(ids[s.id]).toBe(nil)
+					ids[s.id] = true
+				end
+				expect(ch.steps[#ch.steps].kind).toBe("ending")
+				expect(ch.steps[#ch.steps - 1].kind).toBe("rite")
+				expect(#ch.epilogue > 0).toBe(true)
+				expect(L.chapter(99)).toBe(nil)
+				expect(L.chapter("1")).toBe(nil)
 			end
-			expect(ch.steps[#ch.steps].kind).toBe("ending")
-			expect(ch.steps[#ch.steps - 1].kind).toBe("rite")
-			expect(#ch.epilogue > 0).toBe(true)
-			expect(L.chapter(99)).toBe(nil)
-			expect(L.chapter("1")).toBe(nil)
-		end)
+		)
 		it("chapterFor needs the story mode and the chapter's map", function()
 			expect(L.chapterFor("Hollowmere", C.MODE_ID, 1)).toBe(1)
 			expect(L.chapterFor("Hollowmere", C.MODE_ID, nil)).toBe(1)

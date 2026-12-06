@@ -9,10 +9,12 @@
 -- A hit counts as a zombie hit when the player's HitFromCount went up (ZombieAIService sets HitFrom just before the
 -- damage), so trap shocks and other damage are never blocked.
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local PhoneConfig = require(Shared:WaitForChild("PhoneConfig"))
 local Shield = require(Shared:WaitForChild("ShieldConfig"))
 local EconomyConfig = require(Shared:WaitForChild("EconomyConfig"))
 local MapMarkers = require(script.Parent:WaitForChild("MapMarkers"))
@@ -40,11 +42,28 @@ local function gameState(): Instance?
 	return ReplicatedStorage:FindFirstChild("GameState")
 end
 
+-- Tracker phone (D-104 + mission pick, owner 2026-12-06): parts while lying there, then the bench until it is built.
+local function trackable(p: BasePart, label: string, active: boolean)
+	p:SetAttribute(PhoneConfig.LABEL_ATTR, label)
+	p:SetAttribute(PhoneConfig.PRIORITY_ATTR, 3)
+	p:SetAttribute(PhoneConfig.ACTIVE_ATTR, active)
+	p:SetAttribute(PhoneConfig.MISSION_ATTR, C.DISPLAY_NAME)
+	if not CollectionService:HasTag(p, PhoneConfig.TAG) then
+		CollectionService:AddTag(p, PhoneConfig.TAG)
+	end
+end
+
 local function publish()
 	local s = gameState()
 	if s then
 		s:SetAttribute(C.PARTS_ATTRIBUTE, found)
 		s:SetAttribute(C.BUILT_ATTRIBUTE, built)
+	end
+	for _, piece in pieces do
+		trackable(piece.anchor, piece.prompt.ObjectText, piece.prompt.Enabled)
+	end
+	if bench then
+		trackable(bench.anchor, "Build " .. C.DISPLAY_NAME, found >= C.PARTS_NEEDED and not built)
 	end
 	if bench then
 		local b = bench
@@ -372,6 +391,7 @@ function ShieldService.init()
 		end
 	end
 	PlayerStateService.addDamageFilter(filter)
+	publish() -- labels the bench and puts the parts on the tracker phone
 	print(string.format("[ShieldService] %d shield part(s), bench %s", #pieces, if bench then "yes" else "no"))
 end
 

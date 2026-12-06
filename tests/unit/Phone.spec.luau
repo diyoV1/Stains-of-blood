@@ -23,6 +23,23 @@ return function(T: typeof(TestHarness))
 			expect(o and o.label).toBe("near item")
 			expect(L.pick({}, v(0, 0, 0))).toBe(nil)
 		end)
+		it("lists missions once, most urgent first, and follows the chosen one", function()
+			local list = {
+				{ position = v(5, 0, 0), label = "Bench", priority = 3, mission = "Shield" },
+				{ position = v(50, 0, 0), label = "Cell", priority = 1, mission = "Wonder" },
+				{ position = v(9, 0, 0), label = "Part", priority = 3, mission = "Shield" },
+				{ position = v(2, 0, 0), label = "Altar", priority = 2, mission = "Wonder" },
+			}
+			local m = L.missions(list)
+			expect(#m).toBe(2)
+			expect(m[1]).toBe("Wonder")
+			expect(m[2]).toBe("Shield")
+			local a = L.pick(list, v(0, 0, 0), "Shield")
+			expect(a and a.label).toBe("Bench")
+			local b = L.pick(list, v(0, 0, 0), "Gone")
+			expect(b and b.label).toBe("Cell") -- unknown mission: everything counts
+			expect(L.missionOf({ position = v(0, 0, 0), label = "Solo", priority = 1 })).toBe("Solo")
+		end)
 		it("bearing: ahead 0, right positive, left negative, behind pi", function()
 			local look = v(0, 0, -1)
 			expect(math.abs(L.bearing(v(0, 0, 0), look, v(0, 0, -10)))).toBeLessThanOrEqual(1e-6)

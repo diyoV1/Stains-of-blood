@@ -16,6 +16,10 @@ local PhoneConfig = {
 	LABEL_ATTR = "ObjectiveLabel",
 	PRIORITY_ATTR = "ObjectivePriority",
 	ACTIVE_ATTR = "ObjectiveActive",
+	-- owner request 2026-12-06: "select before what mission you want to trace". Each objective names its mission;
+	-- the phone lists the missions that have something to track and follows only the chosen one.
+	MISSION_ATTR = "ObjectiveMission",
+	MAX_MISSIONS = 6, -- rows on the pick page (keys 1..6)
 
 	-- battery (share of a full charge)
 	DRAIN_PER_SEC = 1 / 40, -- 40 s of use on a full battery
@@ -37,7 +41,7 @@ local PhoneConfig = {
 
 -- Positions are plain { X, Y, Z } tables (a Vector3 works too), so the rules run in Lune without Roblox types.
 export type Vec = { X: number, Y: number, Z: number }
-export type Objective = { position: Vec, label: string, priority: number }
+export type Objective = { position: Vec, label: string, priority: number, mission: string? }
 
 local Logic = {}
 
@@ -47,8 +51,47 @@ local function dist(a: Vec, b: Vec): number
 end
 Logic.distance = dist
 
+local function missionOf(o: Objective): string
+	return o.mission or o.label
+end
+Logic.missionOf = missionOf
+
+-- The missions in `list`, once each, most urgent first (lowest priority of any of its objectives, then by name).
+function Logic.missions(list: { Objective }): { string }
+	local best: { [string]: number } = {}
+	local names: { string } = {}
+	for _, o in list do
+		local m = missionOf(o)
+		if best[m] == nil then
+			table.insert(names, m)
+			best[m] = o.priority
+		elseif o.priority < best[m] then
+			best[m] = o.priority
+		end
+	end
+	table.sort(names, function(a: string, b: string): boolean
+		if best[a] ~= best[b] then
+			return best[a] < best[b]
+		end
+		return a < b
+	end)
+	return names
+end
+
 -- The objective to track from `from`: the lowest priority number, the nearest among equals. nil when there is none.
-function Logic.pick(list: { Objective }, from: Vec): Objective?
+-- With `mission`, only that mission's objectives count (all of them when it has none left).
+function Logic.pick(list: { Objective }, from: Vec, mission: string?): Objective?
+	if mission ~= nil then
+		local only: { Objective } = {}
+		for _, o in list do
+			if missionOf(o) == mission then
+				table.insert(only, o)
+			end
+		end
+		if #only > 0 then
+			list = only
+		end
+	end
 	local best: Objective? = nil
 	local bestDist = math.huge
 	for _, o in list do

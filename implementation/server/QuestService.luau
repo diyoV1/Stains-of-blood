@@ -244,6 +244,7 @@ local function trackable(part: BasePart, label: string, priority: number, active
 	part:SetAttribute(PhoneConfig.LABEL_ATTR, label)
 	part:SetAttribute(PhoneConfig.PRIORITY_ATTR, priority)
 	part:SetAttribute(PhoneConfig.ACTIVE_ATTR, active)
+	part:SetAttribute(PhoneConfig.MISSION_ATTR, weaponName()) -- the phone's mission list shows the wonder weapon
 	CollectionService:AddTag(part, PhoneConfig.TAG)
 end
 
@@ -268,6 +269,7 @@ local function refreshAltar()
 		elseif state.stage == "done" then "Take the " .. weaponName()
 		else theme().charge .. " " .. theme().altar
 	core:SetAttribute(PhoneConfig.LABEL_ATTR, label)
+	core:SetAttribute(PhoneConfig.MISSION_ATTR, weaponName()) -- the map can change between games
 	core:SetAttribute(
 		PhoneConfig.ACTIVE_ATTR,
 		state.stage == "charge" or state.stage == "charging" or (state.stage == "done" and not everyoneClaimed())

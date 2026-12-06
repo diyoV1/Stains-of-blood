@@ -335,6 +335,9 @@ function WeaponService.giveTemporary(player: Player, weaponId: string, seconds: 
 		state.reloadToken += 1
 		state.reloading = false
 	end
+	-- Keep the shot-id window: the lent gun must start from the real last id, or a stale one rejects every shot as
+	-- "shot_id_gap" and the window never catches up (owner bug 2026-12-06: no gun damage after the Grinder).
+	lastShotIds[player] = loadout.lastShotId
 	lent[player] = { loadout = loadout, token = token }
 	WeaponService.giveLoadout(player, { weaponId })
 	player:SetAttribute("LoanEnd", workspace:GetServerTimeNow() + seconds)
@@ -362,6 +365,7 @@ function WeaponService.enterLastStand(player: Player, fallbackId: string)
 	end
 	if loadout then
 		loadouts[player] = nil -- keep the states (ammo, mags) untouched for the revive
+		lastShotIds[player] = loadout.lastShotId -- same shot-id window fix as giveTemporary
 		saved[player] = loadout
 		loadout.attachToken += 1
 		if loadout.attached then
