@@ -27,6 +27,8 @@ local IDS = {
 	"nightcleaver",
 	"lumen_lance",
 	"arc_caster",
+	"bone_lance",
+	"isotope_launcher",
 }
 local function allDefs(): { WeaponConfig.WeaponDef }
 	local out = {}

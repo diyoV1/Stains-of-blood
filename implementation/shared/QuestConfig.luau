@@ -31,4 +31,56 @@ QuestConfig.STAGE_ATTRIBUTE = "QuestStage"
 QuestConfig.CELLS_ATTRIBUTE = "QuestCells"
 QuestConfig.CHARGE_ATTRIBUTE = "QuestCharge"
 
+-- D-096: every map has its own quest names, colours and wonder weapon (the steps are the same). Picked by the map id
+-- (ReplicatedStorage attribute CurrentMap, or the Workspace.Map attribute MapId in single-map builds); unknown maps use
+-- the default (The Conduit / Arc Caster). `altar` is the charge point, `item` the three collectibles.
+export type Theme = {
+	quest: string,
+	item: string,
+	items: string,
+	altar: string,
+	charge: string, -- verb on the altar prompt ("Charge", "Wake")
+	weapon: string,
+	itemColor: { number },
+	altarColor: { number },
+}
+local DEFAULT_THEME: Theme = {
+	quest = "The Conduit",
+	item = "Storm Cell",
+	items = "Storm Cells",
+	altar = "the Conduit",
+	charge = "Charge",
+	weapon = "arc_caster",
+	itemColor = { 90, 170, 255 },
+	altarColor = { 60, 120, 220 },
+}
+QuestConfig.THEMES = {
+	Hollowmere = {
+		quest = "The Ossuary",
+		item = "Saint's Bone",
+		items = "Saint's Bones",
+		altar = "the Ossuary",
+		charge = "Wake",
+		weapon = "bone_lance",
+		itemColor = { 236, 224, 196 },
+		altarColor = { 200, 40, 30 },
+	},
+	Zone7 = {
+		quest = "The Reactor",
+		item = "Fuel Rod",
+		items = "Fuel Rods",
+		altar = "the Core",
+		charge = "Charge",
+		weapon = "isotope_launcher",
+		itemColor = { 120, 255, 90 },
+		altarColor = { 70, 200, 60 },
+	},
+} :: { [string]: Theme }
+QuestConfig.DEFAULT_THEME = DEFAULT_THEME
+
+function QuestConfig.themeFor(mapId: any): Theme
+	local t = if type(mapId) == "string" then QuestConfig.THEMES[mapId] else nil
+	return t or DEFAULT_THEME
+end
+
 return table.freeze(QuestConfig)

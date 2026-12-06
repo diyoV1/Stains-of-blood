@@ -404,6 +404,28 @@ table.insert(ARC_EXTRAS, {
 for _, e in ARC_EXTRAS do
 	e.material = Enum.Material.Neon
 end
+-- D-096 Bone Lance: bone rings along the barrel and a pale glowing tip. Original design.
+local BONE_EXTRAS = ring("BoneRing", 4, 0.24, Vector3.new(0.5, 0.16, 0.16), -1.1, Color3.fromRGB(226, 214, 186))
+table.insert(BONE_EXTRAS, {
+	name = "BoneTip",
+	size = Vector3.new(0.9, 0.22, 0.22),
+	offset = Vector3.new(0, 0.02, -2.3),
+	color = Color3.fromRGB(240, 228, 200),
+	material = Enum.Material.Neon,
+	cylinder = true,
+})
+-- D-096 Isotope Launcher: the launcher tube plus three glowing green rods on top. Original design.
+local ISOTOPE_EXTRAS: { Extra } = table.clone(LAUNCHER_EXTRAS)
+for i = 0, 2 do
+	table.insert(ISOTOPE_EXTRAS, {
+		name = "Rod" .. i,
+		size = Vector3.new(0.7, 0.13, 0.13),
+		offset = Vector3.new((i - 1) * 0.18, 0.42, -0.2),
+		color = Color3.fromRGB(120, 255, 90),
+		material = Enum.Material.Neon,
+		cylinder = true,
+	})
+end
 
 -- Katana stand-in: grip, guard and a long thin blade along -Z. Same contract as the guns (Handle = grip; Magazine and Bolt
 -- are tiny hidden parts so the reload / bolt animations have something to move; Muzzle = blade tip).
@@ -461,6 +483,14 @@ local BUILDERS: { [string]: () -> Model } = {
 	nightcleaver = WeaponModels.buildBlade,
 	lumen_lance = variantOf(WeaponModels.buildTestRifle, "LumenLance", 1.1, Color3.fromRGB(40, 48, 46), LANCE_EXTRAS),
 	arc_caster = variantOf(WeaponModels.buildTestRifle, "ArcCaster", 1.05, Color3.fromRGB(34, 40, 58), ARC_EXTRAS),
+	bone_lance = variantOf(WeaponModels.buildTestRifle, "BoneLance", 1.1, Color3.fromRGB(58, 48, 40), BONE_EXTRAS),
+	isotope_launcher = variantOf(
+		WeaponModels.buildTestRifle,
+		"IsotopeLauncher",
+		1.1,
+		Color3.fromRGB(46, 58, 44),
+		ISOTOPE_EXTRAS
+	),
 }
 
 -- D-039 imported models. The owner imports a model in Studio (3D Importer), names it after the weapon id and puts it

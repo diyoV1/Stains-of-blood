@@ -17,8 +17,21 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local QuestConfig = require(Shared:WaitForChild("QuestConfig"))
-local QuestLogic = require(Shared:WaitForChild("QuestLogic"))
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
+-- D-096: this map's names, colours and wonder weapon
+local function theme(): QuestConfig.Theme
+	local id = game:GetService("ReplicatedStorage"):GetAttribute("CurrentMap")
+	if id == nil then
+		local map = workspace:FindFirstChild("Map")
+		id = map and map:GetAttribute("MapId")
+	end
+	return QuestConfig.themeFor(id)
+end
+local function weaponName(): string
+	local def = WeaponConfig.get(theme().weapon) :: any
+	return if def then def.displayName else theme().weapon
+end
+local QuestLogic = require(Shared:WaitForChild("QuestLogic"))
 local MapMarkers = require(script.Parent:WaitForChild("MapMarkers"))
 local WeaponService = require(script.Parent:WaitForChild("WeaponService"))
 
@@ -233,14 +246,14 @@ local function refreshAltar()
 		core.Transparency = 0.6
 	elseif state.stage == "charge" then
 		prompt.Enabled = true
-		prompt.ActionText = "Charge the Conduit"
+		prompt.ActionText = theme().charge .. " " .. theme().altar
 		core.Transparency = 0.3
 	elseif state.stage == "charging" then
 		prompt.Enabled = false
 		core.Transparency = 0.3 - 0.3 * state.charge
 	else
 		prompt.Enabled = true
-		prompt.ActionText = "Take the " .. ((WeaponConfig.get(QuestConfig.REWARD_WEAPON) :: any).displayName :: string)
+		prompt.ActionText = "Take the " .. weaponName()
 		core.Transparency = 0
 	end
 end
@@ -257,9 +270,9 @@ local function onCell(index: number, player: Player)
 	cellParts[index] = nil
 	publish()
 	refreshAltar()
-	announce("cell", string.format("%s found a Storm Cell (%d/%d)", player.Name, state.cells, cellCount))
+	announce("cell", string.format("%s found a %s (%d/%d)", player.Name, theme().item, state.cells, cellCount))
 	if state.stage == "charge" then
-		announce("ready", "All Storm Cells found. Charge the Conduit!")
+		announce("ready", string.format("All %s found. %s %s!", theme().items, theme().charge, theme().altar))
 	end
 end
 
@@ -272,16 +285,16 @@ local function onAltar(player: Player)
 		if QuestLogic.startCharge(state) then
 			publish()
 			refreshAltar()
-			announce("charging", "The Conduit is charging. Hold the area!")
+			announce("charging", string.format("%s is waking. Hold the area!", theme().altar:gsub("^%l", string.upper)))
 		end
 	elseif state.stage == "done" then
-		local rewardId = QuestConfig.REWARD_WEAPON
+		local rewardId = theme().weapon
 		if WeaponService.ownedIds(player)[rewardId] or WeaponService.ownedIds(player)[rewardId .. "_forged"] then
 			return
 		end
 		if QuestLogic.claim(state, player.UserId) then
 			if WeaponService.giveWeapon(player, rewardId) then
-				announce("claim", player.Name .. " took the Arc Caster")
+				announce("claim", player.Name .. " took the " .. weaponName())
 			else
 				state.claimed[player.UserId] = nil -- could not give it (no loadout): try again later
 			end
@@ -301,14 +314,15 @@ local function build()
 	for i = 1, cellCount do
 		local spot = cellSpots[i]
 		local cell =
-			newPart("StormCell_" .. i, Vector3.new(0.8, 1.6, 0.8), color(QuestConfig.CELL_COLOR), Enum.Material.Neon)
+			newPart("StormCell_" .. i, Vector3.new(0.8, 1.6, 0.8), color(theme().itemColor), Enum.Material.Neon)
 		cell.CFrame = CFrame.new(spot) * CFrame.Angles(0, math.rad(rng:NextInteger(0, 359)), math.rad(12))
 		local light = Instance.new("PointLight")
 		light.Color = cell.Color
 		light.Range = 10
 		light.Brightness = 1.5
 		light.Parent = cell
-		local prompt = addPrompt(cell, "Take Storm Cell", "Storm Cell", QuestConfig.CELL_HOLD, QuestConfig.CELL_REACH)
+		local prompt =
+			addPrompt(cell, "Take " .. theme().item, theme().item, QuestConfig.CELL_HOLD, QuestConfig.CELL_REACH)
 		prompt.Triggered:Connect(function(player: Player)
 			onCell(i, player)
 		end)
@@ -321,7 +335,7 @@ local function build()
 		base.CanCollide = true
 		base.CFrame = CFrame.new(at + Vector3.new(0, 0.6, 0))
 		base.Parent = f
-		local core = newPart("ConduitCore", Vector3.new(4, 1, 1), color(QuestConfig.ALTAR_COLOR), Enum.Material.Neon)
+		local core = newPart("ConduitCore", Vector3.new(4, 1, 1), color(theme().altarColor), Enum.Material.Neon)
 		core.Shape = Enum.PartType.Cylinder
 		core.CFrame = CFrame.new(at + Vector3.new(0, 3.2, 0)) * CFrame.Angles(0, 0, math.rad(90))
 		core.Parent = f
@@ -329,7 +343,13 @@ local function build()
 		light.Color = core.Color
 		light.Range = 16
 		light.Parent = core
-		local prompt = addPrompt(base, "Charge the Conduit", "Conduit", QuestConfig.CLAIM_HOLD, QuestConfig.CELL_REACH)
+		local prompt = addPrompt(
+			base,
+			theme().charge .. " " .. theme().altar,
+			theme().quest,
+			QuestConfig.CLAIM_HOLD,
+			QuestConfig.CELL_REACH
+		)
 		prompt.Triggered:Connect(onAltar)
 		altarPrompt = prompt
 		altarCore = core
@@ -356,7 +376,7 @@ local function tick(dt: number)
 	publish()
 	refreshAltar()
 	if done then
-		announce("done", "The Conduit is charged! Take the Arc Caster.")
+		announce("done", string.format("%s is awake! Take the %s.", theme().quest, weaponName()))
 		if QuestConfig.REWARD_POWERUP and dropPowerup then
 			dropPowerup(at + Vector3.new(0, 0, 4))
 		end
@@ -369,7 +389,7 @@ function QuestService.resetGame()
 	state = QuestLogic.new()
 	findSpots()
 	if cellCount == 0 or altarSpot == nil then
-		warn("[QuestService] no quest spots on this map: The Conduit is off")
+		warn("[QuestService] no quest spots on this map: " .. theme().quest .. " is off")
 		cellCount = 0
 		if folder then
 			folder:ClearAllChildren()

@@ -18,6 +18,7 @@ local ComboConfig = require(Shared:WaitForChild("ComboConfig"))
 local EconomyConfig = require(Shared:WaitForChild("EconomyConfig"))
 local PowerupConfig = require(Shared:WaitForChild("PowerupConfig"))
 local QuestConfig = require(Shared:WaitForChild("QuestConfig"))
+local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
 
 local player = Players.LocalPlayer
 local FunHud = {}
@@ -146,19 +147,33 @@ function FunHud.start()
 	quest.TextXAlignment = Enum.TextXAlignment.Right
 	quest.TextColor3 = QUEST_BLUE
 
+	-- D-096: this map's quest names
+	local function mapTheme(): QuestConfig.Theme
+		local id = ReplicatedStorage:GetAttribute("CurrentMap")
+		if id == nil then
+			local map = workspace:FindFirstChild("Map")
+			id = map and map:GetAttribute("MapId")
+		end
+		return QuestConfig.themeFor(id)
+	end
+	local function qtWeapon(): string
+		local def = WeaponConfig.get(mapTheme().weapon) :: any
+		return if def then def.displayName else mapTheme().weapon
+	end
 	local function questText(gs: Instance): string
+		local qt = mapTheme()
 		local stage = gs:GetAttribute(QuestConfig.STAGE_ATTRIBUTE)
 		local cells = gs:GetAttribute(QuestConfig.CELLS_ATTRIBUTE)
 		local total = gs:GetAttribute("QuestCellTotal")
 		local charge = gs:GetAttribute(QuestConfig.CHARGE_ATTRIBUTE)
 		if stage == "cells" then
-			return string.format("The Conduit: Storm Cells %d/%d", tonumber(cells) or 0, tonumber(total) or 0)
+			return string.format("%s: %s %d/%d", qt.quest, qt.items, tonumber(cells) or 0, tonumber(total) or 0)
 		elseif stage == "charge" then
-			return "The Conduit: ready to charge"
+			return string.format("%s: %s %s", qt.quest, string.lower(qt.charge), qt.altar)
 		elseif stage == "charging" then
-			return string.format("The Conduit: charging %d%%", math.floor((tonumber(charge) or 0) * 100))
+			return string.format("%s: waking %d%%", qt.quest, math.floor((tonumber(charge) or 0) * 100))
 		elseif stage == "done" then
-			return "The Conduit: claim the Arc Caster"
+			return string.format("%s: claim the %s", qt.quest, qtWeapon())
 		end
 		return ""
 	end

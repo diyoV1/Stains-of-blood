@@ -39,6 +39,7 @@ Rule approved (D-004): code uses neutral IDs (e.g. `perk_health`, `powerup_max_a
 | Final boss + boss arena | "THE BLOOD ABBOT" in "the Blood Pit"; the "Blood Heart"; the soul "harvest" and "rite" (D-092, original fiction) |
 | Mid-round elite / mini-boss | "The Foreman" on rounds 10 and 17 (D-093) |
 | Ranged special zombie | "Spitter" (acid glob + puddle, D-095; our design, not a BO3 enemy) |
+| Map wonder weapon + its quest | Hollowmere "The Ossuary" → Bone Lance; Zone-7 "The Reactor" → Isotope Launcher; default "The Conduit" → Arc Caster (D-096) |
 
 ## Units
 BO3 distances (64-unit melee, 24-unit failsafe, 30-unit goal radius) convert via `Config.UNITS_TO_STUDS` = Roblox reference character height ÷ BO3 player height (D-002). Factor is HYPOTHESIS until BO3 player height is sourced and the reference rig is chosen. Per-value overrides allowed after playtests, each recorded with its reason.

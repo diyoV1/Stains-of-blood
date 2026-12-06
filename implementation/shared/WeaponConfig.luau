@@ -1245,6 +1245,43 @@ local ARC_CASTER = variant(TEST_RIFLE, {
 	TIMELINE_RELOAD_EMPTY = CELL_RELOAD,
 })
 
+-- D-096 per-map wonder weapons (quest rewards only, mythic, procedural models; original designs, no BO3 numbers).
+-- BONE LANCE (Hollowmere, "The Ossuary"): a slow bone-white beam that passes through every zombie in a line.
+local BONE_LANCE = variant(LUMEN_LANCE, {
+	id = "bone_lance",
+	RARITY = "mythic",
+	displayName = "Bone Lance",
+	FIRE_MODE = "semi",
+	RPM = 75,
+	MAG_SIZE = 5,
+	RESERVE_MAX = 40,
+	RELOAD_TIME = 2.6,
+	RELOAD_EMPTY_TIME = 2.6,
+	DAMAGE = 3000,
+	HEADSHOT_MULT = 1,
+	PIERCE = 25,
+	SPREAD_HIP = 0.3,
+	SPREAD_ADS = 0.03,
+	TRACER_COLOR = { 240, 228, 200 },
+})
+-- ISOTOPE LAUNCHER (Zone-7, "The Reactor"): a three-shot launcher whose green blasts are huge and stay deadly at the edge.
+local ISOTOPE_LAUNCHER = variant(SUNDER_RL, {
+	id = "isotope_launcher",
+	RARITY = "mythic",
+	displayName = "Isotope Launcher",
+	CLASS = "launcher",
+	RPM = 75,
+	MAG_SIZE = 3,
+	RESERVE_MAX = 24,
+	RELOAD_TIME = 3,
+	RELOAD_EMPTY_TIME = 3,
+	EXPLOSION_RADIUS = 20,
+	EXPLOSION_DAMAGE = 4000,
+	EXPLOSION_MIN_MULT = 0.45,
+	PROJECTILE_SPEED = 130,
+	TRACER_COLOR = { 120, 255, 90 },
+})
+
 local DEFS: { [string]: WeaponDef } = {}
 for _, def in
 	{
@@ -1266,6 +1303,8 @@ for _, def in
 		NIGHTCLEAVER,
 		LUMEN_LANCE,
 		ARC_CASTER,
+		BONE_LANCE,
+		ISOTOPE_LAUNCHER,
 	}
 do
 	-- D-039: the wall price comes from the rarity tier (test guns stay 0: never on a wall)
