@@ -162,7 +162,11 @@ local CamoConfig = {
 	GOLD = 0,
 	ULTRA = 0,
 	DEVIL = 0,
-	STAT_KEYS = { "k", "h", "s", "m", "c", "l", "g", "u", "d" },
+	-- G = 1: this gun may wear the GOAT camo (the server sets it on every gun once the account qualifies)
+	STAT_KEYS = { "k", "h", "s", "m", "c", "l", "g", "u", "d", "G" },
+	GOAT = 0,
+	GOAT_RANK = 60, -- 2026-12-06 owner pick: the GOAT camo = Soul Seals mission finished + top rank (60)
+	GOAT_TEXT = "Finish the Soul Seals mission and reach rank 60",
 }
 
 -- build the list: 54 base camos, then the four mastery camos
@@ -201,6 +205,18 @@ local MASTERY: { any } = {
 		color2 = { 14, 4, 6 },
 		reflectance = 0.25,
 		fx = "hell",
+	},
+	-- 2026-12-06 (owner: "a legendary camo that only the goats can have with tremendous amount of effects and
+	-- tracers"): account-wide, not per gun. Every mastery effect at once in gold, violet and crimson.
+	{
+		id = "goat",
+		name = "GOAT",
+		material = "Foil",
+		material2 = "ForceField",
+		color = { 255, 196, 60 },
+		color2 = { 170, 90, 255 },
+		reflectance = 0.45,
+		fx = "goat",
 	},
 }
 for _, m in MASTERY do
@@ -248,6 +264,8 @@ function Logic.unlocked(stats: Stats, index: number): boolean
 		return Logic.unlocked(stats, CamoConfig.GOLD) and n(stats, "u") >= CamoConfig.ULTRA_NEED
 	elseif index == CamoConfig.DEVIL then
 		return Logic.unlocked(stats, CamoConfig.ULTRA) and n(stats, "d") >= CamoConfig.DEVIL_NEED
+	elseif index == CamoConfig.GOAT then
+		return n(stats, "G") >= 1
 	end
 	return false
 end
@@ -271,6 +289,9 @@ function Logic.progress(stats: Stats, index: number): (number, number, string)
 			end
 		end
 		return have, CamoConfig.BASE_COUNT, string.format("Unlock all %d base camos", CamoConfig.BASE_COUNT)
+	end
+	if index == CamoConfig.GOAT then
+		return math.min(n(stats, "G"), 1), 1, CamoConfig.GOAT_TEXT
 	end
 	local key, need, text, before
 	if index == CamoConfig.GOLD then
@@ -307,6 +328,14 @@ function Logic.worn(stats: Stats): number
 		return eq
 	end
 	return Logic.best(stats)
+end
+
+-- The account may wear the GOAT camo: the Soul Seals mission finished and the top rank, or the owner (D-111).
+function Logic.goatEarned(soulSeals: any, rank: any, owner: boolean): boolean
+	if owner then
+		return true
+	end
+	return type(soulSeals) == "number" and soulSeals >= 1 and type(rank) == "number" and rank >= CamoConfig.GOAT_RANK
 end
 
 export type Kill = { head: boolean, special: boolean, multi: boolean, distance: number }

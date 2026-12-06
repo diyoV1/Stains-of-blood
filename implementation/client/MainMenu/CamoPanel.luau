@@ -50,6 +50,7 @@ local MASTERY_COLOR: { [string]: Color3 } = {
 	gold = Color3.fromRGB(255, 200, 60),
 	ultra = Color3.fromRGB(170, 120, 255),
 	devil = Color3.fromRGB(255, 40, 30),
+	goat = Color3.fromRGB(255, 225, 120), -- 2026-12-06
 }
 
 local function rgb(c: { number }): Color3
@@ -579,10 +580,10 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 	do
 		local y = (rows - 1) * rowH
 		local head = text(grid, UDim2.fromScale(1, rowH * 0.28), UDim2.fromScale(0, y), MenuConfig.COLOR_EMBER)
-		head.Text = "MASTERY  -  each one unlocks the next"
-		local order = { CamoConfig.SILVER, CamoConfig.GOLD, CamoConfig.ULTRA, CamoConfig.DEVIL }
+		head.Text = "MASTERY  -  each one unlocks the next   |   GOAT: Soul Seals + rank 60"
+		local order = { CamoConfig.SILVER, CamoConfig.GOLD, CamoConfig.ULTRA, CamoConfig.DEVIL, CamoConfig.GOAT }
 		for i, index in order do
-			swatch(index, (i - 1) / 4 + 0.006, y + rowH * 0.3, 1 / 4 - 0.012, rowH * 0.66)
+			swatch(index, (i - 1) / 5 + 0.006, y + rowH * 0.3, 1 / 5 - 0.012, rowH * 0.66)
 			local name = text(
 				swatches[index].button,
 				UDim2.fromScale(0.9, 0.4),

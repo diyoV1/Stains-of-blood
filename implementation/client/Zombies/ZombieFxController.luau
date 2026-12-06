@@ -26,6 +26,7 @@ local HitReactionLogic = require(Shared:WaitForChild("HitReactionLogic"))
 local FxSettings = require(Shared:WaitForChild("FxSettings"))
 local BloodFx = require(script.Parent:WaitForChild("BloodFx"))
 local ZombieGait = require(script.Parent:WaitForChild("ZombieGait"))
+local CamoKillFx = require(script.Parent:WaitForChild("CamoKillFx")) -- 2026-12-06 mastery camo kill bursts
 
 local CORPSE_GROUP = "ZombieCorpses" -- registered by the server (NPCService)
 local MAX_FRAME_DT = 0.1
@@ -573,6 +574,15 @@ local function onDeath(model: Model)
 			d.LocalTransparencyModifier = 0
 			table.insert(decals, d)
 		end
+	end
+	-- 2026-12-06: killed by a gun wearing a mastery camo: freeze, glow, burst (CamoKillFx) instead of a ragdoll
+	local camoStyle = CamoKillFx.styleOf(model)
+	if camoStyle then
+		c.Name = "Corpse"
+		c.Parent = folder
+		setHidden(model, true)
+		CamoKillFx.play(c, parts, camoStyle)
+		return
 	end
 	local head = model:GetAttribute("HitHead") == true
 	local headWorld = (function(): Vector3?

@@ -183,14 +183,44 @@ local function addFx(model: Model, list: { BasePart }, fx: string)
 			Color = ColorSequence.new(Color3.fromRGB(30, 4, 4)),
 		})
 		light(body, Color3.fromRGB(255, 30, 20), 1.2 * s + 4, 3)
+	elseif fx == "goat" then
+		-- 2026-12-06 GOAT: every mastery layer at once (stars + nebula, embers + hellfire), then gold glints and a
+		-- golden crown of light; the one outline below is gold.
+		addFx(model, list, "galaxy")
+		addFx(model, list, "hell")
+		for _, d in model:GetChildren() do
+			if d:IsA("Highlight") and d.Name == "CamoFx" then
+				d:Destroy()
+			end
+		end
+		emitter(body, { -- big gold glints
+			Texture = SPARKLE,
+			Rate = 24,
+			Brightness = 6,
+			Lifetime = NumberRange.new(0.3, 0.7),
+			Speed = NumberRange.new(0.02 * s, 0.08 * s),
+			Size = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0),
+				NumberSequenceKeypoint.new(0.4, sz(s, 0.16, 0.4)),
+				NumberSequenceKeypoint.new(1, 0),
+			}),
+			Color = ColorSequence.new(Color3.fromRGB(255, 240, 170), Color3.fromRGB(255, 180, 40)),
+		})
+		light(body, Color3.fromRGB(255, 200, 80), 1.5 * s + 5, 3)
 	end
 	-- a glowing outline for the top two (Roblox Highlight; at most 31 are drawn per screen)
-	if fx == "galaxy" or fx == "hell" then
+	if fx == "galaxy" or fx == "hell" or fx == "goat" then
 		local h = Instance.new("Highlight")
 		h.Name = "CamoFx"
 		h.DepthMode = Enum.HighlightDepthMode.Occluded
-		h.FillColor = if fx == "hell" then Color3.fromRGB(255, 20, 10) else Color3.fromRGB(150, 80, 255)
-		h.OutlineColor = if fx == "hell" then Color3.fromRGB(255, 60, 30) else Color3.fromRGB(200, 150, 255)
+		h.FillColor = if fx == "hell"
+			then Color3.fromRGB(255, 20, 10)
+			elseif fx == "goat" then Color3.fromRGB(255, 190, 50)
+			else Color3.fromRGB(150, 80, 255)
+		h.OutlineColor = if fx == "hell"
+			then Color3.fromRGB(255, 60, 30)
+			elseif fx == "goat" then Color3.fromRGB(255, 235, 150)
+			else Color3.fromRGB(200, 150, 255)
 		h.FillTransparency = 0.88
 		h.OutlineTransparency = 0.1
 		h.Adornee = model

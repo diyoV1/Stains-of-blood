@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local SoundConfig = require(Shared:WaitForChild("SoundConfig"))
 local FxSettings = require(Shared:WaitForChild("FxSettings"))
+local CamoStyle = require(Shared:WaitForChild("CamoStyle")) -- 2026-12-06 camo tracers
 
 local WeaponFxClient = {}
 
@@ -28,7 +29,16 @@ local BRASS = Color3.fromRGB(190, 150, 70)
 local BLOOD = Color3.fromRGB(110, 14, 14)
 local HIDDEN = CFrame.new(0, -5000, 0)
 
-type Tracer = { part: Part, from: Vector3, to: Vector3, startedAt: number, active: boolean }
+type Tracer = {
+	part: Part,
+	from: Vector3,
+	to: Vector3,
+	startedAt: number,
+	active: boolean,
+	style: CamoStyle.Style?, -- 2026-12-06: a mastery camo's tracer (colour, width, sparks)
+	sparked: boolean,
+}
+local STYLED_SECONDS = 0.09 -- a camo tracer travels a little slower so its colour reads
 type Shell = { part: Part, expires: number }
 type Flash = { part: Part, expires: number }
 
@@ -115,8 +125,32 @@ function WeaponFxClient.start(shellMax: number, holeMax: number, soundMap: { [st
 		part.Transparency = 1
 		baseFx(part)
 		part.CFrame = HIDDEN
+		-- 2026-12-06: sparks shed along a camo tracer (emitted once per shot, they linger after the streak)
+		local sparks = Instance.new("ParticleEmitter")
+		sparks.Name = "CamoSparks"
+		sparks.Enabled = false
+		sparks.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		sparks.LightEmission = 1
+		sparks.Brightness = 4
+		sparks.Lifetime = NumberRange.new(0.25, 0.55)
+		sparks.Speed = NumberRange.new(0.5, 2)
+		sparks.SpreadAngle = Vector2.new(180, 180)
+		sparks.Drag = 3
+		sparks.Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.22),
+			NumberSequenceKeypoint.new(1, 0),
+		})
+		sparks.Parent = part
 		part.Parent = root
-		table.insert(tracers, { part = part, from = Vector3.zero, to = Vector3.zero, startedAt = 0, active = false })
+		table.insert(tracers, {
+			part = part,
+			from = Vector3.zero,
+			to = Vector3.zero,
+			startedAt = 0,
+			active = false,
+			style = nil,
+			sparked = false,
+		})
 	end
 	for _ = 1, ROCKET_POOL do
 		local part = Instance.new("Part")
@@ -253,15 +287,24 @@ function WeaponFxClient.setSounds(soundMap: { [string]: string })
 end
 
 -- Streak from `from` to `to`, travelling in TRACER_SECONDS. D-039: `color` tints it (laser beam); `thick` widens it.
-function WeaponFxClient.tracer(from: Vector3, to: Vector3, now: number, color: Color3?, thick: boolean?)
+-- 2026-12-06: `style` (CamoStyle, the shooter's mastery camo) overrides the colour, widens the streak and sheds sparks.
+function WeaponFxClient.tracer(
+	from: Vector3,
+	to: Vector3,
+	now: number,
+	color: Color3?,
+	thick: boolean?,
+	style: CamoStyle.Style?
+)
 	if not started or (to - from).Magnitude < 0.5 then
 		return
 	end
 	local t = tracers[nextTracer]
 	nextTracer = nextTracer % #tracers + 1
 	t.from, t.to, t.startedAt, t.active = from, to, now, true
-	t.part.Transparency = 0.15
-	t.part.Color = color or TRACER_DEFAULT
+	t.style, t.sparked = style, false
+	t.part.Transparency = if style then 0 else 0.15
+	t.part.Color = if style then style.tracer else color or TRACER_DEFAULT
 	t.part:SetAttribute("Thick", thick == true)
 end
 
@@ -500,8 +543,9 @@ function WeaponFxClient.step(now: number)
 		if t.active then
 			local delta = t.to - t.from
 			local dist = delta.Magnitude
-			local trail = math.min(TRACER_TRAIL, dist)
-			local progress = (now - t.startedAt) / TRACER_SECONDS
+			local style = t.style
+			local trail = math.min(TRACER_TRAIL * (if style then style.trail else 1), dist)
+			local progress = (now - t.startedAt) / (if style then STYLED_SECONDS else TRACER_SECONDS)
 			if progress >= 1 then
 				t.active = false
 				t.part.Transparency = 1
@@ -513,8 +557,28 @@ function WeaponFxClient.step(now: number)
 				local dir = delta / dist
 				local length = math.max(0.05, head - tail)
 				local w = if t.part:GetAttribute("Thick") == true then TRACER_THICKNESS * 3 else TRACER_THICKNESS
+				if style then
+					w *= style.width
+				end
 				t.part.Size = Vector3.new(w, w, length)
 				t.part.CFrame = CFrame.lookAt(t.from + dir * (tail + length / 2), t.from + dir * head)
+				if style then
+					local cycle = style.cycle
+					if cycle then -- GOAT: the streak rolls through its palette
+						local f = ((now * 3 + progress) % 1) * #cycle
+						local i = math.floor(f)
+						t.part.Color = cycle[i + 1]:Lerp(cycle[(i + 1) % #cycle + 1], f - i)
+					end
+					if not t.sparked and progress > 0.5 then
+						t.sparked = true
+						local sparks = t.part:FindFirstChild("CamoSparks")
+						local n = FxSettings.particles(if cycle then 14 else 7, false)
+						if sparks and sparks:IsA("ParticleEmitter") and n > 0 then
+							sparks.Color = ColorSequence.new(style.tracer, style.tracer2)
+							sparks:Emit(n)
+						end
+					end
+				end
 			end
 		end
 	end

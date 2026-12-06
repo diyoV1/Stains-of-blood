@@ -72,6 +72,41 @@ local function publishProgress(player: Player, entry: Entry)
 	player:SetAttribute(C.PROGRESS_ATTRIBUTE, HttpService:JSONEncode(entry.guns))
 end
 
+-- 2026-12-06 GOAT camo: account-wide. Once the account qualifies (Soul Seals finished + rank 60, or the owner), every
+-- gun gets stat G = 1 (saved) and the GOAT goes on by itself (eq = 0 -> wear the best).
+local function grantGoat(player: Player, entry: Entry)
+	if
+		not L.goatEarned(
+			player:GetAttribute("Life_SoulSeals"),
+			player:GetAttribute("Rank"),
+			OwnerService.isOwner(player)
+		)
+	then
+		return
+	end
+	local changed = false
+	for _, id in WeaponConfig.ids() do
+		local def = WeaponConfig.get(id) :: any
+		if def and not def.FORGED and string.sub(id, 1, 5) ~= "test_" then
+			local stats = entry.guns[id]
+			if stats == nil then
+				stats = {}
+				entry.guns[id] = stats
+			end
+			if (stats.G or 0) < 1 then
+				stats.G = 1
+				stats.eq = 0
+				changed = true
+			end
+		end
+	end
+	if changed then
+		entry.dirty = true
+		publishWorn(player, entry)
+		publishProgress(player, entry)
+	end
+end
+
 local function isSpecial(zombieId: number): boolean
 	local handle = NPCService.getHandle(zombieId)
 	return handle ~= nil and type(handle.model:GetAttribute("Variant")) == "string"
@@ -194,6 +229,14 @@ local function load(player: Player)
 	if player.Parent then
 		publishWorn(player, entry)
 		publishProgress(player, entry)
+		grantGoat(player, entry)
+		for _, attr in { "Rank", "Life_SoulSeals", "IsOwner" } do
+			player:GetAttributeChangedSignal(attr):Connect(function()
+				if entries[player] == entry then
+					grantGoat(player, entry)
+				end
+			end)
+		end
 	end
 end
 

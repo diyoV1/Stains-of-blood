@@ -27,6 +27,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Signal = require(Shared:WaitForChild("Signal"))
 local WeaponMath = require(Shared:WaitForChild("WeaponMath"))
+local CamoStyle = require(Shared:WaitForChild("CamoStyle")) -- 2026-12-06 camo kill bursts
 local NPCService = require(script.Parent:WaitForChild("NPCService"))
 
 export type ShotResult = {
@@ -208,6 +209,7 @@ local function applyHit(
 		model:SetAttribute("HitClass", hitClass)
 		model:SetAttribute("HitDist", distance)
 		model:SetAttribute("HitCount", ((model:GetAttribute("HitCount") :: number?) or 0) + 1)
+		model:SetAttribute("HitCamo", CamoStyle.mastery(player, def.id)) -- 2026-12-06 camo kill burst (CamoKillFx)
 	end
 	if damageModifier then
 		local modified = damageModifier(player, zombieId, damage)

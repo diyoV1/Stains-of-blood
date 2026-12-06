@@ -16,12 +16,24 @@ export type Profile = {
 	XP: number, -- D-098
 	Story1: number, -- D-107: 1 = STORY chapter 1 finished
 	Banner: number, -- D-109: equipped banner id (BannerConfig; 0 = default)
+	SoulSeals: number, -- 2026-12-06: 1 = the Soul Seals mission finished (GOAT camo, with rank 60)
 }
 
 export type Badge = { key: string, name: string, id: number, stat: string, atLeast: number }
 
-local FIELDS =
-	{ "Kills", "Headshots", "Downs", "Revives", "Games", "Victories", "HighestRound", "XP", "Story1", "Banner" }
+local FIELDS = {
+	"Kills",
+	"Headshots",
+	"Downs",
+	"Revives",
+	"Games",
+	"Victories",
+	"HighestRound",
+	"XP",
+	"Story1",
+	"Banner",
+	"SoulSeals",
+}
 
 local ProfileConfig = {
 	STORE_NAME = "SoB_Profile_v1",
@@ -74,6 +86,7 @@ function Logic.defaults(): Profile
 		HighestRound = 0,
 		XP = 0,
 		Story1 = 0,
+		SoulSeals = 0,
 		Banner = 0,
 	}
 end

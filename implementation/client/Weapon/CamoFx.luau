@@ -52,6 +52,20 @@ local function folder(): Folder
 	return nf
 end
 
+-- 2026-12-06 GOAT camo palette: gold, violet, crimson, white-gold
+local GOAT_COLORS = {
+	Color3.fromRGB(255, 190, 40),
+	Color3.fromRGB(150, 70, 255),
+	Color3.fromRGB(230, 20, 40),
+	Color3.fromRGB(255, 245, 200),
+}
+local function goatColor(x: number): Color3
+	local n = #GOAT_COLORS
+	local f = (x % 1) * n
+	local i = math.floor(f)
+	return GOAT_COLORS[i + 1]:Lerp(GOAT_COLORS[(i + 1) % n + 1], f - i)
+end
+
 local function makeAtom(s: number, i: number, parent: Instance?): Atom
 	local ball = Instance.new("Part")
 	ball.Name = "Atom"
@@ -136,9 +150,13 @@ local function makeState(model: Model, fx: string, atomParent: Instance?): State
 	end
 	local s = math.max(size.X, size.Y, size.Z, 0.5)
 	local atoms: { Atom } = {}
-	if fx == "hell" then
+	if fx == "hell" or fx == "goat" then
 		for i = 1, ATOMS do
-			table.insert(atoms, makeAtom(s, i, atomParent))
+			local atom = makeAtom(s, i, atomParent)
+			if fx == "goat" then
+				atom.ball.Color = GOAT_COLORS[(i - 1) % #GOAT_COLORS + 1]
+			end
+			table.insert(atoms, atom)
 		end
 	end
 	local textures: { Texture } = {}
@@ -208,6 +226,8 @@ local function textureStep(st: State, t: number)
 		elseif st.fx == "galaxy" then
 			local v = 0.85 + 0.15 * math.sin(t * 2)
 			tex.Color3 = Color3.new(v, v, 1)
+		elseif st.fx == "goat" then
+			tex.Color3 = Color3.new(1, 1, 1):Lerp(goatColor(t * 0.2), 0.5 + 0.3 * pulse)
 		elseif st.fx == "shine" then
 			local band = (t % 2.4) / 1.6 * 1.4 - 0.2
 			local part = tex.Parent
@@ -219,8 +239,13 @@ local function textureStep(st: State, t: number)
 	end
 	local h = st.highlight
 	if h then
-		h.OutlineTransparency = if st.fx == "hell" then 0.35 - 0.35 * pulse else 0.15 + 0.15 * math.sin(t * 2)
-		h.FillTransparency = if st.fx == "hell" then 0.9 - 0.15 * pulse else 0.88
+		h.OutlineTransparency = if st.fx == "hell" or st.fx == "goat"
+			then 0.35 - 0.35 * pulse
+			else 0.15 + 0.15 * math.sin(t * 2)
+		h.FillTransparency = if st.fx == "hell" or st.fx == "goat" then 0.9 - 0.15 * pulse else 0.88
+		if st.fx == "goat" then
+			h.OutlineColor = goatColor(t * 0.25)
+		end
 	end
 end
 
@@ -239,6 +264,20 @@ local function colorStep(st: State, t: number)
 			local hue = 0.62 + 0.28 * wave -- deep blue -> violet -> pink
 			local value = if info.second then 0.75 + 0.25 * wave else 0.18 + 0.12 * wave
 			info.part.Color = Color3.fromHSV(hue % 1, 0.85, value)
+		end
+	elseif st.fx == "goat" then
+		-- colours roll along the gun through gold, violet and crimson, with the hell heartbeat in the light
+		local beat = t % 1.1
+		local pulse = math.max(0, 1 - math.abs(beat - 0.1) / 0.1) + 0.6 * math.max(0, 1 - math.abs(beat - 0.35) / 0.1)
+		for _, info in st.parts do
+			local c = goatColor(t * 0.22 + info.u * 0.9)
+			info.part.Color = if info.second then c else c:Lerp(Color3.new(1, 1, 1), 0.15 * pulse)
+			info.part.Reflectance = math.min(1, info.reflectance + 0.3 * pulse)
+		end
+		local l = st.light
+		if l then
+			l.Brightness = 2 + 2 * pulse
+			l.Color = goatColor(t * 0.25)
 		end
 	elseif st.fx == "hell" then
 		-- heartbeat: two quick throbs a second and a rest
@@ -310,7 +349,8 @@ function CamoFx.preview(model: Model, parent: Instance): Preview
 		ghosts[i], history[i] = {}, {}
 		local d = atom.ball.Size.X
 		for k = 1, GHOSTS do
-			local g = neonBall(parent, d * (1 - k / (GHOSTS + 2)), Color3.fromRGB(255, 40 - k * 3, 10))
+			local ghostColor = if fx == "goat" then atom.ball.Color else Color3.fromRGB(255, 40 - k * 3, 10)
+			local g = neonBall(parent, d * (1 - k / (GHOSTS + 2)), ghostColor)
 			g.Transparency = 0.25 + 0.7 * k / GHOSTS
 			table.insert(ghosts[i], g)
 			table.insert(extras, g)
@@ -319,12 +359,13 @@ function CamoFx.preview(model: Model, parent: Instance): Preview
 	-- stars / embers / glints: { ball, local offset, phase, speed }
 	type Spark = { ball: Part, at: Vector3, phase: number, speed: number }
 	local sparks: { Spark } = {}
-	local count = if fx == "galaxy" then 22 elseif fx == "hell" then 16 else 6
+	local count = if fx == "galaxy" then 22 elseif fx == "hell" then 16 elseif fx == "goat" then 34 else 6
 	local _, size = model:GetBoundingBox()
 	for _ = 1, count do
 		local color = if fx == "galaxy"
 			then Color3.fromHSV(0.6 + rng:NextNumber() * 0.3, 0.3, 1)
 			elseif fx == "hell" then Color3.fromRGB(255, rng:NextInteger(20, 90), 10)
+			elseif fx == "goat" then GOAT_COLORS[rng:NextInteger(1, #GOAT_COLORS)]
 			else Color3.new(1, 1, 1)
 		local b = neonBall(parent, s * (if fx == "galaxy" then 0.012 else 0.016), color)
 		local at = Vector3.new(
@@ -360,7 +401,7 @@ function CamoFx.preview(model: Model, parent: Instance): Preview
 				if fx == "hell" then
 					at += Vector3.new(0, u * 0.5 * s, 0) -- embers rise and fade
 					sp.ball.Transparency = u
-				elseif fx == "galaxy" then
+				elseif fx == "galaxy" or fx == "goat" then
 					sp.ball.Transparency = 0.15 + 0.85 * (0.5 + 0.5 * math.sin((t * sp.speed + sp.phase) * 5))
 				else
 					sp.ball.Transparency = if u < 0.12 then 0.1 + u * 7 else 1 -- a quick glint now and then

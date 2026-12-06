@@ -45,6 +45,7 @@ local HudController = require(ClientRoot:WaitForChild("Hud"):WaitForChild("HudCo
 local RecoilAdapter = require(script.Parent:WaitForChild("RecoilAdapter"))
 local Viewmodel = require(script.Parent:WaitForChild("Viewmodel"))
 local Fx = require(script.Parent:WaitForChild("WeaponFxClient"))
+local CamoStyle = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CamoStyle")) -- camo tracers
 
 type WeaponDef = WeaponConfig.WeaponDef
 local F = WeaponFeelConfig
@@ -368,7 +369,14 @@ local function fire(d: WeaponDef, camera: Camera, now: number, moveState: string
 		end
 		if i <= PELLET_TRACERS and d.TRACER_EVERY > 0 and shotsFired % d.TRACER_EVERY == 0 then
 			local hitPos = if result then result.Position else origin + Vector3.new(pd.x, pd.y, pd.z) * TRACER_FAR
-			Fx.tracer(currentVm.muzzle.WorldPosition, hitPos, now, tint, attack == "beam")
+			Fx.tracer(
+				currentVm.muzzle.WorldPosition,
+				hitPos,
+				now,
+				tint,
+				attack == "beam",
+				CamoStyle.forPlayer(player, d.id)
+			)
 		end
 		if result then
 			if zombieIdOf(result.Instance) then
@@ -1146,7 +1154,7 @@ local function connectRemotes()
 				from = muzzle.WorldPosition
 			end
 			Fx.otherFlash(from, now)
-			Fx.tracer(from, hitPos, now)
+			Fx.tracer(from, hitPos, now, nil, nil, CamoStyle.forPlayer(shooter))
 			local back = from - hitPos
 			if surface == 0 then
 				Fx.impact(hitPos, back, STONE, "world")
