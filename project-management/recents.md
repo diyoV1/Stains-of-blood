@@ -18,7 +18,40 @@ Claude adds an entry at the end of every session (before the last commit). Keep 
 - **Fixed:** owner KILL ALL did nothing before. It works now.
 - Tested in Studio: seal 1 from start to finish, the altar, the summon and the companion shooting.
 
-**Next:**
+**Next: THE 25 LIST** (owner 2026-12-06; say "continue" to start at #1, or pick a number)
+
+*To build (Claude):*
+1. UI overhaul: mockups for owner approval (main menu, gunsmith, HUD)
+2. UI overhaul: build it once approved
+3. Glide Stock attachment
+4. Punch Rounds attachment (shoot through zombies)
+5. Twin Zoom attachment
+6. Hunter/Heat sight attachment
+7. Twin Pistols attachment
+8. Ping to mark and teammate outlines
+9. Boss playtest and tuning
+10. Phone and controller pass
+11. Performance pass
+12. Tutorial hints
+13. Hide the zombie HUD in PvP
+14. Kill feed icon box
+
+*To check in a real match:*
+15. Soul Seals: rooms 2-5, the warden's pulse, co-op
+16. GOAT camo, camo tracers, kill bursts
+17. Wonder weapon models
+18. Blood rite final boss in a full run
+19. Grave Charge mines, held-F window repair, perk numbers, aim assist feel
+
+*Waiting on the owner:*
+20. 2-player PvP hit test
+21. Sounds
+22. Publish the place (saving and leaderboard)
+23. Badge ids
+24. Real phone and controller test
+25. Full playtest of `builds/all-maps.rbxlx`
+
+**Soul Seals check details:**
 1. **Owner play check:** break a seal yourself (or use F8 > SOUL SEAL TRIAL). Check:
    - room lighting, warden size and pulse;
    - the item models for seals 2-5 (only the lantern was seen);
