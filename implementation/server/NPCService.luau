@@ -56,6 +56,12 @@ local ZombieHealth = require(Shared:WaitForChild("ZombieHealth"))
 local ZombieBodyConfig = require(Shared:WaitForChild("ZombieBodyConfig"))
 local ZombieLookConfig = require(Shared:WaitForChild("ZombieLookConfig"))
 
+-- D-094: the difficulty picked with the map (Normal when none).
+local DifficultyConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DifficultyConfig"))
+local function difficulty(): DifficultyConfig.Preset
+	return DifficultyConfig.logic.preset(ReplicatedStorage:GetAttribute(DifficultyConfig.ATTRIBUTE))
+end
+
 export type ZombieHandle = {
 	id: number,
 	model: Model,
@@ -954,7 +960,7 @@ function NPCService.spawn(cframe: CFrame, round: number): ZombieHandle?
 	if alive >= Config.ZOMBIE_AI_LIMIT then
 		return nil
 	end
-	local maxHealth = healthForRound(round)
+	local maxHealth = DifficultyConfig.logic.health(healthForRound(round), difficulty()) -- D-094
 
 	local entry = takeModel()
 	nextId += 1

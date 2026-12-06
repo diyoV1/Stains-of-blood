@@ -16,6 +16,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local MenuSettings = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MenuSettings"))
+local DifficultyConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DifficultyConfig"))
 local ButtonFx = require(script.Parent:WaitForChild("ButtonFx"))
 local MenuConfig = require(script.Parent:WaitForChild("MenuConfig"))
 local MenuSounds = require(script.Parent:WaitForChild("MenuSounds"))
@@ -405,6 +406,9 @@ function MenuController.start()
 	---------------------------------------------------------------- 2026-12-04 PLAY: choose a mode
 	local modes: CardPanel.Panel
 	local onPlay: () -> ()
+	-- D-094: the difficulty goes to the server with the map choice
+	local chosenDifficulty = DifficultyConfig.DEFAULT
+	local difficultyPanel: CardPanel.Panel? = nil
 
 	---------------------------------------------------------------- D-065 map step (all-maps place only)
 	local function waitServerReady()
@@ -468,7 +472,7 @@ function MenuController.start()
 					return
 				end
 				if remote and remote:IsA("RemoteEvent") then
-					remote:FireServer(mapIds[i])
+					remote:FireServer(mapIds[i], chosenDifficulty)
 				end
 				startWhenReady("Loading " .. cards[i].title .. "...")
 			end, function()
@@ -523,7 +527,31 @@ function MenuController.start()
 		function(i: number)
 			player:SetAttribute("ChosenMode", if i == 1 then "solo" else "coop")
 			modes.close()
-			openMaps()
+			local select = ReplicatedStorage:FindFirstChild("MapSelect")
+			if select == nil or select:GetAttribute("Pending") ~= true then
+				openMaps() -- the map (and so the difficulty) is already set on this server
+				return
+			end
+			if difficultyPanel == nil then
+				local colors = {
+					Color3.fromRGB(70, 150, 90),
+					Color3.fromRGB(200, 140, 40),
+					Color3.fromRGB(190, 30, 30),
+				}
+				local cards: { CardPanel.Card } = {}
+				for k, preset in DifficultyConfig.PRESETS do
+					table.insert(cards, { title = preset.name, body = preset.blurb, color = colors[k] or colors[2] })
+				end
+				difficultyPanel = CardPanel.new(scaled, deps, "HOW HARD?", cards, #cards, function(k: number)
+					chosenDifficulty = DifficultyConfig.PRESETS[k].id(difficultyPanel :: CardPanel.Panel).close()
+					openMaps()
+				end, function()
+					(difficultyPanel :: CardPanel.Panel).close()
+					modes.open()
+				end)
+				difficultyPanel.setSubtitle("Everyone on this server plays it. Normal is the game as designed.")
+			end
+			(difficultyPanel :: CardPanel.Panel).open()
 		end,
 		closeModes
 	)
@@ -595,6 +623,9 @@ function MenuController.start()
 		credits.destroy()
 		loadout.destroy()
 		modes.destroy()
+		if difficultyPanel then
+			difficultyPanel.destroy()
+		end
 		if mapsPanel then
 			mapsPanel.destroy()
 		end

@@ -301,6 +301,13 @@ end
 if RoundService and MineService then
 	RoundService.RoundStarted.connect(MineService.onRound)
 end
+if PlayerStateService and not isDeathmatch then
+	-- D-094: the difficulty scales the damage players take (zombies, bosses, hazards)
+	local DifficultyConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DifficultyConfig"))
+	PlayerStateService.addDamageFilter(function(_player: Player, amount: number): number
+		return amount * DifficultyConfig.logic.preset(ReplicatedStorage:GetAttribute(DifficultyConfig.ATTRIBUTE)).DAMAGE
+	end)
+end
 if PlayerStateService and MineService then
 	PlayerStateService.Died.connect(MineService.onDeath)
 end

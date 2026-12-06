@@ -1,0 +1,47 @@
+--!strict
+-- Unit tests for implementation/shared/DifficultyConfig.luau (D-094).
+
+local TestHarness = require("../TestHarness")
+local D = require("../../implementation/shared/DifficultyConfig")
+
+return function(T: typeof(TestHarness))
+	local describe, it, expect = T.describe, T.it, T.expect
+	local L = D.logic
+
+	describe("DifficultyConfig.preset", function()
+		it("unknown ids fall back to Normal", function()
+			expect(L.preset(nil).id).toBe("normal")
+			expect(L.preset("godmode").id).toBe("normal")
+			expect(L.preset(42).id).toBe("normal")
+			expect(L.preset("hard").id).toBe("hard")
+		end)
+		it("Normal changes nothing", function()
+			local n = L.preset("normal")
+			expect(L.count(37, n)).toBe(37)
+			expect(L.health(950, n)).toBe(950)
+			expect(L.speedRound(7, n)).toBe(7)
+			expect(n.DAMAGE).toBe(1)
+		end)
+		it("Easy is easier and Hard is harder on every axis", function()
+			local e, n, h = L.preset("easy"), L.preset("normal"), L.preset("hard")
+			expect(e.HEALTH < n.HEALTH and n.HEALTH < h.HEALTH).toBe(true)
+			expect(e.COUNT < n.COUNT and n.COUNT < h.COUNT).toBe(true)
+			expect(e.DAMAGE < n.DAMAGE and n.DAMAGE < h.DAMAGE).toBe(true)
+			expect(e.SPEED_ROUNDS < 0 and h.SPEED_ROUNDS > 0).toBe(true)
+			expect(e.START_POINTS >= n.START_POINTS).toBe(true)
+		end)
+	end)
+	describe("DifficultyConfig rules", function()
+		it("never below 1 zombie, 1 health, round 1", function()
+			local e = L.preset("easy")
+			expect(L.count(1, e)).toBe(1)
+			expect(L.health(1, e)).toBe(1)
+			expect(L.speedRound(1, e)).toBe(1)
+		end)
+		it("isValid accepts only the preset ids", function()
+			expect(L.isValid("easy")).toBe(true)
+			expect(L.isValid("EASY")).toBe(false)
+			expect(L.isValid(nil)).toBe(false)
+		end)
+	end)
+end

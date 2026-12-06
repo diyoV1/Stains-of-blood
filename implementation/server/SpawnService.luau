@@ -31,6 +31,12 @@ local MapMarkers = require(script.Parent:WaitForChild("MapMarkers"))
 local NPCService = require(script.Parent:WaitForChild("NPCService"))
 local ZoneService = require(script.Parent:WaitForChild("ZoneService"))
 
+-- D-094: the difficulty picked with the map (Normal when none).
+local DifficultyConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DifficultyConfig"))
+local function difficulty(): DifficultyConfig.Preset
+	return DifficultyConfig.logic.preset(ReplicatedStorage:GetAttribute(DifficultyConfig.ATTRIBUTE))
+end
+
 local SpawnService = {}
 
 -- Fired as (handle: NPCService.ZombieHandle, spawn: ZombieSpawn record) after each successful spawn.
@@ -126,6 +132,7 @@ function SpawnService.startRound(round: number, players: number, budgetShare: nu
 	if budgetShare and budgetShare >= 0 and budgetShare < 1 then
 		total = math.max(1, math.floor(total * budgetShare + 0.5))
 	end
+	total = DifficultyConfig.logic.count(total, difficulty()) -- D-094
 	local delay = f.spawnDelay(round, players)
 
 	SpawnService.stopRound()

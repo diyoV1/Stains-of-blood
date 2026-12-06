@@ -13,6 +13,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local RoundConfig = require(Shared:WaitForChild("RoundConfig"))
+local DifficultyConfig = require(Shared:WaitForChild("DifficultyConfig"))
 
 local player = Players.LocalPlayer
 local RoundStatus = {}
@@ -59,7 +60,27 @@ function RoundStatus.start()
 	label.TextStrokeTransparency = 0.4
 	label.Text = ""
 	label.Parent = gui
+	-- D-094: a small difficulty tag above it (only when not Normal)
+	local tag = Instance.new("TextLabel")
+	tag.AnchorPoint = Vector2.new(0.5, 0)
+	tag.Position = UDim2.fromScale(0.5, 0.035)
+	tag.Size = UDim2.fromScale(0.2, 0.022)
+	tag.BackgroundTransparency = 1
+	tag.Font = Enum.Font.GothamBlack
+	tag.TextScaled = true
+	tag.TextStrokeTransparency = 0.4
+	tag.Visible = false
+	tag.Parent = gui
 	gui.Parent = player:WaitForChild("PlayerGui")
+	local function showDifficulty()
+		local preset = DifficultyConfig.logic.preset(ReplicatedStorage:GetAttribute(DifficultyConfig.ATTRIBUTE))
+		tag.Text = string.upper(preset.name)
+		tag.TextColor3 = if preset.id == "hard" then Color3.fromRGB(220, 40, 30) else Color3.fromRGB(110, 190, 120)
+		tag.Visible = preset.id ~= "normal" and player:GetAttribute("MenuOpen") ~= true
+	end
+	showDifficulty()
+	ReplicatedStorage:GetAttributeChangedSignal(DifficultyConfig.ATTRIBUTE):Connect(showDifficulty)
+	player:GetAttributeChangedSignal("MenuOpen"):Connect(showDifficulty)
 
 	task.spawn(function()
 		local folder = ReplicatedStorage:WaitForChild(RoundConfig.STATE_FOLDER, 30)

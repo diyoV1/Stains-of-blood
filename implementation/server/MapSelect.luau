@@ -18,6 +18,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
+local DifficultyConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DifficultyConfig"))
+
 local MapSelect = {}
 
 type Entry = { id: string, name: string, blurb: string, order: number }
@@ -107,7 +109,8 @@ function MapSelect.resolve(): string?
 	local chosen: string? = nil
 	local lastTry: { [Player]: number } = {}
 	local signal = Instance.new("BindableEvent")
-	local conn = choose.OnServerEvent:Connect(function(player: Player, id: any)
+	local difficulty = DifficultyConfig.DEFAULT
+	local conn = choose.OnServerEvent:Connect(function(player: Player, id: any, wanted: any)
 		if chosen ~= nil or type(id) ~= "string" or #id > 64 then
 			return
 		end
@@ -121,6 +124,10 @@ function MapSelect.resolve(): string?
 			return
 		end
 		chosen = id
+		-- D-094: the difficulty comes with the map choice (unknown -> Normal)
+		if DifficultyConfig.logic.isValid(wanted) then
+			difficulty = wanted
+		end
 		signal:Fire()
 	end)
 	print(string.format("[MapSelect] waiting for a map choice (%d maps)", #list))
@@ -138,9 +145,10 @@ function MapSelect.resolve(): string?
 	maps:Destroy() -- the other maps' tagged markers must not reach MapMarkers
 	folder:SetAttribute("Pending", false)
 	ReplicatedStorage:SetAttribute("CurrentMap", id)
+	ReplicatedStorage:SetAttribute(DifficultyConfig.ATTRIBUTE, difficulty)
 	local mode = entry:GetAttribute("Mode") -- D-090: "Deathmatch" maps run the PvP mode (Main.server reads this)
 	ReplicatedStorage:SetAttribute("GameMode", if type(mode) == "string" then mode else "Zombies")
-	print("[MapSelect] map: " .. id)
+	print("[MapSelect] map: " .. id .. ", difficulty: " .. difficulty)
 	return id
 end
 

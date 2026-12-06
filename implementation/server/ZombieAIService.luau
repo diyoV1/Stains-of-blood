@@ -48,6 +48,12 @@ local BarricadeConfig =
 local NPCService = require(script.Parent:WaitForChild("NPCService"))
 local SpawnService = require(script.Parent:WaitForChild("SpawnService"))
 
+-- D-094: the difficulty picked with the map (Normal when none).
+local DifficultyConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DifficultyConfig"))
+local function difficulty(): DifficultyConfig.Preset
+	return DifficultyConfig.logic.preset(ReplicatedStorage:GetAttribute(DifficultyConfig.ATTRIBUTE))
+end
+
 type EntryState = {
 	stage: Logic.EntryStage,
 	barricadeId: string,
@@ -683,9 +689,12 @@ local function register(handle: NPCService.ZombieHandle, spawn: any)
 	end
 	local now = os.clock()
 	local f = assert(formulas, "[ZombieAIService] used before init()")
-	local tier = f.rollSpeedTier(handle.round, function(min: number, max: number): number
-		return rng:NextInteger(min, max)
-	end)
+	local tier = f.rollSpeedTier(
+		DifficultyConfig.logic.speedRound(handle.round, difficulty()),
+		function(min: number, max: number): number
+			return rng:NextInteger(min, max)
+		end
+	)
 
 	local path = PathfindingService:CreatePath({
 		AgentRadius = Config.ZOMBIE_PATH_AGENT_RADIUS,

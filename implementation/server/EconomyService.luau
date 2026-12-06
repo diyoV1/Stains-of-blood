@@ -18,6 +18,12 @@ local EconomyLogic = require(Shared:WaitForChild("EconomyLogic"))
 local Signal = require(Shared:WaitForChild("Signal"))
 local DamageService = require(script.Parent:WaitForChild("DamageService"))
 
+-- D-094: the difficulty picked with the map (Normal when none).
+local DifficultyConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DifficultyConfig"))
+local function difficulty(): DifficultyConfig.Preset
+	return DifficultyConfig.logic.preset(ReplicatedStorage:GetAttribute(DifficultyConfig.ATTRIBUTE))
+end
+
 local logic = EconomyLogic.new(EconomyConfig)
 
 local EconomyService = {}
@@ -86,7 +92,7 @@ end
 -- Every player back to START_POINTS (new game).
 function EconomyService.resetAll()
 	for _, player in Players:GetPlayers() do
-		set(player, EconomyConfig.START_POINTS, 0, "reset")
+		set(player, difficulty().START_POINTS, 0, "reset")
 	end
 end
 
@@ -144,7 +150,7 @@ function EconomyService.start()
 	started = true
 	table.insert(connections, (DamageService.ZombieDamaged :: any).connect(onDamaged))
 	local function join(player: Player)
-		set(player, EconomyConfig.START_POINTS, 0, "join")
+		set(player, difficulty().START_POINTS, 0, "join")
 	end
 	table.insert(connections, Players.PlayerAdded:Connect(join))
 	for _, player in Players:GetPlayers() do
