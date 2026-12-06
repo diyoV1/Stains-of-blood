@@ -16,6 +16,9 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CamoConfig = require(Shared:WaitForChild("CamoConfig"))
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
+local WeaponModels = require(Shared:WaitForChild("WeaponModels"))
+local CamoPaint = require(Shared:WaitForChild("CamoPaint"))
+local CamoFx = require(script.Parent.Parent:WaitForChild("Weapon"):WaitForChild("CamoFx"))
 local ButtonFx = require(script.Parent:WaitForChild("ButtonFx"))
 local MenuConfig = require(script.Parent:WaitForChild("MenuConfig"))
 
@@ -139,9 +142,44 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> ())
 	grid.Name = "Grid"
 	grid.BackgroundTransparency = 1
 	grid.Position = UDim2.fromScale(0.24, 0.1)
-	grid.Size = UDim2.fromScale(0.74, 0.76)
+	grid.Size = UDim2.fromScale(0.44, 0.76)
 	grid.ZIndex = 21
 	grid.Parent = panel
+
+	-- 3D preview (owner request 2026-12-06: "a 3d preview model you can drag … so people can watch their gun before
+	-- they apply the camo"): the selected gun wearing the selected camo, locked or not
+	local view = Instance.new("ViewportFrame")
+	view.Name = "Preview"
+	view.Position = UDim2.fromScale(0.695, 0.1)
+	view.Size = UDim2.fromScale(0.285, 0.76)
+	view.BackgroundColor3 = Color3.fromRGB(22, 14, 14)
+	view.BackgroundTransparency = 0
+	view.Ambient = Color3.fromRGB(150, 140, 140)
+	view.LightColor = Color3.fromRGB(255, 240, 225)
+	view.LightDirection = Vector3.new(-1, -1.4, -0.8)
+	view.Active = true
+	view.ZIndex = 22
+	view.Parent = panel
+	corner(view, 10)
+	local viewStroke = Instance.new("UIStroke")
+	viewStroke.Color = Color3.fromRGB(60, 30, 28)
+	viewStroke.Thickness = 2
+	viewStroke.Parent = view
+	local viewGrad = Instance.new("UIGradient")
+	viewGrad.Color = ColorSequence.new(Color3.fromRGB(60, 40, 40), Color3.fromRGB(12, 8, 8))
+	viewGrad.Rotation = 90
+	viewGrad.Parent = view
+	local world = Instance.new("WorldModel")
+	world.Parent = view
+	local cam = Instance.new("Camera")
+	cam.FieldOfView = 30
+	cam.Parent = view
+	view.CurrentCamera = cam
+	local viewHint = text(panel, UDim2.fromScale(0.285, 0.025), UDim2.fromScale(0.695, 0.865), MenuConfig.COLOR_ASH)
+	viewHint.TextXAlignment = Enum.TextXAlignment.Center
+	viewHint.Text = if UserInputService.TouchEnabled and not UserInputService.MouseEnabled
+		then "DRAG TO TURN"
+		else "DRAG TO TURN  -  SCROLL TO ZOOM  -  RIGHT STICK"
 
 	-- info bar
 	local infoName =
@@ -181,6 +219,76 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> ())
 	local progress: { [string]: any } = {}
 	local swatches: { [number]: { button: TextButton, stroke: UIStroke, lock: TextLabel, grad: UIGradient } } = {}
 	local gunButtons: { [string]: TextButton } = {}
+
+	-- preview state
+	local previewModel: Model? = nil
+	local previewFx: CamoFx.Preview? = nil
+	local previewKey = ""
+	local centerToPivot = CFrame.new()
+	local previewSize = 3
+	local yaw, pitch, zoom = math.rad(-30), math.rad(12), 1
+	local dragging = false
+	local lastDrag = Vector2.zero
+	local lastTouch = 0
+	local stick = Vector2.zero
+
+	local function buildPreview()
+		local key = selectedGun .. "#" .. selectedCamo
+		if key == previewKey and previewModel and previewModel.Parent then
+			return
+		end
+		previewKey = key
+		if previewFx then
+			previewFx.destroy()
+			previewFx = nil
+		end
+		if previewModel then
+			previewModel:Destroy()
+			previewModel = nil
+		end
+		local ok, model = pcall(WeaponModels.build, selectedGun)
+		if not ok or typeof(model) ~= "Instance" then
+			return
+		end
+		local m = model :: Model
+		m:SetAttribute("CamoPreview", true) -- CamoFx's world loop leaves it alone
+		for _, d in m:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Anchored = true
+			elseif d:IsA("ParticleEmitter") or d:IsA("Light") then
+				d.Enabled = false -- viewports draw neither
+			end
+		end
+		if selectedCamo > 0 then
+			CamoPaint.apply(m, selectedCamo)
+		end
+		m:PivotTo(CFrame.new())
+		local box, size = m:GetBoundingBox()
+		centerToPivot = box:Inverse() * m:GetPivot()
+		previewSize = math.max(size.X, size.Y, size.Z, 0.5)
+		m.Parent = world
+		previewModel = m
+		previewFx = CamoFx.preview(m, world)
+	end
+
+	local function stepPreview(dt: number)
+		local m = previewModel
+		if m == nil then
+			return
+		end
+		yaw += stick.X * dt * 2.5
+		pitch = math.clamp(pitch - stick.Y * dt * 2, math.rad(-70), math.rad(70))
+		if not dragging and os.clock() - lastTouch > 2.5 and stick.Magnitude < 0.1 then
+			yaw += dt * math.rad(18) -- slow turntable when nobody touches it
+		end
+		m:PivotTo(CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0) * centerToPivot)
+		local dist = previewSize * 2.1 / zoom
+		cam.CFrame = CFrame.lookAt(Vector3.new(dist, dist * 0.12, 0), Vector3.zero)
+		local fx = previewFx
+		if fx then
+			fx.step(os.clock())
+		end
+	end
 
 	local function stats(): CamoConfig.Stats
 		local s = progress[selectedGun]
@@ -266,6 +374,7 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> ())
 		b.Activated:Connect(function()
 			selectedGun = id
 			refresh()
+			buildPreview()
 		end)
 	end
 
@@ -316,6 +425,7 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> ())
 		b.Activated:Connect(function()
 			selectedCamo = index
 			refresh()
+			buildPreview()
 		end)
 	end
 	for t, track in CamoConfig.TRACKS do
@@ -348,7 +458,8 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> ())
 
 	------------------------------------------------------------------------------------------------ animation
 	local anim: RBXScriptConnection? = nil
-	local function animate()
+	local function animate(dt: number)
+		stepPreview(dt)
 		local t = os.clock()
 		for _, index in { CamoConfig.SILVER, CamoConfig.GOLD } do
 			local g = swatches[index].grad
@@ -407,6 +518,13 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> ())
 		isOpen = true
 		panel.Visible = true
 		refresh()
+		-- start on the camo this gun wears
+		local worn = L.worn(stats())
+		if worn > 0 then
+			selectedCamo = worn
+			refresh()
+		end
+		buildPreview()
 		slideTo(SHOWN, Enum.EasingDirection.Out)
 		if anim == nil then
 			anim = RunService.RenderStepped:Connect(animate)
@@ -433,6 +551,66 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> ())
 		end)
 	end
 	table.insert(connections, back.Activated:Connect(onBack))
+	-- preview: drag (mouse / finger) turns, the wheel zooms, the right stick turns
+	table.insert(
+		connections,
+		view.InputBegan:Connect(function(input: InputObject)
+			if
+				input.UserInputType == Enum.UserInputType.MouseButton1
+				or input.UserInputType == Enum.UserInputType.Touch
+			then
+				dragging = true
+				lastDrag = Vector2.new(input.Position.X, input.Position.Y)
+				lastTouch = os.clock()
+			end
+		end)
+	)
+	table.insert(
+		connections,
+		view.InputChanged:Connect(function(input: InputObject)
+			if input.UserInputType == Enum.UserInputType.MouseWheel then
+				zoom = math.clamp(zoom * (1 + 0.12 * input.Position.Z), 0.6, 2.6)
+				lastTouch = os.clock()
+			end
+		end)
+	)
+	table.insert(
+		connections,
+		UserInputService.InputChanged:Connect(function(input: InputObject)
+			if not isOpen then
+				return
+			end
+			if input.KeyCode == Enum.KeyCode.Thumbstick2 then
+				local v = Vector2.new(input.Position.X, input.Position.Y)
+				stick = if v.Magnitude > 0.15 then v else Vector2.zero
+				lastTouch = os.clock()
+			elseif
+				dragging
+				and (
+					input.UserInputType == Enum.UserInputType.MouseMovement
+					or input.UserInputType == Enum.UserInputType.Touch
+				)
+			then
+				local p = Vector2.new(input.Position.X, input.Position.Y)
+				local d = p - lastDrag
+				lastDrag = p
+				yaw += math.rad(d.X * 0.5)
+				pitch = math.clamp(pitch + math.rad(d.Y * 0.4), math.rad(-70), math.rad(70))
+				lastTouch = os.clock()
+			end
+		end)
+	)
+	table.insert(
+		connections,
+		UserInputService.InputEnded:Connect(function(input: InputObject)
+			if
+				input.UserInputType == Enum.UserInputType.MouseButton1
+				or input.UserInputType == Enum.UserInputType.Touch
+			then
+				dragging = false
+			end
+		end)
+	)
 	table.insert(
 		connections,
 		equip.Activated:Connect(function()
@@ -477,6 +655,9 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> ())
 		local a = anim
 		if a then
 			a:Disconnect()
+		end
+		if previewFx then
+			previewFx.destroy()
 		end
 		if slide then
 			slide:Cancel()

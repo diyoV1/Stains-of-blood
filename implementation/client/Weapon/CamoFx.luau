@@ -48,7 +48,7 @@ local function folder(): Folder
 	return nf
 end
 
-local function makeAtom(s: number, i: number): Atom
+local function makeAtom(s: number, i: number, parent: Instance?): Atom
 	local ball = Instance.new("Part")
 	ball.Name = "Atom"
 	ball.Shape = Enum.PartType.Ball
@@ -77,21 +77,14 @@ local function makeAtom(s: number, i: number): Atom
 	trail.Transparency = NumberSequence.new(0, 1)
 	trail.WidthScale = NumberSequence.new(1, 0)
 	trail.Parent = ball
-	ball.Parent = folder()
+	ball.Parent = parent or folder()
 	-- each atom on its own ring, tilted 60 degrees further round the gun's long axis (Z of the bounding box)
 	local plane = CFrame.Angles(0, 0, math.rad(60 * (i - 1))) * CFrame.Angles(math.rad(70), 0, 0)
 	return { ball = ball, plane = plane, speed = 2.2 + 0.5 * i, phase = i * 2.1 }
 end
 
-local function add(inst: Instance)
-	if not inst:IsA("Model") or states[inst] then
-		return
-	end
-	local fx = inst:GetAttribute("CamoFx")
-	if type(fx) ~= "string" then
-		return
-	end
-	local model = inst :: Model
+-- The animation state of a painted gun. atomParent: where the Devil atoms go (nil = the camera folder).
+local function makeState(model: Model, fx: string, atomParent: Instance?): State
 	local cf, size = model:GetBoundingBox()
 	-- the gun's long axis = the biggest side of its box
 	local axis = cf.LookVector
@@ -131,10 +124,22 @@ local function add(inst: Instance)
 	local atoms: { Atom } = {}
 	if fx == "hell" then
 		for i = 1, ATOMS do
-			table.insert(atoms, makeAtom(s, i))
+			table.insert(atoms, makeAtom(s, i, atomParent))
 		end
 	end
-	states[model] = { model = model, fx = fx, parts = parts, size = s, light = light, atoms = atoms }
+	return { model = model, fx = fx, parts = parts, size = s, light = light, atoms = atoms }
+end
+
+local function add(inst: Instance)
+	-- CamoPreview models (menu CAMOS 3D view) are animated by CamoFx.preview, not here
+	if not inst:IsA("Model") or states[inst] or inst:GetAttribute("CamoPreview") == true then
+		return
+	end
+	local fx = inst:GetAttribute("CamoFx")
+	if type(fx) ~= "string" then
+		return
+	end
+	states[inst :: Model] = makeState(inst :: Model, fx, nil)
 end
 
 local function remove(inst: Instance)
@@ -190,6 +195,116 @@ local function atomStep(st: State, t: number)
 		local localPos = atom.plane * Vector3.new(math.sin(ang) * b, 0, math.cos(ang) * a)
 		atom.ball.CFrame = CFrame.new(cf:PointToWorldSpace(localPos))
 	end
+end
+
+local function neonBall(parent: Instance, d: number, color: Color3): Part
+	local b = Instance.new("Part")
+	b.Shape = Enum.PartType.Ball
+	b.Material = Enum.Material.Neon
+	b.Color = color
+	b.Size = Vector3.new(d, d, d)
+	b.Anchored = true
+	b.CanCollide = false
+	b.CanQuery = false
+	b.CanTouch = false
+	b.CastShadow = false
+	b.Parent = parent
+	return b
+end
+
+export type Preview = { step: (t: number) -> (), destroy: () -> () }
+
+-- D-105 menu preview: animates a painted model inside a ViewportFrame's WorldModel (`parent`). Viewports draw no
+-- particles, trails or lights, so the preview fakes them with small neon balls: the Devil atoms get a tail of fading
+-- after-images (their glowing traces), Ultra gets twinkling stars, Devil rising embers, Silver / Gold a few glints.
+-- Call step(os.clock()) every frame after moving the model; destroy() removes the extra balls.
+function CamoFx.preview(model: Model, parent: Instance): Preview
+	local fx = model:GetAttribute("CamoFx")
+	local extras: { Part } = {}
+	if type(fx) ~= "string" then
+		return {
+			step = function(_t: number) end,
+			destroy = function() end,
+		}
+	end
+	local st = makeState(model, fx, parent)
+	local s = st.size
+	local rng = Random.new(7)
+	-- after-images per atom
+	local GHOSTS = 10
+	local ghosts: { { Part } } = {}
+	local history: { { Vector3 } } = {}
+	for i, atom in st.atoms do
+		ghosts[i], history[i] = {}, {}
+		local d = atom.ball.Size.X
+		for k = 1, GHOSTS do
+			local g = neonBall(parent, d * (1 - k / (GHOSTS + 2)), Color3.fromRGB(255, 40 - k * 3, 10))
+			g.Transparency = 0.25 + 0.7 * k / GHOSTS
+			table.insert(ghosts[i], g)
+			table.insert(extras, g)
+		end
+	end
+	-- stars / embers / glints: { ball, local offset, phase, speed }
+	type Spark = { ball: Part, at: Vector3, phase: number, speed: number }
+	local sparks: { Spark } = {}
+	local count = if fx == "galaxy" then 22 elseif fx == "hell" then 16 else 6
+	local _, size = model:GetBoundingBox()
+	for _ = 1, count do
+		local color = if fx == "galaxy"
+			then Color3.fromHSV(0.6 + rng:NextNumber() * 0.3, 0.3, 1)
+			elseif fx == "hell" then Color3.fromRGB(255, rng:NextInteger(20, 90), 10)
+			else Color3.new(1, 1, 1)
+		local b = neonBall(parent, s * (if fx == "galaxy" then 0.012 else 0.016), color)
+		local at = Vector3.new(
+			(rng:NextNumber() - 0.5) * (size.X + 0.25 * s),
+			(rng:NextNumber() - 0.5) * (size.Y + 0.25 * s),
+			(rng:NextNumber() - 0.5) * (size.Z + 0.1 * s)
+		)
+		table.insert(sparks, { ball = b, at = at, phase = rng:NextNumber() * 10, speed = 0.6 + rng:NextNumber() })
+		table.insert(extras, b)
+	end
+	return {
+		step = function(t: number)
+			colorStep(st, t)
+			atomStep(st, t)
+			for i, atom in st.atoms do
+				local h = history[i]
+				table.insert(h, 1, atom.ball.Position)
+				if #h > GHOSTS * 2 then
+					table.remove(h)
+				end
+				for k, g in ghosts[i] do
+					local p = h[k * 2]
+					g.Transparency = if p then 0.25 + 0.7 * k / GHOSTS else 1
+					if p then
+						g.Position = p
+					end
+				end
+			end
+			local cf = model:GetBoundingBox()
+			for _, sp in sparks do
+				local u = (t * sp.speed + sp.phase) % 1
+				local at = sp.at
+				if fx == "hell" then
+					at += Vector3.new(0, u * 0.5 * s, 0) -- embers rise and fade
+					sp.ball.Transparency = u
+				elseif fx == "galaxy" then
+					sp.ball.Transparency = 0.15 + 0.85 * (0.5 + 0.5 * math.sin((t * sp.speed + sp.phase) * 5))
+				else
+					sp.ball.Transparency = if u < 0.12 then 0.1 + u * 7 else 1 -- a quick glint now and then
+				end
+				sp.ball.Position = cf:PointToWorldSpace(at)
+			end
+		end,
+		destroy = function()
+			for _, a in st.atoms do
+				a.ball:Destroy()
+			end
+			for _, e in extras do
+				e:Destroy()
+			end
+		end,
+	}
 end
 
 function CamoFx.start()
