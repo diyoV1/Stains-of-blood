@@ -69,3 +69,16 @@ Phone: slots become a row of tabs on top, the list and stats stack under the pre
 ## Needs from the owner
 
 - Approve the layout and the plan, or change: number per gun (40–50), max per gun (5?), slots (8?).
+
+## Build status (D-121, 2026-12-07)
+
+- BUILT: `implementation/shared/AttachmentConfig.luau` — 9 slots, `MAX_PER_GUN` 5, 52 attachments (list and numbers
+  from `research/game-design/gunsmith-layout.md` 9.6, our own balance [HYPOTHESIS]); `CAP` keeps recoil recovery and
+  aimed walk speed sane; `Logic.prosCons` for the pro / con lines. Saved kits stay valid (they store ids).
+- BUILT: `implementation/shared/GunStats.luau` — 8 "higher is better" scores for the stat bars + signed deltas.
+- BUILT: `implementation/shared/WeaponKits.luau` visuals — 5 reflex sights, 4 scopes, 8 muzzle devices, 6 barrels,
+  5 grips, lasers, a working weapon light (SpotLight), the drum.
+- BUILT: GUNSMITH > ATTACHMENTS (`client/MainMenu/CamoPanel.luau`) — overview / focus layout of the research doc 9.2.
+- Checked in Studio: overview, threads, focus list, try-on, deltas, pros/cons, EQUIP through the server (MODS 1/5).
+- NOT DONE: phone-specific layout pass (scale layout only, not tested on a phone profile); phase-2 behaviours.
+

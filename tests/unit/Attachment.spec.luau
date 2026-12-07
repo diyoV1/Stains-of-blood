@@ -31,22 +31,27 @@ return function(T: typeof(TestHarness))
 			expect(L.fits(L.get("choke") :: any, shotgun)).toBe(true)
 			expect(L.fits(L.get("choke") :: any, rifle)).toBe(false)
 		end)
-		it("clean keeps one per slot, unlocked only, at most 3", function()
-			local k = L.clean(rifle, { "pinpoint", "long_glass", "long_mag", "hush_can", "fore_grip", "nope" }, 1000)
-			expect(#k).toBe(3)
+		it("clean keeps one per slot, unlocked only, at most 5", function()
+			local k = L.clean(
+				rifle,
+				{ "pinpoint", "long_glass", "long_mag", "hush_can", "fore_grip", "laser_dot", "heavy_stock", "nope" },
+				1000
+			)
+			expect(#k).toBe(5)
 			expect(k[1]).toBe("pinpoint")
 			expect(k[2]).toBe("long_mag")
 			expect(k[3]).toBe("hush_can")
+			expect(k[5]).toBe("laser_dot")
 			expect(#L.clean(rifle, { "long_glass" }, 10)).toBe(0) -- locked
 		end)
-		it("toggle swaps within a slot, refuses a 4th and locked ones", function()
+		it("toggle swaps within a slot, refuses a 6th and locked ones", function()
 			local k = L.toggle(rifle, { "pinpoint" }, "long_glass", true, 1000) :: { string }
 			expect(#k).toBe(1)
 			expect(k[1]).toBe("long_glass")
-			local full = { "pinpoint", "long_mag", "hush_can" }
+			local full = { "pinpoint", "long_mag", "hush_can", "laser_dot", "heavy_stock" }
 			expect(L.toggle(rifle, full, "fore_grip", true, 1000)).toBe(nil)
 			local off = L.toggle(rifle, full, "long_mag", false, 0) :: { string }
-			expect(#off).toBe(2)
+			expect(#off).toBe(4)
 			expect(L.toggle(rifle, {}, "heavy_stock", true, 10)).toBe(nil)
 		end)
 		it("apply multiplies numbers, rounds mags, scales recoil, leaves the original alone", function()
@@ -54,6 +59,7 @@ return function(T: typeof(TestHarness))
 			expect(d.MAG_SIZE).toBe(math.floor(rifle.MAG_SIZE * 1.5 + 0.5))
 			expect(math.abs(d.RELOAD_TIME - rifle.RELOAD_TIME * 1.15) < 1e-9).toBe(true)
 			expect(math.abs(d.RECOIL_PATTERN[1][1] - rifle.RECOIL_PATTERN[1][1] * 0.8) < 1e-9).toBe(true)
+			expect(math.abs(d.ADS_TIME - rifle.ADS_TIME * 1.05) < 1e-9).toBe(true)
 			expect(d.id).toBe(rifle.id)
 			expect(L.apply(rifle, {})).toBe(rifle)
 			local both = L.apply(rifle, { "hush_can", "heavy_stock" })
@@ -68,10 +74,70 @@ return function(T: typeof(TestHarness))
 			expect(L.fits(L.get("glide_stock") :: any, pistol)).toBe(false)
 		end)
 		it("Punch Rounds: bullets pass one extra zombie, whole number, not on shotguns", function()
-			local d = L.apply(rifle, { "punch_rounds" })
+			local d = L.apply(rifle, { "punch_rounds", "long_mag" }) -- D-121: different slots now (ROUNDS / MAGAZINE)
 			expect(d.PIERCE).toBe(2)
 			expect(L.apply(pistol, { "punch_rounds" }).PIERCE).toBe(2)
 			expect(L.fits(L.get("punch_rounds") :: any, shotgun)).toBe(false)
+		end)
+		it("D-121: 9 slots, 40+ attachments, every one a trade-off, the 18 old ids kept", function()
+			expect(#C.SLOTS).toBe(9)
+			expect(#C.LIST >= 40).toBe(true)
+			for _, id in
+				{
+					"pinpoint",
+					"long_glass",
+					"hush_can",
+					"flash_cage",
+					"choke",
+					"long_barrel",
+					"rapid_barrel",
+					"fore_grip",
+					"snap_grip",
+					"laser_dot",
+					"long_mag",
+					"quick_mag",
+					"deep_pockets",
+					"heavy_rounds",
+					"punch_rounds",
+					"light_stock",
+					"heavy_stock",
+					"glide_stock",
+				}
+			do
+				expect(L.get(id) ~= nil).toBe(true)
+			end
+			for _, a in C.LIST do
+				local pros, cons = L.prosCons(a)
+				if #pros == 0 or #cons == 0 then
+					error(a.id .. " needs a pro and a con")
+				end
+				for field in a.mods do
+					if C.MOD_NAMES[field] == nil and field ~= "RELOAD_EMPTY_TIME" then
+						error(a.id .. " has an unnamed field " .. field)
+					end
+				end
+			end
+		end)
+		it("D-121: every slot has something for a rifle; scopes zoom; caps hold", function()
+			for _, slot in C.SLOTS do
+				local any = false
+				for _, a in C.LIST do
+					if a.slot == slot and L.fits(a, rifle) then
+						any = true
+					end
+				end
+				expect(any).toBe(true)
+			end
+			local sniper = WeaponConfig.get("warden_dmr") or rifle
+			local g = L.apply(sniper :: any, { "gallows_glass" })
+			expect(g.ADS_FOV < sniper.ADS_FOV * 0.5).toBe(true)
+			local r = L.apply(rifle, { "iron_brake", "stippled_grip" })
+			expect(r.RECOIL_RECOVERY_FRACTION <= 0.98 or r.RECOIL_RECOVERY_FRACTION == rifle.RECOIL_RECOVERY_FRACTION).toBe(
+				true
+			)
+			local pros, cons = L.prosCons(L.get("hunter_sight") :: any)
+			expect(table.find(pros, "2.0x zoom") ~= nil).toBe(true)
+			expect(#cons).toBe(2)
 		end)
 	end)
 end

@@ -5,6 +5,28 @@ Claude adds an entry at the end of every session (before the last commit). Keep 
 
 ---
 
+## 2026-12-07 (late night) — main PC
+
+**Done (D-120 cosmetics v2 + D-121 gunsmith, both APPROVED by owner pre-approval):**
+- Infernal Codex (12 demon pages + final "Morning Star" set, INFERNAL rarity, earned by stats), aura extras (wings,
+  horns, crown, halo, chains, cracks, eyes, flies), kill FX for every player (server KillFxService, 10 styles),
+  blade skins on the katana (first and third person), R15 two-handed preview rigs.
+- LOCKER v2: animated effect tiles, CODEX tab, CALM / STREAK / PRESSURE hold, WALK + WASD, FULL / CLOSE / FEET,
+  zoom, a kill FX dummy. Checked in Studio.
+- Attachments v2: 52 attachments, 9 slots, 5 per gun (scopes: Flip Glass, Hunter Sight, Long Glass, Gallows Glass,
+  Grave Glass; reflex: Pinpoint, Ghost Ring, Ember Dot, Holo Cross), each with its own 3D part.
+- GUNSMITH > ATTACHMENTS rebuilt like the research layout: slot cards around the gun with threads, MODS n/5, 8 stat
+  bars, focus view with try-on, ▲/▼ deltas, pros / cons. Checked in Studio (EQUIP works).
+
+**Next:**
+- Owner playtest: LOCKER and GUNSMITH by hand; say if the gun is too small in the overview or the cards crowd it.
+- Phone profile check of GUNSMITH (Device Emulator).
+- Phase-2 attachments (thermal, canted, bipod, bayonet, dazzler, incendiary, subsonic) need design.
+- Still open: pass ids, second place ids, say "push".
+
+**Notes:** "holy dictionary" was read as the public-domain *Dictionnaire Infernal* (demon names only) — owner to
+confirm. 600+ Lune tests pass (605).
+
 ## 2026-12-07 (night) — main PC
 
 **Done (D-119 APPROVED: lineup, MAIN GUN show-off + Versus start, LOCKER try-on of everything):**

@@ -419,8 +419,26 @@ function MenuController.start()
 			GuiService.SelectedObject = camosButton
 		end
 	end
+	-- D-119 / D-121: the left shade, vignettes and menu title would cover a 3D preview (LOCKER, GUNSMITH): hidden
+	-- while one is shown
+	local previewHidden = false
+	local function hidePreviewChrome(hide: boolean)
+		if hide ~= previewHidden then
+			previewHidden = hide
+			shade.Visible = not hide
+			glow.Visible = not hide
+			title.Visible = not hide
+			for _, name in { "VignetteLeft", "VignetteBottom" } do
+				local v = backdropRoot:FindFirstChild(name)
+				if v and v:IsA("GuiObject") then
+					v.Visible = not hide
+				end
+			end
+		end
+	end
 	camos = CamoPanel.new(scaled, deps, closeCamos, function(cf: CFrame?)
 		scene.setCameraOverride(cf) -- D-108 the gunsmith view
+		hidePreviewChrome(cf ~= nil) -- D-121: the gun stands in the open scene under the slot cards
 	end)
 	camosButton.Activated:Connect(function()
 		if leaving or panel.isOpen() or credits.isOpen() then
@@ -454,23 +472,9 @@ function MenuController.start()
 			GuiService.SelectedObject = lockerButton
 		end
 	end
-	local previewHidden = false
 	locker = LockerPanel.new(scaled, deps, closeLocker, function(cf: CFrame?)
 		scene.setCameraOverride(cf) -- D-119 the LOCKER 3D preview
-		-- the left shade, vignettes and title would cover the 3D you: hide them while the preview is shown
-		local hide = cf ~= nil
-		if hide ~= previewHidden then
-			previewHidden = hide
-			shade.Visible = not hide
-			glow.Visible = not hide
-			title.Visible = not hide
-			for _, name in { "VignetteLeft", "VignetteBottom" } do
-				local v = backdropRoot:FindFirstChild(name)
-				if v and v:IsA("GuiObject") then
-					v.Visible = not hide
-				end
-			end
-		end
+		hidePreviewChrome(cf ~= nil)
 	end)
 	lockerButton.Activated:Connect(function()
 		if leaving or panel.isOpen() or credits.isOpen() or camos.isOpen() or profile.isOpen() or locker.isOpen() then

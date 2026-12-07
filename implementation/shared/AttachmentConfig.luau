@@ -2,6 +2,10 @@
 -- AttachmentConfig (D-110, owner request 2026-12-06: "a gun attachment system"). Weapon kits: in the menu (CAMOS >
 -- ATTACHMENTS) each gun gets up to MAX_PER_GUN attachments, one per slot; the gun has them whenever you get it (wall,
 -- box, start). Idea from BO3 Zombies' weapon kits ([STOCK] feature, our own list, names and numbers: [HYPOTHESIS]).
+-- D-121 (owner request 2026-12-07 "add a bunch of attachments like all the scopes", research/game-design/
+-- gunsmith-layout.md 9.6): 52 attachments in 9 slots (LASER, ROUNDS and REAR GRIP added), up to 5 per gun, every
+-- one a trade-off. The 18 older ids are kept (saved kits stay valid). Phase 2 (needs new behaviour, not in this list):
+-- thermal and canted sights, bipod, bayonet, dazzler, incendiary and subsonic rounds.
 -- Each attachment unlocks from kills with that gun (camo progress "k") and changes the gun's numbers through
 -- Logic.apply — the server and the client run the same function, so fire rate, mag size and reload stay in step.
 -- Pure data + rules, no Roblox APIs (Lune: Attachment.spec).
@@ -18,25 +22,75 @@ export type Attachment = {
 	notClasses: { string }?,
 }
 
-local SLOTS = { "optic", "muzzle", "barrel", "underbarrel", "magazine", "stock" }
+local SLOTS = { "optic", "muzzle", "barrel", "underbarrel", "laser", "magazine", "rounds", "stock", "reargrip" }
 local SLOT_NAMES = {
 	optic = "OPTIC",
 	muzzle = "MUZZLE",
 	barrel = "BARREL",
 	underbarrel = "UNDERBARREL",
+	laser = "LASER",
 	magazine = "MAGAZINE",
+	rounds = "ROUNDS",
 	stock = "STOCK",
+	reargrip = "REAR GRIP",
 }
 
 local LIST: { Attachment } = {
-	-- OPTIC
+	-- OPTIC (9)
 	{
 		id = "pinpoint",
 		name = "Pinpoint Sight",
 		slot = "optic",
-		blurb = "Red dot. Tighter aim when aiming down sights.",
+		blurb = "Red dot. Tighter aim when aiming down sights; a hair slower to raise.",
 		kills = 25,
-		mods = { SPREAD_ADS = 0.75 },
+		mods = { SPREAD_ADS = 0.75, ADS_TIME = 1.04 },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "ghost_ring",
+		name = "Ghost Ring",
+		slot = "optic",
+		blurb = "Open ring sight: the quickest to raise, a looser aim.",
+		kills = 15,
+		mods = { ADS_TIME = 0.88, SPREAD_ADS = 1.1 },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "ember_dot",
+		name = "Ember Dot",
+		slot = "optic",
+		blurb = "Wide reflex window: tight and quick, but the kick shows more.",
+		kills = 60,
+		mods = { SPREAD_ADS = 0.8, ADS_TIME = 0.96, RECOIL_ADS_MULT = 1.1 },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "holo_cross",
+		name = "Holo Cross",
+		slot = "optic",
+		blurb = "Holographic ring: a very tight aim and a little zoom; slower to raise.",
+		kills = 90,
+		mods = { SPREAD_ADS = 0.7, ADS_FOV = 0.9, ADS_TIME = 1.08 },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "twin_zoom",
+		name = "Flip Glass",
+		slot = "optic",
+		blurb = "A dot with a magnifier flipped behind it: a closer view, more sway.",
+		kills = 300,
+		mods = { ADS_FOV = 0.6, SPREAD_ADS = 0.6, ADS_TIME = 1.18, VM_SWAY_GAIN = 1.2 },
+		notClasses = { "pistol", "shotgun" },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "hunter_sight",
+		name = "Hunter Sight",
+		slot = "optic",
+		blurb = "Combat scope: a much closer view and a steady aim; slower to raise, worse from the hip.",
+		kills = 220,
+		mods = { ADS_FOV = 0.5, SPREAD_ADS = 0.55, ADS_TIME = 1.2, SPREAD_HIP = 1.15 },
+		classes = { "rifle", "smg", "lmg", "marksman" },
 	},
 	{
 		id = "long_glass",
@@ -47,7 +101,27 @@ local LIST: { Attachment } = {
 		mods = { ADS_FOV = 0.65, SPREAD_ADS = 0.5, ADS_TIME = 1.25, RECOIL_ADS_MULT = 0.9 },
 		classes = { "rifle", "marksman", "lmg", "smg" },
 	},
-	-- MUZZLE
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "gallows_glass",
+		name = "Gallows Glass",
+		slot = "optic",
+		blurb = "Marksman scope: a long view and the steadiest aim; much slower, worse on the move.",
+		kills = 450,
+		mods = { ADS_FOV = 0.38, SPREAD_ADS = 0.35, ADS_TIME = 1.4, SPREAD_MOVE = 1.25 },
+		classes = { "marksman", "rifle" },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "grave_glass",
+		name = "Grave Glass",
+		slot = "optic",
+		blurb = "Sniper scope: the longest view, for one perfect shot; the slowest to raise.",
+		kills = 800,
+		mods = { ADS_FOV = 0.28, SPREAD_ADS = 0.25, ADS_TIME = 1.6, SPREAD_MOVE = 1.35, SPREAD_HIP = 1.3 },
+		classes = { "marksman" },
+	},
+	-- MUZZLE (8)
 	{
 		id = "hush_can",
 		name = "Hush Can",
@@ -57,24 +131,73 @@ local LIST: { Attachment } = {
 		mods = { RECOIL = 0.9, FALLOFF_START = 0.9, FALLOFF_END = 0.9 },
 	},
 	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "long_can",
+		name = "Long Can",
+		slot = "muzzle",
+		blurb = "Long suppressor: less kick and a bit more reach; heavy to swing.",
+		kills = 140,
+		mods = { RECOIL = 0.88, FALLOFF_START = 1.05, FALLOFF_END = 1.05, ADS_TIME = 1.08, SPRINT_OUT_TIME = 1.1 },
+		notClasses = { "pistol" },
+	},
+	{
 		id = "flash_cage",
 		name = "Flash Cage",
 		slot = "muzzle",
-		blurb = "Compensator: much less vertical kick.",
+		blurb = "Compensator: much less vertical kick; a touch slower to aim.",
 		kills = 100,
-		mods = { RECOIL = 0.75, SPREAD_BLOOM_PER_SHOT = 0.9 },
+		mods = { RECOIL = 0.75, SPREAD_BLOOM_PER_SHOT = 0.9, ADS_TIME = 1.05 },
 		notClasses = { "shotgun" },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "iron_brake",
+		name = "Iron Brake",
+		slot = "muzzle",
+		blurb = "Muzzle brake: less shake and the sight settles back faster; looser from the hip.",
+		kills = 110,
+		mods = { RECOIL_JITTER = 0.7, RECOIL_RECOVERY_FRACTION = 1.15, SPREAD_HIP = 1.12 },
+		notClasses = { "shotgun" },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "ash_hood",
+		name = "Ash Hood",
+		slot = "muzzle",
+		blurb = "Flash hider: spread builds up slower as you fire; a touch more kick.",
+		kills = 35,
+		mods = { SPREAD_BLOOM_PER_SHOT = 0.85, RECOIL = 1.05 },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "thunder_port",
+		name = "Thunder Port",
+		slot = "muzzle",
+		blurb = "Ported booster: fires faster, kicks harder.",
+		kills = 260,
+		mods = { RPM = 1.1, RECOIL = 1.15 },
+		classes = { "smg", "rifle", "pistol" },
 	},
 	{
 		id = "choke",
 		name = "Tight Choke",
 		slot = "muzzle",
-		blurb = "Shotgun choke: a tighter pellet spread.",
+		blurb = "Shotgun choke: a tighter pellet spread; worse from the hip.",
 		kills = 40,
-		mods = { PELLET_SPREAD = 0.7, FALLOFF_START = 1.15 },
+		mods = { PELLET_SPREAD = 0.7, FALLOFF_START = 1.15, SPREAD_HIP = 1.1 },
 		classes = { "shotgun" },
 	},
-	-- BARREL
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "wide_choke",
+		name = "Spreader",
+		slot = "muzzle",
+		blurb = "Spreader choke: a wide cone that is easy to land up close; short reach.",
+		kills = 30,
+		mods = { PELLET_SPREAD = 1.35, SPREAD_HIP = 0.8, FALLOFF_START = 0.8, FALLOFF_END = 0.85 },
+		classes = { "shotgun" },
+	},
+	-- BARREL (7)
 	{
 		id = "long_barrel",
 		name = "Long Barrel",
@@ -92,34 +215,140 @@ local LIST: { Attachment } = {
 		mods = { RPM = 1.15, SPREAD_BLOOM_PER_SHOT = 1.2 },
 		notClasses = { "shotgun", "marksman" },
 	},
-	-- UNDERBARREL
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "short_barrel",
+		name = "Short Barrel",
+		slot = "barrel",
+		blurb = "Close-quarters barrel: quick to aim and out of a sprint; shorter reach.",
+		kills = 45,
+		mods = { ADS_TIME = 0.88, SPRINT_OUT_TIME = 0.85, FALLOFF_START = 0.8, FALLOFF_END = 0.85 },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "fluted_barrel",
+		name = "Fluted Barrel",
+		slot = "barrel",
+		blurb = "Light fluted barrel: faster to aim, less sway; more kick.",
+		kills = 130,
+		mods = { ADS_TIME = 0.92, VM_SWAY_GAIN = 0.85, RECOIL = 1.1 },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "bull_barrel",
+		name = "Bull Barrel",
+		slot = "barrel",
+		blurb = "Heavy barrel: less kick and more reach; slow to aim and to walk while aiming.",
+		kills = 240,
+		mods = { RECOIL = 0.85, FALLOFF_END = 1.15, ADS_TIME = 1.12, ADS_MOVE_MULT = 0.85 },
+		classes = { "rifle", "lmg", "marksman" },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "rifled_barrel",
+		name = "Rifled Barrel",
+		slot = "barrel",
+		blurb = "Rifled bore: tighter and longer reach; fires a little slower.",
+		kills = 180,
+		mods = { PELLET_SPREAD = 0.75, SPREAD_ADS = 0.85, FALLOFF_START = 1.2, FALLOFF_END = 1.2, RPM = 0.9 },
+		classes = { "shotgun", "marksman" },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "ported_barrel",
+		name = "Ported Barrel",
+		slot = "barrel",
+		blurb = "Vented barrel: less climb; looser from the hip.",
+		kills = 100,
+		mods = { RECOIL = 0.88, SPREAD_HIP = 1.12 },
+		notClasses = { "pistol" },
+	},
+	-- UNDERBARREL (5)
 	{
 		id = "fore_grip",
 		name = "Fore Grip",
 		slot = "underbarrel",
-		blurb = "Steadier: less recoil and hip spread.",
+		blurb = "Steadier: less recoil and hip spread; a touch slower to aim.",
 		kills = 40,
-		mods = { RECOIL = 0.8, SPREAD_HIP = 0.9 },
+		mods = { RECOIL = 0.8, SPREAD_HIP = 0.9, ADS_TIME = 1.05 },
 		notClasses = { "pistol" },
 	},
 	{
-		-- 2026-12-06 from research/weapons/attachments.md (BO3 "Quickdraw" idea, our own name and number)
 		id = "snap_grip",
 		name = "Snap Grip",
 		slot = "underbarrel",
-		blurb = "Short grip: aims down sights a quarter faster.",
+		blurb = "Short grip: aims down sights a quarter faster; a bit more kick.",
 		kills = 80,
-		mods = { ADS_TIME = 0.75 },
+		mods = { ADS_TIME = 0.75, RECOIL = 1.08 },
 	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "angled_grip",
+		name = "Angled Grip",
+		slot = "underbarrel",
+		blurb = "Angled grip: faster to aim, a little less kick; settles back slower.",
+		kills = 70,
+		mods = { ADS_TIME = 0.9, RECOIL = 0.93, RECOIL_RECOVERY_FRACTION = 0.9 },
+		notClasses = { "pistol" },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "stub_grip",
+		name = "Stub Grip",
+		slot = "underbarrel",
+		blurb = "Stubby grip: much better from the hip and on the move; more aimed kick.",
+		kills = 55,
+		mods = { SPREAD_HIP = 0.8, SPREAD_MOVE = 0.85, RECOIL_ADS_MULT = 1.1 },
+		classes = { "smg", "shotgun", "rifle" },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "hand_stop",
+		name = "Hand Stop",
+		slot = "underbarrel",
+		blurb = "Hand stop: out of a sprint much faster; slightly more kick.",
+		kills = 85,
+		mods = { SPRINT_OUT_TIME = 0.8, RECOIL = 1.06 },
+		notClasses = { "pistol" },
+	},
+	-- LASER (4)
 	{
 		id = "laser_dot",
 		name = "Laser Dot",
-		slot = "underbarrel",
-		blurb = "Much better hip fire, even on the move.",
+		slot = "laser",
+		blurb = "Hip laser: much better hip fire, even on the move; a bit slower out of a sprint.",
 		kills = 120,
-		mods = { SPREAD_HIP = 0.65, SPREAD_MOVE = 0.75 },
+		mods = { SPREAD_HIP = 0.65, SPREAD_MOVE = 0.75, SPRINT_OUT_TIME = 1.05 },
 	},
-	-- MAGAZINE
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "steady_beam",
+		name = "Steady Beam",
+		slot = "laser",
+		blurb = "Aiming laser: faster to aim, less sway; slower out of a sprint.",
+		kills = 95,
+		mods = { ADS_TIME = 0.88, VM_SWAY_GAIN = 0.85, SPRINT_OUT_TIME = 1.08 },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "tac_light",
+		name = "Tac Light",
+		slot = "laser",
+		blurb = "Weapon light: lights up the dark where you point; slower out of a sprint.",
+		kills = 20,
+		mods = { SPREAD_HIP = 0.95, SPRINT_OUT_TIME = 1.1 },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "twin_laser",
+		name = "Twin Laser",
+		slot = "laser",
+		blurb = "Hip and aim lasers: better hip fire and faster to aim; much slower out of a sprint.",
+		kills = 200,
+		mods = { SPREAD_HIP = 0.75, ADS_TIME = 0.9, SPRINT_OUT_TIME = 1.15 },
+		notClasses = { "pistol" },
+	},
+	-- MAGAZINE (6)
 	{
 		id = "long_mag",
 		name = "Long Mag",
@@ -132,39 +361,86 @@ local LIST: { Attachment } = {
 		id = "quick_mag",
 		name = "Quick Mag",
 		slot = "magazine",
-		blurb = "Reloads a quarter faster.",
+		blurb = "Reloads a quarter faster; a touch slower to aim.",
 		kills = 90,
-		mods = { RELOAD_TIME = 0.75, RELOAD_EMPTY_TIME = 0.75 },
+		mods = { RELOAD_TIME = 0.75, RELOAD_EMPTY_TIME = 0.75, ADS_TIME = 1.05 },
 	},
 	{
 		id = "deep_pockets",
 		name = "Deep Pockets",
 		slot = "magazine",
-		blurb = "Carry 40% more spare ammo.",
+		blurb = "Carry 40% more spare ammo; slower to pull out.",
 		kills = 30,
-		mods = { RESERVE_MAX = 1.4 },
+		mods = { RESERVE_MAX = 1.4, EQUIP_TIME = 1.1 },
 	},
 	{
-		-- 2026-12-06 from research/weapons/attachments.md (BO3 "High Caliber" idea, our own name and number)
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "drum_mag",
+		name = "Coffin Drum",
+		slot = "magazine",
+		blurb = "Drum: twice the rounds; slow to reload, aim and leave a sprint.",
+		kills = 350,
+		mods = { MAG_SIZE = 2, RELOAD_TIME = 1.35, RELOAD_EMPTY_TIME = 1.35, ADS_TIME = 1.12, SPRINT_OUT_TIME = 1.12 },
+		classes = { "smg", "lmg", "rifle" },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "light_mag",
+		name = "Light Mag",
+		slot = "magazine",
+		blurb = "Small light mag: faster to aim and reload; fewer rounds.",
+		kills = 40,
+		mods = { ADS_TIME = 0.93, RELOAD_TIME = 0.85, RELOAD_EMPTY_TIME = 0.85, MAG_SIZE = 0.75 },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "bound_mags",
+		name = "Bound Mags",
+		slot = "magazine",
+		blurb = "Two mags taped together: a much faster reload when not empty; slower to pull out.",
+		kills = 160,
+		mods = { RELOAD_TIME = 0.7, EQUIP_TIME = 1.15 },
+		classes = { "smg", "rifle" },
+	},
+	-- ROUNDS (4)
+	{
 		id = "heavy_rounds",
 		name = "Heavy Rounds",
-		slot = "magazine",
-		blurb = "Hotter loads: headshots hit a quarter harder.",
+		slot = "rounds",
+		blurb = "Hotter loads: headshots hit a quarter harder; more kick.",
 		kills = 150,
-		mods = { HEADSHOT_MULT = 1.25 },
+		mods = { HEADSHOT_MULT = 1.25, RECOIL = 1.1 },
 		classes = { "rifle", "marksman", "pistol" },
 	},
 	{
-		-- 2026-12-07 from research/weapons/attachments.md row 18 (BO3 "FMJ" idea, our own name and number)
 		id = "punch_rounds",
 		name = "Punch Rounds",
-		slot = "magazine",
-		blurb = "Bullets punch through a zombie into the one behind it.",
+		slot = "rounds",
+		blurb = "Bullets punch through a zombie into the one behind it; a little less on arms and legs.",
 		kills = 200,
-		mods = { PIERCE = 2 },
+		mods = { PIERCE = 2, LIMB_MULT = 0.9 },
 		notClasses = { "shotgun" },
 	},
-	-- STOCK
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "hollow_rounds",
+		name = "Hollow Points",
+		slot = "rounds",
+		blurb = "Hollow points: hit harder; full damage ends sooner.",
+		kills = 70,
+		mods = { DAMAGE = 1.12, FALLOFF_START = 0.85, FALLOFF_END = 0.85 },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "hair_trigger",
+		name = "Hair Trigger",
+		slot = "rounds",
+		blurb = "Light trigger: fires faster; spread builds up faster.",
+		kills = 110,
+		mods = { RPM = 1.12, SPREAD_BLOOM_PER_SHOT = 1.2 },
+		classes = { "marksman", "pistol" },
+	},
+	-- STOCK (5)
 	{
 		id = "light_stock",
 		name = "Light Stock",
@@ -184,14 +460,70 @@ local LIST: { Attachment } = {
 		notClasses = { "pistol" },
 	},
 	{
-		-- 2026-12-07 from research/weapons/attachments.md row 14 (BO3 "Stock" idea, our own name and number)
 		id = "glide_stock",
 		name = "Glide Stock",
 		slot = "stock",
-		blurb = "Walk much faster while aiming down sights.",
+		blurb = "Walk much faster while aiming down sights; a bit more aimed kick.",
 		kills = 120,
-		mods = { ADS_MOVE_MULT = 1.4 },
+		mods = { ADS_MOVE_MULT = 1.4, RECOIL_ADS_MULT = 1.08 },
 		notClasses = { "pistol" },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "no_stock",
+		name = "Bare Frame",
+		slot = "stock",
+		blurb = "Stock removed: very fast to aim and move; big kick and sway.",
+		kills = 90,
+		mods = { ADS_TIME = 0.78, SPRINT_OUT_TIME = 0.75, ADS_MOVE_MULT = 1.2, RECOIL = 1.25, VM_SWAY_GAIN = 1.3 },
+		classes = { "smg", "shotgun", "rifle" },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "padded_stock",
+		name = "Padded Stock",
+		slot = "stock",
+		blurb = "Recoil pad: much less aimed kick; slower to walk while aiming.",
+		kills = 130,
+		mods = { RECOIL_ADS_MULT = 0.85, ADS_MOVE_MULT = 0.9 },
+		notClasses = { "pistol" },
+	},
+	-- REAR GRIP (4)
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "rubber_grip",
+		name = "Rubber Grip",
+		slot = "reargrip",
+		blurb = "Rubber wrap: less kick; slightly slower to aim.",
+		kills = 50,
+		mods = { RECOIL = 0.92, ADS_TIME = 1.05 },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "slick_grip",
+		name = "Slick Grip",
+		slot = "reargrip",
+		blurb = "Slick grip: faster to aim and out of a sprint; more kick.",
+		kills = 75,
+		mods = { ADS_TIME = 0.9, SPRINT_OUT_TIME = 0.9, RECOIL = 1.08 },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "stippled_grip",
+		name = "Stippled Grip",
+		slot = "reargrip",
+		blurb = "Textured grip: less sway, settles back faster; slower out of a sprint.",
+		kills = 120,
+		mods = { VM_SWAY_GAIN = 0.85, RECOIL_RECOVERY_FRACTION = 1.1, SPRINT_OUT_TIME = 1.08 },
+	},
+	{
+		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "weighted_grip",
+		name = "Weighted Grip",
+		slot = "reargrip",
+		blurb = "Weighted grip: steadier shots, less shake; slower to pull out.",
+		kills = 160,
+		mods = { RECOIL_JITTER = 0.75, SPREAD_BLOOM_PER_SHOT = 0.9, EQUIP_TIME = 1.15 },
 	},
 }
 
@@ -203,7 +535,7 @@ for _, a in LIST do
 end
 
 local AttachmentConfig = {
-	MAX_PER_GUN = 3,
+	MAX_PER_GUN = 5, -- D-121 (was 3)
 	SLOTS = SLOTS,
 	SLOT_NAMES = SLOT_NAMES,
 	LIST = LIST,
@@ -212,6 +544,55 @@ local AttachmentConfig = {
 	STORE_NAME = "SoB_Kits_v1",
 	-- whole-number fields: rounded after the multiplier (at least 1)
 	INTEGER = { MAG_SIZE = true, RESERVE_MAX = true, PIERCE = true, RPM = false } :: { [string]: boolean },
+	-- D-121: fields that must stay at or under a ceiling after the multipliers
+	CAP = { RECOIL_RECOVERY_FRACTION = 0.98, ADS_MOVE_MULT = 1 } :: { [string]: number },
+	-- D-121 gunsmith: plain names for the pro / con lines, and which way is better
+	MOD_NAMES = {
+		SPREAD_ADS = "aim spread",
+		SPREAD_HIP = "hip spread",
+		SPREAD_MOVE = "moving spread",
+		SPREAD_BLOOM_PER_SHOT = "spread build-up",
+		ADS_FOV = "zoom",
+		ADS_TIME = "aim time",
+		RECOIL = "recoil",
+		RECOIL_ADS_MULT = "aimed recoil",
+		RECOIL_JITTER = "shake",
+		RECOIL_RECOVERY_FRACTION = "recoil recovery",
+		FALLOFF_START = "full-damage range",
+		FALLOFF_END = "damage range",
+		MAX_RANGE = "max range",
+		RPM = "fire rate",
+		MAG_SIZE = "mag size",
+		RELOAD_TIME = "reload time",
+		RESERVE_MAX = "spare ammo",
+		SPRINT_OUT_TIME = "sprint-out time",
+		VM_SWAY_GAIN = "sway",
+		PELLET_SPREAD = "pellet spread",
+		ADS_MOVE_MULT = "aimed walk speed",
+		EQUIP_TIME = "draw time",
+		HEADSHOT_MULT = "headshot damage",
+		LIMB_MULT = "limb damage",
+		DAMAGE = "damage",
+		PIERCE = "zombies pierced",
+	} :: { [string]: string },
+	-- smaller is better for these (a smaller ADS_FOV = more zoom)
+	LOWER_IS_BETTER = {
+		SPREAD_ADS = true,
+		SPREAD_HIP = true,
+		SPREAD_MOVE = true,
+		SPREAD_BLOOM_PER_SHOT = true,
+		ADS_FOV = true,
+		ADS_TIME = true,
+		RECOIL = true,
+		RECOIL_ADS_MULT = true,
+		RECOIL_JITTER = true,
+		RELOAD_TIME = true,
+		RELOAD_EMPTY_TIME = true,
+		SPRINT_OUT_TIME = true,
+		VM_SWAY_GAIN = true,
+		PELLET_SPREAD = true,
+		EQUIP_TIME = true,
+	} :: { [string]: boolean },
 }
 
 local Logic = {}
@@ -315,11 +696,41 @@ function Logic.apply(def: any, ids: { string }): any
 			if AttachmentConfig.INTEGER[field] then
 				v = math.max(1, math.floor(v + 0.5))
 			end
+			local cap = AttachmentConfig.CAP[field]
+			if cap and v > cap then
+				v = math.max(cap, def[field]) -- never below what the gun had without the kit
+			end
 			out[field] = v
 		end
 	end
 	out.KIT = table.concat(ids, ",")
 	return out
+end
+
+-- D-121 gunsmith: the attachment's changes as plain lines, split into pros and cons ("-25% aim time" is a pro).
+-- RELOAD_EMPTY_TIME is folded into "reload time"; PIERCE is shown as a count. Sorted so the output is stable.
+function Logic.prosCons(a: Attachment): ({ string }, { string })
+	local pros, cons = {}, {}
+	for field, m in a.mods do
+		local name = AttachmentConfig.MOD_NAMES[field]
+		if name == nil then
+			continue
+		end
+		local line: string
+		if field == "PIERCE" then
+			line = string.format("+%d %s", m - 1, name)
+		elseif field == "ADS_FOV" then
+			line = string.format("%.1fx %s", 1 / m, name)
+		else
+			local pct = math.round((m - 1) * 100)
+			line = string.format("%s%d%% %s", if pct >= 0 then "+" else "", pct, name)
+		end
+		local better = if AttachmentConfig.LOWER_IS_BETTER[field] then m < 1 else m > 1
+		table.insert(if better then pros else cons, line)
+	end
+	table.sort(pros)
+	table.sort(cons)
+	return pros, cons
 end
 
 return {

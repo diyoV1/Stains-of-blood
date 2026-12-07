@@ -21,6 +21,7 @@ local WeaponModels = require(Shared:WaitForChild("WeaponModels"))
 local CamoPaint = require(Shared:WaitForChild("CamoPaint"))
 local AttachmentConfig = require(Shared:WaitForChild("AttachmentConfig")) -- D-110
 local WeaponKits = require(Shared:WaitForChild("WeaponKits"))
+local GunStats = require(Shared:WaitForChild("GunStats")) -- D-121 gunsmith stat bars
 local ButtonFx = require(script.Parent:WaitForChild("ButtonFx"))
 local MenuConfig = require(script.Parent:WaitForChild("MenuConfig"))
 local UiGlow = require(script.Parent:WaitForChild("UiGlow"))
@@ -261,6 +262,13 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 	-- picked in the ATTACHMENTS tab is shown on the preview gun, locked or not (it replaces the one in its slot).
 	local previewAttach: string? = nil
 	local updateMain: () -> () = function() end -- D-119 SET AS MAIN label (set below, after the tabs)
+	-- D-121 gunsmith hooks (set below, in the ATTACHMENTS section)
+	local afterPreview: (Model) -> () = function(_m: Model) end -- finds the slot sockets on a new preview gun
+	local focusPoint: () -> Vector3? = function(): Vector3?
+		return nil
+	end -- the focused slot's socket (the camera moves to it)
+	local kitsFrame: () -> () = function() end -- per-frame threads
+	local turntable = true -- the slow spin (off in the ATTACHMENTS tab: the gun stays side-on under its cards)
 
 	-- preview state (D-108 gunsmith stage)
 	local STAGE = Vector3.new(0, 2500, 0)
@@ -274,6 +282,7 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 	local lastDrag = Vector2.zero
 	local lastTouch = 0
 	local stick = Vector2.zero
+	local camAt, camDist = STAGE, 10 -- D-121: the camera's look point and distance, eased
 
 	local function stagePart(name: string, size: Vector3, color: Color3, material: Enum.Material, at: CFrame): Part
 		local p = Instance.new("Part")
@@ -428,6 +437,7 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 		m:PivotTo(CFrame.new(STAGE) * centerToPivot)
 		m.Parent = stage -- in the world: CamoFx animates it like any gun
 		previewModel = m
+		afterPreview(m)
 	end
 
 	local function stepPreview(dt: number)
@@ -437,7 +447,7 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 		end
 		yaw += stick.X * dt * 2.5
 		pitch = math.clamp(pitch - stick.Y * dt * 2, math.rad(-70), math.rad(70))
-		if not dragging and os.clock() - lastTouch > 2.5 and stick.Magnitude < 0.1 then
+		if turntable and not dragging and os.clock() - lastTouch > 2.5 and stick.Magnitude < 0.1 then
 			yaw += dt * math.rad(18) -- slow turntable when nobody touches it
 		end
 		m:PivotTo(CFrame.new(STAGE) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0) * centerToPivot)
@@ -448,16 +458,25 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 		local vp = if cam then cam.ViewportSize else Vector2.new(1920, 1080)
 		local tanV = math.tan(math.rad((if cam then cam.FieldOfView else 70) / 2))
 		local tanH = tanV * vp.X / math.max(vp.Y, 1)
-		local c = view.AbsolutePosition + view.AbsoluteSize / 2 -- the menu ScreenGui ignores the top inset
+		-- AbsolutePosition leaves out the top inset; the viewport does not (D-121 fix)
+		local c = view.AbsolutePosition + view.AbsoluteSize / 2 + GuiService:GetGuiInset()
 		local nx = math.clamp(c.X / math.max(vp.X, 1) * 2 - 1, -0.95, 0.95)
 		local ny = math.clamp(c.Y / math.max(vp.Y, 1) * 2 - 1, -0.95, 0.95)
 		local frameTan = math.max(tanH * view.AbsoluteSize.X / math.max(vp.X, 1), 0.05)
 		-- 0.95: margin, the near end of the turning gun swings toward the camera
 		local dist = math.max(previewSize * 0.95 / frameTan, previewSize * 1.2) / zoom
-		local eye = STAGE + Vector3.new(dist, dist * 0.15, 0)
+		-- D-121: a focused slot pulls the camera in to its socket; both glide there
+		local want = focusPoint()
+		if want then
+			dist = math.max(previewSize * 0.85, 1.6) / zoom
+		end
+		local k = math.min(dt * 6, 1)
+		camAt = camAt:Lerp(want or STAGE, k)
+		camDist += (dist - camDist) * k
+		local eye = camAt + Vector3.new(camDist, camDist * 0.15, 0)
 		if setCamera then
 			setCamera(
-				CFrame.lookAt(eye, STAGE)
+				CFrame.lookAt(eye, camAt)
 					* CFrame.Angles(0, math.atan(nx * tanH), 0)
 					* CFrame.Angles(math.atan(ny * tanV), 0, 0)
 			)
@@ -654,9 +673,13 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 		end
 	end
 
-	------------------------------------------------------------------------------------------------ D-110 attachments
-	-- Two tabs: CAMOS (the grid above) and ATTACHMENTS (this frame, same place). One row per slot; a button per
-	-- attachment that fits the gun: click to put on / take off (KitEquip remote; the server re-checks everything).
+	------------------------------------------------------------------------------------------------ D-121 gunsmith
+	-- Two tabs: CAMOS (the grid above) and ATTACHMENTS. D-121 (owner 2026-12-07: "the layout of the weapons like cod",
+	-- research/game-design/gunsmith-layout.md 9.2): OVERVIEW = the gun large in the middle, a card per slot around it,
+	-- each tied by a glowing thread to its socket on the gun, a MODS n/5 counter and 8 stat bars. Click a card to FOCUS
+	-- that slot: the camera moves to the part, the slot's list opens on the left; picking one tries it on the gun (locked
+	-- ones too) and the bars show what it would change (▲ ember / ▼ red, always with a signed %); pros / cons sit under
+	-- the gun; the action button equips or removes it (KitEquip remote; the server re-checks everything).
 	local AC, AL = AttachmentConfig.config, AttachmentConfig.logic
 	local function gunKills(): number
 		if isOwner() then
@@ -675,39 +698,6 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 	kitAct.Visible = false
 	kitAct.Name = "KitActionButton"
 	local kitActState = "none" -- "equip" | "remove" | "locked" | "full" | "none"
-	local MOD_NAMES: { [string]: string } = {
-		SPREAD_ADS = "aim spread",
-		SPREAD_HIP = "hip spread",
-		SPREAD_MOVE = "moving spread",
-		SPREAD_BLOOM_PER_SHOT = "spread per shot",
-		ADS_FOV = "zoom view",
-		ADS_TIME = "aim time",
-		RECOIL = "recoil",
-		RECOIL_ADS_MULT = "aimed recoil",
-		FALLOFF_START = "full-damage range",
-		FALLOFF_END = "damage range",
-		MAX_RANGE = "max range",
-		RPM = "fire rate",
-		MAG_SIZE = "mag size",
-		RELOAD_TIME = "reload time",
-		RELOAD_EMPTY_TIME = "",
-		RESERVE_MAX = "spare ammo",
-		SPRINT_OUT_TIME = "sprint-out time",
-		VM_SWAY_GAIN = "sway",
-		PELLET_SPREAD = "pellet spread",
-	}
-	local function modsText(a: AttachmentConfig.Attachment): string
-		local parts = {}
-		for field, m in a.mods do
-			local n = MOD_NAMES[field]
-			if n and n ~= "" then
-				local pct = math.round((m - 1) * 100)
-				table.insert(parts, string.format("%s%d%% %s", if pct >= 0 then "+" else "", pct, n))
-			end
-		end
-		table.sort(parts)
-		return table.concat(parts, ",  ")
-	end
 
 	local mode = "camos"
 	local tabCamos = ButtonFx.create(panel, "CAMOS", UDim2.fromScale(0.11, 0.055), 5, deps)
@@ -742,146 +732,536 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 	title.Text = "GUNSMITH"
 	title.Size = UDim2.fromScale(0.2, 0.07)
 
-	local kitFrame = Instance.new("Frame")
-	kitFrame.Name = "Kit"
-	kitFrame.BackgroundTransparency = 1
-	kitFrame.Position = UDim2.fromScale(0.24, 0.1)
-	kitFrame.Size = UDim2.fromScale(0.44, 0.88)
-	kitFrame.Visible = false
-	kitFrame.ZIndex = 21
-	kitFrame.Parent = panel
-	local kitHead = text(kitFrame, UDim2.fromScale(1, 0.045), UDim2.fromScale(0, 0), MenuConfig.COLOR_FLASH, FONT_TITLE)
-	local kitInfoName =
-		text(kitFrame, UDim2.fromScale(1, 0.045), UDim2.fromScale(0, 0.86), MenuConfig.COLOR_EMBER, FONT_TITLE)
-	local kitInfo = text(kitFrame, UDim2.fromScale(1, 0.075), UDim2.fromScale(0, 0.91), MenuConfig.COLOR_ASH)
-	kitInfo.TextWrapped = true
-	local slotRows: { [string]: Frame } = {}
-	local kitButtons: { [string]: { b: TextButton, name: TextLabel, sub: TextLabel, stroke: UIStroke } } = {}
-	for i, slot in AC.SLOTS do
-		local row = Instance.new("Frame")
-		row.BackgroundTransparency = 1
-		row.Position = UDim2.fromScale(0, 0.06 + (i - 1) * 0.133)
-		row.Size = UDim2.fromScale(1, 0.12)
-		row.ZIndex = 21
-		row.Parent = kitFrame
-		slotRows[slot] = row
-		local l = text(row, UDim2.fromScale(0.19, 0.35), UDim2.fromScale(0, 0.32), MenuConfig.COLOR_ASH)
-		l.Text = AC.SLOT_NAMES[slot]
+	local DIM = Color3.fromRGB(60, 40, 40)
+	local PLATE = Color3.fromRGB(16, 9, 8)
+	local BAD = Color3.fromRGB(200, 40, 30)
+	local focusSlot: string? = nil
+	local kitLayer = Instance.new("Frame")
+	kitLayer.Name = "Kit"
+	kitLayer.BackgroundTransparency = 1
+	kitLayer.Size = UDim2.fromScale(1, 1)
+	kitLayer.Visible = false
+	kitLayer.ZIndex = 21
+	kitLayer.Parent = panel
+	local function plate(host: Instance, name: string, size: UDim2, pos: UDim2, alpha: number): Frame
+		local f = Instance.new("Frame")
+		f.Name = name
+		f.Size = size
+		f.Position = pos
+		f.BackgroundColor3 = PLATE
+		f.BackgroundTransparency = alpha
+		f.BorderSizePixel = 0
+		f.ZIndex = 22
+		f.Parent = host
+		corner(f, 8)
+		local st = Instance.new("UIStroke")
+		st.Color = MenuConfig.COLOR_BLOOD
+		st.Thickness = 1.5
+		st.Parent = f
+		return f
 	end
-	local slotCount: { [string]: number } = {}
-	for _, a in AC.LIST do
-		local row = slotRows[a.slot]
-		local n = (slotCount[a.slot] or 0) + 1
-		slotCount[a.slot] = n
+	local function button(host: Instance, label: string, size: UDim2, pos: UDim2): TextButton
 		local b = Instance.new("TextButton")
-		b.Name = a.id
-		b.Text = ""
-		b.AutoButtonColor = true
+		b.Size = size
+		b.Position = pos
+		b.BackgroundColor3 = Color3.fromRGB(30, 16, 14)
+		b.BackgroundTransparency = 0.15
 		b.BorderSizePixel = 0
-		b.BackgroundColor3 = Color3.fromRGB(30, 22, 22)
-		b.Position = UDim2.fromScale(0.2 + (n - 1) * 0.27, 0.04)
-		b.Size = UDim2.fromScale(0.26, 0.92)
-		b.ZIndex = 22
+		b.AutoButtonColor = true
+		b.FontFace = FONT_BODY
+		b.TextScaled = true
+		b.TextColor3 = MenuConfig.COLOR_FLASH
+		b.Text = label
+		b.ZIndex = 24
+		b.Parent = host
 		corner(b, 6)
-		local kStroke = Instance.new("UIStroke")
-		kStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		kStroke.Thickness = 1
-		kStroke.Color = Color3.fromRGB(60, 40, 40)
-		kStroke.Parent = b
-		local name = text(b, UDim2.fromScale(0.9, 0.42), UDim2.fromScale(0.05, 0.08), MenuConfig.COLOR_FLASH)
-		name.Text = a.name
-		name.ZIndex = 23
-		local sub = text(b, UDim2.fromScale(0.9, 0.32), UDim2.fromScale(0.05, 0.58), MenuConfig.COLOR_ASH)
-		sub.ZIndex = 23
-		b.Parent = row
-		kitButtons[a.id] = { b = b, name = name, sub = sub, stroke = kStroke }
+		local st = Instance.new("UIStroke")
+		st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		st.Color = MenuConfig.COLOR_BLOOD
+		st.Thickness = 1.5
+		st.Parent = b
+		return b
+	end
+	local function z(g: GuiObject, n: number): GuiObject
+		g.ZIndex = n
+		return g
+	end
+
+	-- header: ◀ gun ▶ (overview) or ◀ ALL SLOTS + slot name (focus); the MODS counter
+	local gunPrev = button(kitLayer, "◀", UDim2.fromScale(0.035, 0.055), UDim2.fromScale(0.02, 0.1))
+	gunPrev.Name = "GunPrev"
+	local gunNext = button(kitLayer, "▶", UDim2.fromScale(0.035, 0.055), UDim2.fromScale(0.3, 0.1))
+	gunNext.Name = "GunNext"
+	local gunName = z(
+		text(kitLayer, UDim2.fromScale(0.235, 0.055), UDim2.fromScale(0.06, 0.1), MenuConfig.COLOR_FLASH, FONT_TITLE),
+		23
+	) :: TextLabel
+	gunName.TextXAlignment = Enum.TextXAlignment.Center
+	local allSlots = button(kitLayer, "◀ ALL SLOTS", UDim2.fromScale(0.13, 0.055), UDim2.fromScale(0.02, 0.1))
+	allSlots.Name = "AllSlots"
+	allSlots.Visible = false
+	local focusTitle = z(
+		text(kitLayer, UDim2.fromScale(0.36, 0.055), UDim2.fromScale(0.16, 0.1), MenuConfig.COLOR_FLASH, FONT_TITLE),
+		23
+	) :: TextLabel
+	focusTitle.Visible = false
+	local modsLabel = z(
+		text(kitLayer, UDim2.fromScale(0.22, 0.045), UDim2.fromScale(0.5, 0.105), MenuConfig.COLOR_EMBER, FONT_BODY),
+		23
+	) :: TextLabel
+	modsLabel.TextXAlignment = Enum.TextXAlignment.Right
+	local kitHint = z(
+		text(kitLayer, UDim2.fromScale(0.66, 0.028), UDim2.fromScale(0.02, 0.965), MenuConfig.COLOR_ASH),
+		23
+	) :: TextLabel
+	kitHint.TextXAlignment = Enum.TextXAlignment.Left
+
+	-- threads + socket markers (under the cards)
+	type Thread = { line: Frame, dot: Frame, ring: UIStroke }
+	local threads: { [string]: Thread } = {}
+	-- slot cards: top row over the gun, bottom row under it (the gun shows side-on, muzzle to the right)
+	local CARD_SIZE = Vector2.new(0.125, 0.09)
+	local CARD_POS: { [string]: Vector2 } = {
+		stock = Vector2.new(0.1, 0.18),
+		optic = Vector2.new(0.26, 0.18),
+		laser = Vector2.new(0.42, 0.18),
+		muzzle = Vector2.new(0.58, 0.18),
+		reargrip = Vector2.new(0.04, 0.775),
+		magazine = Vector2.new(0.18, 0.775),
+		rounds = Vector2.new(0.32, 0.775),
+		underbarrel = Vector2.new(0.46, 0.775),
+		barrel = Vector2.new(0.6, 0.775),
+	}
+	type Card = { b: TextButton, slotL: TextLabel, item: TextLabel, stroke: UIStroke }
+	local cards: { [string]: Card } = {}
+	local openFocus: (string) -> () = function() end
+	for _, slot in AC.SLOTS do
+		local line = Instance.new("Frame")
+		line.Name = "Thread_" .. slot
+		line.AnchorPoint = Vector2.new(0.5, 0.5)
+		line.BorderSizePixel = 0
+		line.BackgroundColor3 = MenuConfig.COLOR_EMBER
+		line.BackgroundTransparency = 0.35
+		line.ZIndex = 22
+		line.Parent = kitLayer
+		local dot = Instance.new("Frame")
+		dot.Name = "Socket_" .. slot
+		dot.AnchorPoint = Vector2.new(0.5, 0.5)
+		dot.Size = UDim2.fromOffset(12, 12)
+		dot.BackgroundColor3 = Color3.fromRGB(20, 8, 6)
+		dot.ZIndex = 23
+		dot.Parent = kitLayer
+		corner(dot, 6)
+		local ring = Instance.new("UIStroke")
+		ring.Color = MenuConfig.COLOR_EMBER
+		ring.Thickness = 2
+		ring.Parent = dot
+		threads[slot] = { line = line, dot = dot, ring = ring }
+
+		local p = CARD_POS[slot]
+		local b = Instance.new("TextButton")
+		b.Name = "Card_" .. slot
+		b.Text = ""
+		b.Size = UDim2.fromScale(CARD_SIZE.X, CARD_SIZE.Y)
+		b.Position = UDim2.fromScale(p.X, p.Y)
+		b.BackgroundColor3 = PLATE
+		b.BackgroundTransparency = 0.12
+		b.BorderSizePixel = 0
+		b.AutoButtonColor = true
+		b.ZIndex = 24
+		b.Parent = kitLayer
+		corner(b, 8)
+		local st = Instance.new("UIStroke")
+		st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		st.Thickness = 1.5
+		st.Color = DIM
+		st.Parent = b
+		local sl = z(
+			text(b, UDim2.fromScale(0.9, 0.34), UDim2.fromScale(0.05, 0.06), MenuConfig.COLOR_ASH, FONT_BODY),
+			25
+		) :: TextLabel
+		sl.Text = AC.SLOT_NAMES[slot]
+		local it = z(
+			text(b, UDim2.fromScale(0.9, 0.46), UDim2.fromScale(0.05, 0.46), MenuConfig.COLOR_FLASH, FONT_BODY),
+			25
+		) :: TextLabel
+		cards[slot] = { b = b, slotL = sl, item = it, stroke = st }
 		b.Activated:Connect(function()
-			-- pick = preview it on the gun (locked or not); the action button below equips / removes it
-			previewAttach = a.id
-			if refreshKitHook then
-				refreshKitHook()
-			end
-			buildPreview()
+			openFocus(slot)
 		end)
 	end
+
+	-- stat bars (right): the gun with its kit; the picked attachment's change as ▲ / ▼ with a signed %
+	local statPlate = plate(kitLayer, "Stats", UDim2.fromScale(0.215, 0.56), UDim2.fromScale(0.775, 0.17), 0.15)
+	local statTitle = z(
+		text(statPlate, UDim2.fromScale(0.9, 0.07), UDim2.fromScale(0.05, 0.02), MenuConfig.COLOR_EMBER, FONT_TITLE),
+		23
+	) :: TextLabel
+	statTitle.Text = "STATS"
+	type StatRow = { fill: Frame, gain: Frame, loss: Frame, delta: TextLabel }
+	local statRows: { [string]: StatRow } = {}
+	for i, k in GunStats.ORDER do
+		local y = 0.11 + (i - 1) * 0.108
+		local name = z(
+			text(statPlate, UDim2.fromScale(0.6, 0.045), UDim2.fromScale(0.05, y), MenuConfig.COLOR_ASH, FONT_BODY),
+			23
+		) :: TextLabel
+		name.Text = GunStats.NAMES[k]
+		local delta = z(
+			text(statPlate, UDim2.fromScale(0.34, 0.045), UDim2.fromScale(0.61, y), MenuConfig.COLOR_FLASH, FONT_BODY),
+			23
+		) :: TextLabel
+		delta.TextXAlignment = Enum.TextXAlignment.Right
+		local track = Instance.new("Frame")
+		track.BackgroundColor3 = Color3.fromRGB(40, 28, 26)
+		track.BorderSizePixel = 0
+		track.Position = UDim2.fromScale(0.05, y + 0.052)
+		track.Size = UDim2.fromScale(0.9, 0.028)
+		track.ZIndex = 23
+		track.Parent = statPlate
+		local function bar(color: Color3, zi: number): Frame
+			local f = Instance.new("Frame")
+			f.BackgroundColor3 = color
+			f.BorderSizePixel = 0
+			f.Size = UDim2.fromScale(0, 1)
+			f.ZIndex = zi
+			f.Parent = track
+			return f
+		end
+		local fill = bar(Color3.fromRGB(235, 220, 205), 24)
+		local gain = bar(Color3.fromRGB(255, 170, 40), 24)
+		local loss = bar(BAD, 25)
+		local hatch = Instance.new("UIGradient") -- a striped (hatched) loss, so it never reads by colour alone
+		local keys = {}
+		for s = 0, 8 do
+			table.insert(keys, NumberSequenceKeypoint.new(s / 8, if s % 2 == 0 then 0 else 0.55))
+		end
+		hatch.Transparency = NumberSequence.new(keys)
+		hatch.Parent = loss
+		statRows[k] = { fill = fill, gain = gain, loss = loss, delta = delta }
+	end
+	local bestScores: GunStats.Scores = {}
+	do
+		local defs = {}
+		for _, id in gunIds do
+			local d = WeaponConfig.get(id)
+			if d and AL.takesKits(d) then
+				table.insert(defs, d)
+			end
+		end
+		bestScores = GunStats.maxOf(defs)
+	end
+
+	-- focus view: the slot's list (left) and the picked attachment's pros / cons (under the gun)
+	local listPlate = plate(kitLayer, "SlotList", UDim2.fromScale(0.25, 0.7), UDim2.fromScale(0.02, 0.17), 0.1)
+	listPlate.Visible = false
+	local listHead = z(
+		text(listPlate, UDim2.fromScale(0.92, 0.06), UDim2.fromScale(0.04, 0.015), MenuConfig.COLOR_ASH, FONT_BODY),
+		23
+	) :: TextLabel
+	local list = Instance.new("ScrollingFrame")
+	list.Name = "Items"
+	list.BackgroundTransparency = 1
+	list.BorderSizePixel = 0
+	list.Position = UDim2.fromScale(0.03, 0.09)
+	list.Size = UDim2.fromScale(0.94, 0.89)
+	list.CanvasSize = UDim2.new()
+	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	list.ScrollBarThickness = 5
+	list.ScrollBarImageColor3 = MenuConfig.COLOR_BLOOD
+	list.ZIndex = 23
+	list.Parent = listPlate
+	local ll = Instance.new("UIListLayout")
+	ll.Padding = UDim.new(0, 4)
+	ll.SortOrder = Enum.SortOrder.LayoutOrder
+	ll.Parent = list
+	local proPlate = plate(kitLayer, "ProsCons", UDim2.fromScale(0.44, 0.175), UDim2.fromScale(0.3, 0.7), 0.1)
+	proPlate.Visible = false
+	local proName = z(
+		text(proPlate, UDim2.fromScale(0.94, 0.22), UDim2.fromScale(0.03, 0.04), MenuConfig.COLOR_EMBER, FONT_TITLE),
+		23
+	) :: TextLabel
+	local proBlurb = z(
+		text(proPlate, UDim2.fromScale(0.94, 0.17), UDim2.fromScale(0.03, 0.28), MenuConfig.COLOR_ASH),
+		23
+	) :: TextLabel
+	local proGood = z(
+		text(proPlate, UDim2.fromScale(0.46, 0.5), UDim2.fromScale(0.03, 0.47), Color3.fromRGB(255, 190, 80)),
+		23
+	) :: TextLabel
+	proGood.TextWrapped = true
+	proGood.TextScaled = false
+	proGood.TextSize = 19
+	proGood.TextYAlignment = Enum.TextYAlignment.Top
+	local proBad = z(
+		text(proPlate, UDim2.fromScale(0.46, 0.5), UDim2.fromScale(0.51, 0.47), Color3.fromRGB(255, 110, 95)),
+		23
+	) :: TextLabel
+	proBad.TextWrapped = true
+	proBad.TextScaled = false
+	proBad.TextSize = 19
+	proBad.TextYAlignment = Enum.TextYAlignment.Top
+	type Row = { b: TextButton, name: TextLabel, state: TextLabel, lockBack: Frame, lockFill: Frame, stroke: UIStroke }
+	local listRows: { [string]: Row } = {}
+
+	-- where each slot sits on the gun (in the preview model's pivot space), found after every rebuild
+	local socketLocal: { [string]: Vector3 } = {}
+	afterPreview = function(m: Model)
+		table.clear(socketLocal)
+		local pivot = m:GetPivot()
+		local handle = m.PrimaryPart
+		local box, size = m:GetBoundingBox()
+		local bl = pivot:ToObjectSpace(box)
+		local function at(name: string, fallback: Vector3): Vector3
+			local a = handle and handle:FindFirstChild(name)
+			return if a and a:IsA("Attachment") then pivot:PointToObjectSpace(a.WorldPosition) else fallback
+		end
+		local c = bl.Position
+		local h = if handle then pivot:PointToObjectSpace(handle.Position) else c
+		local mz = at("Muzzle", c + Vector3.new(0, 0, -size.Z / 2))
+		local aim = at("AimPoint", c + Vector3.new(0, size.Y / 2, 0))
+		local gripL = at("GripL", h:Lerp(mz, 0.35))
+		local gr = at("GripR", h + Vector3.new(0, -size.Y / 3, 0))
+		local bottom = c.Y - size.Y / 2
+		socketLocal.optic = aim
+		socketLocal.muzzle = mz
+		socketLocal.barrel = h:Lerp(mz, 0.8)
+		socketLocal.laser = h:Lerp(mz, 0.6) + Vector3.new(0, -size.Y * 0.05, 0)
+		socketLocal.underbarrel = gripL
+		socketLocal.magazine = Vector3.new(h.X, h.Y + (bottom - h.Y) * 0.6, gr.Z + (gripL.Z - gr.Z) * 0.35)
+		socketLocal.rounds = Vector3.new(h.X, h.Y + size.Y * 0.05, gr.Z + (gripL.Z - gr.Z) * 0.2)
+		socketLocal.reargrip = gr
+		socketLocal.stock = Vector3.new(c.X, (c.Y + aim.Y) / 2, math.max(c.Z + size.Z / 2 * 0.85, gr.Z))
+	end
+	local function socketWorld(slot: string): Vector3?
+		local m = previewModel
+		local lp = socketLocal[slot]
+		if m == nil or lp == nil then
+			return nil
+		end
+		return m:GetPivot() * lp
+	end
+	focusPoint = function(): Vector3?
+		if mode ~= "kits" or focusSlot == nil then
+			return nil
+		end
+		return socketWorld(focusSlot)
+	end
+
+	local function slotOf(kit: { string }, slot: string): string?
+		for _, id in kit do
+			local a = AL.get(id)
+			if a and a.slot == slot then
+				return id
+			end
+		end
+		return nil
+	end
+	local function tryKit(kit: { string }): { string }
+		local pa = previewAttach and AL.get(previewAttach)
+		if pa == nil or table.find(kit, pa.id) then
+			return kit
+		end
+		local out = {}
+		for _, k in kit do
+			local b = AL.get(k)
+			if b and b.slot ~= pa.slot then
+				table.insert(out, k)
+			end
+		end
+		table.insert(out, pa.id)
+		return out
+	end
+
+	local function refreshStats(def: any, kit: { string })
+		local cur = GunStats.of(AL.apply(def, kit))
+		local new = GunStats.of(AL.apply(def, tryKit(kit)))
+		for _, k in GunStats.ORDER do
+			local r = statRows[k]
+			local a = GunStats.bar(cur[k], bestScores[k] or cur[k])
+			local b = GunStats.bar(new[k], bestScores[k] or new[k])
+			local pct = GunStats.delta(cur[k], new[k])
+			r.fill.Size = UDim2.fromScale(math.min(a, b), 1)
+			r.gain.Position = UDim2.fromScale(a, 0)
+			r.gain.Size = UDim2.fromScale(math.max(b - a, 0), 1)
+			r.loss.Position = UDim2.fromScale(b, 0)
+			r.loss.Size = UDim2.fromScale(math.max(a - b, 0), 1)
+			r.delta.Text = if pct > 0
+				then string.format("▲ +%d%%", pct)
+				elseif pct < 0 then string.format("▼ %d%%", pct)
+				else ""
+			r.delta.TextColor3 = if pct > 0 then Color3.fromRGB(255, 190, 80) else Color3.fromRGB(255, 110, 95)
+		end
+	end
+
+	local function rebuildList(def: any)
+		for _, r in listRows do
+			r.b:Destroy()
+		end
+		table.clear(listRows)
+		local slot = focusSlot
+		if slot == nil then
+			return
+		end
+		local fit, order = 0, 0
+		for _, a in AC.LIST do
+			if a.slot == slot and AL.fits(a, def) then
+				fit += 1
+				order += 1
+				local b = Instance.new("TextButton")
+				b.Name = a.id
+				b.LayoutOrder = a.kills -- cheapest first: the list reads as the unlock path
+				b.Text = ""
+				b.Size = UDim2.new(1, -6, 0, 46)
+				b.BackgroundColor3 = Color3.fromRGB(30, 18, 16)
+				b.BorderSizePixel = 0
+				b.AutoButtonColor = true
+				b.ZIndex = 24
+				b.Parent = list
+				corner(b, 6)
+				local st = Instance.new("UIStroke")
+				st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+				st.Thickness = 1
+				st.Color = DIM
+				st.Parent = b
+				local name = z(
+					text(b, UDim2.fromScale(0.62, 0.5), UDim2.fromScale(0.04, 0.1), MenuConfig.COLOR_FLASH, FONT_BODY),
+					25
+				) :: TextLabel
+				name.Text = a.name
+				local state = z(
+					text(b, UDim2.fromScale(0.34, 0.42), UDim2.fromScale(0.62, 0.12), MenuConfig.COLOR_EMBER, FONT_BODY),
+					25
+				) :: TextLabel
+				state.TextXAlignment = Enum.TextXAlignment.Right
+				local lockBack = Instance.new("Frame")
+				lockBack.BackgroundColor3 = Color3.fromRGB(45, 30, 28)
+				lockBack.BorderSizePixel = 0
+				lockBack.Position = UDim2.fromScale(0.04, 0.72)
+				lockBack.Size = UDim2.fromScale(0.92, 0.12)
+				lockBack.ZIndex = 25
+				lockBack.Parent = b
+				local lockFill = Instance.new("Frame")
+				lockFill.BackgroundColor3 = MenuConfig.COLOR_EMBER
+				lockFill.BorderSizePixel = 0
+				lockFill.ZIndex = 26
+				lockFill.Parent = lockBack
+				listRows[a.id] =
+					{ b = b, name = name, state = state, lockBack = lockBack, lockFill = lockFill, stroke = st }
+				b.Activated:Connect(function()
+					previewAttach = a.id -- try it on (locked or not); the action button equips / removes
+					if refreshKitHook then
+						refreshKitHook()
+					end
+					buildPreview()
+				end)
+			end
+		end
+		listHead.Text = string.format("%s  ·  %d FIT THIS GUN", AC.SLOT_NAMES[slot], fit)
+	end
+	local listFor = ""
 
 	local function refreshKit()
 		local def = WeaponConfig.get(selectedGun) :: any
 		local kit = WeaponKits.kitOf(player, selectedGun)
 		local kills = gunKills()
 		local takes = AL.takesKits(def)
-		kitHead.Text = if takes
-			then string.format(
-				"%s KIT  %d/%d   -   %d kills with it",
-				string.upper(def.displayName),
-				#kit,
-				AC.MAX_PER_GUN,
-				if type(stats().k) == "number" then stats().k else 0
-			) .. (if isOwner() then "  (OWNER: ALL OPEN)" else "")
-			else string.upper(def.displayName) .. " TAKES NO ATTACHMENTS"
-		for _, row in slotRows do
-			row.Visible = takes
+		local focused = focusSlot ~= nil and takes
+		gunName.Text = string.upper(def.displayName)
+		local pips = ""
+		for i = 1, AC.MAX_PER_GUN do
+			pips ..= if i <= #kit then "■" else "□"
 		end
-		-- hide attachments that do not fit this gun; pack the rest to the left of their row
-		local shown: { [string]: number } = {}
-		local perSlot: { [string]: number } = {} -- buttons in each row: 4 in a row get narrower
-		for _, a in AC.LIST do
-			if takes and AL.fits(a, def) then
-				perSlot[a.slot] = (perSlot[a.slot] or 0) + 1
-			end
-		end
-		for _, a in AC.LIST do
-			local kb = kitButtons[a.id]
-			local fits = takes and AL.fits(a, def)
-			kb.b.Visible = fits
-			if fits then
-				local n = (shown[a.slot] or 0) + 1
-				shown[a.slot] = n
-				local w = math.min(0.27, 0.8 / math.max(perSlot[a.slot] or 1, 1))
-				kb.b.Position = UDim2.fromScale(0.2 + (n - 1) * w, 0.04)
-				kb.b.Size = UDim2.fromScale(w - 0.01, 0.92)
-				local on = table.find(kit, a.id) ~= nil
-				local open = kills >= a.kills
-				local picked = previewAttach == a.id
-				kb.sub.Text = if on
-					then "EQUIPPED"
-					elseif open then "Unlocked"
-					else string.format("LOCKED %d/%d kills", kills, a.kills)
-				kb.sub.TextColor3 = if on then MenuConfig.COLOR_EMBER else MenuConfig.COLOR_ASH
-				kb.name.TextTransparency = if open then 0 else 0.45
-				kb.stroke.Color = if picked
-					then MenuConfig.COLOR_FLASH
-					elseif on then MenuConfig.COLOR_EMBER
-					else Color3.fromRGB(60, 40, 40)
-				kb.stroke.Thickness = if on or picked then 3 else 1
-				kb.b.BackgroundColor3 = if on then Color3.fromRGB(70, 22, 16) else Color3.fromRGB(30, 22, 22)
-			end
-		end
-		-- the picked attachment: info + action button
-		local pa = previewAttach and AL.get(previewAttach)
-		if pa and takes and AL.fits(pa, def) then
-			kitInfoName.Text = string.upper(pa.name) .. "  -  " .. AC.SLOT_NAMES[pa.slot]
-			kitInfo.Text = pa.blurb .. "   (" .. modsText(pa) .. ")"
-			local on = table.find(kit, pa.id) ~= nil
-			local sameSlot = false
-			for _, k in kit do
-				local b = AL.get(k)
-				if b and b.slot == pa.slot then
-					sameSlot = true
+		modsLabel.Text = if takes
+			then string.format("MODS  %s  %d/%d", pips, #kit, AC.MAX_PER_GUN)
+			else "NO ATTACHMENTS"
+		gunPrev.Visible, gunNext.Visible, gunName.Visible = not focused, not focused, not focused
+		allSlots.Visible, focusTitle.Visible = focused, focused
+		listPlate.Visible = focused
+		statPlate.Visible = takes
+		kitHint.Text = if not takes
+			then string.upper(def.displayName) .. " TAKES NO ATTACHMENTS - pick another gun with ◀ ▶"
+			elseif focused then "Pick one to try it on the gun  ·  EQUIP puts it on  ·  ◀ ALL SLOTS goes back"
+			else string.format(
+				"Click a slot to open it  ·  drag the gun to turn, scroll to zoom  ·  %d kills with this gun%s",
+				if type(stats().k) == "number" then stats().k else 0,
+				if isOwner() then "  (OWNER: ALL OPEN)" else ""
+			)
+		-- slot cards + threads (overview); a slot this gun cannot use at all is hidden
+		for _, slot in AC.SLOTS do
+			local any = false
+			if takes then
+				for _, a in AC.LIST do
+					if a.slot == slot and AL.fits(a, def) then
+						any = true
+						break
+					end
 				end
 			end
+			local c = cards[slot]
+			local on = slotOf(kit, slot)
+			local onA = on and AL.get(on)
+			c.b.Visible = any and not focused
+			c.item.Text = if onA then onA.name else "+ empty"
+			c.item.TextColor3 = if onA then MenuConfig.COLOR_FLASH else MenuConfig.COLOR_ASH
+			c.stroke.Color = if onA then MenuConfig.COLOR_EMBER else DIM
+			c.stroke.Thickness = if onA then 2.5 else 1.5
+			threads[slot].dot.Visible = any and (not focused or slot == focusSlot)
+			threads[slot].line.Visible = any and not focused
+			threads[slot].ring.Color = if onA then MenuConfig.COLOR_EMBER else DIM
+			threads[slot].line.BackgroundColor3 = if onA then MenuConfig.COLOR_EMBER else Color3.fromRGB(120, 60, 50)
+		end
+		refreshStats(def, kit)
+		-- focus: the list, then the picked attachment's pros / cons + action button
+		if focused then
+			focusTitle.Text = AC.SLOT_NAMES[focusSlot :: string] .. "  ·  " .. string.upper(def.displayName)
+			if listFor ~= selectedGun .. "|" .. (focusSlot :: string) then
+				listFor = selectedGun .. "|" .. (focusSlot :: string)
+				rebuildList(def)
+			end
+			for id, r in listRows do
+				local a = AL.get(id) :: AttachmentConfig.Attachment
+				local on = table.find(kit, id) ~= nil
+				local open = kills >= a.kills
+				r.state.Text = if on
+					then "✔ EQUIPPED"
+					elseif open then ""
+					else string.format("🔒 %d/%d", math.min(kills, a.kills), a.kills)
+				r.state.TextColor3 = if on then MenuConfig.COLOR_EMBER else MenuConfig.COLOR_ASH
+				r.name.TextTransparency = if open then 0 else 0.4
+				r.lockBack.Visible = not open
+				r.lockFill.Size = UDim2.fromScale(math.clamp(kills / math.max(a.kills, 1), 0, 1), 1)
+				r.stroke.Color = if previewAttach == id
+					then MenuConfig.COLOR_FLASH
+					elseif on then MenuConfig.COLOR_EMBER
+					else DIM
+				r.stroke.Thickness = if previewAttach == id or on then 2.5 else 1
+				r.b.BackgroundColor3 = if on then Color3.fromRGB(70, 24, 16) else Color3.fromRGB(30, 18, 16)
+			end
+		end
+		local pa = previewAttach and AL.get(previewAttach)
+		if focused and pa and AL.fits(pa, def) then
+			proPlate.Visible = true
+			proName.Text = string.upper(pa.name)
+			proBlurb.Text = pa.blurb
+			local pros, cons = AL.prosCons(pa)
+			proGood.Text = "+ " .. table.concat(pros, "\n+ ")
+			proBad.Text = if #cons > 0 then "− " .. table.concat(cons, "\n− ") else ""
+			local on = table.find(kit, pa.id) ~= nil
+			local sameSlot = slotOf(kit, pa.slot) ~= nil
 			if on then
 				kitActState, kitAct.Text = "remove", "REMOVE"
 			elseif kills < pa.kills then
-				kitActState, kitAct.Text = "locked", string.format("LOCKED  %d/%d KILLS", kills, pa.kills)
+				kitActState, kitAct.Text = "locked", string.format("🔒 %d/%d KILLS", kills, pa.kills)
 			elseif #kit >= AC.MAX_PER_GUN and not sameSlot then
-				kitActState, kitAct.Text = "full", string.format("KIT FULL %d/%d", #kit, AC.MAX_PER_GUN)
+				kitActState, kitAct.Text = "full", string.format("%d OF %d USED - REMOVE ONE", #kit, AC.MAX_PER_GUN)
 			else
 				kitActState, kitAct.Text = "equip", if sameSlot then "SWAP IN" else "EQUIP"
 			end
 			kitAct.Visible = true
 			kitAct.TextTransparency = if kitActState == "locked" or kitActState == "full" then 0.4 else 0
 		else
+			proPlate.Visible = false
 			kitActState = "none"
 			kitAct.Visible = false
 		end
@@ -889,6 +1269,17 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 	kitAct.Activated:Connect(function()
 		local id = previewAttach
 		if id == nil or (kitActState ~= "equip" and kitActState ~= "remove") then
+			if kitActState == "full" then
+				for _, c in cards do -- the equipped cards pulse: one has to go
+					if c.stroke.Color == MenuConfig.COLOR_EMBER then
+						TweenService:Create(
+							c.stroke,
+							TweenInfo.new(0.18, Enum.EasingStyle.Sine, Enum.EasingDirection.Out, 3, true),
+							{ Thickness = 5 }
+						):Play()
+					end
+				end
+			end
 			return
 		end
 		local r = ReplicatedStorage:FindFirstChild(AC.REMOTE)
@@ -902,12 +1293,129 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 			refreshKit()
 		end
 	end
+
+	-- where the gun is drawn: big in the middle (overview), centred over the pros / cons (focus), right (camos)
+	local function placeView()
+		if mode ~= "kits" then
+			view.Position = UDim2.fromScale(0.7, 0.08)
+			view.Size = UDim2.fromScale(0.3, 0.78)
+		elseif focusSlot then
+			view.Position = UDim2.fromScale(0.3, 0.17)
+			view.Size = UDim2.fromScale(0.44, 0.5)
+		else
+			view.Position = UDim2.fromScale(0.15, 0.3)
+			view.Size = UDim2.fromScale(0.6, 0.44)
+		end
+	end
+	-- the camera looks along X at a side-on gun; a little yaw shows the part's face (pitch would roll the gun on screen)
+	local FOCUS_YAW: { [string]: number } = { muzzle = 25, barrel = 15, stock = -25, laser = 20 }
+	openFocus = function(slot: string)
+		focusSlot = slot
+		local def = WeaponConfig.get(selectedGun) :: any
+		local on = slotOf(WeaponKits.kitOf(player, selectedGun), slot)
+		previewAttach = on -- start on what is equipped there (nothing picked when empty)
+		yaw, pitch, zoom = math.rad(FOCUS_YAW[slot] or 0), 0, 1.15
+		lastTouch = os.clock()
+		listFor = ""
+		placeView()
+		refreshKit()
+		buildPreview()
+		local first = listRows[on or ""]
+		if first == nil then
+			for _, a in AC.LIST do
+				if a.slot == slot and AL.fits(a, def) then
+					first = listRows[a.id]
+					break
+				end
+			end
+		end
+		if UserInputService.GamepadEnabled and first then
+			GuiService.SelectedObject = first.b
+		end
+	end
+	local function closeFocus()
+		focusSlot = nil
+		previewAttach = nil
+		yaw, pitch, zoom = 0, 0, 1
+		placeView()
+		refreshKit()
+		buildPreview()
+	end
+	allSlots.Activated:Connect(closeFocus)
+	local function stepGun(dir: number)
+		local kitGuns = {}
+		for _, id in gunIds do
+			if AL.takesKits(WeaponConfig.get(id)) then
+				table.insert(kitGuns, id)
+			end
+		end
+		if #kitGuns == 0 then
+			return
+		end
+		local i = table.find(kitGuns, selectedGun) or 0
+		selectedGun = kitGuns[((i - 1 + dir) % #kitGuns) + 1]
+		previewAttach = nil
+		updateMain()
+		refresh()
+		buildPreview()
+	end
+	gunPrev.Activated:Connect(function()
+		stepGun(-1)
+	end)
+	gunNext.Activated:Connect(function()
+		stepGun(1)
+	end)
+
+	-- every frame in the ATTACHMENTS tab: threads from each card to its socket on the (turning) gun
+	local function updateThreads()
+		local cam = Workspace.CurrentCamera
+		if cam == nil or previewModel == nil then
+			return
+		end
+		local origin, span = kitLayer.AbsolutePosition, kitLayer.AbsoluteSize
+		if span.X < 1 or span.Y < 1 then
+			return
+		end
+		for _, slot in AC.SLOTS do
+			local t = threads[slot]
+			local w = socketWorld(slot)
+			if w == nil or not t.dot.Visible then
+				t.line.Visible = false
+				continue
+			end
+			local v = cam:WorldToScreenPoint(w) -- GUI AbsolutePosition leaves out the top inset; ScreenPoint does too
+			local s = Vector2.new(v.X, v.Y)
+			t.dot.Position = UDim2.fromScale((s.X - origin.X) / span.X, (s.Y - origin.Y) / span.Y)
+			local pulse = 0.5 + 0.5 * math.sin(os.clock() * 3 + #slot)
+			t.ring.Thickness = 2 + pulse * 1.5
+			local c = cards[slot]
+			if focusSlot == nil and c.b.Visible then
+				local cp, cs = c.b.AbsolutePosition, c.b.AbsoluteSize
+				local top = cp.Y + cs.Y / 2 < s.Y -- the card is above the socket: leave from its bottom edge
+				local a = Vector2.new(cp.X + cs.X / 2, if top then cp.Y + cs.Y else cp.Y)
+				local d = s - a
+				local mid = (a + s) / 2 - origin
+				t.line.Visible = true
+				t.line.Position = UDim2.fromScale(mid.X / span.X, mid.Y / span.Y)
+				t.line.Size = UDim2.new(d.Magnitude / span.X, 0, 0, 2)
+				t.line.Rotation = math.deg(math.atan2(d.Y, d.X))
+				t.line.BackgroundTransparency = 0.25 + 0.3 * (1 - pulse)
+			else
+				t.line.Visible = false
+			end
+		end
+	end
+	kitsFrame = updateThreads
+
 	local function setMode(m: string)
 		mode = m
 		kitMode = m
 		local kits = m == "kits"
-		kitFrame.Visible = kits
+		kitLayer.Visible = kits
 		grid.Visible = not kits
+		guns.Visible = not kits
+		left.Visible = not kits -- the gun stands in the open scene, the cards float over it
+		viewHint.Visible = not kits
 		for _, g in { infoName, infoText, barBack } :: { GuiObject } do
 			g.Visible = not kits
 		end
@@ -915,22 +1423,26 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 		none.Visible = not kits
 		tabCamos.BackgroundColor3 = if kits then Color3.fromRGB(28, 22, 22) else MenuConfig.COLOR_BLOOD
 		tabKits.BackgroundColor3 = if kits then MenuConfig.COLOR_BLOOD else Color3.fromRGB(28, 22, 22)
+		focusSlot = nil
+		turntable = not kits
+		placeView()
 		if not kits then
 			kitAct.Visible = false
 			if previewAttach then
 				previewAttach = nil
 				buildPreview()
 			end
-		end
-		if kits then
-			equip.Visible = false
-			kitInfoName.Text = ""
-			kitInfo.Text = "Kills with a gun unlock its attachments. Up to "
-				.. AC.MAX_PER_GUN
-				.. " per gun, one per slot. Pick one to see it on the gun, then EQUIP. Your kit is on the gun whenever you get it."
-			refreshKit()
-		else
+			yaw, pitch, zoom = math.rad(-30), math.rad(10), 1
 			refresh()
+		else
+			equip.Visible = false
+			previewAttach = nil
+			yaw, pitch, zoom = 0, 0, 1 -- side-on, muzzle to the right
+			if not AL.takesKits(WeaponConfig.get(selectedGun)) then
+				stepGun(1) -- start on a gun that takes attachments
+			end
+			buildPreview()
+			refreshKit()
 		end
 	end
 	tabCamos.Activated:Connect(function()
@@ -944,6 +1456,9 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 	local anim: RBXScriptConnection? = nil
 	local function animate(dt: number)
 		stepPreview(dt)
+		if kitMode == "kits" then
+			kitsFrame()
+		end
 		local t = os.clock()
 		for _, index in { CamoConfig.SILVER, CamoConfig.GOLD } do
 			local g = swatches[index].grad
@@ -1136,8 +1651,12 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 	table.insert(
 		connections,
 		UserInputService.InputBegan:Connect(function(input: InputObject)
-			if isOpen and input.KeyCode == Enum.KeyCode.ButtonB then
-				onBack()
+			if isOpen and (input.KeyCode == Enum.KeyCode.ButtonB or input.KeyCode == Enum.KeyCode.Escape) then
+				if focusSlot then
+					closeFocus() -- D-121: back out of a slot first
+				else
+					onBack()
+				end
 			end
 		end)
 	)
