@@ -12,6 +12,7 @@ local HttpService = game:GetService("HttpService")
 local Shared = script.Parent
 local Att = require(Shared:WaitForChild("AttachmentConfig"))
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
+local AttachmentModels = require(Shared:WaitForChild("AttachmentModels")) -- D-122 real meshes
 
 local C, L = Att.config, Att.logic
 
@@ -47,7 +48,8 @@ function WeaponKits.kitOf(player: Player?, weaponId: string): { string }
 end
 
 local cache: { [string]: any } = {}
-function WeaponKits.defFor(player: Player?, weaponId: string): any
+-- D-122: alt = the switched sight (Ironwork / Flip Glass); the same def when the kit has no sight to switch.
+function WeaponKits.defFor(player: Player?, weaponId: string, alt: boolean?): any
 	local def = WeaponConfig.get(weaponId)
 	if def == nil then
 		return nil
@@ -56,10 +58,11 @@ function WeaponKits.defFor(player: Player?, weaponId: string): any
 	if #kit == 0 then
 		return def
 	end
-	local key = weaponId .. "|" .. table.concat(kit, ",")
+	local useAlt = alt == true and L.withFx(kit, "swap") ~= nil
+	local key = weaponId .. "|" .. table.concat(kit, ",") .. (if useAlt then "|alt" else "")
 	local hit = cache[key]
 	if hit == nil then
-		hit = L.apply(def, kit)
+		hit = L.apply(def, kit, useAlt)
 		cache[key] = hit
 	end
 	return hit
@@ -95,6 +98,130 @@ end
 
 local ALONG_Z = CFrame.Angles(0, math.rad(90), 0) -- a cylinder's axis (X) turned to run along the barrel (Z)
 
+------------------------------------------------------------------------------------------------ D-122 real meshes
+local AXES: { [string]: Vector3 } = {
+	["+X"] = Vector3.xAxis,
+	["-X"] = -Vector3.xAxis,
+	["+Y"] = Vector3.yAxis,
+	["-Y"] = -Vector3.yAxis,
+	["+Z"] = Vector3.zAxis,
+	["-Z"] = -Vector3.zAxis,
+}
+type Anchors = {
+	handle: BasePart,
+	s: number,
+	topY: number,
+	aim: Vector3?,
+	muzzle: Vector3?, -- where the next muzzle device goes (moves forward as devices are added)
+	muzzle0: Vector3?, -- the barrel's own end (lasers, bayonet)
+	gripL: Vector3?,
+}
+
+-- The asset model in ReplicatedStorage.SoBAttachments, or nil while it loads / when it failed.
+local function assetModel(key: string): Model?
+	local folder = game:GetService("ReplicatedStorage"):FindFirstChild(AttachmentModels.FOLDER)
+	local m = folder and folder:FindFirstChild(key)
+	return if m and m:IsA("Model") then m else nil
+end
+
+-- Clones a look's pieces onto the gun. Returns the placed box's front Z (handle space) for muzzle devices, or nil when
+-- the asset is not there (the caller falls back to the built-in shapes).
+local function placeLook(model: Model, look: AttachmentModels.Look, a: Anchors): number?
+	local src = assetModel(look.asset)
+	if src == nil then
+		return nil
+	end
+	local f = AXES[look.fwd or "-Z"]
+	local u = AXES[look.up or "+Y"]
+	-- R turns asset space into gun space: the asset's forward -> -Z, its up -> +Y
+	local back = -f
+	local R = CFrame.fromMatrix(Vector3.zero, u:Cross(back), u, back):Inverse()
+	local pivot = src:GetPivot()
+	local pieces: { { part: BasePart, cf: CFrame } } = {}
+	local lo, hi = Vector3.one * math.huge, -Vector3.one * math.huge
+	for _, d in src:GetDescendants() do
+		if d:IsA("BasePart") and d.Name ~= "RootPart" and d.Transparency < 1 then
+			if look.parts == nil or table.find(look.parts, d.Name) then
+				local cf = R * pivot:ToObjectSpace(d.CFrame)
+				table.insert(pieces, { part = d, cf = cf })
+				local h = d.Size / 2
+				for _, sx in { -1, 1 } do
+					for _, sy in { -1, 1 } do
+						for _, sz in { -1, 1 } do
+							local c = cf * Vector3.new(h.X * sx, h.Y * sy, h.Z * sz)
+							lo, hi = lo:Min(c), hi:Max(c)
+						end
+					end
+				end
+			end
+		end
+	end
+	if #pieces == 0 or hi.Z - lo.Z <= 0 then
+		return nil
+	end
+	local s = a.s
+	local k = look.length * s / (hi.Z - lo.Z)
+	lo, hi = lo * k, hi * k
+	local mid = (lo + hi) / 2
+	-- where the box goes (handle space): an offset added to every piece
+	local offset: Vector3
+	local slot = "Kit_Mesh"
+	if look.mount == "optic" then
+		local aim = a.aim or Vector3.new(0, a.topY + 0.1 * s, 0)
+		local axisY = lo.Y + (look.axis or 0.6) * (hi.Y - lo.Y)
+		offset = Vector3.new(aim.X - mid.X, aim.Y - axisY, aim.Z - 0.12 * s - hi.Z)
+		slot = "Kit_OpticMesh"
+	elseif look.mount == "muzzle" then
+		local m = a.muzzle or Vector3.zero
+		offset = Vector3.new(m.X - mid.X, m.Y - mid.Y, m.Z + 0.05 * s - hi.Z)
+		slot = "Kit_MuzzleMesh"
+	elseif look.mount == "under" then
+		local g = a.gripL or Vector3.zero
+		offset = Vector3.new(g.X - mid.X, g.Y + 0.04 * s - hi.Y, g.Z - mid.Z)
+	elseif look.mount == "bayonet" then
+		local m = a.muzzle0 or Vector3.zero
+		offset = Vector3.new(m.X - mid.X, m.Y - 0.05 * s - hi.Y, m.Z + 0.25 * s - hi.Z)
+	else -- side
+		local m = a.muzzle0 or Vector3.zero
+		local side = look.side or 1
+		local halfW = (hi.X - lo.X) / 2
+		offset = Vector3.new(m.X + side * (0.06 * s + halfW) - mid.X, m.Y - 0.03 * s - mid.Y, m.Z + 0.32 * s - mid.Z)
+	end
+	local color = look.color or AttachmentModels.GUNMETAL
+	for _, pc in pieces do
+		local p = pc.part:Clone()
+		for _, c in p:GetChildren() do
+			if not (c:IsA("SpecialMesh") or c:IsA("DataModelMesh")) then
+				c:Destroy() -- textures / welds / scripts that came with the asset
+			end
+		end
+		p.Name = slot
+		p.Size = pc.part.Size * k
+		p.Color = Color3.fromRGB(color[1], color[2], color[3])
+		p.Material = Enum.Material.Metal
+		if p:IsA("MeshPart") then
+			p.TextureID = ""
+		end
+		p.Transparency = 0
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p.Massless = true
+		p.Anchored = false
+		local localCF = CFrame.new(pc.cf.Position * k + offset) * pc.cf.Rotation
+		p.CFrame = a.handle.CFrame * localCF
+		local w = Instance.new("Weld")
+		w.Name = "GunWeld"
+		w.Part0 = a.handle
+		w.Part1 = p
+		w.C0 = localCF
+		w.Parent = p
+		p.Parent = model
+	end
+	return lo.Z + offset.Z
+end
+
 -- Adds the kit's parts to a contract gun model (Handle + Muzzle / AimPoint / GripL attachments). Muzzle devices and the
 -- long barrel move the Muzzle attachment to their tip, so the flash comes out of the end.
 function WeaponKits.addVisuals(model: Model, ids: { string })
@@ -129,6 +256,52 @@ function WeaponKits.addVisuals(model: Model, ids: { string })
 	local has: { [string]: boolean } = {}
 	for _, id in ids do
 		has[id] = true
+	end
+	-- D-122: real meshes first; a placed attachment leaves `has` so the built-in shapes below skip it. Muzzle devices
+	-- are placed in the muzzle step (after the barrel, so they sit on its tip).
+	local anchors: Anchors = {
+		handle = handle,
+		s = s,
+		topY = topY,
+		aim = if aim then aim.Position else nil,
+		muzzle = if muzzle then muzzle.Position else nil,
+		muzzle0 = muzzle0,
+		gripL = if gripL then gripL.Position else nil,
+	}
+	local meshMuzzle: { [string]: { AttachmentModels.Look } } = {}
+	for _, id in ids do
+		local looks = AttachmentModels.LOOKS[id]
+		if looks and has[id] then
+			if looks[1].mount == "muzzle" then
+				meshMuzzle[id] = looks
+			else
+				local placed = false
+				for _, look in looks do
+					if placeLook(model, look, anchors) ~= nil then
+						placed = true
+					end
+				end
+				if placed then
+					has[id] = nil
+				end
+				if placed and looks[1].mount == "optic" and aim then
+					-- the reticle, on the sight line inside the sight (stays visible when the sight mesh fades on ADS)
+					local dot = Instance.new("Part")
+					dot.Shape = Enum.PartType.Ball
+					dot.Size = Vector3.one * 0.012
+					dot.Color = if id == "holo_cross" then Color3.fromRGB(80, 255, 120) else Color3.fromRGB(255, 30, 20)
+					dot.Material = Enum.Material.Neon
+					dot.CanCollide, dot.CanQuery, dot.CanTouch, dot.Massless = false, false, false, true
+					local lc = CFrame.new(aim.Position + Vector3.new(0, 0, -0.35 * s))
+					dot.CFrame = handle.CFrame * lc
+					local w = Instance.new("Weld")
+					w.Part0, w.Part1, w.C0 = handle, dot, lc
+					w.Parent = dot
+					dot.Name = "Kit_Reticle"
+					dot.Parent = model
+				end
+			end
+		end
 	end
 	local function tube(name: string, at: Vector3, len: number, r: number, color: Color3): BasePart
 		local t = part(model, handle, name, Vector3.new(len, r, r), CFrame.new(at) * ALONG_Z, color)
@@ -168,6 +341,16 @@ function WeaponKits.addVisuals(model: Model, ids: { string })
 		choke = { 0.14, 0.1 },
 		wide_choke = { 0.12, 0.15 },
 	}
+	for id, looks in meshMuzzle do
+		if muzzle then
+			anchors.muzzle = muzzle.Position
+			local front = placeLook(model, looks[1], anchors)
+			if front then
+				muzzle.Position = Vector3.new(muzzle.Position.X, muzzle.Position.Y, front)
+				has[id] = nil
+			end
+		end
+	end
 	for id, spec in MUZZLES do
 		if muzzle and has[id] then
 			local m = muzzle.Position
@@ -315,7 +498,7 @@ function WeaponKits.addVisuals(model: Model, ids: { string })
 		end
 	end
 	-- LASER: boxes on the side of the barrel; the Tac Light shines a real light ahead
-	if muzzle and (has.laser_dot or has.steady_beam or has.twin_laser or has.tac_light) then
+	if muzzle and (has.laser_dot or has.steady_beam or has.twin_laser or has.tac_light or has.blind_light) then
 		local m = muzzle0
 		local function box(name: string, offset: Vector3, dims: Vector3, glow: Color3?)
 			part(model, handle, name, dims * s, CFrame.new(m + offset * s), DARK)
@@ -337,20 +520,60 @@ function WeaponKits.addVisuals(model: Model, ids: { string })
 		if has.steady_beam or has.twin_laser then
 			box("AimLaser", Vector3.new(-0.08, 0.02, 0.3), Vector3.new(0.045, 0.06, 0.16), Color3.fromRGB(80, 255, 90))
 		end
-		if has.tac_light then
-			local at = m + Vector3.new(0.08, -0.06, 0.22) * s
-			tube("TacLight", at, 0.18 * s, 0.07 * s, DARK)
-			local lens =
-				tube("TacLens", at + Vector3.new(0, 0, -0.09 * s), 0.01, 0.065 * s, Color3.fromRGB(255, 250, 230))
-			lens.Material = Enum.Material.Neon
-			local light = Instance.new("SpotLight")
-			light.Face = Enum.NormalId.Left -- the cylinder's X axis runs along the barrel; -X faces forward
-			light.Angle = 40
-			light.Range = 40
-			light.Brightness = 2.5
-			light.Color = Color3.fromRGB(255, 245, 225)
-			light.Shadows = true
-			light.Parent = lens
+		-- weapon lights: the Tac Light (white, narrow) and the Blind Light dazzler (amber, wide, steady: no strobe)
+		for _, spec in
+			{
+				{
+					id = "tac_light",
+					color = Color3.fromRGB(255, 245, 225),
+					angle = 40,
+					len = 0.18,
+					r = 0.07,
+					bright = 2.5,
+				},
+				{
+					id = "blind_light",
+					color = Color3.fromRGB(255, 200, 120),
+					angle = 70,
+					len = 0.2,
+					r = 0.1,
+					bright = 4,
+				},
+			}
+		do
+			if has[spec.id] then
+				local at = m + Vector3.new(0.09, -0.07, 0.22) * s
+				tube("TacLight", at, spec.len * s, spec.r * s, DARK)
+				tube("TacBezel", at + Vector3.new(0, 0, -spec.len / 2 * s), 0.03 * s, spec.r * 1.15 * s, MID)
+				local lens = tube(
+					"TacLens",
+					at + Vector3.new(0, 0, -(spec.len / 2 + 0.016) * s),
+					0.01,
+					spec.r * 0.95 * s,
+					spec.color
+				)
+				lens.Material = Enum.Material.Neon
+				local light = Instance.new("SpotLight")
+				light.Face = Enum.NormalId.Right -- tube() turns the cylinder's +X axis to point down the barrel (-Z)
+				light.Angle = spec.angle
+				light.Range = 40
+				light.Brightness = spec.bright
+				light.Color = spec.color
+				light.Shadows = true
+				light.Parent = lens
+			end
+		end
+	end
+	-- UNDERBARREL: the Gravestand bipod, folded legs under the front of the gun
+	if has.bipod and muzzle then
+		local m = muzzle0
+		local at = Vector3.new(m.X, m.Y - 0.1 * s, m.Z + 0.45 * s)
+		part(model, handle, "BipodClamp", Vector3.new(0.12, 0.07, 0.1) * s, CFrame.new(at), DARK)
+		for _, side in { -1, 1 } do
+			local leg =
+				tube("BipodLeg", at + Vector3.new(side * 0.045 * s, -0.04 * s, -0.22 * s), 0.42 * s, 0.035 * s, MID)
+			leg.Name = "Kit_BipodLeg"
+			tube("BipodFoot", at + Vector3.new(side * 0.045 * s, -0.04 * s, -0.44 * s), 0.05 * s, 0.05 * s, DARK)
 		end
 	end
 	-- MAGAZINE: the drum shows as a round drum under the gun, ahead of the grip hand

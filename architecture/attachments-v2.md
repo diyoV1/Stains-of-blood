@@ -80,5 +80,20 @@ Phone: slots become a row of tabs on top, the list and stats stack under the pre
   5 grips, lasers, a working weapon light (SpotLight), the drum.
 - BUILT: GUNSMITH > ATTACHMENTS (`client/MainMenu/CamoPanel.luau`) — overview / focus layout of the research doc 9.2.
 - Checked in Studio: overview, threads, focus list, try-on, deltas, pros/cons, EQUIP through the server (MODS 1/5).
-- NOT DONE: phone-specific layout pass (scale layout only, not tested on a phone profile); phase-2 behaviours.
+- NOT DONE: phone-specific layout pass (scale layout only, not tested on a phone profile).
+
+## Build status (D-122, 2026-12-07)
+
+- BUILT: real meshes. `shared/AttachmentModels.luau` (11 assets, a look per attachment), loaded by
+  `server/WeaponAssetLoader` into `ReplicatedStorage.SoBAttachments`; `WeaponKits.addVisuals` places them (optic on the
+  sight line with a reticle dot, muzzle devices on the barrel tip moving the flash point, grips under the handguard,
+  lasers on the sides, bayonet under the muzzle) and falls back to the built-in shapes when an asset is missing.
+- BUILT: phase-2 effects. `AttachmentConfig` `fx` + `alt` fields, `Logic.withFx`, `Logic.apply(def, ids, alt)`;
+  `client/Weapon/ThermalSight.luau` (Highlights, nearest 24, Occluded); WeaponController: sight switch (key N / D-pad
+  left, `sightSwap` in KeybindConfig), bipod recoil while crouched, thermal while aimed; `server/KitFxService.luau`
+  (Cinder burn, Blind Light glare via `ZombieAIService.stagger`); `MeleeService` bayonet damage / reach. Kit is always read
+  from the server-written attribute.
+- Checked: unit tests (606 pass); Studio placement checked by numbers (bounding boxes against the gun's AimPoint / Muzzle).
+- NOT CHECKED: how the meshes look (Studio's 3D view stopped drawing this session; facing of the sights may need a flip
+  in `AttachmentModels.LOOKS` `fwd`); thermal / burn / glare / sight switch in a real zombie run; phone layout.
 

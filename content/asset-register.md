@@ -342,6 +342,27 @@ Event Horizon black hole is built from parts in code (no asset). Files and licen
 | light_crystal | Enchanted Crystal | https://sketchfab.com/3d-models/6b01945a041d4ed3b80e14274f0e68c9 | TheTallOne | CC BY 4.0 | 336 | 80921931041838 | IN GAME | Radiance camo. Approved. |
 | storm_bolt | 3 Pack of Storm Lightning | https://sketchfab.com/3d-models/8acf90c132754b6bb9ab2b60ebd9465f | incg5764 | CC BY 4.0 | 1,347 | 95684403584852 | IN GAME | Thunderhead camo. Approved. |
 
+## 6h. Attachment models (Sketchfab, 2026-12-07, D-122)
+
+Real meshes for the gun attachments (`implementation/shared/AttachmentModels.luau`, loaded by WeaponAssetLoader into
+`ReplicatedStorage.SoBAttachments`, cut into pieces / turned / scaled / tinted in `WeaponKits.addVisuals`). Brand names in
+the source titles are not used in game (our own attachment names). Files and licence notes in
+`Stains-of-blood-assets/import/attachments/att_<key>/`. Bipod, weapon lights and drum magazine are still built from parts.
+
+| Key | Title | Source | Author | Licence | Asset id | Status | Used for |
+|---|---|---|---|---|---|---|---|
+| reddot | Generic Red Dot Scope / Rifle Attachment Lowpoly | https://sketchfab.com/3d-models/generic-red-dot-scope-rifle-attachment-lowpoly-8bf2794c30d04fa0aed1e3df92cd8a9e | valterjherson1 | CC BY 4.0 | 97802025379476 | IN GAME | Pinpoint, Ember Dot, Flip Glass. Approved. Textures + maker decals removed, tinted in code. |
+| holo | Holo-Sight | https://sketchfab.com/3d-models/holo-sight-9b4360b9c4464025997fda2be3eda965 | golovstepa | CC BY 4.0 | 122852841880582 | IN GAME | Holo Cross. Approved. Textures + maker decals removed, tinted in code. |
+| combat_scope | Low-Poly ACOG scope & RMR reflex sight | https://sketchfab.com/3d-models/low-poly-trijicon-acog-scope-rmr-reflex-sight-bdc3487c2b5b40148347e1f68c2f1c86 | notcplkerry | CC BY 4.0 | 86694053089298 | IN GAME | Hunter Sight, Ghost Ring (mini reflex), Ironwork (both). Approved. Textures + maker decals removed, tinted in code. |
+| long_scope | PSO-1 Sniper Scope Lowpoly Gameready | https://sketchfab.com/3d-models/pso-1-1-sniper-scope-lowpoly-gameready-423a3bd9e2344f26b3aff82e0ae185d7 | valterjherson1 | CC BY 4.0 | 82959697794495 | IN GAME | Long Glass, Cold Eye, Gallows Glass, Grave Glass. Approved. Textures + maker decals removed, tinted in code. |
+| silencers | Silencers Pack 1 | https://sketchfab.com/3d-models/silencers-pack-1-e96a019757a6440390edfef888f0867e | pedrobelthori | CC BY 4.0 | 133471791977642 | IN GAME | Hush Can, Long Can. Approved. Textures + maker decals removed, tinted in code. |
+| muzzles | low-poly Muzzle Device Set | https://sketchfab.com/3d-models/low-poly-muzzle-device-set-07f62ec5ca604446848d1a0238b11f1d | DU1701 | CC BY 4.0 | 115651889934592 | IN GAME | Flash Cage, Ash Hood, Wide Choke, Choke, Iron Brake, Thunder Port. Approved. Textures + maker decals removed, tinted in code. |
+| minilaser | Mini Laser Sight Attachment | https://sketchfab.com/3d-models/sightmark-lopro-mini-laser-sight-attachment-817813c5c67a4cf8ba5d5f9c313d1eda | valterjherson1 | CC BY 4.0 | 105951702380919 | IN GAME | Laser Dot, Twin Laser. Approved. Textures + maker decals removed, tinted in code. |
+| taclaser | Tactical Laser Gun Sight | https://sketchfab.com/3d-models/tactical-laser-gun-sight-0cebcf0fbe494b849f8502929b115b69 | trolosqlfod | CC BY 4.0 | 87552217253359 | IN GAME | Steady Beam, Twin Laser. Approved. Textures + maker decals removed, tinted in code. |
+| grips | Low-Poly AK grips | https://sketchfab.com/3d-models/low-poly-ak-grips-044c2b403fc341738b5af9f3b90fefc9 | notcplkerry | CC BY 4.0 | 79853081977555 | IN GAME | Fore / Snap / Stub grip, Hand Stop. Approved. Textures + maker decals removed, tinted in code. |
+| angled_grip | Low-Poly angled foregrip | https://sketchfab.com/3d-models/low-poly-magpul-afg-a92a52cbb5854f7c8e33507f579073f7 | notcplkerry | CC BY 4.0 | 117670614398290 | IN GAME | Angled Grip. Approved. Textures + maker decals removed, tinted in code. |
+| bayonet | M9 Bayonet knife | https://sketchfab.com/3d-models/m9-bayonet-knife-eb61a59f65e449d2a2eabbaef76a4a43 | michaelkarel | CC BY 4.0 | 87089145024806 | IN GAME | Gutting Blade (bayonet). Approved. Textures + maker decals removed, tinted in code. |
+
 ## 8. Sound effects from Roblox's licensed library (2026-12-06)
 
 All game sound ids (SoundConfig, MenuConfig, MovementConfig, AdrenalineConfig, PhoneConfig, ZombieFxConfig) are Creator

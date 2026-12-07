@@ -139,5 +139,23 @@ return function(T: typeof(TestHarness))
 			expect(table.find(pros, "2.0x zoom") ~= nil).toBe(true)
 			expect(#cons).toBe(2)
 		end)
+		it("D-122: phase-2 effects are found, the second sight changes only the aim", function()
+			for _, id in { "cold_eye", "ironwork", "bipod", "bayonet", "blind_light", "cinder_rounds" } do
+				local a = L.get(id)
+				expect(a ~= nil).toBe(true)
+				expect((a :: any).fx ~= nil).toBe(true)
+				local pros = L.prosCons(a :: any)
+				expect(pros[1]).toBe(C.FX_TEXT[(a :: any).fx])
+			end
+			expect((L.withFx({ "hush_can", "cinder_rounds" }, "burn") :: any).id).toBe("cinder_rounds")
+			expect(L.withFx({ "hush_can" }, "burn")).toBe(nil)
+			local main = L.apply(rifle, { "ironwork" })
+			local alt = L.apply(rifle, { "ironwork" }, true)
+			expect(alt.ADS_FOV > main.ADS_FOV).toBe(true) -- the second sight zooms less
+			expect(alt.DAMAGE).toBe(main.DAMAGE)
+			expect(alt.RECOIL).toBe(main.RECOIL)
+			local same = L.apply(rifle, { "pinpoint" }, true) -- no swap item: alt changes nothing
+			expect(same.ADS_FOV).toBe(L.apply(rifle, { "pinpoint" }).ADS_FOV)
+		end)
 	end)
 end

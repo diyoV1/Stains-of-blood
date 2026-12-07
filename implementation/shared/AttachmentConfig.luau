@@ -6,6 +6,9 @@
 -- gunsmith-layout.md 9.6): 52 attachments in 9 slots (LASER, ROUNDS and REAR GRIP added), up to 5 per gun, every
 -- one a trade-off. The 18 older ids are kept (saved kits stay valid). Phase 2 (needs new behaviour, not in this list):
 -- thermal and canted sights, bipod, bayonet, dazzler, incendiary and subsonic rounds.
+-- D-122 (owner 2026-12-07 "continue with what's not done"): phase 2 built — Cold Eye (thermal), Ironwork and Flip
+-- Glass (switch sight key), Gravestand (bipod), Gutting Blade (bayonet), Blind Light (dazzler), Cinder Rounds (burn).
+-- Subsonic rounds are dropped: nothing in the game hears shots or shows players on the minimap yet.
 -- Each attachment unlocks from kills with that gun (camo progress "k") and changes the gun's numbers through
 -- Logic.apply — the server and the client run the same function, so fire rate, mag size and reload stay in step.
 -- Pure data + rules, no Roblox APIs (Lune: Attachment.spec).
@@ -20,6 +23,9 @@ export type Attachment = {
 	mods: Mods,
 	classes: { string }?, -- only these gun CLASSes (nil = every class that takes attachments)
 	notClasses: { string }?,
+	-- D-122 phase 2: a behaviour beyond numbers (see FX below), and the numbers used while the sight is switched
+	fx: string?,
+	alt: Mods?,
 }
 
 local SLOTS = { "optic", "muzzle", "barrel", "underbarrel", "laser", "magazine", "rounds", "stock", "reargrip" }
@@ -77,10 +83,12 @@ local LIST: { Attachment } = {
 		id = "twin_zoom",
 		name = "Flip Glass",
 		slot = "optic",
-		blurb = "A dot with a magnifier flipped behind it: a closer view, more sway.",
+		blurb = "A dot with a magnifier behind it: SWITCH SIGHT flips the magnifier in and out. More sway.",
 		kills = 300,
 		mods = { ADS_FOV = 0.6, SPREAD_ADS = 0.6, ADS_TIME = 1.18, VM_SWAY_GAIN = 1.2 },
 		notClasses = { "pistol", "shotgun" },
+		fx = "swap",
+		alt = { ADS_FOV = 1, ADS_TIME = 0.95 }, -- magnifier flipped out: the plain dot
 	},
 	{
 		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
@@ -120,6 +128,29 @@ local LIST: { Attachment } = {
 		kills = 800,
 		mods = { ADS_FOV = 0.28, SPREAD_ADS = 0.25, ADS_TIME = 1.6, SPREAD_MOVE = 1.35, SPREAD_HIP = 1.3 },
 		classes = { "marksman" },
+	},
+	{
+		-- D-122 phase 2 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "cold_eye",
+		name = "Cold Eye",
+		slot = "optic",
+		blurb = "Thermal scope: while aiming, the dead show as icy shapes through dark and smoke. Slow to raise.",
+		kills = 900,
+		mods = { ADS_FOV = 0.6, SPREAD_ADS = 0.6, ADS_TIME = 1.3, VM_SWAY_GAIN = 1.1 },
+		classes = { "rifle", "smg", "lmg", "marksman" },
+		fx = "thermal",
+	},
+	{
+		-- D-122 phase 2 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "ironwork",
+		name = "Ironwork",
+		slot = "optic",
+		blurb = "Scope with an offset sight on its side: SWITCH SIGHT swaps between them. Slow to raise, heavier sway.",
+		kills = 500,
+		mods = { ADS_FOV = 0.45, SPREAD_ADS = 0.5, ADS_TIME = 1.3, VM_SWAY_GAIN = 1.15 },
+		classes = { "rifle", "lmg", "marksman" },
+		fx = "swap",
+		alt = { ADS_FOV = 0.95, SPREAD_ADS = 0.8, ADS_TIME = 0.9 },
 	},
 	-- MUZZLE (8)
 	{
@@ -311,6 +342,28 @@ local LIST: { Attachment } = {
 		mods = { SPRINT_OUT_TIME = 0.8, RECOIL = 1.06 },
 		notClasses = { "pistol" },
 	},
+	{
+		-- D-122 phase 2 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "bipod",
+		name = "Gravestand",
+		slot = "underbarrel",
+		blurb = "Bipod: crouch and the gun barely kicks. Slower to aim and out of a sprint.",
+		kills = 300,
+		mods = { ADS_TIME = 1.15, SPRINT_OUT_TIME = 1.1 },
+		classes = { "lmg", "marksman" },
+		fx = "bipod",
+	},
+	{
+		-- D-122 phase 2 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "bayonet",
+		name = "Gutting Blade",
+		slot = "underbarrel",
+		blurb = "Bayonet: your knife hits much harder and reaches farther. Slower to aim.",
+		kills = 150,
+		mods = { ADS_TIME = 1.08 },
+		classes = { "rifle", "shotgun" },
+		fx = "bayonet",
+	},
 	-- LASER (4)
 	{
 		id = "laser_dot",
@@ -347,6 +400,17 @@ local LIST: { Attachment } = {
 		kills = 200,
 		mods = { SPREAD_HIP = 0.75, ADS_TIME = 0.9, SPRINT_OUT_TIME = 1.15 },
 		notClasses = { "pistol" },
+	},
+	{
+		-- D-122 phase 2 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "blind_light",
+		name = "Blind Light",
+		slot = "laser",
+		blurb = "Dazzler: a steady glare that slows zombies close in front of you. Slower to aim.",
+		kills = 250,
+		mods = { ADS_TIME = 1.1 },
+		classes = { "smg", "shotgun", "pistol" },
+		fx = "dazzle",
 	},
 	-- MAGAZINE (6)
 	{
@@ -439,6 +503,17 @@ local LIST: { Attachment } = {
 		kills = 110,
 		mods = { RPM = 1.12, SPREAD_BLOOM_PER_SHOT = 1.2 },
 		classes = { "marksman", "pistol" },
+	},
+	{
+		-- D-122 phase 2 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		id = "cinder_rounds",
+		name = "Cinder Rounds",
+		slot = "rounds",
+		blurb = "Incendiary rounds: hits set zombies burning. A little less damage per hit.",
+		kills = 400,
+		mods = { DAMAGE = 0.9 },
+		notClasses = { "marksman" },
+		fx = "burn",
 	},
 	-- STOCK (5)
 	{
@@ -575,6 +650,25 @@ local AttachmentConfig = {
 		DAMAGE = "damage",
 		PIERCE = "zombies pierced",
 	} :: { [string]: string },
+	-- D-122 phase-2 behaviours: the pro line in the gunsmith, and their numbers [HYPOTHESIS] (feel-tuned later)
+	FX_TEXT = {
+		thermal = "thermal view while aiming",
+		swap = "switch sight (two views)",
+		bipod = "-60% recoil when crouched",
+		bayonet = "+60% knife damage, +35% reach",
+		dazzle = "slows zombies in your light",
+		burn = "sets zombies burning",
+	} :: { [string]: string },
+	BIPOD_RECOIL = 0.4, -- recoil x this while crouched
+	BAYONET_DAMAGE = 1.6, -- knife damage x
+	BAYONET_RANGE = 1.35, -- knife reach x
+	DAZZLE_RANGE = 14, -- studs
+	DAZZLE_CONE_DEG = 25, -- half-angle of the glare
+	DAZZLE_SLOW = 0.6, -- zombie speed x while lit
+	DAZZLE_TIME = 0.6, -- seconds the slow lasts after the light leaves it
+	BURN_FRACTION = 0.35, -- a burn deals this share of the hit's damage again
+	BURN_TIME = 3, -- seconds
+	BURN_TICK = 0.5, -- seconds between burn ticks
 	-- smaller is better for these (a smaller ADS_FOV = more zoom)
 	LOWER_IS_BETTER = {
 		SPREAD_ADS = true,
@@ -670,7 +764,8 @@ end
 
 -- The gun's numbers with a kit on: a new def table (the frozen original is untouched). Multipliers of the same field
 -- stack (multiply). RECOIL scales the whole recoil pattern. Empty kit = the def itself.
-function Logic.apply(def: any, ids: { string }): any
+-- D-122: alt = the switched sight (an attachment's `alt` numbers replace its own for those fields).
+function Logic.apply(def: any, ids: { string }, alt: boolean?): any
 	if #ids == 0 then
 		return def
 	end
@@ -679,7 +774,8 @@ function Logic.apply(def: any, ids: { string }): any
 		local a = byId[id]
 		if a then
 			for field, m in a.mods do
-				mult[field] = (mult[field] or 1) * m
+				local use = if alt and a.alt and a.alt[field] ~= nil then a.alt[field] else m
+				mult[field] = (mult[field] or 1) * use
 			end
 		end
 	end
@@ -704,7 +800,21 @@ function Logic.apply(def: any, ids: { string }): any
 		end
 	end
 	out.KIT = table.concat(ids, ",")
+	if alt then
+		out.SIGHT_ALT = true
+	end
 	return out
+end
+
+-- D-122: the attachment in a kit with behaviour `fx` (nil when none).
+function Logic.withFx(ids: { string }, fx: string): Attachment?
+	for _, id in ids do
+		local a = byId[id]
+		if a and a.fx == fx then
+			return a
+		end
+	end
+	return nil
 end
 
 -- D-121 gunsmith: the attachment's changes as plain lines, split into pros and cons ("-25% aim time" is a pro).
@@ -730,6 +840,9 @@ function Logic.prosCons(a: Attachment): ({ string }, { string })
 	end
 	table.sort(pros)
 	table.sort(cons)
+	if a.fx and AttachmentConfig.FX_TEXT[a.fx] then
+		table.insert(pros, 1, AttachmentConfig.FX_TEXT[a.fx])
+	end
 	return pros, cons
 end
 

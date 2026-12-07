@@ -5,6 +5,26 @@ Claude adds an entry at the end of every session (before the last commit). Keep 
 
 ---
 
+## 2026-12-07 (night, later) — main PC
+
+**Done (D-122, APPROVED by owner pre-approval):**
+- Real attachment models: 11 Sketchfab models (CC BY 4.0) uploaded and approved; every sight, muzzle device, grip,
+  laser and the bayonet now uses a real mesh (`AttachmentModels.luau`), with the old part shapes as a fallback.
+- 6 new attachments with their own behaviour (58 total): Cold Eye thermal scope, Ironwork + Flip Glass switch sight
+  (key N), Gravestand bipod, Gutting Blade bayonet, Blind Light dazzler, Cinder Rounds burn. Subsonic dropped.
+- Credits screen, asset register 6h, asset hand-off rows; 606 tests pass.
+
+**Next:**
+1. Open GUNSMITH and a zombie run and LOOK at the attachments: if a sight faces backwards, flip its `fwd` in
+   `AttachmentModels.LOOKS` (Studio's 3D view stopped drawing for me, so I could only check positions by numbers).
+2. Try thermal (aim with Cold Eye), N to switch sight, crouch-fire with the bipod, knife with the bayonet, burn and glare.
+3. Phone profile pass of GUNSMITH; re-check the socket dots.
+4. Still open: "holy dictionary" meaning, pass ids, second place ids, say "push".
+
+**Notes:** Rojo was disconnected after the place reopened (click Connect in Studio).
+
+---
+
 ## 2026-12-07 (late night) — main PC
 
 **Done (D-120 cosmetics v2 + D-121 gunsmith, both APPROVED by owner pre-approval):**

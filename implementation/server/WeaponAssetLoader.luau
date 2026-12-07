@@ -9,6 +9,7 @@ local InsertService = game:GetService("InsertService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local WeaponModels = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("WeaponModels"))
+local AttachmentModels = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("AttachmentModels")) -- D-122
 
 local WeaponAssetLoader = {}
 
@@ -78,6 +79,23 @@ function WeaponAssetLoader.preload()
 			pending += 1
 			task.spawn(function()
 				loadOne(target, weaponId, assetId)
+				pending -= 1
+			end)
+		end
+	end
+	-- D-122: the real attachment meshes (ReplicatedStorage.SoBAttachments), same rules
+	local attFolder = ReplicatedStorage:FindFirstChild(AttachmentModels.FOLDER)
+	if attFolder == nil then
+		attFolder = Instance.new("Folder")
+		attFolder.Name = AttachmentModels.FOLDER
+		attFolder.Parent = ReplicatedStorage
+	end
+	local attTarget = attFolder :: Folder
+	for key, assetId in AttachmentModels.ASSETS do
+		if attTarget:FindFirstChild(key) == nil then
+			pending += 1
+			task.spawn(function()
+				loadOne(attTarget, key, assetId)
 				pending -= 1
 			end)
 		end

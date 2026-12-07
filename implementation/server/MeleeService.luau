@@ -48,6 +48,24 @@ local UPGRADED_DEF = table.clone(DEF)
 UPGRADED_DEF.DAMAGE = MeleeConfig.UPGRADE_DAMAGE
 UPGRADED_DEF.displayName = MeleeConfig.UPGRADE_NAME
 
+-- D-122 Gutting Blade (bayonet attachment): the knife hits harder and reaches farther while the gun in hand has it.
+local AttachmentConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("AttachmentConfig"))
+local WeaponKits = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("WeaponKits"))
+local function bayonetOf(def: any): any
+	local out = table.clone(def)
+	out.DAMAGE = def.DAMAGE * AttachmentConfig.config.BAYONET_DAMAGE
+	out.MELEE_RANGE = def.MELEE_RANGE * AttachmentConfig.config.BAYONET_RANGE
+	return out
+end
+local BAYONET_DEF, BAYONET_UPGRADED_DEF = bayonetOf(DEF), bayonetOf(UPGRADED_DEF)
+local function hasBayonet(player: Player): boolean
+	local weaponId = player:GetAttribute("WeaponId")
+	if type(weaponId) ~= "string" then
+		return false
+	end
+	return AttachmentConfig.logic.withFx(WeaponKits.kitOf(player, weaponId), "bayonet") ~= nil
+end
+
 -- D-087: told when a knife hit lands on a zombie that survives (Black Silk webs).
 local hitHook: ((player: Player, zombieId: number, at: Vector3) -> ())? = nil
 function MeleeService.setHitHook(fn: ((player: Player, zombieId: number, at: Vector3) -> ())?)
@@ -85,7 +103,10 @@ local function onStab(player: Player, origin: any, direction: any, lunged: any)
 	end
 	lastStab[player] = now
 	nextShotId -= 1
-	local def = if player:GetAttribute(MeleeConfig.UPGRADE_ATTRIBUTE) == true then UPGRADED_DEF else DEF
+	local upgraded = player:GetAttribute(MeleeConfig.UPGRADE_ATTRIBUTE) == true
+	local def = if hasBayonet(player)
+		then (if upgraded then BAYONET_UPGRADED_DEF else BAYONET_DEF)
+		else (if upgraded then UPGRADED_DEF else DEF)
 	local result = DamageService.resolveShot(player, def, origin, direction.Unit, nextShotId)
 	local hook = hitHook
 	if hook and result.zombieId and not result.killed then

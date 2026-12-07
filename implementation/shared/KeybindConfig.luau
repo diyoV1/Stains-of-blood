@@ -26,6 +26,7 @@ local ACTIONS: { Action } = {
 	{ id = "scoreboard", label = "Team scoreboard (hold)", default = "Tab" },
 	{ id = "peekLeft", label = "Peek left", default = "Q" },
 	{ id = "peekRight", label = "Peek right", default = "E" },
+	{ id = "sightSwap", label = "Switch sight", default = "N" }, -- D-122 Ironwork / Flip Glass
 }
 
 -- Keys a player may bind. Anything else (mouse, W A S D, Space, Escape, F, 1 / 2 weapon slots, F7 debug) is refused.

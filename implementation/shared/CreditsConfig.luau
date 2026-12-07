@@ -17,6 +17,77 @@ local CreditsConfig = {
 	},
 	SECTIONS = {
 		{
+			heading = "Attachment models (Sketchfab)",
+			lines = {
+				{
+					title = "Generic Red Dot Scope / Rifle Attachment Lowpoly",
+					author = "valterjherson1",
+					licence = CC_BY_4,
+					source = "sketchfab.com/3d-models/generic-red-dot-scope-rifle-attachment-lowpoly-8bf2794c30d04fa0aed1e3df92cd8a9e",
+				},
+				{
+					title = "Holo-Sight",
+					author = "golovstepa",
+					licence = CC_BY_4,
+					source = "sketchfab.com/3d-models/holo-sight-9b4360b9c4464025997fda2be3eda965",
+				},
+				{
+					title = "Low-Poly ACOG scope & RMR reflex sight",
+					author = "notcplkerry",
+					licence = CC_BY_4,
+					source = "sketchfab.com/3d-models/low-poly-trijicon-acog-scope-rmr-reflex-sight-bdc3487c2b5b40148347e1f68c2f1c86",
+				},
+				{
+					title = "PSO-1 Sniper Scope Lowpoly Gameready",
+					author = "valterjherson1",
+					licence = CC_BY_4,
+					source = "sketchfab.com/3d-models/pso-1-1-sniper-scope-lowpoly-gameready-423a3bd9e2344f26b3aff82e0ae185d7",
+				},
+				{
+					title = "Silencers Pack 1",
+					author = "pedrobelthori",
+					licence = CC_BY_4,
+					source = "sketchfab.com/3d-models/silencers-pack-1-e96a019757a6440390edfef888f0867e",
+				},
+				{
+					title = "low-poly Muzzle Device Set",
+					author = "DU1701",
+					licence = CC_BY_4,
+					source = "sketchfab.com/3d-models/low-poly-muzzle-device-set-07f62ec5ca604446848d1a0238b11f1d",
+				},
+				{
+					title = "Mini Laser Sight Attachment",
+					author = "valterjherson1",
+					licence = CC_BY_4,
+					source = "sketchfab.com/3d-models/sightmark-lopro-mini-laser-sight-attachment-817813c5c67a4cf8ba5d5f9c313d1eda",
+				},
+				{
+					title = "Tactical Laser Gun Sight",
+					author = "trolosqlfod",
+					licence = CC_BY_4,
+					source = "sketchfab.com/3d-models/tactical-laser-gun-sight-0cebcf0fbe494b849f8502929b115b69",
+				},
+				{
+					title = "Low-Poly AK grips",
+					author = "notcplkerry",
+					licence = CC_BY_4,
+					source = "sketchfab.com/3d-models/low-poly-ak-grips-044c2b403fc341738b5af9f3b90fefc9",
+				},
+				{
+					title = "Low-Poly angled foregrip",
+					author = "notcplkerry",
+					licence = CC_BY_4,
+					source = "sketchfab.com/3d-models/low-poly-magpul-afg-a92a52cbb5854f7c8e33507f579073f7",
+				},
+				{
+					title = "M9 Bayonet knife",
+					author = "michaelkarel",
+					licence = CC_BY_4,
+					source = "sketchfab.com/3d-models/m9-bayonet-knife-eb61a59f65e449d2a2eabbaef76a4a43",
+				},
+			},
+		},
+		{
 			heading = "Weapon models (Sketchfab)",
 			lines = {
 				{

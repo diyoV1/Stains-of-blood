@@ -31,6 +31,8 @@ local MovementConfig = require(Shared:WaitForChild("MovementConfig"))
 local WeaponAnim = require(Shared:WaitForChild("WeaponAnim"))
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
 local WeaponKits = require(Shared:WaitForChild("WeaponKits")) -- D-110
+local AttachmentConfig = require(Shared:WaitForChild("AttachmentConfig")) -- D-122 attachment effects
+local ThermalSight = require(script.Parent:WaitForChild("ThermalSight")) -- D-122 Cold Eye
 local WeaponFeelConfig = require(Shared:WaitForChild("WeaponFeelConfig"))
 local WeaponMath = require(Shared:WaitForChild("WeaponMath"))
 local SoundConfig = require(Shared:WaitForChild("SoundConfig"))
@@ -86,6 +88,23 @@ local WeaponController = {}
 local started = false
 local active = false
 local def: WeaponDef? = nil -- the gun shown (switch.shown)
+-- D-122: the effects of the shown gun's kit (thermal / swap / bipod ...), cached per def table (defs are cached per kit)
+local fxCache: { [any]: { [string]: boolean } } = setmetatable({}, { __mode = "k" }) :: any
+local sightAlt = false -- Ironwork / Flip Glass: aiming through the second sight
+local function kitFx(d: any): { [string]: boolean }
+	local hit = fxCache[d]
+	if hit == nil then
+		hit = {}
+		for _, id in WeaponKits.kitOf(Players.LocalPlayer, d.id) do
+			local a = AttachmentConfig.logic.get(id)
+			if a and a.fx then
+				hit[a.fx] = true
+			end
+		end
+		fxCache[d] = hit
+	end
+	return hit
+end
 local vm: Viewmodel.VM? = nil
 local fireRemote: RemoteEvent? = nil
 local reloadRemote: RemoteEvent? = nil
@@ -395,6 +414,11 @@ local function fire(d: WeaponDef, camera: Camera, now: number, moveState: string
 	-- recoil, bloom and the viewmodel punch
 	local kickPitch, kickYaw
 	recoil, kickPitch, kickYaw = WeaponMath.recoilStep(recoil, d, adsAlpha > 0.5, rng)
+	if (moveState == "Crouch" or moveState == "Slide") and kitFx(d).bipod then
+		-- D-122 Gravestand: braced on the bipod
+		kickPitch *= AttachmentConfig.config.BIPOD_RECOIL
+		kickYaw *= AttachmentConfig.config.BIPOD_RECOIL
+	end
 	pendingPitch += kickPitch
 	pendingYaw += kickYaw
 	bloom = WeaponMath.bloomStep(bloom, d)
@@ -426,6 +450,7 @@ local function applySwap(slot: number, now: number)
 	end
 	local cache = slotAmmo[slot]
 	def, vm = newDef, newVm
+	sightAlt = false
 	reloading = false
 	magMax = newDef.MAG_SIZE
 	mag = if cache then cache.mag else newDef.MAG_SIZE
@@ -508,6 +533,10 @@ local function onFrame(dtRaw: number)
 	hideOwnBody(player.Character)
 	processSwitch(dt, now, alive)
 	d = def :: WeaponDef -- a swap this frame changes the gun
+	local fx = kitFx(d)
+	if sightAlt and fx.swap then
+		d = WeaponKits.defFor(player, d.id, true) :: WeaponDef -- D-122 the second sight's aim numbers
+	end
 
 	-- the player's own view change since last frame: pulling down counts toward recoil recovery
 	local playerPitch = RecoilAdapter.measure(camera)
@@ -553,6 +582,7 @@ local function onFrame(dtRaw: number)
 		Fx.playSlot(if adsWanted then "ADS_IN" else "ADS_OUT")
 	end
 	CameraFeelController.setZoom(d.ADS_FOV, adsAlpha)
+	ThermalSight.update(fx.thermal == true and adsAlpha > 0.55 and alive)
 	MovementController.setAimSpeedMult(WeaponMath.adsMoveMult(d.ADS_MOVE_MULT or 1, adsAlpha))
 	local scale = WeaponMath.adsSensitivityScale(MovementConfig.FOV_BASE, d.ADS_FOV)
 	UserInputService.MouseDeltaSensitivity = baseSensitivity * (1 + (scale - 1) * adsAlpha)
@@ -765,6 +795,8 @@ local function unequip()
 	active = false
 	def = nil
 	vm = nil
+	sightAlt = false
+	ThermalSight.update(false)
 	fireHeld, adsHeld, adsToggled, reloadRequested, semiArmed = false, false, false, false, false
 	reloading = false
 	for _, v in slotVms do
@@ -817,6 +849,7 @@ local function equipLoadout(ids: { string }, slot: number)
 	loadoutIds = table.clone(ids)
 	local newDef = slotDefs[slot]
 	def, vm = newDef, slotVms[slot]
+	sightAlt = false
 	Viewmodel.setVisible(slotVms[slot], true, camera)
 	active = true
 	local now = os.clock()
@@ -920,6 +953,28 @@ local function onReloadAction(
 	return Enum.ContextActionResult.Sink
 end
 
+-- D-122: switch between the two sights of an Ironwork / Flip Glass kit (N / D-pad left)
+local function onSightSwapAction(
+	_name: string,
+	inputState: Enum.UserInputState,
+	_input: InputObject
+): Enum.ContextActionResult
+	if inputState ~= Enum.UserInputState.Begin then
+		return Enum.ContextActionResult.Pass
+	end
+	local d = def
+	if not active or d == nil or not kitFx(d).swap then
+		return Enum.ContextActionResult.Pass
+	end
+	sightAlt = not sightAlt
+	Fx.playSlot("ADS_IN")
+	local toast = script.Parent.Parent:FindFirstChild("Hud") and script.Parent.Parent.Hud:FindFirstChild("NoticeToast")
+	if toast and toast:IsA("ModuleScript") then
+		(require(toast) :: any).show(if sightAlt then "Second sight" else "Main sight")
+	end
+	return Enum.ContextActionResult.Sink
+end
+
 -- D-104: gamepad Y is shared with the tracker phone: a TAP swaps (on release), a hold of padHoldTime s runs the hook.
 local padHoldHook: (() -> ())? = nil
 local padHoldTime = 0.35
@@ -1004,6 +1059,7 @@ local function bindInputs()
 	KeyBind.bind("SoB_Reload", "reload", onReloadAction, true, { Enum.KeyCode.ButtonX }, priority, function()
 		ContextActionService:SetTitle("SoB_Reload", "Reload")
 	end)
+	KeyBind.bind("SoB_SightSwap", "sightSwap", onSightSwapAction, false, { Enum.KeyCode.DPadLeft }, priority)
 	-- gap step 25: our touch buttons (TouchLayout) run these through KeyBind's registry
 	KeyBind.register("SoB_Fire", onFireAction)
 	KeyBind.register("SoB_Aim", onAimAction)

@@ -199,6 +199,8 @@ if hasMap then
 	table.insert(SERVICES, { name = "VariantService", service = VariantService })
 	ZombieAIService = require(script.Parent:WaitForChild("ZombieAIService"))
 	table.insert(SERVICES, { name = "ZombieAIService", service = ZombieAIService })
+	-- D-122 attachment effects on zombies (Cinder Rounds burn, Blind Light glare): needs NPCService, DamageService, AI.
+	table.insert(SERVICES, { name = "KitFxService", service = require(script.Parent:WaitForChild("KitFxService")) })
 	table.insert(
 		SERVICES,
 		{ name = "PlayerPlacement", service = require(script.Parent:WaitForChild("PlayerPlacement")) }
