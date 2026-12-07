@@ -182,6 +182,18 @@ local B: { Banner } = {
 		rim = { 170, 140, 70 },
 	},
 	{
+		id = 15,
+		name = "The Beating Core",
+		legendary = false,
+		need = { fact = "Story2", atLeast = 1 },
+		hint = "Finish Story chapter 2",
+		colors = { { 30, 70, 30 }, { 6, 18, 8 } },
+		rotation = 90,
+		motif = "☢",
+		text = { 200, 255, 190 },
+		rim = { 110, 255, 90 },
+	},
+	{
 		id = 14,
 		name = "Gilded",
 		legendary = false,
@@ -243,6 +255,18 @@ local B: { Banner } = {
 		rim = { 255, 230, 140 },
 	},
 	{
+		id = 108,
+		name = "The Last Heartbeat",
+		legendary = true,
+		need = { fact = "Story3", atLeast = 1 },
+		hint = "Finish the whole story (chapter 3)",
+		colors = { { 255, 120, 40 }, { 140, 10, 14 }, { 20, 4, 4 } },
+		rotation = 0,
+		motif = "♥",
+		text = { 255, 235, 220 },
+		rim = { 255, 90, 40 },
+	},
+	{
 		id = 105,
 		name = "Ten Thousand Graves",
 		legendary = true,
@@ -292,7 +316,7 @@ local BannerConfig = {
 	REMOTE = "BannerEquip", -- C->S (id: number), ReplicatedStorage
 	BANNERS = B,
 	-- facts the server / client read from Player attributes: Life_<stat> (ProfileService) and Rank
-	STAT_FACTS = { "Kills", "Headshots", "Revives", "Games", "Victories", "HighestRound", "Story1" },
+	STAT_FACTS = { "Kills", "Headshots", "Revives", "Games", "Victories", "HighestRound", "Story1", "Story2", "Story3" },
 }
 
 local Logic = {}

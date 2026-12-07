@@ -6,6 +6,11 @@ local C = require("../../implementation/shared/StoryConfig")
 
 local KINDS = {
 	intro = true,
+	cutscene = true, -- D-128
+	terminals = true,
+	hold = true,
+	carry = true,
+	hunt = true,
 	round = true,
 	power = true,
 	items = true,
@@ -33,12 +38,13 @@ return function(T: typeof(TestHarness))
 				for _, s in ch.steps do
 					expect(KINDS[s.kind]).toBe(true)
 					expect(#s.title > 0).toBe(true)
-					expect(#s.texts > 0).toBe(true)
+					expect(#s.texts > 0 or s.kind == "cutscene").toBe(true) -- D-128 cutscenes speak for themselves
 					expect(ids[s.id]).toBe(nil)
 					ids[s.id] = true
 				end
 				expect(ch.steps[#ch.steps].kind).toBe("ending")
-				expect(ch.steps[#ch.steps - 1].kind).toBe("rite")
+				expect(ch.steps[#ch.steps - 1].kind).toBe("cutscene") -- D-128: the closing scene
+				expect(ch.steps[#ch.steps - 2].kind).toBe("rite")
 				expect(#ch.epilogue > 0).toBe(true)
 				expect(L.chapter(99)).toBe(nil)
 				expect(L.chapter("1")).toBe(nil)

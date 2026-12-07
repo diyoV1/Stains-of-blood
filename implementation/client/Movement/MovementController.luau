@@ -419,6 +419,7 @@ local function onFrame(dtRaw: number)
 		sprintBlocked = sprintBlocked,
 		speedMult = numberAttribute("MoveSpeedMult", 1)
 			* numberAttribute("PerkSpeedMult", 1)
+			* numberAttribute("StoryCarryMult", 1) -- D-128 story carry step
 			* leanSpeedMult
 			* aimSpeedMult,
 		staminaMult = (numberAttribute("MoveStaminaMult", 1) * numberAttribute("PerkStaminaMult", 1)),

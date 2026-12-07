@@ -75,6 +75,16 @@ QuestConfig.THEMES = {
 		itemColor = { 120, 255, 90 },
 		altarColor = { 70, 200, 60 },
 	},
+	Ashfall = { -- D-128 Chapter 3 map
+		quest = "The Furnace",
+		item = "Ember Core",
+		items = "Ember Cores",
+		altar = "the Furnace",
+		charge = "Stoke",
+		weapon = "arc_caster",
+		itemColor = { 255, 150, 60 },
+		altarColor = { 255, 90, 30 },
+	},
 } :: { [string]: Theme }
 QuestConfig.DEFAULT_THEME = DEFAULT_THEME
 

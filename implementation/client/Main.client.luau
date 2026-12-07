@@ -163,6 +163,7 @@ if not PVP then
 end -- D-104 tracker phone (M / hold Y / touch "Phone")
 if not PVP then
 	task.spawn(require(script.Parent:WaitForChild("Hud"):WaitForChild("StoryHud")).start)
+	task.spawn(require(script.Parent:WaitForChild("Story"):WaitForChild("CutscenePlayer")).start) -- D-128
 end -- D-107 STORY mode texts, banners, ending
 require(script.Parent:WaitForChild("Hud"):WaitForChild("TouchLayout")).start() -- 2026-12-05 gap step 25
 require(script.Parent:WaitForChild("Weapon"):WaitForChild("AimAssist")).start() -- 2026-12-05 controller / touch aim assist

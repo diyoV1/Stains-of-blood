@@ -61,7 +61,7 @@ local function add(model: Model)
 	gui.StudsOffsetWorldSpace = Vector3.new(0, 1.6, 0)
 	gui.AlwaysOnTop = false
 	gui.LightInfluence = 0
-	gui.MaxDistance = MAX_DISTANCE
+	gui.MaxDistance = if model:GetAttribute("EliteName") then 250 else MAX_DISTANCE
 	gui.ResetOnSpawn = false
 	local nameL = Instance.new("TextLabel")
 	nameL.BackgroundTransparency = 1
@@ -143,7 +143,12 @@ function ZombieHealthBars.start()
 			if nameL and nameL.Text == "" then
 				local variant = model:GetAttribute("Variant")
 				local def = if type(variant) == "string" then ZombieVariantConfig.VARIANTS[variant] else nil
-				if def then
+				local elite = model:GetAttribute("EliteName") -- D-128 story hunt
+				if type(elite) == "string" then
+					nameL.Text = elite
+					nameL.TextColor3 = Color3.fromRGB(255, 170, 40)
+					b.gui.Size = UDim2.fromScale(5, 0.8)
+				elseif def then
 					nameL.Text = string.upper(def.displayName)
 					nameL.TextColor3 = Color3.fromRGB(def.color[1], def.color[2], def.color[3])
 				end

@@ -100,6 +100,7 @@ local ZoneService, SpawnService, ZombieAIService, InteractionService, RoundServi
 local BarricadeService, PerkService, BossService, ArmoryService, VariantService, QuestService
 local HoundService: any = nil -- gap step 7
 local StoryService: any = nil -- D-107
+local CutsceneService: any = nil -- D-128
 if hasMap then
 	ZoneService = require(script.Parent:WaitForChild("ZoneService"))
 	table.insert(SERVICES, { name = "ZoneService", service = ZoneService })
@@ -256,6 +257,9 @@ if hasMap then
 	-- D-107 STORY mode (inactive unless MapSelect set ReplicatedStorage.StoryChapter)
 	StoryService = require(script.Parent:WaitForChild("StoryService"))
 	table.insert(SERVICES, { name = "StoryService", service = StoryService })
+	-- D-128 story cutscenes (idle until StoryService plays one)
+	CutsceneService = require(script.Parent:WaitForChild("CutsceneService"))
+	table.insert(SERVICES, { name = "CutsceneService", service = CutsceneService })
 end
 
 if isDeathmatch then
@@ -433,7 +437,19 @@ if RoundService and BossService and SpawnService then
 				zombieDamaged = DamageService.ZombieDamaged,
 				addStat = ProfileService.addStat,
 				addXp = ProfileService.addXp,
+				playCutscene = if CutsceneService then CutsceneService.play else nil,
+				cancelCutscene = if CutsceneService then CutsceneService.cancel else nil,
+				applyVariant = NPCService.applyVariant,
+				npcDied = NPCService.Died,
+				award = EconomyService.award,
 			})
+			if CutsceneService and PlayerStateService then
+				CutsceneService.setDeps({
+					setPaused = SpawnService.setPaused,
+					aliveZombies = NPCService.getAlive,
+					addDamageFilter = PlayerStateService.addDamageFilter,
+				})
+			end
 		end
 		RoundService.setBossHooks(BossService.hooks()) -- again: the horde share changes with the rite
 		RoundService.RoundStarted.connect(RitualService.onRound)

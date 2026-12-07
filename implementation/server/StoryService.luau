@@ -39,6 +39,19 @@ type Deps = {
 	zombieDamaged: any, -- DamageService.ZombieDamaged
 	addStat: (Player, string, number) -> (),
 	addXp: (Player, number) -> (),
+	-- D-128
+	playCutscene: ((ids: { string }, onDone: () -> ()) -> boolean)?,
+	cancelCutscene: (() -> ())?,
+	applyVariant: ((
+		id: number,
+		variant: string,
+		healthMult: number,
+		scale: number,
+		color: Color3,
+		attrs: any
+	) -> boolean)?,
+	npcDied: any?, -- NPCService.Died
+	award: ((Player, number, string?) -> any)?,
 }
 
 local deps: Deps? = nil
@@ -58,6 +71,14 @@ local bellPhase = "" -- "ring" | "hold" | "done"
 local bellUntil = 0
 -- sigil step
 local sigils: { { pad: BasePart, at: Vector3, count: number } } = {}
+-- D-128 steps
+local cutsceneDone = false
+type Terminal = { pad: BasePart, at: number? }
+local terminals: { Terminal } = {}
+local holdPoint: Vector3? = nil
+local holdLeft = 0
+local carry: { item: BasePart?, by: Player?, goal: Vector3?, delivered: boolean } = { delivered = false }
+local hunt: { id: number?, dead: boolean, tries: number } = { dead = false, tries = 0 }
 
 ------------------------------------------------------------------------------------------------ helpers
 
@@ -83,6 +104,12 @@ local function clearWorld()
 		w:ClearAllChildren()
 	end
 	table.clear(sigils)
+	table.clear(terminals)
+	holdPoint = nil
+	if carry.by then
+		carry.by:SetAttribute("StoryCarryMult", nil)
+	end
+	carry = { delivered = false }
 end
 
 local function worldFolder(): Folder
@@ -381,6 +408,446 @@ local function onZombieDamaged(info: any)
 	end
 end
 
+------------------------------------------------------------------------------------------------ D-128 missions
+
+-- `count` floor points in far-apart zones (not the start zone when there are enough), spread out.
+local function zoneSpots(count: number, startToo: boolean?): { Vector3 }
+	local centres: { Vector3 } = {}
+	local starts: { Vector3 } = {}
+	for _, z in MapMarkers.getZones() do
+		local ref = z.ref
+		if typeof(ref) == "Instance" and ref:IsA("BasePart") then
+			local v = floorBelow(ref.Position + Vector3.new(0, ref.Size.Y / 2 - 1, 0))
+			table.insert(if z.isStartZone then starts else centres, v)
+		end
+	end
+	if #centres < count or startToo then
+		for _, v in starts do
+			table.insert(centres, v)
+		end
+	end
+	local pts = {}
+	for _, v in centres do
+		table.insert(pts, { v.X, v.Z })
+	end
+	local out = {}
+	for _, i in L.spread(pts, count) do
+		table.insert(out, centres[i])
+	end
+	return out
+end
+
+local function startPoint(): Vector3?
+	for _, s in MapMarkers.getPlayerSpawns() do
+		local ref = s.ref
+		if typeof(ref) == "Instance" and ref:IsA("BasePart") then
+			return ref.Position
+		end
+	end
+	return nil
+end
+
+local function payReward(step: StoryConfig.Step)
+	local d = deps :: Deps
+	local amount = step.reward
+	if amount == nil or amount <= 0 or d.award == nil then
+		return
+	end
+	for _, p in Players:GetPlayers() do
+		d.award(p, amount, "story")
+		p:SetAttribute("NoticeToast", string.format("MISSION COMPLETE  +%d BLOOD|%s", amount, os.clock()))
+	end
+end
+
+local function prompt(parent: BasePart, action: string, object: string, hold: number): ProximityPrompt
+	local pp = Instance.new("ProximityPrompt")
+	pp.ActionText = action
+	pp.ObjectText = object
+	pp.HoldDuration = hold
+	pp.MaxActivationDistance = REACH
+	pp.RequiresLineOfSight = false
+	pp.KeyboardKeyCode = Enum.KeyCode.F
+	pp.GamepadKeyCode = Enum.KeyCode.ButtonX
+	pp.Parent = parent
+	return pp
+end
+
+local function near(player: Player, at: Vector3, slack: number): boolean
+	local root = aliveRoot(player)
+	return root ~= nil and (root.Position - at).Magnitude <= REACH + slack
+end
+
+-- terminals: switches in far zones, all thrown within `time` s of the first
+local function startTerminals(step: StoryConfig.Step)
+	for i, at in zoneSpots(step.count or 3) do
+		local pad = part(
+			"Terminal_" .. i,
+			Vector3.new(2, 4, 1.2),
+			Color3.fromRGB(60, 64, 60),
+			Enum.Material.Metal,
+			CFrame.new(at + Vector3.new(0, 2, 0))
+		)
+		local lamp = part(
+			"TerminalLamp_" .. i,
+			Vector3.new(1.2, 0.5, 0.2),
+			Color3.fromRGB(255, 60, 40),
+			Enum.Material.Neon,
+			pad.CFrame * CFrame.new(0, 1.2, -0.65)
+		)
+		local l = Instance.new("PointLight")
+		l.Color = Color3.fromRGB(255, 60, 40)
+		l.Range = 10
+		l.Parent = lamp
+		trackable(pad, "Switch " .. i)
+		local t: Terminal = { pad = pad, at = nil }
+		table.insert(terminals, t)
+		local pp = prompt(pad, "Throw", "Switch " .. i, step.hold or 2)
+		pp.Triggered:Connect(function(player: Player)
+			if t.at ~= nil or not near(player, pad.Position, 4) then
+				return
+			end
+			t.at = os.clock()
+			lamp.Color = Color3.fromRGB(80, 255, 90)
+			l.Color = lamp.Color
+			pp.Enabled = false
+			pad:SetAttribute(PhoneConfig.ACTIVE_ATTR, false)
+			event:FireAllClients(
+				"text",
+				(chapter :: StoryConfig.Chapter).contact,
+				string.format("Switch %d is on. Go!", i)
+			)
+		end)
+	end
+	if #terminals == 0 then
+		warn("[StoryService] no zones: terminal step skipped")
+	end
+end
+
+local function tickTerminals(step: StoryConfig.Step): boolean
+	if #terminals == 0 then
+		return true
+	end
+	local times: { number? } = {}
+	local first, on = math.huge, 0
+	for i, t in terminals do
+		times[i] = t.at
+		if t.at then
+			on += 1
+			first = math.min(first, t.at)
+		end
+	end
+	local window = step.time or 90
+	if L.terminalsDone(times, #terminals, window) then
+		return true
+	end
+	if on > 0 and os.clock() - first > window then
+		-- too slow: everything trips back
+		for _, t in terminals do
+			t.at = nil
+			local lamp = t.pad.Parent and t.pad.Parent:FindFirstChild("TerminalLamp_" .. table.find(terminals, t))
+			if lamp and lamp:IsA("BasePart") then
+				lamp.Color = Color3.fromRGB(255, 60, 40)
+				local l = lamp:FindFirstChildOfClass("PointLight")
+				if l then
+					l.Color = lamp.Color
+				end
+			end
+			local pp = t.pad:FindFirstChildOfClass("ProximityPrompt")
+			if pp then
+				pp.Enabled = true
+			end
+			t.pad:SetAttribute(PhoneConfig.ACTIVE_ATTR, true)
+		end
+		event:FireAllClients("text", (chapter :: StoryConfig.Chapter).contact, "Too slow. They tripped. Again, faster.")
+		setGoal(0, #terminals)
+		return false
+	end
+	if on > 0 then
+		folder:SetAttribute(
+			"Goal",
+			string.format("%s (%d/%d, %d s)", step.title, on, #terminals, math.ceil(window - (os.clock() - first)))
+		)
+	else
+		setGoal(0, #terminals)
+	end
+	return false
+end
+
+-- hold: stay in the circle; the clock runs only while a living player is inside
+local function startHold(step: StoryConfig.Step)
+	local spots = zoneSpots(1)
+	local at = spots[1]
+	if at == nil then
+		warn("[StoryService] no zones: hold step skipped")
+		return
+	end
+	holdPoint = at
+	holdLeft = step.time or 60
+	local r = step.radius or 16
+	local ring = part(
+		"HoldZone",
+		Vector3.new(0.3, r * 2, r * 2),
+		Color3.fromRGB(255, 200, 60),
+		Enum.Material.Neon,
+		CFrame.new(at + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	)
+	ring.Shape = Enum.PartType.Cylinder
+	ring.Transparency = 0.75
+	local beacon = part(
+		"HoldBeacon",
+		Vector3.new(1, 30, 1),
+		Color3.fromRGB(255, 200, 60),
+		Enum.Material.Neon,
+		CFrame.new(at + Vector3.new(0, 15, 0))
+	)
+	beacon.Transparency = 0.6
+	trackable(ring, "Hold here")
+end
+
+local function tickHold(step: StoryConfig.Step, round: number): boolean
+	local at = holdPoint
+	if at == nil then
+		return true
+	end
+	local r = step.radius or 16
+	local inside = 0
+	for _, p in Players:GetPlayers() do
+		local root = aliveRoot(p)
+		if
+			root
+			and Vector3.new(root.Position.X - at.X, 0, root.Position.Z - at.Z).Magnitude <= r
+			and math.abs(root.Position.Y - at.Y) < 12
+		then
+			inside += 1
+		end
+	end
+	if inside > 0 then
+		holdLeft -= TICK
+	end
+	local d = deps :: Deps
+	if d.aliveCount() < StoryConfig.TERMINAL_CAP and math.random() < 0.9 * TICK then
+		d.spawnSpecial(round)
+	end
+	folder:SetAttribute(
+		"Goal",
+		string.format(
+			"%s: %d s%s",
+			step.title,
+			math.max(0, math.ceil(holdLeft)),
+			if inside == 0 then " (nobody inside!)" else ""
+		)
+	)
+	return holdLeft <= 0
+end
+
+-- carry: pick the object up in a far zone, bring it to the goal
+local function carryGoal(step: StoryConfig.Step): Vector3?
+	if step.to == "bell" then
+		local b = findBell()
+		if b then
+			return b
+		end
+	end
+	if step.to == "power" or step.to == "bell" then
+		for _, slot in MapMarkers.getInteractSlots() do
+			local ref = slot.ref
+			if slot.kind == "power" and typeof(ref) == "Instance" and ref:IsA("BasePart") then
+				return floorBelow(ref.Position + ref.CFrame.LookVector * 4 + Vector3.new(0, 3, 0))
+			end
+		end
+	end
+	local s = startPoint()
+	return if s then floorBelow(s + Vector3.new(0, 3, 0)) else nil
+end
+
+local function setCarrier(p: Player?)
+	local old = carry.by
+	if old and old ~= p then
+		old:SetAttribute("StoryCarryMult", nil)
+	end
+	carry.by = p
+	if p then
+		p:SetAttribute("StoryCarryMult", StoryConfig.CARRY_SPEED)
+	end
+end
+
+local function dropAt(at: Vector3)
+	local item = carry.item
+	if item == nil then
+		return
+	end
+	setCarrier(nil)
+	item.CFrame = CFrame.new(floorBelow(at + Vector3.new(0, 2, 0)) + Vector3.new(0, 0.8, 0))
+	item:SetAttribute(PhoneConfig.LABEL_ATTR, "Pick it up")
+	local pp = item:FindFirstChildOfClass("ProximityPrompt")
+	if pp then
+		pp.Enabled = true
+	end
+end
+
+local function startCarry(step: StoryConfig.Step)
+	local goal = carryGoal(step)
+	local start = startPoint()
+	local from: Vector3? = nil
+	-- the zone farthest from the goal
+	local best = -1
+	for _, at in zoneSpots(6, true) do
+		local d = if goal then (at - goal).Magnitude else (if start then (at - start).Magnitude else 0)
+		if d > best then
+			best, from = d, at
+		end
+	end
+	if goal == nil or from == nil then
+		warn("[StoryService] no carry spots: carry step skipped")
+		carry.delivered = true
+		return
+	end
+	carry.goal = goal
+	local item = part(
+		"CarryItem",
+		Vector3.new(1.6, 1.6, 1.6),
+		Color3.fromRGB(150, 200, 255),
+		Enum.Material.Neon,
+		CFrame.new(from + Vector3.new(0, 0.8, 0))
+	)
+	if step.to == "bell" then
+		item.Color = Color3.fromRGB(70, 66, 62)
+		item.Material = Enum.Material.Metal
+		item.Shape = Enum.PartType.Ball
+	end
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromRGB(150, 200, 255)
+	light.Range = 12
+	light.Parent = item
+	carry.item = item
+	trackable(item, "Pick it up")
+	local drop = part(
+		"CarryGoal",
+		Vector3.new(0.3, 10, 10),
+		Color3.fromRGB(150, 200, 255),
+		Enum.Material.Neon,
+		CFrame.new(goal + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	)
+	drop.Shape = Enum.PartType.Cylinder
+	drop.Transparency = 0.7
+	local pp = prompt(item, "Pick up", step.title, 0.5)
+	pp.Triggered:Connect(function(player: Player)
+		if carry.by ~= nil or carry.delivered or not near(player, item.Position, 4) then
+			return
+		end
+		setCarrier(player)
+		pp.Enabled = false
+		item:SetAttribute(PhoneConfig.LABEL_ATTR, "Deliver it")
+		item.CFrame = CFrame.new(goal + Vector3.new(0, 1, 0))
+		item.Transparency = 1
+		light.Enabled = false
+		-- the phone points at the drop now; the carrier wears a glow
+		trackable(drop, "Deliver here")
+		local root = aliveRoot(player)
+		if root then
+			local glow = Instance.new("PointLight")
+			glow.Name = "SoB_Carry"
+			glow.Color = Color3.fromRGB(150, 200, 255)
+			glow.Range = 10
+			glow.Brightness = 2
+			glow.Parent = root
+		end
+		event:FireAllClients(
+			"text",
+			(chapter :: StoryConfig.Chapter).contact,
+			player.DisplayName .. " has it. Cover them!"
+		)
+	end)
+end
+
+local function clearCarryGlow(p: Player?)
+	local root = p and p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+	local g = root and root:FindFirstChild("SoB_Carry")
+	if g then
+		g:Destroy()
+	end
+end
+
+local function tickCarry(): boolean
+	if carry.delivered then
+		return true
+	end
+	local p = carry.by
+	local item = carry.item
+	if p == nil or item == nil then
+		return false
+	end
+	local root = aliveRoot(p)
+	if root == nil or p.Parent == nil then
+		-- downed / left: it falls where they were
+		local c = p.Character
+		local r = c and c:FindFirstChild("HumanoidRootPart")
+		clearCarryGlow(p)
+		item.Transparency = 0
+		local l = item:FindFirstChildOfClass("PointLight")
+		if l then
+			l.Enabled = true
+		end
+		dropAt(if r and r:IsA("BasePart") then r.Position else item.Position)
+		event:FireAllClients("text", (chapter :: StoryConfig.Chapter).contact, "It's on the ground! Somebody grab it!")
+		return false
+	end
+	local goal = carry.goal :: Vector3
+	if (root.Position - goal).Magnitude <= 8 then
+		clearCarryGlow(p)
+		setCarrier(nil)
+		carry.delivered = true
+		return true
+	end
+	return false
+end
+
+-- hunt: a named elite on the next spawn
+local function tryHunt(step: StoryConfig.Step, round: number)
+	local d = deps :: Deps
+	if hunt.id ~= nil or hunt.dead or d.applyVariant == nil then
+		return
+	end
+	hunt.tries += 1
+	local h = d.spawnSpecial(round)
+	if h == nil then
+		return
+	end
+	local mult = L.huntHealth(step.health or 12, #Players:GetPlayers())
+	d.applyVariant(h.id, "elite", mult, 1.5, Color3.fromRGB(255, 170, 40), {
+		EliteName = step.name or "ELITE",
+		SpeedMult = 1.05,
+		DamageMult = 1.8,
+	})
+	hunt.id = h.id
+	local root = h.root
+	if typeof(root) == "Instance" and root:IsA("BasePart") then
+		local mark = Instance.new("Part")
+		mark.Name = "EliteMark"
+		mark.Size = Vector3.new(1, 1, 1)
+		mark.Transparency = 1
+		mark.Anchored = false
+		mark.CanCollide = false
+		mark.CanQuery = false
+		mark.CanTouch = false
+		mark.Massless = true
+		mark.CFrame = root.CFrame
+		local w = Instance.new("WeldConstraint")
+		w.Part0 = root
+		w.Part1 = mark
+		w.Parent = mark
+		mark.Parent = h.model
+		trackable(mark, step.name or "Elite")
+	end
+	event:FireAllClients("text", (chapter :: StoryConfig.Chapter).contact, (step.name or "It") .. " is here.")
+end
+
+local function onNpcDied(id: number)
+	if hunt.id ~= nil and id == hunt.id then
+		hunt.dead = true
+	end
+end
+
 ------------------------------------------------------------------------------------------------ steps
 
 local function finishChapter()
@@ -394,7 +861,7 @@ local function finishChapter()
 			local done = p:GetAttribute("Life_" .. key)
 			if type(done) ~= "number" or done < 1 then
 				d.addStat(p, key, 1)
-				d.addXp(p, c.xp)
+				d.addXp(p, L.squadXp(c.xp, #Players:GetPlayers()))
 			end
 		end
 	end
@@ -455,6 +922,27 @@ enterStep = function(i: number)
 		end
 	elseif step.kind == "ending" then
 		finishChapter()
+	elseif step.kind == "cutscene" then
+		cutsceneDone = false
+		local d = deps :: Deps
+		local my = token
+		local ok = d.playCutscene ~= nil
+			and d.playCutscene(step.scenes or {}, function()
+				if my == token then
+					cutsceneDone = true
+				end
+			end)
+		if not ok then
+			cutsceneDone = true
+		end
+	elseif step.kind == "terminals" then
+		startTerminals(step)
+	elseif step.kind == "hold" then
+		startHold(step)
+	elseif step.kind == "carry" then
+		startCarry(step)
+	elseif step.kind == "hunt" then
+		hunt = { dead = false, tries = 0 }
 	end
 end
 
@@ -504,6 +992,29 @@ local function stepDone(step: StoryConfig.Step): boolean
 		return fed >= #sigils
 	elseif step.kind == "rite" then
 		return victory
+	elseif step.kind == "cutscene" then
+		return cutsceneDone
+	elseif step.kind == "terminals" then
+		return tickTerminals(step)
+	elseif step.kind == "hold" then
+		return tickHold(step, math.max(round, 1))
+	elseif step.kind == "carry" then
+		if carry.by == nil and not carry.delivered then
+			setGoal()
+		else
+			folder:SetAttribute("Goal", step.title .. " (deliver it)")
+		end
+		return tickCarry()
+	elseif step.kind == "hunt" then
+		if (deps :: Deps).applyVariant == nil then
+			return true
+		end
+		tryHunt(step, math.max(round, 1))
+		if hunt.id ~= nil and not hunt.dead and (deps :: Deps).aliveCount() == 0 then
+			hunt.id = nil -- it despawned (round reset): bring it back
+		end
+		setGoal()
+		return hunt.dead or hunt.tries > 200
 	end
 	return false -- ending: stays
 end
@@ -514,6 +1025,10 @@ local function beginChapter()
 		return
 	end
 	token += 1
+	local d = deps
+	if d and d.cancelCutscene then
+		d.cancelCutscene()
+	end
 	table.clear(textQueue)
 	nextTextAt = os.clock() + 3 -- the first texts wait for the HUD to come up
 	claimed = false
@@ -563,6 +1078,9 @@ function StoryService.start()
 		claimed = true
 	end)
 	d.zombieDamaged.connect(onZombieDamaged)
+	if d.npcDied then
+		d.npcDied.connect(onNpcDied)
+	end
 	-- players who join late get the story so far on their phone
 	Players.PlayerAdded:Connect(function(p: Player)
 		local step = stepNow()
@@ -591,6 +1109,7 @@ function StoryService.start()
 				if not ok then
 					warn("[StoryService] step check failed: " .. tostring(done))
 				elseif done and my == token then
+					payReward(step)
 					nextStep()
 				end
 			end

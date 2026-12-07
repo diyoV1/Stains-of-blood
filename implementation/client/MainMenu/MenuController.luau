@@ -804,7 +804,8 @@ function MenuController.start()
 		end
 		if storyPanel == nil then
 			local cards: { CardPanel.Card } = {}
-			local chapterColors = { Color3.fromRGB(170, 20, 20), Color3.fromRGB(40, 150, 60) }
+			local chapterColors =
+				{ Color3.fromRGB(170, 20, 20), Color3.fromRGB(40, 150, 60), Color3.fromRGB(220, 90, 30) }
 			for n, c in StoryConfig.CHAPTERS do
 				local done = player:GetAttribute("Life_Story" .. n)
 				table.insert(cards, {
