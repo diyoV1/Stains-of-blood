@@ -3,24 +3,33 @@
 -- (rarity frame + label, ✔ worn, 🔒 progress, sigil or R$ price); the picked item's name, rarity, text, unlock and
 -- progress bar; EQUIP / BUY (Blood Sigils) / BUY R$ (Roblox pass prompt). Reads only replicated Player attributes
 -- (Cos_<kind>, Cos_Owned, Cos_Facts, Sigils) and sends intents (CosmeticsRemotes); the server decides everything.
--- v1 has no 3D preview (particles do not draw inside a ViewportFrame): equip an aura and see it on you in the lobby.
+-- D-119 3D preview: the left of the screen shows YOU (AvatarRig) on a small lit stage in Workspace (particles do not
+-- draw inside a ViewportFrame). Clicking any item, locked ones too, tries it on: aura, blade (held katana), title and
+-- emblem (plaque). STREAK ▶ plays an aura's flare and pressure burst. Drag the left side to turn yourself.
 
 local GuiService = game:GetService("GuiService")
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
 
 local ButtonFx = require(script.Parent:WaitForChild("ButtonFx"))
 local MenuConfig = require(script.Parent:WaitForChild("MenuConfig"))
 local C = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CosmeticsConfig"))
+local Banner = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BannerConfig"))
+local AvatarRig = require(script.Parent.Parent:WaitForChild("Cosmetics"):WaitForChild("AvatarRig"))
+
+local STAGE = Vector3.new(400, 2500, 0) -- away from the gunsmith stage (0, 2500, 0)
 
 local L = C.logic
 local LockerPanel = {}
 
 export type Panel = { open: () -> (), close: () -> (), isOpen: () -> boolean, destroy: () -> () }
 
-local SHOWN = UDim2.fromScale(0.5, 0.5)
+local SHOWN = UDim2.fromScale(0.7, 0.5) -- D-119: the left side is the 3D preview
 local HIDDEN = UDim2.fromScale(1.7, 0.5)
 local TAB_NAMES = { aura = "AURAS", blade = "BLADES", title = "TITLES", killfx = "KILL FX", emblem = "EMBLEMS" }
 
@@ -64,12 +73,12 @@ local function fmt(n: number): string
 	return (out:gsub("^ ", ""))
 end
 
-function LockerPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> ()): Panel
+function LockerPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (), setCamera: ((CFrame?) -> ())?): Panel
 	local me = Players.LocalPlayer
 	local panel = Instance.new("Frame")
 	panel.Name = "LockerPanel"
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
-	panel.Size = UDim2.fromScale(0.9, 0.92)
+	panel.Size = UDim2.fromScale(0.58, 0.92)
 	panel.Position = HIDDEN
 	panel.BackgroundColor3 = Color3.fromRGB(14, 10, 10)
 	panel.BackgroundTransparency = 0.04
@@ -101,12 +110,16 @@ function LockerPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (
 
 	local kind = "aura"
 	local selected: string? = nil
+	local tryOn: (any) -> () = function() end
+	local isOpenRef: () -> boolean = function()
+		return false
+	end
 	local tabs: { [string]: TextButton } = {}
 	local tiles: { [string]: { frame: TextButton, stroke: UIStroke, state: TextLabel } } = {}
 
 	local grid = Instance.new("ScrollingFrame")
 	grid.Position = UDim2.fromScale(0.02, 0.2)
-	grid.Size = UDim2.fromScale(0.56, 0.76)
+	grid.Size = UDim2.fromScale(0.56, 0.69)
 	grid.BackgroundTransparency = 1
 	grid.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	grid.CanvasSize = UDim2.new()
@@ -313,6 +326,7 @@ function LockerPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (
 			state.TextXAlignment = Enum.TextXAlignment.Right
 			b.Activated:Connect(function()
 				selected = item.id
+				tryOn(item)
 				deps.play("thud")
 				renderTiles()
 			end)
@@ -386,7 +400,265 @@ function LockerPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (
 		)
 	end
 
+	---------------------------------------------------------------- D-119 3D preview
+	local stageFolder: Folder? = nil
+	local rig: AvatarRig.Rig? = nil
+	local yaw = 0
+	local dragging = false
+	local stepConn: RBXScriptConnection? = nil
+	local burstToken = 0
+	local tried: { [string]: string } = {} -- kind -> item id being tried on
+
+	local dragArea = Instance.new("Frame")
+	dragArea.Name = "LockerPreviewDrag"
+	dragArea.BackgroundTransparency = 1
+	dragArea.Size = UDim2.fromScale(0.4, 0.8)
+	dragArea.Position = UDim2.fromScale(0, 0.12)
+	dragArea.Active = true
+	dragArea.Visible = false
+	dragArea.Parent = parent
+	dragArea.InputBegan:Connect(function(input: InputObject)
+		if
+			input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch
+		then
+			dragging = true
+		end
+	end)
+	table.insert(
+		conns,
+		UserInputService.InputEnded:Connect(function(input: InputObject)
+			if
+				input.UserInputType == Enum.UserInputType.MouseButton1
+				or input.UserInputType == Enum.UserInputType.Touch
+			then
+				dragging = false
+			end
+		end)
+	)
+	table.insert(
+		conns,
+		UserInputService.InputChanged:Connect(function(input: InputObject)
+			if
+				dragging
+				and (
+					input.UserInputType == Enum.UserInputType.MouseMovement
+					or input.UserInputType == Enum.UserInputType.Touch
+				)
+			then
+				yaw += input.Delta.X * 0.012
+			end
+		end)
+	)
+
+	local function stagePart(name: string, size: Vector3, cf: CFrame, color: Color3, mat: Enum.Material): Part
+		local p = Instance.new("Part")
+		p.Name = name
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.Size = size
+		p.CFrame = cf
+		p.Color = color
+		p.Material = mat
+		p.Parent = stageFolder
+		return p
+	end
+
+	local function wearTried()
+		local r = rig
+		if r == nil then
+			return
+		end
+		local function pick(k: string): any
+			return tried[k] or me:GetAttribute(C.ATTRIBUTE_PREFIX .. k)
+		end
+		r.setAura(pick("aura"), 1)
+		local gunShown = if tried.blade then C.KATANA_ID else me:GetAttribute(C.MAIN_GUN_ATTRIBUTE)
+		r.setGun(if type(gunShown) == "string" then gunShown else nil, 0, {})
+		local title = L.get(pick("title"))
+		local emblem = L.get(pick("emblem"))
+		local rank = me:GetAttribute("Rank")
+		r.setPlaque({
+			name = me.DisplayName,
+			title = if title then title.name else nil,
+			emblem = if emblem then emblem.glyph else nil,
+			rank = if type(rank) == "number" then rank else nil,
+			banner = me:GetAttribute(Banner.config.ATTRIBUTE),
+		})
+	end
+
+	local function buildPreview()
+		if stageFolder == nil then
+			local f = Instance.new("Folder")
+			f.Name = "SoB_LockerStage"
+			f.Parent = Workspace
+			stageFolder = f
+			stagePart(
+				"Floor",
+				Vector3.new(40, 1, 40),
+				CFrame.new(STAGE + Vector3.new(0, -0.5, 0)),
+				Color3.fromRGB(14, 9, 9),
+				Enum.Material.Slate
+			)
+			stagePart(
+				"Wall",
+				Vector3.new(40, 30, 1),
+				CFrame.new(STAGE + Vector3.new(0, 10, -8)),
+				Color3.fromRGB(18, 10, 10),
+				Enum.Material.Concrete
+			)
+			local ring = stagePart(
+				"Ring",
+				Vector3.new(0.2, 5, 5),
+				CFrame.new(STAGE + Vector3.new(0, 0.05, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+				Color3.fromRGB(200, 25, 15),
+				Enum.Material.Neon
+			)
+			ring.Shape = Enum.PartType.Cylinder
+			ring.Transparency = 0.6
+			local key = stagePart(
+				"Key",
+				Vector3.new(0.2, 0.2, 0.2),
+				CFrame.lookAt(STAGE + Vector3.new(5, 9, 8), STAGE + Vector3.new(0, 3, 0)),
+				Color3.new(),
+				Enum.Material.SmoothPlastic
+			)
+			key.Transparency = 1
+			local spot = Instance.new("SpotLight")
+			spot.Face = Enum.NormalId.Front
+			spot.Angle = 55
+			spot.Range = 30
+			spot.Brightness = 6 -- the menu Lighting is midnight with a near-black ambient
+			spot.Color = Color3.fromRGB(255, 232, 210)
+			spot.Parent = key
+			local rim = stagePart(
+				"Rim",
+				Vector3.new(0.2, 0.2, 0.2),
+				CFrame.new(STAGE + Vector3.new(-4, 4, -4)),
+				Color3.new(),
+				Enum.Material.SmoothPlastic
+			)
+			rim.Transparency = 1
+			local rl = Instance.new("PointLight")
+			rl.Color = Color3.fromRGB(255, 50, 35)
+			rl.Range = 12
+			rl.Brightness = 3
+			rl.Parent = rim
+			-- soft front fill from the camera side so faces and the gun read
+			local fillLamp = stagePart(
+				"Fill",
+				Vector3.new(0.2, 0.2, 0.2),
+				CFrame.new(STAGE + Vector3.new(0, 4, 7)),
+				Color3.new(),
+				Enum.Material.SmoothPlastic
+			)
+			fillLamp.Transparency = 1
+			local fl = Instance.new("PointLight")
+			fl.Color = Color3.fromRGB(255, 225, 205)
+			fl.Range = 14
+			fl.Brightness = 1.2
+			fl.Parent = fillLamp
+		end
+		if rig == nil then
+			task.spawn(function()
+				local r = AvatarRig.build(me, CFrame.new(STAGE + Vector3.new(0, 3, 0)), stageFolder :: Folder)
+				if r == nil then
+					return
+				end
+				if not isOpenRef() then
+					r.destroy()
+					return
+				end
+				local box, size = r.model:GetBoundingBox()
+				r.model:PivotTo(r.model:GetPivot() + Vector3.new(0, STAGE.Y - (box.Position.Y - size.Y / 2), 0))
+				rig = r
+				wearTried()
+			end)
+		end
+		if stepConn == nil then
+			stepConn = RunService.RenderStepped:Connect(function(dt: number)
+				if not dragging then
+					yaw += dt * math.rad(12)
+				end
+				local r = rig
+				if r then
+					local pivot = r.model:GetPivot()
+					r.model:PivotTo(CFrame.new(pivot.Position) * CFrame.Angles(0, yaw, 0))
+				end
+				-- put the stage in the middle of the free left part of the screen
+				local cam = Workspace.CurrentCamera
+				if setCamera and cam then
+					local vp = cam.ViewportSize
+					local tanV = math.tan(math.rad(cam.FieldOfView / 2))
+					local tanH = tanV * vp.X / math.max(vp.Y, 1)
+					local nx = -0.6 -- screen x 0.2 (the area left of the panel)
+					local target = STAGE + Vector3.new(0, 4.2, 0) -- avatar and plaque both in frame
+					local eye = STAGE + Vector3.new(0, 4.8, 17)
+					setCamera(CFrame.lookAt(eye, target) * CFrame.Angles(0, math.atan(nx * tanH), 0))
+				end
+			end)
+		end
+	end
+
+	local function destroyPreview()
+		if stepConn then
+			stepConn:Disconnect()
+			stepConn = nil
+		end
+		if rig then
+			rig.destroy()
+			rig = nil
+		end
+		if stageFolder then
+			stageFolder:Destroy()
+			stageFolder = nil
+		end
+		tried = {}
+		if setCamera then
+			setCamera(nil)
+		end
+	end
+
+	-- try-on (D-119: every item, locked ones too)
+	tryOn = function(item: any)
+		if item.kind == "killfx" then
+			return -- kill FX preview comes with the kill FX build
+		end
+		tried[item.kind] = item.id
+		wearTried()
+	end
+
+	local streak = ButtonFx.create(panel, "STREAK ▶", UDim2.fromScale(0.2, 0.065), 3, deps)
+	streak.AnchorPoint = Vector2.new(0, 0)
+	streak.Position = UDim2.fromScale(0.02, 0.91)
+	streak.ZIndex = 24
+	streak.Activated:Connect(function()
+		local r = rig
+		local item = L.get(selected)
+		if r == nil or item == nil or item.kind ~= "aura" then
+			return
+		end
+		burstToken += 1
+		local token = burstToken
+		r.setAura(item.id, 2) -- flare
+		task.delay(1.2, function()
+			if token == burstToken and rig == r then
+				r.setAura(item.id, 3) -- a fresh handle going 1 -> 3 plays the pressure burst once
+			end
+		end)
+		task.delay(4, function()
+			if token == burstToken and rig == r then
+				wearTried()
+			end
+		end)
+	end)
+
 	local isOpen = false
+	isOpenRef = function()
+		return isOpen
+	end
 	local api: Panel =
 		{
 			open = function()
@@ -395,6 +667,8 @@ function LockerPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (
 				end
 				isOpen = true
 				panel.Visible = true
+				dragArea.Visible = true
+				buildPreview()
 				if next(tiles) == nil then
 					tabs.aura.BackgroundColor3 = MenuConfig.COLOR_BLOOD
 					buildTiles()
@@ -413,6 +687,8 @@ function LockerPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (
 				end
 				isOpen = false
 				GuiService.SelectedObject = nil
+				dragArea.Visible = false
+				destroyPreview()
 				local t = TweenService:Create(
 					panel,
 					TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
@@ -432,6 +708,8 @@ function LockerPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (
 				for _, c in conns do
 					c:Disconnect()
 				end
+				destroyPreview()
+				dragArea:Destroy()
 				panel:Destroy()
 			end,
 		}

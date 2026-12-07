@@ -454,7 +454,24 @@ function MenuController.start()
 			GuiService.SelectedObject = lockerButton
 		end
 	end
-	locker = LockerPanel.new(scaled, deps, closeLocker)
+	local previewHidden = false
+	locker = LockerPanel.new(scaled, deps, closeLocker, function(cf: CFrame?)
+		scene.setCameraOverride(cf) -- D-119 the LOCKER 3D preview
+		-- the left shade, vignettes and title would cover the 3D you: hide them while the preview is shown
+		local hide = cf ~= nil
+		if hide ~= previewHidden then
+			previewHidden = hide
+			shade.Visible = not hide
+			glow.Visible = not hide
+			title.Visible = not hide
+			for _, name in { "VignetteLeft", "VignetteBottom" } do
+				local v = backdropRoot:FindFirstChild(name)
+				if v and v:IsA("GuiObject") then
+					v.Visible = not hide
+				end
+			end
+		end
+	end)
 	lockerButton.Activated:Connect(function()
 		if leaving or panel.isOpen() or credits.isOpen() or camos.isOpen() or profile.isOpen() or locker.isOpen() then
 			return

@@ -82,3 +82,12 @@ each attachment point, list + stat bars right. The gun turns with the mouse; att
 3. MAIN GUN (profile field, SET AS MAIN, held by preview rigs).
 4. HOME lineup (lobby party pads, plaques, ready states).
 5. Attachments v2 (data, gunsmith layout, 3D parts).
+
+## Build status (2026-12-07)
+
+- DONE, checked in Studio (lobby place, solo): MAIN GUN (CosmeticsService `mg`, remote `SetMainGun`, attribute
+  `MainGun`, default `bastion_ar`; Versus primary via `DeathmatchConfig.logic.primaryFor`, regular guns only); AvatarRig
+  (avatar copy, idle, held gun with camo + kit, aura, banner plaque); HOME lineup (4 pads, 8 in Versus parties); LOCKER
+  3D preview (try-on of every item, STREAK button, drag to turn, own lit stage, menu shades hidden while it shows).
+- NOT YET: SET AS MAIN button in GUNSMITH (the remote exists); clicking a friend's plaque; blade slash and kill FX
+  previews (come with BladeFx / kill FX); multi-player lineup test (needs 2+ clients in Studio).

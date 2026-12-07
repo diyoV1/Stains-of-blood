@@ -331,6 +331,8 @@ function SceneBuilder.build(): Scene
 		radLight.Brightness = 1.2 + 0.6 * (0.5 + 0.5 * math.sin(t * 1.7))
 		if override then
 			camera.CFrame = override
+			-- lights are computed around the Focus: keep it on the viewed stage, not on the far menu scene
+			camera.Focus = override * CFrame.new(0, 0, -10)
 			return
 		end
 		local s = t * MenuConfig.CAMERA_DRIFT_SPEED
