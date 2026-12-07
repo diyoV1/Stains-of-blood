@@ -72,7 +72,7 @@ function BladeSkin.apply(model: Instance, itemId: any)
 	if old then
 		old:Destroy()
 	end
-	for _, n in { "SoB_BladeA0", "SoB_BladeA1", "SoB_BladeTrail", "SoB_BladeFx", "SoB_BladeGlow" } do
+	for _, n in { "SoB_BladeA0", "SoB_BladeA1", "SoB_BladeTrail", "SoB_BladeFx", "SoB_BladeGlow", "SoB_BladeShine" } do
 		local o = blade:FindFirstChild(n)
 		if o then
 			o:Destroy()
@@ -82,6 +82,20 @@ function BladeSkin.apply(model: Instance, itemId: any)
 	local main, second, glow = rgb(cols[1]), rgb(cols[2]), rgb(cols[3])
 	local power = STRENGTH[item.rarity] or 0
 	blade.Color = main
+	if blade:IsA("MeshPart") then
+		blade.TextureID = "" -- the imported steel texture hid the tint
+	end
+	-- 2026-12-07: the katana's blade is a thin sheet, so the tint alone barely reads; a Highlight colours it from
+	-- every angle and gives it an outline in the skin's glow colour (adds no part, so the viewmodel is unaffected)
+	local shine = Instance.new("Highlight")
+	shine.Name = "SoB_BladeShine"
+	shine.Adornee = blade
+	shine.FillColor = main
+	shine.FillTransparency = if power >= 3 then 0.15 else 0.35
+	shine.OutlineColor = glow
+	shine.OutlineTransparency = if power >= 1 then 0 else 0.6
+	shine.DepthMode = Enum.HighlightDepthMode.Occluded
+	shine.Parent = blade
 	if power >= 3 then
 		blade.Material = Enum.Material.Neon -- legendary and up: the whole edge glows
 	end

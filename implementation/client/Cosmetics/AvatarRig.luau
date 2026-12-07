@@ -176,7 +176,22 @@ function AvatarRig.build(player: Player, cf: CFrame, parent: Instance): Rig?
 			local torso = m:FindFirstChild("UpperTorso")
 			local h = hand :: BasePart
 			local anchorPart: BasePart = h
-			if torso and torso:IsA("BasePart") then
+			if torso and torso:IsA("BasePart") and BladeSkin.isKatana(gunId) then
+				-- 2026-12-07: a sword held like a gun points at the camera and its thin blade shows as a line. Raise it
+				-- up and out to the right, flat side to the front (the katana's blade runs along -Z, its flat face
+				-- along X), and put the hilt (GripR) in the right hand's reach.
+				anchorPart = torso
+				local tc = torso.CFrame
+				local tip = (tc.UpVector * 0.85 + tc.RightVector * 0.5).Unit
+				local zAxis = -tip
+				local xAxis = tc.LookVector
+				local yAxis = zAxis:Cross(xAxis)
+				g:PivotTo(CFrame.fromMatrix(tc.Position, xAxis, yAxis, zAxis))
+				local grip = g.PrimaryPart and g.PrimaryPart:FindFirstChild("GripR")
+				local at = if grip and grip:IsA("Attachment") then grip.WorldPosition else g:GetPivot().Position
+				local hold = (tc * CFrame.new(1.15, -0.35, -0.45)).Position
+				g:PivotTo(g:GetPivot() + (hold - at))
+			elseif torso and torso:IsA("BasePart") then
 				anchorPart = torso
 				local _, size = g:GetBoundingBox()
 				local reach = math.clamp(size.Z * 0.35, 0.6, 1.3)
