@@ -16,10 +16,12 @@ MAPS = [
      "A fog-bound chapel on a hill and the bone tunnels under it. Dark, tight, and loud with bells.", 1),
     ("Zone7", "chernobyl", "Zone-7",
      "A dead power plant behind the fence. Radiation, fire and long open yards.", 2),
+    ("Ashfall", "ashfall", "Ashfall Depot",
+     "A burned rail depot and its foundry under a red sky. The story ends here.", 3),
     ("TestArena", "test-arena", "Test Arena",
-     "The small practice yard. Every machine close together; good for trying things out.", 3),
+     "The small practice yard. Every machine close together; good for trying things out.", 4),
     ("ThePit", "the-pit", "The Pit (PvP)",
-     "Versus: every player for themselves. First to 20 kills in a torch-lit stone pit.", 4),
+     "Versus: every player for themselves. First to 20 kills in a torch-lit stone pit.", 5),
 ]
 MODES = {"ThePit": "Deathmatch"}  # D-090: maps that run another game mode (default: zombies)
 

@@ -1,0 +1,179 @@
+{
+  "className": "Part",
+  "properties": {
+    "Anchored": true,
+    "Size": [
+      5,
+      8,
+      10
+    ],
+    "CFrame": {
+      "CFrame": {
+        "position": [
+          60,
+          4,
+          260
+        ],
+        "orientation": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            -1,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "Color": [
+      1.0,
+      0.55,
+      0.0
+    ],
+    "Material": "SmoothPlastic",
+    "CanCollide": false,
+    "CanTouch": false,
+    "CanQuery": false,
+    "CastShadow": false,
+    "Transparency": 0.7
+  },
+  "id": "ash_bar_p2_frame",
+  "children": [
+    {
+      "name": "RepairPoint",
+      "className": "Attachment",
+      "properties": {
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              7.5,
+              -1,
+              0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "AttackSpot1",
+      "className": "Attachment",
+      "properties": {
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              -5.5,
+              -1,
+              0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "AttackSpot2",
+      "className": "Attachment",
+      "properties": {
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              -5.5,
+              -1,
+              -4
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "AttackSpot3",
+      "className": "Attachment",
+      "properties": {
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              -5.5,
+              -1,
+              4
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

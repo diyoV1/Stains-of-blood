@@ -1,0 +1,398 @@
+{
+  "className": "Folder",
+  "children": [
+    {
+      "name": "D1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          12,
+          2.5
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              40,
+              6,
+              200
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.1882,
+          0.1333
+        ],
+        "Material": "WoodPlanks",
+        "Tags": [
+          "Door"
+        ]
+      },
+      "attributes": {
+        "DoorId": "D1",
+        "Kind": "door",
+        "ZoneA": "zone_platform",
+        "ZoneB": "zone_hall",
+        "Flag": "ash_d1_open",
+        "OneWay": false,
+        "CostKey": "DOOR_COST_CHB_D1"
+      }
+    },
+    {
+      "name": "D2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.5,
+          12,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              80,
+              6,
+              230
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3294,
+          0.2745,
+          0.2353
+        ],
+        "Material": "Slate",
+        "Tags": [
+          "Door"
+        ]
+      },
+      "attributes": {
+        "DoorId": "D2",
+        "Kind": "debris",
+        "ZoneA": "zone_platform",
+        "ZoneB": "zone_yard",
+        "Flag": "ash_d2_open",
+        "OneWay": false,
+        "CostKey": "DOOR_COST_CHB_D2"
+      }
+    },
+    {
+      "name": "D3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.5,
+          12,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              80,
+              6,
+              160
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.1882,
+          0.1333
+        ],
+        "Material": "WoodPlanks",
+        "Tags": [
+          "Door"
+        ]
+      },
+      "attributes": {
+        "DoorId": "D3",
+        "Kind": "door",
+        "ZoneA": "zone_hall",
+        "ZoneB": "zone_boiler",
+        "Flag": "ash_d3_open",
+        "OneWay": false,
+        "CostKey": "DOOR_COST_CHB_D3"
+      }
+    },
+    {
+      "name": "D4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          12,
+          2.5
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              110,
+              6,
+              200
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.1882,
+          0.1333
+        ],
+        "Material": "WoodPlanks",
+        "Tags": [
+          "Door"
+        ]
+      },
+      "attributes": {
+        "DoorId": "D4",
+        "Kind": "door",
+        "ZoneA": "zone_yard",
+        "ZoneB": "zone_boiler",
+        "Flag": "ash_d4_open",
+        "OneWay": false,
+        "CostKey": "DOOR_COST_CHB_D4"
+      }
+    },
+    {
+      "name": "D5",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          12,
+          2.5
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              160,
+              6,
+              200
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3294,
+          0.2745,
+          0.2353
+        ],
+        "Material": "Slate",
+        "Tags": [
+          "Door"
+        ]
+      },
+      "attributes": {
+        "DoorId": "D5",
+        "Kind": "debris",
+        "ZoneA": "zone_yard",
+        "ZoneB": "zone_signal",
+        "Flag": "ash_d5_open",
+        "OneWay": false,
+        "CostKey": "DOOR_COST_CHB_D5"
+      }
+    },
+    {
+      "name": "D6",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          12,
+          2.5
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              40,
+              6,
+              120
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2353,
+          0.0549,
+          0.0627
+        ],
+        "Material": "CorrodedMetal",
+        "Tags": [
+          "Door"
+        ]
+      },
+      "attributes": {
+        "DoorId": "D6",
+        "Kind": "door",
+        "ZoneA": "zone_hall",
+        "ZoneB": "zone_foundry",
+        "Flag": "ash_d6_open",
+        "OneWay": false,
+        "CostKey": "DOOR_COST_CHB_D6",
+        "RequiresFlag": "power_on"
+      }
+    },
+    {
+      "name": "D7",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          12,
+          2.5
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              160,
+              6,
+              120
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.1882,
+          0.1333
+        ],
+        "Material": "WoodPlanks",
+        "Tags": [
+          "Door"
+        ]
+      },
+      "attributes": {
+        "DoorId": "D7",
+        "Kind": "door",
+        "ZoneA": "zone_signal",
+        "ZoneB": "zone_foundry",
+        "Flag": "ash_d7_open",
+        "OneWay": false,
+        "CostKey": "DOOR_COST_CHB_D7"
+      }
+    }
+  ]
+}

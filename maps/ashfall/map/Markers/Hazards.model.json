@@ -1,0 +1,62 @@
+{
+  "className": "Folder",
+  "children": [
+    {
+      "name": "HZ-F1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          16,
+          8,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              90,
+              4,
+              66
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1.0,
+          0.47,
+          0.12
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Hazard"
+        ]
+      },
+      "attributes": {
+        "HazardId": "HZ-F1",
+        "Kind": "fire",
+        "ZoneId": "zone_foundry"
+      }
+    }
+  ]
+}

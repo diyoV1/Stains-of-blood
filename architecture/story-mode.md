@@ -5,6 +5,11 @@ phone** (D-104); the **first chapter is Hollowmere**. Original story, names and 
 BO3 main quests were not researched for this (they are map scripts and nothing is copied); the shape is a generic
 "guided objectives + finale" mission.
 
+> **Update D-128 (2026-12-07):** three chapters (Hollowmere, Zone-7, Ashfall Depot), 3D cutscenes (`CutsceneConfig`,
+> `CutsceneService`, `client/Story/*`), new mission kinds (terminals, hold, carry, hunt), Blood rewards per mission, squad
+> XP bonus. The whole arc: 1911 the Abbot finds the Heart under Hollowmere, it splits, one half falls on the hill that
+> becomes Zone-7; the Collector gathers both halves at Ashfall; the squad burns it in the furnace. See decisions D-128.
+
 ## 1. The story (Chapter 1: "The Hollow Bell")
 
 - **Setting** (from `maps/hollowmere/plan.md`): a chapel on a fog hill. The monks of the *Choir of the Hollow Bell*

@@ -126,12 +126,72 @@
             }
           }
         },
+        "Ashfall": {
+          "$className": "Folder",
+          "$attributes": {
+            "DisplayName": "Ashfall Depot",
+            "Blurb": "A burned rail depot and its foundry under a red sky. The story ends here.",
+            "Order": 3
+          },
+          "Map": {
+            "$path": "ashfall/map"
+          },
+          "LightingFx": {
+            "$className": "Folder",
+            "Atmosphere": {
+              "$className": "Atmosphere",
+              "$properties": {
+                "Density": 0.42,
+                "Offset": 0.1,
+                "Color": [
+                  0.62,
+                  0.3,
+                  0.2
+                ],
+                "Decay": [
+                  0.45,
+                  0.14,
+                  0.08
+                ],
+                "Glare": 0.4,
+                "Haze": 2.4
+              }
+            },
+            "Bloom": {
+              "$className": "BloomEffect",
+              "$properties": {
+                "Intensity": 1,
+                "Size": 30,
+                "Threshold": 1.1
+              }
+            },
+            "ColorCorrection": {
+              "$className": "ColorCorrectionEffect",
+              "$properties": {
+                "Saturation": -0.15,
+                "Contrast": 0.15,
+                "Brightness": -0.02,
+                "TintColor": [
+                  1.0,
+                  0.88,
+                  0.8
+                ]
+              }
+            }
+          },
+          "LightingProps": {
+            "$className": "StringValue",
+            "$properties": {
+              "Value": "{\"ClockTime\": 18.1, \"GeographicLatitude\": 20, \"Brightness\": 1.1, \"Ambient\": [0.16, 0.08, 0.06], \"OutdoorAmbient\": [0.32, 0.16, 0.12], \"EnvironmentDiffuseScale\": 0.3, \"EnvironmentSpecularScale\": 0.4, \"GlobalShadows\": true, \"ExposureCompensation\": 0.1}"
+            }
+          }
+        },
         "TestArena": {
           "$className": "Folder",
           "$attributes": {
             "DisplayName": "Test Arena",
             "Blurb": "The small practice yard. Every machine close together; good for trying things out.",
-            "Order": 3
+            "Order": 4
           },
           "Map": {
             "$path": "test-arena/map"
@@ -170,7 +230,7 @@
           "$attributes": {
             "DisplayName": "The Pit (PvP)",
             "Blurb": "Versus: every player for themselves. First to 20 kills in a torch-lit stone pit.",
-            "Order": 4,
+            "Order": 5,
             "Mode": "Deathmatch"
           },
           "Map": {

@@ -14,6 +14,7 @@ LobbyConfig.DEFAULT_MODE = "Zombies"
 LobbyConfig.MAPS = table.freeze({
 	table.freeze({ id = "Hollowmere", name = "Hollowmere", mapMode = "Zombies" }),
 	table.freeze({ id = "Zone7", name = "Zone-7", mapMode = "Zombies" }),
+	table.freeze({ id = "Ashfall", name = "Ashfall Depot", mapMode = "Zombies" }), -- D-128
 	table.freeze({ id = "TestArena", name = "Test Arena", mapMode = "Zombies" }),
 	table.freeze({ id = "ThePit", name = "The Pit", mapMode = "Deathmatch" }),
 })

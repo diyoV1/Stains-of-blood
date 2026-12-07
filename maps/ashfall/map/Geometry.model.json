@@ -1,0 +1,2645 @@
+{
+  "className": "Folder",
+  "children": [
+    {
+      "name": "Ground",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          360,
+          1,
+          360
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              90.0,
+              -0.5,
+              150.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2118,
+          0.1569,
+          0.1333
+        ],
+        "Material": "Ground"
+      }
+    },
+    {
+      "name": "Floor_Platform",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          80,
+          0.2,
+          60
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              40.0,
+              0.1,
+              230.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3922,
+          0.3686,
+          0.3451
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Floor_Yard",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          100,
+          0.2,
+          60
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              130.0,
+              0.1,
+              230.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.2353,
+          0.2039
+        ],
+        "Material": "Pebble"
+      }
+    },
+    {
+      "name": "Floor_Hall",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          80,
+          0.2,
+          80
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              40.0,
+              0.1,
+              160.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3765,
+          0.2745,
+          0.2039
+        ],
+        "Material": "WoodPlanks"
+      }
+    },
+    {
+      "name": "Floor_Boiler",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          60,
+          0.2,
+          80
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              110.0,
+              0.1,
+              160.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2745,
+          0.2667,
+          0.2588
+        ],
+        "Material": "DiamondPlate"
+      }
+    },
+    {
+      "name": "Floor_Signal",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          40,
+          0.2,
+          80
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              160.0,
+              0.1,
+              160.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3137,
+          0.2902,
+          0.2667
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Floor_Foundry",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          180,
+          0.2,
+          60
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              90.0,
+              0.1,
+              90.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2275,
+          0.1961,
+          0.1804
+        ],
+        "Material": "Slate"
+      }
+    },
+    {
+      "name": "WallN_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          26,
+          24,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              12.0,
+              12.0,
+              60.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2353,
+          0.1647,
+          0.1412
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallN_H1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          16,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              30.0,
+              16.0,
+              60.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2353,
+          0.1647,
+          0.1412
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallN_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          110,
+          24,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              90.0,
+              12.0,
+              60.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2353,
+          0.1647,
+          0.1412
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallN_H3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          16,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              150.0,
+              16.0,
+              60.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2353,
+          0.1647,
+          0.1412
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallN_4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          26,
+          24,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              168.0,
+              12.0,
+              60.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2353,
+          0.1647,
+          0.1412
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallS_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          16,
+          16,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              7.0,
+              8.0,
+              260.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallS_H1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          8,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              20.0,
+              12.0,
+              260.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallS_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          30,
+          16,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              40.0,
+              8.0,
+              260.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallS_H3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          8,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              60.0,
+              12.0,
+              260.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallS_4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          50,
+          16,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              90.0,
+              8.0,
+              260.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallS_H5",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          8,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              120.0,
+              12.0,
+              260.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallS_6",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          30,
+          16,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              140.0,
+              8.0,
+              260.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallS_H7",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          8,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              160.0,
+              12.0,
+              260.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallS_8",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          16,
+          16,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              173.0,
+              8.0,
+              260.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallW_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          16,
+          25
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0.0,
+              8.0,
+              72.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallW_H1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          8,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0.0,
+              12.0,
+              90.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallW_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          16,
+          40
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0.0,
+              8.0,
+              115.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallW_H3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          8,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0.0,
+              12.0,
+              140.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallW_4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          16,
+          30
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0.0,
+              8.0,
+              160.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallW_H5",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          8,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0.0,
+              12.0,
+              180.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallW_6",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          16,
+          40
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0.0,
+              8.0,
+              205.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallW_H7",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          8,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0.0,
+              12.0,
+              230.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallW_8",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          16,
+          25
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0.0,
+              8.0,
+              247.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallE_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          16,
+          25
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              180.0,
+              8.0,
+              72.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallE_H1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          8,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              180.0,
+              12.0,
+              90.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallE_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          16,
+          50
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              180.0,
+              8.0,
+              120.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallE_H3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          8,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              180.0,
+              12.0,
+              150.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallE_4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          16,
+          25
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              180.0,
+              8.0,
+              167.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallE_H5",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          8,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              180.0,
+              12.0,
+              185.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallE_6",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          16,
+          35
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              180.0,
+              8.0,
+              207.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallE_H7",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          8,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              180.0,
+              12.0,
+              230.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "WallE_8",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          16,
+          25
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              180.0,
+              8.0,
+              247.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.3608,
+          0.251,
+          0.2118
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall200_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          35,
+          16,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              17.5,
+              8.0,
+              200.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4078,
+          0.3843,
+          0.3608
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Wall200_H1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          4,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              40.0,
+              14.0,
+              200.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4078,
+          0.3843,
+          0.3608
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Wall200_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          60,
+          16,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              75.0,
+              8.0,
+              200.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4078,
+          0.3843,
+          0.3608
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Wall200_H3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          4,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              110.0,
+              14.0,
+              200.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4078,
+          0.3843,
+          0.3608
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Wall200_4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          40,
+          16,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              135.0,
+              8.0,
+              200.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4078,
+          0.3843,
+          0.3608
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Wall200_H5",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          4,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              160.0,
+              14.0,
+              200.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4078,
+          0.3843,
+          0.3608
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Wall200_6",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          15,
+          16,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              172.5,
+              8.0,
+              200.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4078,
+          0.3843,
+          0.3608
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Wall120_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          35,
+          24,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              17.5,
+              12.0,
+              120.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2353,
+          0.1647,
+          0.1412
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall120_H1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          12,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              40.0,
+              18.0,
+              120.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2353,
+          0.1647,
+          0.1412
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall120_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          110,
+          24,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              100.0,
+              12.0,
+              120.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2353,
+          0.1647,
+          0.1412
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall120_H3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          10,
+          12,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              160.0,
+              18.0,
+              120.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2353,
+          0.1647,
+          0.1412
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall120_4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          15,
+          24,
+          2.0
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              172.5,
+              12.0,
+              120.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2353,
+          0.1647,
+          0.1412
+        ],
+        "Material": "Brick"
+      }
+    },
+    {
+      "name": "Wall80_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          16,
+          35
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              80.0,
+              8.0,
+              137.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4078,
+          0.3843,
+          0.3608
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Wall80_H1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          4,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              80.0,
+              14.0,
+              160.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4078,
+          0.3843,
+          0.3608
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Wall80_2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          16,
+          60
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              80.0,
+              8.0,
+              195.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4078,
+          0.3843,
+          0.3608
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Wall80_H3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          4,
+          10
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              80.0,
+              14.0,
+              230.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4078,
+          0.3843,
+          0.3608
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Wall80_4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          16,
+          25
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              80.0,
+              8.0,
+              247.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4078,
+          0.3843,
+          0.3608
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Wall140_0",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2.0,
+          16,
+          80
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              140.0,
+              8.0,
+              160.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.4078,
+          0.3843,
+          0.3608
+        ],
+        "Material": "Concrete"
+      }
+    },
+    {
+      "name": "Roof_Hall",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          80,
+          1,
+          80
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              40.0,
+              16.5,
+              160.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1569,
+          0.1333,
+          0.1255
+        ],
+        "Material": "CorrodedMetal"
+      }
+    },
+    {
+      "name": "Roof_Boiler",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          60,
+          1,
+          80
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              110.0,
+              16.5,
+              160.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1569,
+          0.1333,
+          0.1255
+        ],
+        "Material": "CorrodedMetal"
+      }
+    },
+    {
+      "name": "Roof_Foundry",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          180,
+          1,
+          60
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              90.0,
+              24.5,
+              90.0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1569,
+          0.1333,
+          0.1255
+        ],
+        "Material": "CorrodedMetal"
+      }
+    }
+  ]
+}

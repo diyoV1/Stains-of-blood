@@ -1,0 +1,347 @@
+{
+  "className": "Folder",
+  "children": [
+    {
+      "name": "zone_platform_V1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          80,
+          20,
+          60
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              40,
+              10,
+              230
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.0,
+          0.4,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Zone"
+        ]
+      },
+      "attributes": {
+        "ZoneId": "zone_platform",
+        "IsStartZone": true,
+        "EnableFlag": ""
+      }
+    },
+    {
+      "name": "zone_hall_V1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          80,
+          20,
+          80
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              40,
+              10,
+              160
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.0,
+          0.4,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Zone"
+        ]
+      },
+      "attributes": {
+        "ZoneId": "zone_hall",
+        "IsStartZone": false,
+        "EnableFlag": "ash_d1_open,ash_d3_open,ash_d6_open"
+      }
+    },
+    {
+      "name": "zone_yard_V1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          100,
+          20,
+          60
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              130,
+              10,
+              230
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.0,
+          0.4,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Zone"
+        ]
+      },
+      "attributes": {
+        "ZoneId": "zone_yard",
+        "IsStartZone": false,
+        "EnableFlag": "ash_d2_open,ash_d4_open,ash_d5_open"
+      }
+    },
+    {
+      "name": "zone_boiler_V1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          60,
+          20,
+          80
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              110,
+              10,
+              160
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.0,
+          0.4,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Zone"
+        ]
+      },
+      "attributes": {
+        "ZoneId": "zone_boiler",
+        "IsStartZone": false,
+        "EnableFlag": "ash_d3_open,ash_d4_open"
+      }
+    },
+    {
+      "name": "zone_signal_V1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          40,
+          20,
+          80
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              160,
+              10,
+              160
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.0,
+          0.4,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Zone"
+        ]
+      },
+      "attributes": {
+        "ZoneId": "zone_signal",
+        "IsStartZone": false,
+        "EnableFlag": "ash_d5_open,ash_d7_open"
+      }
+    },
+    {
+      "name": "zone_foundry_V1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          180,
+          24,
+          60
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              90,
+              12,
+              90
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.0,
+          0.4,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "Zone"
+        ]
+      },
+      "attributes": {
+        "ZoneId": "zone_foundry",
+        "IsStartZone": false,
+        "EnableFlag": "ash_d6_open,ash_d7_open"
+      }
+    }
+  ]
+}

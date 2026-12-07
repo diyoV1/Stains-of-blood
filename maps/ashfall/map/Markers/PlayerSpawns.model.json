@@ -1,0 +1,233 @@
+{
+  "className": "Folder",
+  "children": [
+    {
+      "name": "PS-1",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              14,
+              0.5,
+              222
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1,
+          0.8,
+          0.2
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "PlayerSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "PS-1",
+        "ZoneId": "zone_platform",
+        "Order": 1
+      }
+    },
+    {
+      "name": "PS-2",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              14,
+              0.5,
+              230
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1,
+          0.8,
+          0.2
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "PlayerSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "PS-2",
+        "ZoneId": "zone_platform",
+        "Order": 2
+      }
+    },
+    {
+      "name": "PS-3",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              14,
+              0.5,
+              238
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1,
+          0.8,
+          0.2
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "PlayerSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "PS-3",
+        "ZoneId": "zone_platform",
+        "Order": 3
+      }
+    },
+    {
+      "name": "PS-4",
+      "className": "Part",
+      "properties": {
+        "Anchored": true,
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              22,
+              0.5,
+              230
+            ],
+            "orientation": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.1,
+          0.8,
+          0.2
+        ],
+        "Material": "SmoothPlastic",
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Transparency": 0.7,
+        "Tags": [
+          "PlayerSpawn"
+        ]
+      },
+      "attributes": {
+        "SpawnId": "PS-4",
+        "ZoneId": "zone_platform",
+        "Order": 4
+      }
+    }
+  ]
+}

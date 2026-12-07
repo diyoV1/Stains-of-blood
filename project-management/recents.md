@@ -5,6 +5,26 @@ Claude adds an entry at the end of every session (before the last commit). Keep 
 
 ---
 
+## 2026-12-07 (late night) — main PC: story mode v2
+
+**Done (owner asked for health bars + a real story mode; chose "new final map" + "3D cutscenes"):**
+- Zombie health bars over every zombie (green to red, damage trail, special / elite names).
+- D-128 STORY v2: 11 in-engine cutscenes (prologue "The First Bell" 1911, openings + endings of all 3 chapters) with
+  characters, your party's avatars as the squad, subtitles, letterbox, title cards, hold SPACE / B / SKIP to vote skip.
+- New missions in every chapter: switches against the clock, hold a zone, carry an object, hunt a named elite.
+  Blood paid per mission, +15 % XP per extra friend, new titles and banners for chapters 2 and 3.
+- NEW MAP **Ashfall Depot** (6 zones) with **Chapter 3 "The Last Heartbeat"** and 6 lore pieces. Also playable as
+  normal zombies. Marker check OK, route check 0 hard failures. 623 tests pass.
+
+**Next (needs Studio):** rebuild + open `builds/all-maps.rbxlx` (Rojo Connect), PLAY > STORY > Chapter 1: watch the
+prologue (does the camera frame the actors? are the subtitles readable?), then Chapter 3 on Ashfall. Tell me what
+looks off and I'll tune positions / timings. Owner items unchanged (sounds, publish, ids, 2-player test, store page).
+
+**Notes:** cutscenes have no voice or music yet (sounds are an owner item); the only sound is a placeholder ping.
+Not seen in Studio yet.
+
+---
+
 ## 2026-12-07 (night, last) — main PC
 
 **Done (owner: "do what you can do"; all pre-approved, each its own commit, 615 tests pass):**
