@@ -102,6 +102,37 @@ function GameOverScreen.start()
 	local board = Scoreboard.create(back, UDim2.fromScale(0.5, 0.61), UDim2.fromScale(0.66, 0.24))
 	local next =
 		text(back, "", UDim2.fromScale(0.5, 0.9), UDim2.fromScale(0.4, 0.035), HudConfig.COLOR_ASH, Enum.Font.Gotham)
+	-- D-117: BACK TO LOBBY (only when the experience is published: ReturnService sets LobbyReturn)
+	local backBtn = Instance.new("TextButton")
+	backBtn.Name = "BackToLobby"
+	backBtn.AnchorPoint = Vector2.new(0.5, 0.5)
+	backBtn.Position = UDim2.fromScale(0.5, 0.95)
+	backBtn.Size = UDim2.fromScale(0.2, 0.05)
+	backBtn.BackgroundColor3 = Color3.fromRGB(40, 10, 8)
+	backBtn.BackgroundTransparency = 0.2
+	backBtn.Text = "BACK TO LOBBY"
+	backBtn.TextScaled = true
+	backBtn.Font = Enum.Font.GothamBlack
+	backBtn.TextColor3 = HudConfig.COLOR_BONE
+	backBtn.Visible = false
+	backBtn.Parent = back
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0.2, 0)
+	corner.Parent = backBtn
+	local stroke = Instance.new("UIStroke")
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Color = HudConfig.COLOR_FIRE
+	stroke.Thickness = 2
+	stroke.Parent = backBtn
+	backBtn.Activated:Connect(function()
+		local f = ReplicatedStorage:FindFirstChild("LobbyRemotes")
+		local r = f and f:FindFirstChild("BackToLobby")
+		if r and r:IsA("RemoteEvent") then
+			r:FireServer()
+			backBtn.Text = "RETURNING..."
+			backBtn.Active = false
+		end
+	end)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	local stateFolder = ReplicatedStorage:WaitForChild("GameState", 60)
@@ -129,6 +160,7 @@ function GameOverScreen.start()
 			local pts = player:GetAttribute("Points")
 			blood.Text = if type(pts) == "number" then string.format("%d BLOOD LEFT IN YOUR VEINS", pts) else ""
 			board.refresh()
+			backBtn.Visible = ReplicatedStorage:GetAttribute("LobbyReturn") == true
 			TweenService:Create(back, info, { BackgroundTransparency = 0.15 }):Play()
 			TweenService:Create(burn, TweenInfo.new(1.6, Enum.EasingStyle.Sine), { Size = UDim2.fromScale(1, 0.55) })
 				:Play()

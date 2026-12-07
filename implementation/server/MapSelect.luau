@@ -21,6 +21,8 @@ local Workspace = game:GetService("Workspace")
 local DifficultyConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DifficultyConfig"))
 local StoryConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("StoryConfig")) -- D-107
 local DeathmatchConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DeathmatchConfig")) -- D-103
+local LobbyConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LobbyConfig")) -- D-117
+local MatchTicket = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MatchTicket")) -- D-117
 
 local MapSelect = {}
 
@@ -114,18 +116,14 @@ function MapSelect.resolve(): string?
 	local signal = Instance.new("BindableEvent")
 	local difficulty = DifficultyConfig.DEFAULT
 	local storyChapter: number? = nil
-	local conn = choose.OnServerEvent:Connect(function(player: Player, id: any, wanted: any, mode: any)
+	-- One choice, from the menu remote or from a lobby ticket (D-117). Returns whether it was taken.
+	local function tryChoose(id: any, wanted: any, mode: any): boolean
 		if chosen ~= nil or type(id) ~= "string" or #id > 64 then
-			return
+			return false
 		end
-		local now = os.clock()
-		if now - (lastTry[player] or -math.huge) < 0.5 then
-			return
-		end
-		lastTry[player] = now
 		local entry = maps:FindFirstChild(id)
 		if entry == nil or entry:FindFirstChild("Map") == nil then
-			return
+			return false
 		end
 		chosen = id
 		-- D-094: the difficulty comes with the map choice (unknown -> Normal)
@@ -139,12 +137,58 @@ function MapSelect.resolve(): string?
 		-- D-107: STORY mode (3rd argument "story"); only for the chapter's own map, anything else plays normal rounds
 		storyChapter = StoryConfig.logic.chapterFor(id, mode, 1)
 		signal:Fire()
+		return true
+	end
+	local conn = choose.OnServerEvent:Connect(function(player: Player, id: any, wanted: any, mode: any)
+		local now = os.clock()
+		if now - (lastTry[player] or -math.huge) < 0.5 then
+			return
+		end
+		lastTry[player] = now
+		tryChoose(id, wanted, mode)
 	end)
+	-- D-117: a party sent here from the lobby carries a match ticket in its teleport data. The client can edit
+	-- teleport data, so the ticket is validated like a menu choice (choices only, nothing else is trusted).
+	local known: any = {
+		mapMode = {},
+		isDifficulty = DifficultyConfig.logic.isValid,
+		isRules = DeathmatchConfig.logic.isRules,
+		isStoryMap = function(m: string): boolean
+			return StoryConfig.logic.chapterFor(m, StoryConfig.MODE_ID, 1) ~= nil
+		end,
+	}
+	for _, e in list do
+		known.mapMode[e.id] = if (e :: any).mode == "Deathmatch" then "Deathmatch" else "Zombies"
+	end
+	local function readTicket(player: Player)
+		if chosen ~= nil then
+			return
+		end
+		local ok, data = pcall(function()
+			return player:GetJoinData().TeleportData
+		end)
+		if not ok or type(data) ~= "table" then
+			return
+		end
+		local ticket = MatchTicket.validate((data :: any)[LobbyConfig.TICKET_KEY], known)
+		if ticket and tryChoose(MatchTicket.toChoice(ticket, StoryConfig.MODE_ID)) then
+			folder:SetAttribute("FromLobby", true)
+			if ticket.p then
+				ReplicatedStorage:SetAttribute("PartyId", ticket.p) -- ReturnService sends the party back together
+			end
+			print("[MapSelect] lobby ticket from " .. player.Name)
+		end
+	end
+	local joinConn = Players.PlayerAdded:Connect(readTicket)
+	for _, p in Players:GetPlayers() do
+		task.spawn(readTicket, p)
+	end
 	print(string.format("[MapSelect] waiting for a map choice (%d maps)", #list))
 	if chosen == nil then
 		signal.Event:Wait()
 	end
 	conn:Disconnect()
+	joinConn:Disconnect()
 	signal:Destroy()
 
 	local id = chosen :: string

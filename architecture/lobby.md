@@ -1,29 +1,34 @@
 # Lobby, party and quick match — design
 
-Status: **PROPOSED** (waiting for owner approval). Owner request 2026-12-07: "a lobby system so you invite your friend,
+Status: **APPROVED** 2026-12-07 (owner: menu screens CREATE / JOIN / QUICK PLAY with FILL, "use the two" = keep the 3D lobby too; party 4 zombies / 8 versus by default). Owner request 2026-12-07: "a lobby system so you invite your friend,
 you see them in lobby then start the game, or you can find a random server"; owner chose the **full lobby** (separate
 lobby place) with a **3D lobby room**. Research: `research/roblox/lobby-and-matchmaking.md`. All mechanics here are our
 own Roblox design [ROBLOX]; nothing is taken from BO3.
 
 ## What the player sees
 
+Owner revision 2026-12-07 (approved): "you either create a server to play with your friend or you can join a server
+like a lobby, you press fill if you want to join with randoms"; owner then chose **"use the two"**: the 3D lobby room
+**and** these menu screens. A "server" in the menu is a **party** in a lobby server (one lobby server can hold several).
+
 1. **Join the game → the Lobby.** A small 3D hub (original art, dark chapel courtyard style, torches, fog). You spawn
    with your rank and camo profile loaded. The main menu (gunsmith, camos, settings, records) still works here.
-2. **Party.** You start in a party of one. Press **INVITE** (menu button, or the invite board in the hub): Roblox's
-   friend picker opens. A friend who accepts lands in **your lobby server** and joins **your party** automatically.
-   You can also walk up to another player and press E → "Join party" (they get Accept / Decline).
-   Party members see each other with a coloured outline and a name tag `[PARTY]`; the HUD shows a party panel
-   (avatars, ready ticks, who is leader).
-3. **Pick the match (leader).** At the **Map Table** in the middle of the hub, the party leader chooses mode → map →
-   difficulty (the same choices as today's menu: Zombies / Story / Versus + rules). Everyone in the party sees the pick
-   on the table and on the party panel.
-4. **Ready up and start.** Each member presses READY (or stands on the glowing **Gate** pad). When all are ready the
-   leader presses START: a 5 s countdown, a fade, and the whole party is sent to a **new private match server**.
-   Nobody else can join that match.
-5. **Quick Match (no friends needed).** At the **Quick Match** board (or a menu button) a solo player or a whole party
-   picks a mode (Zombies / Versus) and joins the queue. A "SEARCHING… 0:12 · 2 / 4" banner shows. When the match is
-   full, or after the wait limit (`QUICK_WAIT`, 40 s, zombies) with at least 1 player, everyone found is sent to a
-   new match server together. Map: random among that mode's maps. Leave the queue any time.
+2. **PLAY screen** (menu PLAY button). Three choices:
+   - **CREATE SERVER** — you become the leader of a new party (server). Only you and invited friends can join unless
+     you turn **FILL** on.
+   - **JOIN A SERVER** — a list of open servers (parties with FILL on and a free slot) from every lobby server, filtered
+     by Zombies / Versus: host, mode, map, difficulty, players `3/4`, **JOIN**. REFRESH reloads it.
+   - **QUICK PLAY** — joins the fullest open server of the chosen mode; if there is none, creates one with FILL on.
+3. **YOUR SERVER screen** (after create or join). The leader (★) picks mode → map → difficulty / rules (same choices
+   as today's menu: Zombies / Story / Versus). Player cards show name and READY; empty cards have **INVITE** (Roblox's
+   friend picker; a friend who accepts lands in your lobby server and joins your party). **FILL WITH RANDOMS** (leader
+   only, default OFF): ON lists the server in JOIN A SERVER so strangers can take the empty slots. Buttons: READY,
+   START (leader only, needs everyone ready), LEAVE.
+4. **In the 3D hub** party members see each other with a coloured outline and a `[PARTY]` name tag; the **Map Table**
+   shows the leader's pick; standing on the glowing **Gate** pad = READY. You can also walk up to another player and
+   press E → "Join party" (they get Accept / Decline).
+5. **Start.** START: a 5 s countdown, a fade, and the whole party is sent to a **new private match server**. Nobody
+   else can join that match once it started.
 6. **In the match.** The game is today's game (all maps in one place, D-065). At game over or victory, a new button
    **BACK TO LOBBY** sends the party back to a lobby together (still a party). "Play again" keeps working in the match.
 
@@ -51,31 +56,30 @@ All new code; one job per module.
 | `server/lobby/PartyService` | lobby | parties in this server: create, invite accept, join request, leave, kick (leader), ready, pick; replicates party state with attributes on a `ReplicatedStorage.Parties` folder |
 | `server/lobby/InviteService` | lobby | validates "invite" intent, nothing more (the prompt itself is client-side); on join, reads `GetJoinData()` (`ReferredByPlayerId` / our LaunchData `{p = partyId}`) and puts the friend in the inviter's party if there is room |
 | `server/lobby/LaunchService` | lobby | START: re-checks the party, makes a `ReservedServerId` (GUID), saves profiles, `TeleportAsync(MATCH_PLACE, members, options{ReservedServerId, TeleportData = ticket})`, retries / reports `TeleportInitFailed` |
-| `server/lobby/QuickMatchService` | lobby | memory-store queue (below) |
+| `server/lobby/OpenServersService` | lobby | memory-store open-servers list, JOIN A SERVER and QUICK PLAY (below) |
 | `server/match/MatchJoin` | match | runs before `MapSelect`: reads the ticket from the first arrivals' join data, validates it, and hands MapSelect the map / mode / difficulty / rules so no menu pick is needed; records `partyId` for "back to lobby" |
 | `server/match/ReturnService` | match | BACK TO LOBBY: teleports the asking player (and party members who also chose it) to the lobby place, with `{p = partyId}` so the party re-forms |
 | `client/Lobby/*` | lobby | party panel, invite button (`CanSendGameInviteAsync` → `PromptGameInvite` with LaunchData), map table UI, quick-match banner, outlines, ready / start |
 
-## Quick match (memory store)
+## Open servers list (memory store) — replaces the earlier quick-match queue
 
-- One `MemoryStoreQueue` per mode (`QM_Zombies`, `QM_Versus`). An entry = `{userIds = {...}, job = lobby JobId, t = time}`
-  (a party joins as one entry). Expiration 120 s.
-- One `MemoryStoreHashMap` `QM_Assign`: `userId → {sid = ReservedServerId, map, ...}`, expiration 60 s.
-- Every lobby server runs a **matcher** every 3 s: `ReadAsync(count = PARTY_MAX, allOrNothing = false, wait = 0)`
-  (atomic: another server cannot read the same entries). It packs entries into one match (never splitting a party,
-  never over `PARTY_MAX`). If full, or the oldest entry has waited ≥ `QUICK_WAIT`: write an assignment for every user in
-  `QM_Assign`, then `RemoveAsync`. If not ready: do not remove; the entries reappear after the invisibility timeout
-  (set to 5 s) for the next read.
-- Every lobby server polls `QM_Assign` for its own queued players (every 2 s) and teleports them with that
-  `ReservedServerId`: players from different lobby servers land in the same match server.
-- Leaving the queue: removes the player's assignment key; the matcher skips entries whose players are no longer queued
-  (it checks a `QM_Live` hash-map heartbeat per user).
-- Budget: a few requests per lobby server every 2–3 s, well inside `1000 + 120 × users` per minute (S94).
+- One `MemoryStoreSortedMap` `OpenServers`. Key = partyId (`<lobby JobId>:<n>`), value =
+  `{host, mode, map, opt, count, max, job, place}`, expiration 30 s. A lobby server writes each of its parties that has
+  FILL on and a free slot every 5 s, and removes the key when FILL goes off, the party fills, starts or empties.
+- JOIN A SERVER reads up to 100 entries (`GetRangeAsync`) on open and on REFRESH (rate-limited per player, 1 / 3 s),
+  filtered by mode on the server and sent to the client.
+- **JOIN** on an entry: same lobby server → join directly (server re-checks FILL and room). Another lobby server →
+  `TeleportAsync(LOBBY_PLACE, {player}, options{ServerInstanceId = job, TeleportData = {p = partyId}})`; on arrival
+  InviteService puts them into that party if it is still open and not full, else they get a party of one.
+- **QUICK PLAY** = server picks the fullest entry of that mode with room (`PartyLogic.pickQuick`), then joins as above;
+  none → create a party with FILL on.
+- Budget: one write per open party every 5 s and one read per list open — far inside `1000 + 120 × users` per minute (S94).
 
 ## Security and validation [ROBLOX]
 
 - Clients send intent only: `Invite()`, `RequestJoin(userId)`, `Respond(bool)`, `Leave()`, `Kick(userId)`,
-  `SetReady(bool)`, `Pick(ticket)`, `Start()`, `QueueJoin(mode)`, `QueueLeave()`, `BackToLobby()`.
+  `SetReady(bool)`, `Pick(ticket)`, `SetFill(bool)`, `Start()`, `Create()`, `ListOpen(mode)`, `JoinOpen(partyId)`,
+  `QuickPlay(mode)`, `BackToLobby()`.
 - The server checks: types, the sender is in a party, leader-only actions, target exists and is in this server, party
   not full, mode / map / difficulty exist (MatchTicket validation), rate limit per remote (e.g. 4 / s), distance for the
   E prompt.
@@ -93,7 +97,7 @@ All new code; one job per module.
   server, they start a party of one there (no cross-server party joining in v1).
 - **Late friend:** a match server is private; joining a running match is out of scope for v1 (possible later with a
   memory-store "open matches" list).
-- **Studio:** with no published places the lobby shows the party and the map table, but START / Quick Match say
+- **Studio:** with no published places the lobby shows the party and the map table, but START / JOIN A SERVER / QUICK PLAY across servers say
   "Publish the game to start matches" instead of failing.
 
 ## Build order (after approval)
@@ -103,7 +107,7 @@ All new code; one job per module.
 3. Lobby greybox (level-designer: `maps/lobby/`, hub ~80×80 studs, Map Table, Gate pad, Quick Match board, invite board).
 4. `PartyService` + `InviteService` + party UI (testable in Studio with 2–3 local players).
 5. `LaunchService` (needs the published experience + Match place id).
-6. `QuickMatchService` (needs published; Team Test with 2 accounts).
+6. `OpenServersService` (needs published; Team Test with 2 accounts).
 7. Build scripts: `lobby.project.json`, `builds/lobby.rbxlx`; QA exploit test of every new remote.
 
 ## Needs from the owner
