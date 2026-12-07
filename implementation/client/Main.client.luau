@@ -122,6 +122,9 @@ end
 if not PVP then
 	require(script.Parent:WaitForChild("Zombies"):WaitForChild("ZombieFxController")).start()
 end
+if not PVP then
+	require(script.Parent:WaitForChild("Zombies"):WaitForChild("ZombieHealthBars")).start() -- owner 2026-12-07
+end
 require(script.Parent:WaitForChild("Weapon"):WaitForChild("GrenadeController")).start() -- 2026-12-04 frags (T / R1)
 require(script.Parent:WaitForChild("Weapon"):WaitForChild("FlashlightController")).start() -- 2026-12-04 (V)
 require(script.Parent:WaitForChild("Weapon"):WaitForChild("MineController")).start() -- D-091 Grave Charge (5 / hold D-pad down)
