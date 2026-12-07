@@ -7,6 +7,10 @@
 --   Ironhide  armoured brute: x2.5 health, bigger, slower, hits harder, worth more points
 --   Spitter   (D-095) keeps walking at you but, from SPIT_MIN..SPIT_MAX studs with a clear line, lobs an acid glob at
 --             where you are heading; it splashes on landing and leaves a burning puddle for PUDDLE_TIME s
+--   D-127 map specials (only on their map, `map` = MapSelect id):
+--   Grave Robber (Hollowmere) each hit steals up to STEAL_POINTS Blood from you and it glows gold while it carries
+--             any; whoever kills it gets everything it carried x STEAL_RETURN back (on top of the kill points)
+--   Hot One   (Zone-7) irradiated: every RAD_TICK s it burns RAD_DAMAGE into every standing player within RAD_RADIUS
 
 export type VariantDef = {
 	id: string,
@@ -20,6 +24,7 @@ export type VariantDef = {
 	color: { number }, -- RGB tint (Highlight)
 	bonusPoints: number, -- extra points to the killer on top of the normal kill points
 	forceSprint: boolean,
+	map: string?, -- D-127: only on this map (nil = every map)
 }
 
 local ZombieVariantConfig = {}
@@ -50,6 +55,13 @@ ZombieVariantConfig.PUDDLE_RADIUS = 5
 ZombieVariantConfig.PUDDLE_TIME = 6
 ZombieVariantConfig.PUDDLE_TICK = 0.5
 ZombieVariantConfig.PUDDLE_DAMAGE = 6 -- per tick while standing in it
+
+-- D-127 Grave Robber (Hollowmere) and Hot One (Zone-7).
+ZombieVariantConfig.STEAL_POINTS = 150 -- Blood per hit (never more than the player has)
+ZombieVariantConfig.STEAL_RETURN = 1.5 -- the killer gets the loot x this
+ZombieVariantConfig.RAD_RADIUS = 7 -- studs
+ZombieVariantConfig.RAD_TICK = 1 -- s
+ZombieVariantConfig.RAD_DAMAGE = 5 -- per tick
 
 ZombieVariantConfig.VARIANTS = {
 	sprinter = {
@@ -104,9 +116,37 @@ ZombieVariantConfig.VARIANTS = {
 		bonusPoints = 40,
 		forceSprint = false,
 	},
+	graverobber = {
+		id = "graverobber",
+		displayName = "Grave Robber",
+		minRound = 6,
+		weight = 3,
+		healthMult = 1.2,
+		speedMult = 1.1,
+		damageMult = 0.7,
+		scale = 0.95,
+		color = { 90, 70, 50 },
+		bonusPoints = 50,
+		forceSprint = true,
+		map = "Hollowmere",
+	},
+	hotone = {
+		id = "hotone",
+		displayName = "Hot One",
+		minRound = 6,
+		weight = 3,
+		healthMult = 1.5,
+		speedMult = 0.9,
+		damageMult = 1,
+		scale = 1.05,
+		color = { 120, 255, 70 },
+		bonusPoints = 50,
+		forceSprint = false,
+		map = "Zone7",
+	},
 } :: { [string]: VariantDef }
 
-ZombieVariantConfig.ORDER = { "sprinter", "bloater", "ironhide", "spitter" }
+ZombieVariantConfig.ORDER = { "sprinter", "bloater", "ironhide", "spitter", "graverobber", "hotone" }
 
 for _, def in ZombieVariantConfig.VARIANTS do
 	table.freeze(def.color)

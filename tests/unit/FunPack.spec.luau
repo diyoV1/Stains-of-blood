@@ -38,6 +38,25 @@ return function(T: typeof(TestHarness))
 			expect(ZombieVariantLogic.pick(5, ZombieVariantConfig, 0, 0.99)).toBe("bloater")
 		end)
 
+		it("D-127 map specials appear only on their map; a robber never steals more than you have", function()
+			local cfg = ZombieVariantConfig
+			local seen: { [string]: boolean } = {}
+			for i = 0, 99 do
+				local h = ZombieVariantLogic.pick(10, cfg, 0, i / 100, "Hollowmere")
+				local z = ZombieVariantLogic.pick(10, cfg, 0, i / 100, "Zone7")
+				local none = ZombieVariantLogic.pick(10, cfg, 0, i / 100, nil)
+				seen["h:" .. tostring(h)] = true
+				seen["z:" .. tostring(z)] = true
+				expect(none ~= "graverobber" and none ~= "hotone").toBe(true)
+				expect(h ~= "hotone").toBe(true)
+				expect(z ~= "graverobber").toBe(true)
+			end
+			expect(seen["h:graverobber"]).toBe(true)
+			expect(seen["z:hotone"]).toBe(true)
+			expect(ZombieVariantLogic.steal(40, cfg)).toBe(40)
+			expect(ZombieVariantLogic.steal(5000, cfg)).toBe(cfg.STEAL_POINTS)
+			expect(ZombieVariantLogic.steal(-3, cfg)).toBe(0)
+		end)
 		it("D-095 spitter: spits only in range, with sight, off cooldown", function()
 			local c = ZombieVariantConfig
 			expect(ZombieVariantLogic.canSpit(20, true, c.SPIT_COOLDOWN, c)).toBe(true)

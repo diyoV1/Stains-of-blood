@@ -507,6 +507,9 @@ end
 -- D-044: special zombies on regular spawns; a Bloater burst hurts through last stand.
 if SpawnService and VariantService then
 	SpawnService.setSpawnDecorator(VariantService.decorate)
+	if ZombieAIService then
+		ZombieAIService.MeleeHit.connect(VariantService.onMeleeHit) -- D-127 Grave Robber
+	end
 	if PlayerStateService then
 		VariantService.setDamageHook(PlayerStateService.damage)
 	end

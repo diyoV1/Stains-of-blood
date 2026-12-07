@@ -10,6 +10,9 @@
 --     with a clear line; off cooldown it rears up (attack pose), then lobs a glob at where the player is heading.
 --     ReplicatedStorage.VariantFx ("spit", from, to, flight) lets clients draw the arc. On landing: SPLASH_DAMAGE to
 --     players within SPLASH_RADIUS and an acid puddle (server part) that burns PUDDLE_DAMAGE per PUDDLE_TICK.
+--   * D-127 Grave Robber (Hollowmere): onMeleeHit (ZombieAIService.MeleeHit, wired in Main) takes Blood from the player
+--     (EconomyService.trySpend) into the robber's Loot attribute; a gold glow shows it carries loot; its killer gets
+--     Loot x STEAL_RETURN. Hot One (Zone-7): every RAD_TICK s it hurts standing players within RAD_RADIUS.
 -- Model attribute Variant = id (presentation: the client can colour / label it; the Highlight is added server-side).
 
 local Players = game:GetService("Players")
@@ -49,7 +52,14 @@ function VariantService.setDamageHook(fn: ((player: Player, amount: number) -> (
 end
 
 function VariantService.decorate(handle: NPCService.ZombieHandle)
-	local id = ZombieVariantLogic.pick(handle.round, ZombieVariantConfig, rng:NextNumber(), rng:NextNumber())
+	local map = ReplicatedStorage:GetAttribute("CurrentMap")
+	local id = ZombieVariantLogic.pick(
+		handle.round,
+		ZombieVariantConfig,
+		rng:NextNumber(),
+		rng:NextNumber(),
+		if type(map) == "string" then map else nil
+	)
 	if id == nil then
 		return
 	end
@@ -66,6 +76,24 @@ function VariantService.decorate(handle: NPCService.ZombieHandle)
 			ForceSprint = def.forceSprint,
 		}
 	)
+	if id == "hotone" and handle.root then
+		-- D-127: a green glow and drifting motes show the radiation reach
+		local glow = Instance.new("PointLight")
+		glow.Color = Color3.fromRGB(120, 255, 70)
+		glow.Range = C.RAD_RADIUS * 1.6
+		glow.Brightness = 1.6
+		glow.Parent = handle.root
+		local motes = Instance.new("ParticleEmitter")
+		motes.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		motes.Color = ColorSequence.new(Color3.fromRGB(140, 255, 90))
+		motes.LightEmission = 1
+		motes.Rate = 14
+		motes.Lifetime = NumberRange.new(0.8, 1.4)
+		motes.Speed = NumberRange.new(1, 3)
+		motes.SpreadAngle = Vector2.new(180, 180)
+		motes.Size = NumberSequence.new(0.3, 0)
+		motes.Parent = handle.root
+	end
 end
 
 local function burst(position: Vector3)
@@ -249,6 +277,65 @@ local function puddleStep()
 	end
 end
 
+-- D-127 Grave Robber: a hit takes Blood into the robber's loot (gold glow while it carries any).
+function VariantService.onMeleeHit(zombieId: number, player: Player, _damage: number)
+	local handle = NPCService.getHandle(zombieId)
+	if handle == nil or handle.model:GetAttribute("Variant") ~= "graverobber" then
+		return
+	end
+	local take = ZombieVariantLogic.steal(EconomyService.getPoints(player), ZombieVariantConfig)
+	if take <= 0 or not EconomyService.trySpend(player, take, "stolen") then
+		return
+	end
+	local loot = ((handle.model:GetAttribute("Loot") :: number?) or 0) + take
+	handle.model:SetAttribute("Loot", loot)
+	player:SetAttribute("NoticeToast", string.format("A GRAVE ROBBER TOOK %d BLOOD. KILL IT!|%s", take, os.clock()))
+	local root = handle.root
+	if root and root:FindFirstChild("SoB_Loot") == nil then
+		local glow = Instance.new("PointLight")
+		glow.Name = "SoB_Loot"
+		glow.Color = Color3.fromRGB(255, 200, 70)
+		glow.Range = 10
+		glow.Brightness = 2
+		glow.Parent = root
+		local sparkle = Instance.new("Sparkles")
+		sparkle.Name = "SoB_LootSparkle"
+		sparkle.SparkleColor = Color3.fromRGB(255, 210, 90)
+		sparkle.Parent = root
+	end
+end
+
+-- D-127 Hot One: radiation around each living one
+local lastRad = 0
+local function radiationStep()
+	local now = os.clock()
+	if now - lastRad < C.RAD_TICK then
+		return
+	end
+	lastRad = now
+	local hot: { Vector3 } = {}
+	for _, h in NPCService.getAlive() do
+		if h.model:GetAttribute("Variant") == "hotone" then
+			table.insert(hot, h.root.Position)
+		end
+	end
+	if #hot == 0 then
+		return
+	end
+	for _, p in Players:GetPlayers() do
+		local r = standingRoot(p)
+		if r then
+			for _, at in hot do
+				if (r.Position - at).Magnitude <= C.RAD_RADIUS then
+					hurt(p, C.RAD_DAMAGE)
+					p:SetAttribute("HitFrom", at)
+					break
+				end
+			end
+		end
+	end
+end
+
 -- New game: clear the puddles.
 function VariantService.resetGame()
 	for _, pd in puddles do
@@ -286,6 +373,14 @@ function VariantService.start()
 		if def and def.bonusPoints > 0 and typeof(info.attacker) == "Instance" then
 			EconomyService.award(info.attacker, def.bonusPoints, "variant:" .. def.id)
 		end
+		-- D-127: the Grave Robber's loot goes to its killer, with interest
+		local loot = handle and handle.model:GetAttribute("Loot")
+		if type(loot) == "number" and loot > 0 and typeof(info.attacker) == "Instance" then
+			handle.model:SetAttribute("Loot", 0)
+			local back = math.floor(loot * C.STEAL_RETURN)
+			EconomyService.award(info.attacker, back, "loot")
+			info.attacker:SetAttribute("NoticeToast", string.format("LOOT RECOVERED: +%d BLOOD|%s", back, os.clock()))
+		end
 	end)
 	local acc = 0
 	RunService.Heartbeat:Connect(function(dt: number)
@@ -296,6 +391,7 @@ function VariantService.start()
 		acc = 0
 		spitterStep()
 		puddleStep()
+		radiationStep()
 	end)
 	NPCService.Despawned.connect(function(id: number)
 		lastSpit[id] = nil
