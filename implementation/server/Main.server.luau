@@ -234,6 +234,8 @@ if hasMap then
 	-- Round loop (D-022): needs SpawnService + NPCService; starts last so everything it drives is ready.
 	RoundService = require(script.Parent:WaitForChild("RoundService"))
 	table.insert(SERVICES, { name = "RoundService", service = RoundService })
+	-- D-125 lore pieces per map: needs MapMarkers, ProfileService (saved finds).
+	table.insert(SERVICES, { name = "LoreService", service = require(script.Parent:WaitForChild("LoreService")) })
 	-- D-124 rescue / extraction ending: needs MapMarkers, ZoneService, EconomyService, InteractionService, RoundService.
 	table.insert(
 		SERVICES,

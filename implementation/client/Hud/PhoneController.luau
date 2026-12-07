@@ -445,6 +445,66 @@ function PhoneController.start()
 		end
 		setPage(page)
 	end
+	-- D-125 lore: what you already found on this map (saved, Life_Lore) is in MESSAGES from the start; a new find is
+	-- added and announced
+	task.spawn(function()
+		local LoreMod = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LoreConfig"))
+		local LL = LoreMod.logic
+		local function loreText(e: any): string
+			return string.format("<i>%s</i>", e.text)
+		end
+		local shown: { [string]: boolean } = {}
+		local mask = 0
+		for _ = 1, 40 do
+			local saved = player:GetAttribute("Life_Lore")
+			if type(saved) == "number" then
+				mask = saved
+				break
+			end
+			task.wait(0.5)
+		end
+		local map = ReplicatedStorage:GetAttribute("CurrentMap")
+		for _, e in LL.ofMap(map) do
+			if LL.has(mask, e.bit) then
+				shown[e.id] = true
+				addMessage((LoreMod.config.KIND_GLYPH[e.kind] or "✎") .. " " .. e.title, loreText(e))
+			end
+		end
+		unread = 0
+		setPage(page)
+		local folder = ReplicatedStorage:WaitForChild(LoreMod.config.REMOTES_FOLDER, 30)
+		local ev = folder and folder:WaitForChild("Found", 10)
+		if ev and ev:IsA("RemoteEvent") then
+			ev.OnClientEvent:Connect(function(id: any, isNew: any)
+				local e = LL.get(id)
+				if e == nil then
+					return
+				end
+				if not shown[e.id] then
+					shown[e.id] = true
+					addMessage((LoreMod.config.KIND_GLYPH[e.kind] or "✎") .. " " .. e.title, loreText(e))
+				end
+				local now = player:GetAttribute("Life_Lore")
+				local have, total = LL.count(if type(now) == "number" then now else 0, e.map)
+				NoticeToast.show(
+					string.format(
+						"%s  %s  (%d/%d)%s",
+						if isNew == true then "LORE FOUND:" else "LORE:",
+						e.title,
+						have,
+						total,
+						if isNew == true then string.format("  +%d XP", LoreMod.config.FIRST_XP) else ""
+					),
+					Color3.fromRGB(255, 214, 150)
+				)
+				-- read it right away: a card with the whole text (it also stays in MESSAGES)
+				local card = script.Parent:FindFirstChild("LoreCard")
+				if card and card:IsA("ModuleScript") then
+					(require(card) :: any).show(e.kind, e.title, e.text)
+				end
+			end)
+		end
+	end)
 	task.spawn(function()
 		local story = ReplicatedStorage:WaitForChild("Story", 30)
 		local ev = story and story:WaitForChild("Event", 10)

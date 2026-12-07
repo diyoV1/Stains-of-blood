@@ -17,6 +17,7 @@ export type Profile = {
 	Story1: number, -- D-107: 1 = STORY chapter 1 finished
 	Banner: number, -- D-109: equipped banner id (BannerConfig; 0 = default)
 	SoulSeals: number, -- 2026-12-06: 1 = the Soul Seals mission finished (GOAT camo, with rank 60)
+	Lore: number, -- D-125: bit mask of lore pieces found (LoreConfig entry.bit)
 }
 
 export type Badge = { key: string, name: string, id: number, stat: string, atLeast: number }
@@ -33,6 +34,7 @@ local FIELDS = {
 	"Story1",
 	"Banner",
 	"SoulSeals",
+	"Lore",
 }
 
 local ProfileConfig = {
@@ -88,6 +90,7 @@ function Logic.defaults(): Profile
 		Story1 = 0,
 		SoulSeals = 0,
 		Banner = 0,
+		Lore = 0,
 	}
 end
 
@@ -113,6 +116,7 @@ function Logic.add(p: Profile, stat: string, by: number): boolean
 		or stat == "Games"
 		or stat == "Victories"
 		or stat == "Banner"
+		or stat == "Lore"
 	then
 		return false
 	end

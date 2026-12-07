@@ -291,6 +291,30 @@ function ProfileService.addXp(player: Player, amount: number)
 	end
 end
 
+-- D-125: marks a lore piece found. Returns true the first time (the caller pays the XP). False before the profile loaded.
+function ProfileService.markLore(player: Player, bit: number): boolean
+	local entry = entries[player]
+	if entry == nil or not entry.loaded then
+		return false
+	end
+	local LoreLogic = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LoreConfig")).logic
+	local before = entry.profile.Lore
+	local after = LoreLogic.with(before, bit)
+	if after == before then
+		return false
+	end
+	entry.profile.Lore = after
+	entry.dirty = true
+	mirror(player, entry.profile)
+	return true
+end
+
+-- D-125: the saved lore mask (0 while loading)
+function ProfileService.loreMask(player: Player): number
+	local entry = entries[player]
+	return if entry and entry.loaded then entry.profile.Lore else 0
+end
+
 -- D-101: a new game starts the per-game XP count again.
 function ProfileService.resetGameXp()
 	for _, player in Players:GetPlayers() do
