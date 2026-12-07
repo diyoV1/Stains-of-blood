@@ -1,6 +1,6 @@
 # Cosmetics: locker, kill auras, blade skins and the shop — design
 
-Status: **PROPOSED** (waiting for owner approval). Owner request 2026-12-07: "add more cosmetics in the profile area to
+Status: **APPROVED** 2026-12-07 (owner set the Robux range: "make it 400-1000 robux"). Owner request 2026-12-07: "add more cosmetics in the profile area to
 make the game more grindable, add also a skin system like you can see the kill aura like black purple or black red and
 it's like chakra or [anime] pressure, and some skins with Robux, like instead of the katana [a famous anime swordsman's
 katana] or [a famous anime soul-reaper sword] with its pressure on it" + "add to the swords its own cosmetics depending
@@ -10,8 +10,8 @@ on the theme". All of it is our own design [ROBLOX] / [HYPOTHESIS]; nothing come
 
 Named anime weapons and characters belong to their owners. CLAUDE.md rules 5–6 forbid using other people's names and
 art, and selling an item that copies them for Robux would risk the item, the game and the account
-[HYPOTHESIS — Roblox Community Standards / Terms on intellectual property; exact page to be read and cited before the
-shop is built]. So every skin is **inspired by the feel** (cursed black katana, giant black cleaver, spirit pressure)
+[VERIFIED — Roblox IP Guidelines (S99): unauthorized IP is prohibited and removed; repeat infringers are suspended;
+crediting the creator does not make a copy OK]. So every skin is **inspired by the feel** (cursed black katana, giant black cleaver, spirit pressure)
 with **our own name, shape and colours**. Never in the game: the original names, signature shapes copied 1:1, logos,
 character names.
 
@@ -69,7 +69,7 @@ never change.
 | Grave Steel | plain dark steel | grey trail | free |
 | Ashen Fang | burned bone-white blade | ash trail, ember sparks | 300 katana kills |
 | Triad Oath | three-blade set: when equipped, two spare blades float behind your back (cursed black + white + red) | black-purple trail, slash marks left in the air for 0.5 s | 1 500 katana kills (LEGENDARY) |
-| Night Cleaver | huge black cleaver-blade, red edge | black-red crescent trail, red pressure crackle on idle | shop (Robux, MYTHIC) |
+| Grim Cleaver | huge black cleaver-blade, red edge | black-red crescent trail, red pressure crackle on idle | shop (Robux, MYTHIC) |
 | Soul Reaver | white spirit blade with a blue glow | glowing blue cut lines that hang in the air, spirit-wisp kill burst | shop (Robux, MYTHIC) |
 | Devil's Tithe | red-hot jagged blade | fire trail, ember explosion on kill | katana Devil camo |
 
@@ -88,10 +88,21 @@ aura's colour — a small "set bonus" in looks only.
 
 - **Blood Sigils** — earned by playing (per round survived, per boss, daily challenges, rank-ups). Buys COMMON–EPIC
   items in the LOCKER. Never sold for Robux (keeps grinding meaningful).
-- **Robux** — only for MYTHIC cosmetics (and maybe bundles), through **developer products** (one per item, ownership
-  saved in the profile data store) [ROBLOX — exact API and receipt flow to be checked in the docs before building:
-  `MarketplaceService.ProcessReceipt`, idempotent grant].
+- **Robux** — only for MYTHIC cosmetics, as **one pass per item** (research/roblox/cosmetics-monetization.md: passes
+  are Roblox's one-time permanent purchase; Roblox keeps ownership, no receipt edge cases). Ownership is checked live
+  (`UserOwnsGamePassAsync`) and **never saved**, so free trials and refunds work (S97).
 - LEGENDARY items are **only earnable** (bragging rights cannot be bought).
+
+## Robux prices (owner range 400–1000 R$)
+
+| Item | Kind | Price |
+|---|---|---|
+| Soul Reaver | blade | 400 R$ |
+| Grim Cleaver | blade | 600 R$ |
+| Bloodmoon Pressure | aura | 800 R$ |
+| Hollow Sovereign | aura | 1 000 R$ |
+
+Prices live in `CosmeticsConfig` and on the developer products; the owner can change them any time.
 
 ## Rules (ethics + fairness)
 
@@ -106,7 +117,7 @@ aura's colour — a small "set bonus" in looks only.
 | `shared/CosmeticsConfig` | both | every item: id (stable, saved), kind, name, rarity, unlock (fact + amount, or `sigils`, or `robux` product id), theme |
 | `shared/CosmeticsLogic` | both | pure: is unlocked (facts), can buy with sigils, equip rules, combo theme (Lune-tested) |
 | `server/CosmeticsService` | server | owned / equipped per player in the profile store, equip + sigil purchase remotes (validated), replicates equipped ids as player attributes |
-| `server/ShopService` | server | `ProcessReceipt` for the Robux items: grant once (receipt id saved), then save |
+| `server/ShopService` | server | pass prompts + live ownership checks for the MYTHIC items (`UserOwnsGamePassAsync`, never saved) |
 | `client/Cosmetics/AuraFx` | client | builds and animates every player's aura from their attribute; stages from the streak attribute |
 | `client/Cosmetics/BladeFx` | client | blade model swap + trail / hit / kill effects on the katana (viewmodel and third person) |
 | `client/MainMenu/LockerPanel` | client | the LOCKER screen with the 3D preview |
@@ -116,15 +127,15 @@ built from parts; auras from particles (built-in textures first, then licensed f
 
 ## Build order (after approval)
 
-1. Research: Roblox IP / monetization policy and developer-product receipts (cited sources, research doc).
+1. ~~Research~~ done 2026-12-07: `research/roblox/cosmetics-monetization.md` (S96–S99).
 2. CosmeticsConfig + CosmeticsLogic + tests; CosmeticsService (save, equip, sigils).
 3. AuraFx (3 stages) + 3 auras; LOCKER panel (auras tab) — first playable slice.
 4. BladeFx + 3 blades (free, earnable, one shop item as a test with a test product).
 5. Titles, kill FX, emblems, more banners; sigil earning.
-6. ShopService with real developer products (needs the owner to create them on the dashboard, or via Open Cloud).
+6. ShopService with real passes (created on the dashboard or via Open Cloud, with owner OK; ids into CosmeticsConfig).
 7. QA: remote exploit test, PvP visibility check, performance with 8 players wearing MYTHIC auras.
 
 ## Needs from the owner
 
 - Approve (or change) the LOCKER, the item lists and names, and the rule "LEGENDARY = earn only, MYTHIC = Robux".
-- Prices for the Robux items (suggestion: 250–600 R$ per MYTHIC).
+- ~~Prices~~ owner 2026-12-07: **400–1000 R$** per MYTHIC item.

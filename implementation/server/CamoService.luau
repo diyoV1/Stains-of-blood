@@ -285,7 +285,6 @@ end
 
 -- 2026-12-06 elemental camos: load the floating 3D pieces (Sketchfab, CamoConfig.ELEMENT_MODELS) into
 -- ReplicatedStorage.CamoElementModels so every client's CamoFx can copy them. Scripts that came with a model are removed.
-local MAX_PIECE_PARTS = 24
 local function loadElementModels()
 	local InsertService = game:GetService("InsertService")
 	local folder = Instance.new("Folder")
@@ -313,24 +312,8 @@ local function loadElementModels()
 			end
 			local model = Instance.new("Model")
 			model.Name = elementId
-			-- 2026-12-07 (owner: camos "take too much to load"): the fire piece has 192 parts, and every gun wearing it
-			-- copied, scaled and moved all of them each frame. Keep only the MAX_PIECE_PARTS biggest parts (they carry
-			-- the shape; the rest are tiny flame bits), so every element piece costs about the same.
-			local partsList: { BasePart } = {}
 			for _, d in container:GetDescendants() do
 				if d:IsA("BasePart") then
-					table.insert(partsList, d)
-				end
-			end
-			table.sort(partsList, function(a, b)
-				return a.Size.X * a.Size.Y * a.Size.Z > b.Size.X * b.Size.Y * b.Size.Z
-			end)
-			local keep: { [Instance]: boolean } = {}
-			for i = 1, math.min(#partsList, MAX_PIECE_PARTS) do
-				keep[partsList[i]] = true
-			end
-			for _, d in container:GetDescendants() do
-				if d:IsA("BasePart") and keep[d] then
 					d.Anchored = true
 					d.CanCollide = false
 					d.CanQuery = false

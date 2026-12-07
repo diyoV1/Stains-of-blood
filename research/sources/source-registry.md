@@ -114,3 +114,7 @@ Last full review: 2026-12-01.
 | 2026-12-04 | Roblox game pages (S74–S76) | Fetched pages showed "no running experiences" and no player counts / maturity / server size; nothing inferred from that. |
 | 2026-12-05 | callofduty.com GobbleGum 101 blog (S81) | ECONNRESET on two fetch attempts. |
 | 2026-12-06 | Prima Games eGuide (S86), gamezo.gg (S87) | HTTP 403 / HTTP 526. Fandom read via its MediaWiki API instead of page fetch (S84). |
+| S96 | Roblox Engine API — MarketplaceService https://create.roblox.com/docs/reference/engine/classes/MarketplaceService | [ROBLOX] | ACCESSED 2026-12-07 | Official. ProcessReceipt guarantees/limits, BindReceiptHandler, purchase-finished events. |
+| S97 | Roblox Creator Docs — Passes https://create.roblox.com/docs/production/monetization/passes | [ROBLOX] | ACCESSED 2026-12-07 | Official. One-time passes, ownership checks, free trials (2026-12-02), "don't save pass benefits". |
+| S98 | Roblox Creator Docs — Developer products https://create.roblox.com/docs/production/monetization/developer-products | [ROBLOX] | ACCESSED 2026-12-07 | Official. Price range, receipts, cross-game sales disabled 2026-05-30. |
+| S99 | Roblox Creator Docs — Intellectual Property Guidelines https://create.roblox.com/docs/production/publishing/ip-guidelines | [ROBLOX] | ACCESSED 2026-12-07 | Official. Unauthorized IP prohibited and removed; repeat infringers suspended. |
