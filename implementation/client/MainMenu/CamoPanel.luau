@@ -260,6 +260,7 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 	-- 2026-12-06 (owner: "make it preview in the attachment section so user can see before unlocking"): the attachment
 	-- picked in the ATTACHMENTS tab is shown on the preview gun, locked or not (it replaces the one in its slot).
 	local previewAttach: string? = nil
+	local updateMain: () -> () = function() end -- D-119 SET AS MAIN label (set below, after the tabs)
 
 	-- preview state (D-108 gunsmith stage)
 	local STAGE = Vector3.new(0, 2500, 0)
@@ -552,6 +553,7 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 		b.Activated:Connect(function()
 			selectedGun = id
 			previewAttach = nil
+			updateMain()
 			refresh()
 			buildPreview()
 		end)
@@ -712,7 +714,24 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 	tabCamos.Position = UDim2.fromScale(0.24, 0.025)
 	local tabKits = ButtonFx.create(panel, "ATTACHMENTS", UDim2.fromScale(0.16, 0.055), 6, deps)
 	tabKits.Position = UDim2.fromScale(0.36, 0.025)
-	for _, t in { tabCamos, tabKits } do -- above the panel background
+	-- D-119 MAIN GUN: the gun shown on HOME / PROFILE / the lineup, and your Versus starting gun when allowed
+	local setMain = ButtonFx.create(panel, "SET AS MAIN", UDim2.fromScale(0.14, 0.055), 7, deps)
+	setMain.Position = UDim2.fromScale(0.53, 0.025)
+	updateMain = function()
+		local isMain = player:GetAttribute("MainGun") == selectedGun
+		setMain.Text = if isMain then "★ MAIN GUN" else "SET AS MAIN"
+		setMain.TextColor3 = if isMain then MenuConfig.COLOR_EMBER else MenuConfig.COLOR_ASH
+	end
+	setMain.Activated:Connect(function()
+		local folder = ReplicatedStorage:FindFirstChild("CosmeticsRemotes")
+		local remote = folder and folder:FindFirstChild("SetMainGun")
+		if remote and remote:IsA("RemoteEvent") and selectedGun ~= "" then
+			remote:FireServer(selectedGun) -- the server checks it is a real base gun
+		end
+	end)
+	player:GetAttributeChangedSignal("MainGun"):Connect(updateMain)
+	updateMain()
+	for _, t in { tabCamos, tabKits, setMain } do -- above the panel background
 		t.ZIndex = 22
 		for _, d in t:GetDescendants() do
 			if d:IsA("GuiObject") then

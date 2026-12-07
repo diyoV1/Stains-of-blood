@@ -89,5 +89,6 @@ each attachment point, list + stat bars right. The gun turns with the mouse; att
   `MainGun`, default `bastion_ar`; Versus primary via `DeathmatchConfig.logic.primaryFor`, regular guns only); AvatarRig
   (avatar copy, idle, held gun with camo + kit, aura, banner plaque); HOME lineup (4 pads, 8 in Versus parties); LOCKER
   3D preview (try-on of every item, STREAK button, drag to turn, own lit stage, menu shades hidden while it shows).
-- NOT YET: SET AS MAIN button in GUNSMITH (the remote exists); clicking a friend's plaque; blade slash and kill FX
+- DONE: SET AS MAIN button in GUNSMITH (shows "★ MAIN GUN" for the current main gun).
+- NOT YET: clicking a friend's plaque; blade slash and kill FX
   previews (come with BladeFx / kill FX); multi-player lineup test (needs 2+ clients in Studio).

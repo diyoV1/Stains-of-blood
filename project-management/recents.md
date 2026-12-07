@@ -5,6 +5,35 @@ Claude adds an entry at the end of every session (before the last commit). Keep 
 
 ---
 
+## 2026-12-07 (night) — main PC
+
+**Done (D-119 APPROVED: lineup, MAIN GUN show-off + Versus start, LOCKER try-on of everything):**
+- MAIN GUN: saved in the cosmetics DataStore (`mg`), remote `SetMainGun` (server checks it is a real base gun),
+  attribute `MainGun` (default Bastion AR). GUNSMITH has **SET AS MAIN** (shows "★ MAIN GUN"). Free-for-all starts you
+  with it if it is a regular gun (`DeathmatchConfig.MAIN_GUN_OK`; wonder guns / launchers / blade → random gun as
+  before). Zombies keep the pistol.
+- `AvatarRig` (client): your real avatar, idle, holding your main gun (camo + attachments), aura, banner plaque
+  (name, emblem, title, rank, READY).
+- HOME lineup: 4 pads (8 for Versus parties) in the menu scene; you + party (lobby) or the server's players;
+  empty pads say "+ INVITE". Menu camera sways less so the lineup stays framed.
+- LOCKER 3D preview: you on a lit stage left of the panel; click any item (locked too) to try it on; STREAK ▶ plays
+  the aura flare + pressure burst; drag to turn. Menu shades hide while it shows.
+- Fix: menu camera overrides now move the camera Focus too (stage lights were computed at the far menu scene: the
+  LOCKER and gunsmith stages were nearly black).
+- All checked in Studio (lobby place, solo). 597 unit tests pass.
+
+**Next:**
+1. Owner: look at HOME, LOCKER and SET AS MAIN; say if the lineup spacing / LOCKER light feels right.
+2. Multi-client lineup test (2+ players, party READY states) in Studio.
+3. Attachments v2 step 1 (~50 attachments, 8 slots, 5 per gun).
+4. Cosmetics leftovers: BladeFx + blade slash preview, kill FX + preview, plaque click → profile card.
+5. Owner: passes, second place ids, and "push" when ready (main is many commits ahead of GitHub).
+
+**Notes:** imported gun models still log "Failed to upload TexturePack (Asset 6/12/13)" when built (also in matches);
+stripping their SurfaceAppearance would silence it but may change their look — owner's call.
+
+---
+
 ## 2026-12-07 (evening) — main PC
 
 **Done:**
