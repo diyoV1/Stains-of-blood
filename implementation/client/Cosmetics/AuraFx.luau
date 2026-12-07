@@ -17,6 +17,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local C = require(Shared:WaitForChild("CosmeticsConfig"))
 local ComboConfig = require(Shared:WaitForChild("ComboConfig"))
 local FxSettings = require(Shared:WaitForChild("FxSettings"))
+local AuraExtras = require(script.Parent:WaitForChild("AuraExtras"))
 
 local AuraFx = {}
 
@@ -34,6 +35,11 @@ local TEXTURE: { [string]: string } = {
 	sovereign = SMOKE,
 	storm = SPARKLE,
 	spirit = SPARKLE,
+	-- D-120 codex themes
+	bone = SPARKLE,
+	steel = SMOKE,
+	rot = SMOKE,
+	light = SPARKLE,
 }
 
 local function rgb(c: { number }): Color3
@@ -55,7 +61,8 @@ local function build(root: BasePart, itemId: string, shakeCamera: boolean): Hand
 	local cols = item.colors :: { { number } }
 	local main, second, glow = rgb(cols[1]), rgb(cols[2]), rgb(cols[3])
 	local tex = TEXTURE[item.theme or ""] or SMOKE
-	local legendary = item.rarity == "LEGENDARY" or item.rarity == "MYTHIC"
+	local legendary = item.rarity == "LEGENDARY" or item.rarity == "MYTHIC" or item.rarity == "INFERNAL"
+	local strong = legendary or item.rarity == "EPIC"
 
 	local folder = Instance.new("Folder")
 	folder.Name = "SoB_Aura"
@@ -120,6 +127,36 @@ local function build(root: BasePart, itemId: string, shakeCamera: boolean): Hand
 	ring.Parent = folder
 	folder.Parent = root
 
+	-- D-120: EPIC and up also burn up the whole body (a tall column hugging the torso), so the aura reads at a glance
+	local column: ParticleEmitter? = nil
+	if strong then
+		local c = Instance.new("ParticleEmitter")
+		c.Texture = tex
+		c.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, glow),
+			ColorSequenceKeypoint.new(0.5, main),
+			ColorSequenceKeypoint.new(1, second),
+		})
+		c.LightEmission = if item.theme == "void" or item.theme == "rot" or item.theme == "sovereign" then 0.3 else 0.9
+		c.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.8),
+			NumberSequenceKeypoint.new(0.3, 0.45),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		c.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.2), NumberSequenceKeypoint.new(1, 0.3) })
+		c.Lifetime = NumberRange.new(0.5, 0.9)
+		c.Speed = NumberRange.new(4, 7)
+		c.SpreadAngle = Vector2.new(8, 8)
+		c.Rotation = NumberRange.new(0, 360)
+		c.RotSpeed = NumberRange.new(-120, 120)
+		c.EmissionDirection = Enum.NormalId.Top
+		c.Shape = Enum.ParticleEmitterShape.Cylinder
+		c.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
+		c.Parent = feet
+		column = c
+	end
+	local extras = AuraExtras.build(root, item, FxSettings.density() * pvpScale())
+
 	local stage = 0
 	local function apply(s: number)
 		local d = FxSettings.density() * pvpScale()
@@ -130,12 +167,18 @@ local function build(root: BasePart, itemId: string, shakeCamera: boolean): Hand
 			spark.Rate = 25 * d * mult
 			light.Brightness = 2.5
 			ring.Transparency = 0.55
+			if column then
+				column.Rate = 45 * d * mult
+			end
 		else
 			wisp.Rate = 14 * d * mult
 			wisp.Speed = NumberRange.new(2, 4)
 			spark.Rate = 6 * d * mult
 			light.Brightness = 0.8
 			ring.Transparency = 1
+			if column then
+				column.Rate = 14 * d * mult
+			end
 		end
 	end
 
@@ -212,6 +255,9 @@ local function build(root: BasePart, itemId: string, shakeCamera: boolean): Hand
 			local before = stage
 			stage = s
 			apply(s)
+			if extras then
+				extras.apply(s)
+			end
 			if s >= 3 and before < 3 then
 				burst()
 			end
@@ -220,6 +266,9 @@ local function build(root: BasePart, itemId: string, shakeCamera: boolean): Hand
 			folder:Destroy()
 			feet:Destroy()
 			light:Destroy()
+			if extras then
+				extras.destroy()
+			end
 		end,
 	}
 	handle.setStage(1)

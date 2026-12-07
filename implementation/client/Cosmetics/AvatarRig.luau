@@ -58,9 +58,17 @@ local function strip(model: Model)
 end
 
 local function copyOf(player: Player): Model?
+	-- D-120: always an R15 body (from the player's own avatar description) so the idle animation and the two-handed
+	-- gun pose work; the old R6 copies stood stiff and looked goofy
 	local ok, m = pcall(function()
-		return Players:CreateHumanoidModelFromUserIdAsync(player.UserId)
+		local desc = Players:GetHumanoidDescriptionFromUserIdAsync(player.UserId)
+		return Players:CreateHumanoidModelFromDescriptionAsync(desc, Enum.HumanoidRigType.R15)
 	end)
+	if not (ok and typeof(m) == "Instance") then
+		ok, m = pcall(function()
+			return Players:CreateHumanoidModelFromUserIdAsync(player.UserId)
+		end)
+	end
 	if ok and typeof(m) == "Instance" and (m :: Instance):IsA("Model") then
 		return m :: Model
 	end
@@ -125,6 +133,11 @@ function AvatarRig.build(player: Player, cf: CFrame, parent: Instance): Rig?
 				gun = nil
 			end
 			if gunId == nil then
+				for _, old in humanoid:GetChildren() do
+					if old:IsA("IKControl") then
+						old:Destroy()
+					end
+				end
 				return
 			end
 			local hand = m:FindFirstChild("RightHand") or m:FindFirstChild("Right Arm")
@@ -153,16 +166,54 @@ function AvatarRig.build(player: Player, cf: CFrame, parent: Instance): Rig?
 					d:Destroy()
 				end
 			end
-			-- held low at the hip, barrel forward and a little down (relaxed pose next to the idle)
-			local _, size = g:GetBoundingBox()
+			-- D-120: R15 = a two-handed low-ready hold. The gun is welded in front of the chest, barrel down and across
+			-- the body; IKControls pull each hand onto the gun's GripR / GripL points (the idle animation keeps playing).
+			-- R6 fallback: the old one-hand hold.
+			local torso = m:FindFirstChild("UpperTorso")
 			local h = hand :: BasePart
-			g:PivotTo(h.CFrame * CFrame.new(0, -0.2, -size.Z * 0.3) * CFrame.Angles(math.rad(-75), 0, 0))
+			local anchorPart: BasePart = h
+			if torso and torso:IsA("BasePart") then
+				anchorPart = torso
+				local _, size = g:GetBoundingBox()
+				local reach = math.clamp(size.Z * 0.35, 0.6, 1.3)
+				g:PivotTo(
+					torso.CFrame
+						* CFrame.new(0.35, -0.55, -0.75 - reach * 0.4)
+						* CFrame.Angles(math.rad(-28), math.rad(32), math.rad(-8))
+				)
+			else
+				local _, size = g:GetBoundingBox()
+				g:PivotTo(h.CFrame * CFrame.new(0, -0.2, -size.Z * 0.3) * CFrame.Angles(math.rad(-75), 0, 0))
+			end
 			for _, d in g:GetDescendants() do
 				if d:IsA("BasePart") then
 					local w = Instance.new("WeldConstraint")
-					w.Part0 = h
+					w.Part0 = anchorPart
 					w.Part1 = d
 					w.Parent = d
+				end
+			end
+			for _, old in humanoid:GetChildren() do
+				if old:IsA("IKControl") then
+					old:Destroy()
+				end
+			end
+			local handle = g.PrimaryPart or g:FindFirstChild("Handle")
+			if anchorPart ~= h and handle then
+				for _, side in { "R", "L" } do
+					local grip = handle:FindFirstChild("Grip" .. side)
+					local handPart = m:FindFirstChild(if side == "R" then "RightHand" else "LeftHand")
+					local upper = m:FindFirstChild(if side == "R" then "RightUpperArm" else "LeftUpperArm")
+					if grip and grip:IsA("Attachment") and handPart and upper then
+						local ik = Instance.new("IKControl")
+						ik.Name = "Hold" .. side
+						ik.Type = Enum.IKControlType.Position
+						ik.ChainRoot = upper :: Instance
+						ik.EndEffector = handPart :: Instance
+						ik.Target = grip
+						ik.Weight = 1
+						ik.Parent = humanoid
+					end
 				end
 			end
 			g.Parent = m

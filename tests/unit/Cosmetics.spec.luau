@@ -51,15 +51,82 @@ return function(T: typeof(TestHarness))
 						expect(item.pass).toBeNil()
 						expect(item.robux).toBeNil()
 					end
-					if item.rarity == "LEGENDARY" then
+					if item.rarity == "LEGENDARY" or item.rarity == "INFERNAL" then
 						expect(item.need ~= nil).toBe(true)
 					end
 					if item.sigils then
-						expect(item.rarity == "MYTHIC" or item.rarity == "LEGENDARY").toBe(false)
+						expect(item.rarity == "MYTHIC" or item.rarity == "LEGENDARY" or item.rarity == "INFERNAL").toBe(
+							false
+						)
 					end
 				end
 			end
 		)
+		it("D-120 codex: 12 pages, each 4-5 earn-only items; the final set needs every page", function()
+			expect(#C.CODEX).toBe(12)
+			for _, page in C.CODEX do
+				local items = L.setItems(page.id)
+				expect(#items >= 4 and #items <= 5).toBe(true)
+				for _, it in items do
+					expect(it.need ~= nil).toBe(true)
+					expect(it.sigils).toBeNil()
+					expect(it.robux).toBeNil()
+				end
+			end
+			for _, it in L.setItems(C.CODEX_FINAL.id) do
+				expect((it.need :: any).fact).toBe("CodexPages")
+				expect((it.need :: any).atLeast).toBe(#C.CODEX)
+			end
+		end)
+		it("D-120 codex: pages count only when every item is earned", function()
+			local facts: { [string]: number } = { Kills = 300, Games = 10, HighestRound = 10, Revives = 9 }
+			expect(L.pageDone("ukobach", facts)).toBe(false)
+			facts.Revives = 10
+			expect(L.pageDone("ukobach", facts)).toBe(true)
+			expect(L.pagesDone(facts)).toBe(1)
+			local big: { [string]: number } = {}
+			for _, it in C.ITEMS do
+				if it.need and it.need.fact ~= "CodexPages" then
+					big[it.need.fact] = math.max(big[it.need.fact] or 0, it.need.atLeast)
+				end
+			end
+			expect(L.pagesDone(big)).toBe(12)
+			local f = L.addFacts(big, { k = big.KatanaKills }, 0, 0, big.SoulSeals)
+			expect(f.CodexPages).toBe(12)
+		end)
+		it("D-120 every kill FX but Plain has a style; auras with extras use known ones", function()
+			local known = {
+				wings = true,
+				horns = true,
+				crown = true,
+				chains = true,
+				cracks = true,
+				eyes = true,
+				flies = true,
+				halo = true,
+				orbit = true,
+			}
+			local styles = {
+				ash = true,
+				mist = true,
+				void = true,
+				embers = true,
+				pillar = true,
+				smite = true,
+				skull = true,
+				chains = true,
+				flies = true,
+				soulrip = true,
+			}
+			for _, it in C.ITEMS do
+				if it.kind == "killfx" and it.id ~= "kfx_none" then
+					expect(styles[it.style or ""]).toBe(true)
+				end
+				for _, x in it.fx or {} do
+					expect(known[x]).toBe(true)
+				end
+			end
+		end)
 		it("earned items have a hint", function()
 			for _, item in C.ITEMS do
 				if item.need then

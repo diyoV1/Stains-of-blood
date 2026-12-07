@@ -141,6 +141,17 @@ end
 
 function DeathmatchService.recordKill(killer: Player?, victim: Player, weaponId: string, head: boolean)
 	victim:SetAttribute("DMDeaths", stat(victim, "DMDeaths") + 1)
+	if killer and killer ~= victim then -- D-120: the killer's kill FX on the body
+		local char = victim.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		if root and root:IsA("BasePart") then
+			local ok, KillFx =
+				pcall(require, (script.Parent :: Instance):FindFirstChild("KillFxService") :: ModuleScript)
+			if ok and KillFx then
+				KillFx.play(killer, root.Position, head)
+			end
+		end
+	end
 	if killer and killer ~= victim and state == "Playing" then
 		local kills = stat(killer, "DMKills") + 1
 		killer:SetAttribute("DMKills", kills)
