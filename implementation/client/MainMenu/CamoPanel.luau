@@ -480,7 +480,7 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 	local function refresh()
 		progress = decode(player:GetAttribute(CamoConfig.PROGRESS_ATTRIBUTE))
 		local st = stats()
-		local worn = L.worn(st)
+		local worn = L.worn(st, isOwner())
 		for i, sw in swatches do
 			local open = camoOpen(st, i)
 			sw.lock.Visible = not open
@@ -984,7 +984,7 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 		panel.Visible = true
 		refresh()
 		-- start on the camo this gun wears
-		local worn = L.worn(stats())
+		local worn = L.worn(stats(), isOwner())
 		if worn > 0 then
 			selectedCamo = worn
 			refresh()

@@ -400,12 +400,14 @@ function Logic.best(stats: Stats): number
 end
 
 -- The camo worn: the player's pick when it is unlocked, else the best one (0 = none). eq = -1 means "no camo".
-function Logic.worn(stats: Stats): number
+-- `owner` (D-111): the owner has every camo, so their pick is worn even when the stats have not unlocked it
+-- (2026-12-07 fix: the gunsmith showed GOAT, the owner's best, as worn whatever they equipped).
+function Logic.worn(stats: Stats, owner: boolean?): number
 	local eq = n(stats, "eq")
 	if eq == -1 then
 		return 0
 	end
-	if eq > 0 and Logic.unlocked(stats, eq) then
+	if eq > 0 and eq <= #CamoConfig.CAMOS and (owner or Logic.unlocked(stats, eq)) then
 		return eq
 	end
 	return Logic.best(stats)

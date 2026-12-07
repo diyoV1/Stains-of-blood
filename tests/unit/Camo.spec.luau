@@ -110,6 +110,15 @@ return function(T: typeof(TestHarness))
 			expect(new[1]).toBe(C.DEVIL)
 			expect(L.best(s)).toBe(C.DEVIL)
 		end)
+		it("worn camo for the owner: the pick even when not unlocked (GOAT stuck fix)", function()
+			local s = { G = 1, eq = 2 }
+			expect(L.worn(s)).toBe(L.best(s)) -- a normal player falls back to the best
+			expect(L.worn(s, true)).toBe(2)
+			s.eq = -1
+			expect(L.worn(s, true)).toBe(0)
+			s.eq = 9999
+			expect(L.worn(s, true)).toBe(L.best(s))
+		end)
 		it("worn camo: the pick when unlocked, else the best; -1 = none", function()
 			local s = { k = 100, h = 10 }
 			expect(L.worn(s)).toBe(L.best(s))

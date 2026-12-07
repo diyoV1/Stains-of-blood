@@ -15,7 +15,7 @@ local CamoConfig = require(Shared:WaitForChild("CamoConfig"))
 
 local CamoPreload = {}
 
-local BATCH = 6
+local BATCH = 20 -- 2026-12-07: was 6 with a 0.2 s pause; all 58 images now load in 3 requests
 local done: { [string]: boolean } = {}
 
 local function load(ids: { string })
@@ -59,7 +59,7 @@ end
 function CamoPreload.start()
 	local player = Players.LocalPlayer
 	task.spawn(function()
-		task.wait(1) -- let the menu draw first
+		task.wait(0.3) -- let the menu draw first
 		load(worn(player))
 		local batch = {}
 		for i = 1, #CamoConfig.CAMOS do
@@ -67,7 +67,7 @@ function CamoPreload.start()
 			if #batch >= BATCH then
 				load(batch)
 				batch = {}
-				task.wait(0.2)
+				task.wait()
 			end
 		end
 		load(batch)
