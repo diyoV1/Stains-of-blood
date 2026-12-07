@@ -18,6 +18,7 @@ local CamoPaint = require(Shared:WaitForChild("CamoPaint"))
 local Banner = require(Shared:WaitForChild("BannerConfig"))
 local C = require(Shared:WaitForChild("CosmeticsConfig"))
 local AuraFx = require(script.Parent:WaitForChild("AuraFx"))
+local BladeSkin = require(script.Parent:WaitForChild("BladeSkin"))
 
 local AvatarRig = {}
 
@@ -35,7 +36,7 @@ export type PlaqueInfo = {
 
 export type Rig = {
 	model: Model,
-	setGun: (gunId: string?, camo: number?, kit: { string }?) -> (),
+	setGun: (gunId: string?, camo: number?, kit: { string }?, bladeSkin: string?) -> (),
 	setAura: (itemId: string?, stage: number?) -> (),
 	setPlaque: (info: PlaqueInfo?) -> (),
 	destroy: () -> (),
@@ -127,7 +128,7 @@ function AvatarRig.build(player: Player, cf: CFrame, parent: Instance): Rig?
 	local rig: Rig
 	rig = {
 		model = m,
-		setGun = function(gunId: string?, camo: number?, kit: { string }?)
+		setGun = function(gunId: string?, camo: number?, kit: { string }?, bladeSkin: string?)
 			if gun then
 				(gun :: Model):Destroy()
 				gun = nil
@@ -154,6 +155,9 @@ function AvatarRig.build(player: Player, cf: CFrame, parent: Instance): Rig?
 			end
 			if kit and #kit > 0 then
 				pcall(WeaponKits.addVisuals, g, kit)
+			end
+			if bladeSkin and BladeSkin.isKatana(gunId) then
+				BladeSkin.apply(g, bladeSkin)
 			end
 			for _, d in g:GetDescendants() do
 				if d:IsA("BasePart") then
@@ -312,6 +316,21 @@ function AvatarRig.build(player: Player, cf: CFrame, parent: Instance): Rig?
 	return rig
 end
 
+-- D-120: the camo index and attachment ids `player` wears on `gunId` (replicated attributes).
+function AvatarRig.gunLook(player: Player, gunId: string): (number, { string })
+	local camo = 0
+	local raw = player:GetAttribute("Camos")
+	if type(raw) == "string" then
+		local ok, map = pcall(function()
+			return game:GetService("HttpService"):JSONDecode(raw)
+		end)
+		if ok and type(map) == "table" and type(map[gunId]) == "number" then
+			camo = map[gunId]
+		end
+	end
+	return camo, WeaponKits.kitOf(player, gunId)
+end
+
 -- The look a player wears, read from their replicated attributes (D-118 / D-119).
 function AvatarRig.dressFromPlayer(rig: Rig, player: Player, ready: string?, leader: boolean?)
 	local function attr(k: string): any
@@ -332,7 +351,7 @@ function AvatarRig.dressFromPlayer(rig: Rig, player: Player, ready: string?, lea
 				camo = map[gunId]
 			end
 		end
-		rig.setGun(gunId, camo, WeaponKits.kitOf(player, gunId))
+		rig.setGun(gunId, camo, WeaponKits.kitOf(player, gunId), attr(C.ATTRIBUTE_PREFIX .. "blade"))
 	end
 	local rank = attr("Rank")
 	rig.setPlaque({

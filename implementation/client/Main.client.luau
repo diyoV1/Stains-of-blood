@@ -12,6 +12,7 @@ require(script.Parent:WaitForChild("Weapon"):WaitForChild("CamoFx")).start()
 -- D-118: kill auras on every player (lobby and match)
 require(script.Parent:WaitForChild("Cosmetics"):WaitForChild("AuraFx")).start()
 require(script.Parent:WaitForChild("Cosmetics"):WaitForChild("KillFx")).start() -- D-120
+require(script.Parent:WaitForChild("Cosmetics"):WaitForChild("BladeSkin")).start() -- D-120
 
 local player = Players.LocalPlayer
 

@@ -59,6 +59,7 @@ function ThirdPersonGun.attach(character: Model, armRaiseDeg: number, weaponId: 
 		CamoPaint.apply(gun, camo)
 	end
 	gun.Name = ThirdPersonGun.MODEL_NAME
+	gun:SetAttribute("WeaponId", weaponId) -- D-120: clients put the blade skin on a held katana
 	local handle = gun.PrimaryPart :: BasePart
 	local gripR = handle:FindFirstChild("GripR") :: Attachment
 

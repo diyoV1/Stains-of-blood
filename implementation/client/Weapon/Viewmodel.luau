@@ -108,6 +108,15 @@ function Viewmodel.create(parent: Instance, weaponId: string): VM
 	if camo > 0 then
 		CamoPaint.apply(model, camo)
 	end
+	-- D-120: the katana wears your blade skin
+	local skinMod = (script.Parent.Parent :: Instance):FindFirstChild("Cosmetics")
+	local skin = skinMod and skinMod:FindFirstChild("BladeSkin")
+	if skin and skin:IsA("ModuleScript") then
+		local BladeSkin = require(skin) :: any
+		if BladeSkin.isKatana(weaponId) then
+			BladeSkin.apply(model, Players.LocalPlayer:GetAttribute("Cos_blade"))
+		end
+	end
 	model.Name = "Viewmodel"
 	for _, d in model:GetDescendants() do
 		if d:IsA("Weld") then
