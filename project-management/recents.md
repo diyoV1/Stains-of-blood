@@ -5,6 +5,34 @@ Claude adds an entry at the end of every session (before the last commit). Keep 
 
 ---
 
+## 2026-12-07 (morning) — main PC
+
+**Done:**
+- Git fetch was failing (SSL certificate error); fixed with `git config --global http.sslBackend schannel`. Local `main`
+  matches GitHub (camos `8e0dbdb`, Soul Seals `194563a`, latest `5741ca8`).
+- Rojo: a Rojo 7.7.1 server was already running on port 34872 serving `default.project.json` (code only); left it running.
+  Roblox Studio MCP did not connect this session, so Claude could not restart the playtest.
+- Re-ran `build_all_maps.py` (no changes) and built **`builds/tests-done.rbxlx`** (all 4 maps, ~4.8 MB). Note: `.rbxlx` is
+  git-ignored, so it lives only on this PC.
+- **Lobby system: research + design written, NOT built.** Owner chose the full lobby (separate Lobby place) with a 3D lobby
+  room. Docs: `research/roblox/lobby-and-matchmaking.md`, `architecture/lobby.md`; decision **D-117 PROPOSED**; sources
+  S88–S95; questions UQ-047 (teleport limits), UQ-048 (Roblox native party).
+  Plan: invite friends → they land in your lobby server and join your party → leader picks mode / map / difficulty at the
+  Map Table → all READY → START sends the party to a private (reserved) match server; Quick Match = memory-store queue
+  across lobby servers (start when full or after 40 s); BACK TO LOBBY at game end. The game becomes two places (Lobby +
+  Match = today's all-maps game), which changes D-065.
+
+**Next:**
+1. Owner: **approve `architecture/lobby.md`** (or ask for changes) and answer: party size 4 zombies / 8 PvP? Quick Match
+   wait 40 s? BACK TO LOBBY + play again at game end?
+2. Owner: **publish the experience**, add a second place (Match), give Claude both place ids (teleports need one published
+   experience, also for Studio Test / Team Test).
+3. After approval, build in order: PartyLogic + MatchTicket + tests → match side (MatchJoin, ReturnService) → lobby hub
+   greybox → party + invites (Studio-testable) → START teleport → Quick Match → QA of every new remote.
+4. Otherwise the "next 20 steps" below still stand; recommended first: a full playtest of `builds/tests-done.rbxlx`.
+
+---
+
 ## 2026-12-07 (early morning) — main PC
 
 **Done:**
