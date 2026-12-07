@@ -199,6 +199,8 @@ if hasMap then
 	table.insert(SERVICES, { name = "VariantService", service = VariantService })
 	ZombieAIService = require(script.Parent:WaitForChild("ZombieAIService"))
 	table.insert(SERVICES, { name = "ZombieAIService", service = ZombieAIService })
+	-- 2026-12-07 ping to mark (co-op): no dependencies.
+	table.insert(SERVICES, { name = "PingService", service = require(script.Parent:WaitForChild("PingService")) })
 	-- D-122 attachment effects on zombies (Cinder Rounds burn, Blind Light glare): needs NPCService, DamageService, AI.
 	table.insert(SERVICES, { name = "KitFxService", service = require(script.Parent:WaitForChild("KitFxService")) })
 	table.insert(

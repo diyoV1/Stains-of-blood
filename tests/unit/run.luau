@@ -17,6 +17,7 @@ local specs: { (typeof(T)) -> () } = {
 	require("./Banner.spec"),
 	require("./Attachment.spec"),
 	require("./GunStats.spec"),
+	require("./Ping.spec"),
 	require("./BossLogic.spec"),
 	require("./ArmoryLogic.spec"),
 	require("./PeekLogic.spec"),

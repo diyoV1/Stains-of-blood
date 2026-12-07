@@ -27,6 +27,7 @@ local ACTIONS: { Action } = {
 	{ id = "peekLeft", label = "Peek left", default = "Q" },
 	{ id = "peekRight", label = "Peek right", default = "E" },
 	{ id = "sightSwap", label = "Switch sight", default = "N" }, -- D-122 Ironwork / Flip Glass
+	{ id = "ping", label = "Ping (hold = help)", default = "J" }, -- 2026-12-07 ping to mark
 }
 
 -- Keys a player may bind. Anything else (mouse, W A S D, Space, Escape, F, 1 / 2 weapon slots, F7 debug) is refused.

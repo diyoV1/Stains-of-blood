@@ -152,6 +152,9 @@ if not PVP then
 	require(script.Parent:WaitForChild("Hud"):WaitForChild("GuideHud")).start()
 end -- 2026-12-05 gap step 21
 if not PVP then
+	task.spawn(require(script.Parent:WaitForChild("Hud"):WaitForChild("PingHud")).start)
+end -- 2026-12-07 ping to mark (J / middle mouse / D-pad right)
+if not PVP then
 	require(script.Parent:WaitForChild("Hud"):WaitForChild("PhoneController")).start()
 end -- D-104 tracker phone (M / hold Y / touch "Phone")
 if not PVP then
