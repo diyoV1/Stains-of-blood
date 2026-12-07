@@ -43,7 +43,7 @@ local known: MatchTicket.Known = {
 	isDifficulty = DifficultyConfig.logic.isValid,
 	isRules = DeathmatchConfig.logic.isRules,
 	isStoryMap = function(m: string): boolean
-		return StoryConfig.logic.chapterFor(m, StoryConfig.MODE_ID, 1) ~= nil
+		return StoryConfig.logic.chapterFor(m, StoryConfig.MODE_ID, nil) ~= nil
 	end,
 }
 for _, m in LobbyConfig.MAPS do

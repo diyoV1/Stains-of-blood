@@ -61,7 +61,7 @@ local function mapsFor(mode: string): { Choice }
 	for _, m in LobbyConfig.MAPS do
 		local fits = if mode == "Versus"
 			then m.mapMode == "Deathmatch"
-			elseif mode == "Story" then StoryConfig.logic.chapterFor(m.id, StoryConfig.MODE_ID, 1) ~= nil
+			elseif mode == "Story" then StoryConfig.logic.chapterFor(m.id, StoryConfig.MODE_ID, nil) ~= nil
 			else m.mapMode ~= "Deathmatch"
 		if fits then
 			table.insert(out, { id = m.id, name = m.name })

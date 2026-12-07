@@ -135,7 +135,7 @@ function MapSelect.resolve(): string?
 			ReplicatedStorage:SetAttribute(DeathmatchConfig.RULES_ATTRIBUTE, wanted)
 		end
 		-- D-107: STORY mode (3rd argument "story"); only for the chapter's own map, anything else plays normal rounds
-		storyChapter = StoryConfig.logic.chapterFor(id, mode, 1)
+		storyChapter = StoryConfig.logic.chapterFor(id, mode, nil)
 		signal:Fire()
 		return true
 	end
@@ -154,7 +154,7 @@ function MapSelect.resolve(): string?
 		isDifficulty = DifficultyConfig.logic.isValid,
 		isRules = DeathmatchConfig.logic.isRules,
 		isStoryMap = function(m: string): boolean
-			return StoryConfig.logic.chapterFor(m, StoryConfig.MODE_ID, 1) ~= nil
+			return StoryConfig.logic.chapterFor(m, StoryConfig.MODE_ID, nil) ~= nil
 		end,
 	}
 	for _, e in list do

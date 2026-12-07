@@ -15,6 +15,7 @@ export type Profile = {
 	HighestRound: number,
 	XP: number, -- D-098
 	Story1: number, -- D-107: 1 = STORY chapter 1 finished
+	Story2: number, -- D-126: 1 = STORY chapter 2 finished
 	Banner: number, -- D-109: equipped banner id (BannerConfig; 0 = default)
 	SoulSeals: number, -- 2026-12-06: 1 = the Soul Seals mission finished (GOAT camo, with rank 60)
 	Lore: number, -- D-125: bit mask of lore pieces found (LoreConfig entry.bit)
@@ -32,6 +33,7 @@ local FIELDS = {
 	"HighestRound",
 	"XP",
 	"Story1",
+	"Story2",
 	"Banner",
 	"SoulSeals",
 	"Lore",
@@ -88,6 +90,7 @@ function Logic.defaults(): Profile
 		HighestRound = 0,
 		XP = 0,
 		Story1 = 0,
+		Story2 = 0,
 		SoulSeals = 0,
 		Banner = 0,
 		Lore = 0,

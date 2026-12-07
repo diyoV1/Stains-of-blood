@@ -152,6 +152,114 @@ local CHAPTER_1: Chapter = {
 	hook = "Zone-7. The core is beating.",
 }
 
+local CONTROLLER = "DR. VASK"
+
+local CHAPTER_2: Chapter = {
+	number = 2,
+	name = "The Beating Core",
+	map = "Zone7",
+	contact = CONTROLLER,
+	blurb = "The sexton's phone rang again. Zone-7's dead reactor has a pulse.",
+	xp = 6000,
+	sigilGroups = {}, -- random zones, spread out
+	steps = {
+		{
+			id = "arrival",
+			kind = "intro",
+			title = "Answer the phone",
+			wait = 12,
+			texts = {
+				"This is Dr. Vask, Zone-7 containment. You have the sexton's phone. So he's gone.",
+				"Listen. When your bell went quiet, our reactor started beating. Same rhythm. Same heart.",
+				"Half of it is here. My team is down there. What's left of them.",
+			},
+		},
+		{
+			id = "first_shift",
+			kind = "round",
+			round = 4,
+			title = "Hold the checkpoint (reach round 4)",
+			texts = { "The checkpoint doors still hold. Stay alive while I get the cameras up." },
+		},
+		{
+			id = "power",
+			kind = "power",
+			title = "Restore the station power",
+			texts = {
+				"Cameras need power. The breaker room is past the decontamination hall.",
+				"Pull the main switch. The lights will draw them, so be ready.",
+			},
+		},
+		{
+			id = "rods",
+			kind = "items",
+			title = "Recover the three Fuel Rods",
+			texts = {
+				"I see you. Good. The rods were pulled out when it started. Three of them, still hot.",
+				"Your phone can pick up their glow. Bring them back before something else does.",
+			},
+		},
+		{
+			id = "core",
+			kind = "charge",
+			title = "Load the Core and hold it",
+			texts = {
+				"Put them back in the Core. It needs a minute to take them. Don't let them reach it.",
+			},
+		},
+		{
+			id = "launcher",
+			kind = "claim",
+			title = "Take the Isotope Launcher",
+			texts = { "The Core is stable. The lab built one weapon from its waste. It's yours now." },
+		},
+		{
+			id = "second_shift",
+			kind = "round",
+			round = 12,
+			title = "Survive the long shift (reach round 12)",
+			texts = {
+				"The pulse is getting louder. Something is coming up through the cooling shafts.",
+				"Hold until round twelve. I need the readings.",
+			},
+		},
+		{
+			id = "sigils",
+			kind = "sigils",
+			count = 3,
+			kills = 14,
+			radius = 22,
+			title = "Burn out the three blood marks",
+			texts = {
+				"There are marks on the floor that weren't there an hour ago. Same as the ones in Hollowmere.",
+				"They feed on the dead. Feed them until they burst. It weakens the heart.",
+			},
+		},
+		{
+			id = "rite",
+			kind = "rite",
+			title = "Kill what wears the Abbot's face",
+			texts = {
+				"The heart's open. It's pulling the Abbot back together from whatever was left.",
+				"I lied about my team. There is no team. There's only me, and I'm not in the control room.",
+				"I'm in the Core. Come down. He wants to meet you.",
+			},
+		},
+		{
+			id = "ending",
+			kind = "ending",
+			title = "The core is quiet",
+			texts = { "..." },
+		},
+	},
+	epilogue = {
+		"The second half of the heart went dark, and Zone-7's counters came back on, one by one.",
+		"Dr. Vask's badge was found in the Core. Nobody found Dr. Vask.",
+		"On the sexton's phone, a new contact appeared with no name. It says: two down.",
+	},
+	hook = "Two halves of a heart. Who is collecting them?",
+}
+
 local StoryConfig = {
 	ATTRIBUTE = "StoryChapter", -- ReplicatedStorage attribute: chapter number while STORY mode runs (nil = not story)
 	FINAL_ATTRIBUTE = "StoryFinalRound", -- ReplicatedStorage attribute: the round the Abbot comes (set by the rite step)
@@ -159,7 +267,7 @@ local StoryConfig = {
 	DONE_PREFIX = "StoryDone_", -- profile flag per chapter
 	MODE_ID = "story", -- MapSelect.Choose 3rd argument
 	OBJECTIVE_PRIORITY = -1, -- the story target goes before every other phone objective
-	CHAPTERS = { CHAPTER_1 } :: { Chapter },
+	CHAPTERS = { CHAPTER_1, CHAPTER_2 } :: { Chapter },
 	BELL_HOLD = 2, -- s on the bell rope prompt
 	BELL_CAP = 26, -- extra bell zombies stop while this many zombies are alive
 }
@@ -174,14 +282,21 @@ function Logic.chapter(n: any): Chapter?
 end
 
 -- The chapter number for a map + mode choice (nil = no story): the mode must be MODE_ID and the map the chapter's.
+-- Without a chapter number, the chapter whose map it is.
 function Logic.chapterFor(mapId: any, mode: any, chapter: any): number?
 	if mode ~= StoryConfig.MODE_ID or type(mapId) ~= "string" then
 		return nil
 	end
-	local n = if type(chapter) == "number" then math.floor(chapter) else 1
-	local c = StoryConfig.CHAPTERS[n]
-	if c and c.map == mapId then
-		return n
+	if type(chapter) == "number" then
+		local n = math.floor(chapter)
+		local c = StoryConfig.CHAPTERS[n]
+		return if c and c.map == mapId then n else nil
+	end
+	-- no number: the chapter played on this map (D-125: chapter 2 is on Zone-7)
+	for n, c in StoryConfig.CHAPTERS do
+		if c.map == mapId then
+			return n
+		end
 	end
 	return nil
 end

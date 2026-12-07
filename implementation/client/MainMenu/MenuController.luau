@@ -693,6 +693,7 @@ function MenuController.start()
 		(rulesPanel :: CardPanel.Panel).open()
 	end
 	local storyPick = false -- D-107: the difficulty cards lead to the STORY chapter instead of the map list
+	local storyChapter = 1 -- D-126: which chapter card was picked
 	local openDifficulty: () -> ()
 	local openStory: () -> ()
 	local function closeModes()
@@ -774,11 +775,11 @@ function MenuController.start()
 					end
 					local select = ReplicatedStorage:FindFirstChild("MapSelect")
 					local remote = select and select:FindFirstChild("Choose")
-					local chapter = StoryConfig.CHAPTERS[1]
+					local chapter = StoryConfig.CHAPTERS[storyChapter] or StoryConfig.CHAPTERS[1]
 					if remote and remote:IsA("RemoteEvent") then
 						remote:FireServer(chapter.map, chosenDifficulty, StoryConfig.MODE_ID)
 					end
-					startWhenReady("Chapter 1: " .. chapter.name .. "...")
+					startWhenReady(string.format("Chapter %d: %s...", chapter.number, chapter.name))
 					return
 				end
 				dp.close()
@@ -802,24 +803,21 @@ function MenuController.start()
 			return
 		end
 		if storyPanel == nil then
-			local c1 = StoryConfig.CHAPTERS[1]
-			local done = player:GetAttribute("Life_Story1")
-			local cards: { CardPanel.Card } = {
-				{
-					title = "Chapter 1: " .. c1.name,
-					body = c1.blurb .. (if type(done) == "number" and done >= 1 then "  (COMPLETED)" else ""),
-					color = Color3.fromRGB(170, 20, 20),
-				},
-				{
-					title = "Chapter 2",
-					body = "Zone-7. Coming soon.",
-					color = Color3.fromRGB(60, 60, 64),
-				},
-			}
-			storyPanel = CardPanel.new(scaled, deps, "STORY", cards, 2, function(k: number)
-				if k ~= 1 then
-					return -- not out yet
+			local cards: { CardPanel.Card } = {}
+			local chapterColors = { Color3.fromRGB(170, 20, 20), Color3.fromRGB(40, 150, 60) }
+			for n, c in StoryConfig.CHAPTERS do
+				local done = player:GetAttribute("Life_Story" .. n)
+				table.insert(cards, {
+					title = string.format("Chapter %d: %s", n, c.name),
+					body = c.blurb .. (if type(done) == "number" and done >= 1 then "  (COMPLETED)" else ""),
+					color = chapterColors[n] or Color3.fromRGB(120, 30, 30),
+				})
+			end
+			storyPanel = CardPanel.new(scaled, deps, "STORY", cards, #cards, function(k: number)
+				if StoryConfig.CHAPTERS[k] == nil then
+					return
 				end
+				storyChapter = k
 				storyPick = true
 				local sp = storyPanel :: CardPanel.Panel
 				sp.close()

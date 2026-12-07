@@ -48,6 +48,8 @@ return function(T: typeof(TestHarness))
 			expect(L.chapterFor("Hollowmere", C.MODE_ID, 1)).toBe(1)
 			expect(L.chapterFor("Hollowmere", C.MODE_ID, nil)).toBe(1)
 			expect(L.chapterFor("Zone7", C.MODE_ID, 1)).toBe(nil)
+			expect(L.chapterFor("Zone7", C.MODE_ID, nil)).toBe(2) -- D-126 chapter 2
+			expect(L.chapterFor("TestArena", C.MODE_ID, nil)).toBe(nil)
 			expect(L.chapterFor("Hollowmere", "normal", 1)).toBe(nil)
 			expect(L.chapterFor("Hollowmere", C.MODE_ID, 7)).toBe(nil)
 			expect(L.chapterFor(5, C.MODE_ID, 1)).toBe(nil)
