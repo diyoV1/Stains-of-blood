@@ -5,6 +5,29 @@ Claude adds an entry at the end of every session (before the last commit). Keep 
 
 ---
 
+## 2026-12-07 (evening) — main PC
+
+**Done:**
+- Lobby: P screens free the mouse (owner report).
+- Camos: GOAT "stuck" fixed (owner's equipped camo now shows as worn; `CamoConfig.logic.worn(stats, owner)`).
+  Slow camo load: the real cause was the Sketchfab element pieces' broken SurfaceAppearance maps (rbxassetid://6/12/13)
+  re-failing on every copy; they are stripped once at load (Studio check: 0 left, 0 new warnings in 15 s). Fire piece
+  kept at full 192 parts (owner preferred the look). Image preload now 3 fast batches.
+- **Cosmetics D-118 APPROVED** (MYTHIC 400–1000 R$): research `research/roblox/cosmetics-monetization.md` (passes,
+  live ownership, IP; S96–S99); `CosmeticsConfig` (30 items) + tests; `CosmeticsService` (own DataStore, equip, sigils
+  from rounds / rank-ups / victories, live pass checks); `AuraFx` (3 stages from Streak / StreakAt); LOCKER menu button
+  + `LockerPanel`. Studio check (lobby place): owner owns 30, equip aura → aura built, streak 6 → 11 burst ran, no errors.
+- **Attachments v2 APPROVED** (owner: "layout ok"): `architecture/attachments-v2.md`, not built yet.
+- 595 unit tests pass.
+
+**Next:**
+1. Attachments v2 step 1: ~50 attachments, 8 slots, 5 per gun (+ tests, old 18 ids kept).
+2. Cosmetics: BladeFx (katana skins), kill FX, titles/emblems on name tags, more banners; boss/daily sigils.
+3. Owner: create the 4 passes (or allow Claude via Open Cloud) and the second place for the lobby; give the ids.
+4. Owner: look at the LOCKER + an aura in the lobby; say if the aura is too strong / weak.
+
+---
+
 ## 2026-12-07 (afternoon) — main PC
 
 **Done:**
