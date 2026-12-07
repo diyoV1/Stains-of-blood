@@ -157,6 +157,16 @@ function GameOverScreen.start()
 			local reached = folder:GetAttribute("GameOverRound")
 			local n = if type(reached) == "number" then reached else 0
 			rounds.Text = string.format("YOU SURVIVED %d ROUND%s", n, if n == 1 then "" else "S")
+			-- D-124: the rescue ended the game
+			if folder:GetAttribute("Extracted") == true then
+				local mine = player:GetAttribute("Extracted") == true
+				title.Text = if mine then "EXTRACTED" else "LEFT BEHIND"
+				rounds.Text = if mine
+					then string.format("YOU ESCAPED AFTER %d ROUND%s", n, if n == 1 then "" else "S")
+					else string.format("THE RESCUE LEFT WITHOUT YOU ON ROUND %d", n)
+			else
+				title.Text = "THE ZONE TAKES YOU"
+			end
 			local pts = player:GetAttribute("Points")
 			blood.Text = if type(pts) == "number" then string.format("%d BLOOD LEFT IN YOUR VEINS", pts) else ""
 			board.refresh()

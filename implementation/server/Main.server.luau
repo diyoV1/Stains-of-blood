@@ -234,6 +234,11 @@ if hasMap then
 	-- Round loop (D-022): needs SpawnService + NPCService; starts last so everything it drives is ready.
 	RoundService = require(script.Parent:WaitForChild("RoundService"))
 	table.insert(SERVICES, { name = "RoundService", service = RoundService })
+	-- D-124 rescue / extraction ending: needs MapMarkers, ZoneService, EconomyService, InteractionService, RoundService.
+	table.insert(
+		SERVICES,
+		{ name = "ExtractionService", service = require(script.Parent:WaitForChild("ExtractionService")) }
+	)
 	-- Final-round boss (D-040): RoundService drives it through hooks (set below).
 	BossService = require(script.Parent:WaitForChild("BossService"))
 	table.insert(SERVICES, { name = "BossService", service = BossService })
@@ -286,6 +291,9 @@ if RoundService then
 	RoundService.GameStarted.connect(ProfileService.resetGameXp) -- D-101
 	RoundService.Victory.connect(function(round: number)
 		ProfileService.endGame(round, true) -- gap step 20
+	end)
+	RoundService.Extracted.connect(function(round: number)
+		ProfileService.endGame(round, true) -- D-124 an escape counts as a win
 	end)
 	local interaction = InteractionService
 	local states = PlayerStateService

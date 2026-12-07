@@ -34,6 +34,7 @@ RoundService.RoundEnded = Signal.new() -- (round: number)
 RoundService.GameOver = Signal.new() -- (round: number)
 RoundService.GameStarted = Signal.new() -- () a new game begins (before "Starting"): reset points, close doors (D-023)
 RoundService.Victory = Signal.new() -- (round: number) D-040: the boss died
+RoundService.Extracted = Signal.new() -- (round: number) D-124: the rescue left with at least one player
 
 -- D-040 boss hooks (set by Main from BossService). Without them every round is a normal round.
 export type BossHooks = {
@@ -141,6 +142,7 @@ local function runGame(token: number)
 	endless = false
 	stateFolder:SetAttribute("Endless", false)
 	stateFolder:SetAttribute("Round", nil)
+	stateFolder:SetAttribute("Extracted", nil) -- D-124
 	RoundService.GameStarted.fire()
 	setState("Starting", RoundConfig.START_DELAY)
 	if not waitFor(RoundConfig.START_DELAY, token) then
@@ -266,6 +268,33 @@ local function runGame(token: number)
 			return
 		end
 	end
+end
+
+-- D-124 extraction: the rescue took off. The running game ends now as a GameOver card with GameState.Extracted = true
+-- (the screen shows "EXTRACTED"; players have their own Extracted attribute), then a new game starts as after a loss.
+function RoundService.endByExtraction()
+	if state ~= "Active" and state ~= "Intermission" then
+		return
+	end
+	gameToken += 1
+	local token = gameToken
+	SpawnService.stopRound()
+	clearZombies()
+	stateFolder:SetAttribute("Extracted", true)
+	stateFolder:SetAttribute("GameOverRound", round)
+	setState("GameOver", RoundConfig.GAME_OVER_TIME)
+	RoundService.Extracted.fire(round)
+	print(string.format("[RoundService] extracted on round %d", round))
+	task.spawn(function()
+		if not waitFor(RoundConfig.GAME_OVER_TIME, token) then
+			return
+		end
+		if #Players:GetPlayers() > 0 then
+			RoundService.newGame()
+		else
+			setState("Waiting")
+		end
+	end)
 end
 
 -- Starts a new game from round 1 (stops any running game first, clears zombies).
