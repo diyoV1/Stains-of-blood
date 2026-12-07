@@ -15,6 +15,18 @@ return function(T: typeof(TestHarness))
 			expect(C.PARTY_MAX.Story).toBe(4)
 			expect(C.PARTY_MAX.Versus).toBe(8)
 		end)
+		it("MAPS has the same ids as the all-maps build script", function()
+			local fs = require("@lune/fs")
+			local py = fs.readFile("maps/tools/build_all_maps.py")
+			local ids = {}
+			for id in py:gmatch('%(%"(%w+)%", %"[%w%-]+%", %"') do
+				table.insert(ids, id)
+			end
+			expect(#ids).toBe(#C.MAPS)
+			for i, m in C.MAPS do
+				expect(m.id).toBe(ids[i])
+			end
+		end)
 	end)
 
 	describe("PartyLogic membership", function()

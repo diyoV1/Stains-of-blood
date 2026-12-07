@@ -9,6 +9,15 @@ LobbyConfig.PARTY_MAX = table.freeze({ Zombies = 4, Story = 4, Versus = 8 })
 LobbyConfig.MODES = table.freeze({ "Zombies", "Story", "Versus" })
 LobbyConfig.DEFAULT_MODE = "Zombies"
 
+-- The maps of the Match place (same ids as maps/tools/build_all_maps.py MAPS; a unit test keeps them in step).
+-- mapMode "Deathmatch" = a Versus map. The lobby has no map files, so it validates picks against this list.
+LobbyConfig.MAPS = table.freeze({
+	table.freeze({ id = "Hollowmere", name = "Hollowmere", mapMode = "Zombies" }),
+	table.freeze({ id = "Zone7", name = "Zone-7", mapMode = "Zombies" }),
+	table.freeze({ id = "TestArena", name = "Test Arena", mapMode = "Zombies" }),
+	table.freeze({ id = "ThePit", name = "The Pit", mapMode = "Deathmatch" }),
+})
+
 LobbyConfig.START_COUNTDOWN = 5 -- s between START and the teleport
 LobbyConfig.TELEPORT_RETRIES = 3
 

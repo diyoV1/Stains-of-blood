@@ -782,6 +782,17 @@ function MenuController.start()
 		if leaving or panel.isOpen() or credits.isOpen() or loadout.isOpen() or camos.isOpen() or profile.isOpen() then
 			return
 		end
+		-- D-117: in the Lobby place PLAY opens CREATE SERVER / JOIN A SERVER / QUICK PLAY; WALK IN LOBBY closes the menu
+		if ReplicatedStorage:GetAttribute("GameMode") == "Lobby" then
+			local lobby = script.Parent.Parent:FindFirstChild("Lobby")
+			local mod = lobby and lobby:FindFirstChild("LobbyScreens")
+			if mod and mod:IsA("ModuleScript") then
+				(require(mod) :: any).open(function()
+					onPlay()
+				end)
+				return
+			end
+		end
 		setMainSelectable(false)
 		modes.open()
 	end)

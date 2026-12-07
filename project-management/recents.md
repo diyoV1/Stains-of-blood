@@ -5,6 +5,27 @@ Claude adds an entry at the end of every session (before the last commit). Keep 
 
 ---
 
+## 2026-12-07 (afternoon) — main PC
+
+**Done:**
+- This PC was 3 commits behind GitHub; pulled. `git fsck` shows 2 missing trees only in unreachable old objects
+  (every commit is readable); the background repack warning is harmless.
+- **Lobby D-117 APPROVED with the owner's menu flow** ("use the two" = 3D hub + menu screens): PLAY → CREATE SERVER /
+  JOIN A SERVER / QUICK PLAY, YOUR SERVER screen with FILL WITH RANDOMS. The memory-store queue became an open-servers list.
+- Built: `LobbyConfig`, `PartyLogic`, `MatchTicket` (+ `tests/unit/Lobby.spec.luau`, 584 tests pass); match side
+  (`MapSelect` reads the lobby ticket, `ReturnService` + BACK TO LOBBY button); lobby place (`maps/lobby/`, hub greybox,
+  `builds/lobby.rbxlx`); `server/lobby/` PartyService, LaunchService, OpenServersService; `client/Lobby/` LobbyScreens,
+  LobbyHud (SERVER (P) button, party outlines, Map Table sign, Gate pad = READY).
+- NOT tested in Studio yet (Studio was in Play on the published place 130274274006062; not touched).
+
+**Next:**
+1. Owner: add a second place to the experience (universe 10782013290) for the Lobby (or the Match), tell Claude which
+   place id is which; Claude fills `LobbyConfig.LOBBY_PLACE_ID` / `MATCH_PLACE_ID`.
+2. Studio test of `builds/lobby.rbxlx` with 2-3 local players: create, invite-less join via FILL list, ready, kick, START message.
+3. Cosmetics request (owner 2026-12-07): more profile cosmetics to grind, kill auras (black-purple / black-red energy,
+   "pressure" effect), themed swords with their own trail / kill burst / sound, Robux cosmetic skins. Original designs
+   only (no Zoro / Bleach / Goku names or copies). Research → design → owner approval first.
+
 ## 2026-12-07 (morning) — main PC
 
 **Done:**

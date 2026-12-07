@@ -1,0 +1,1155 @@
+{
+ "className": "Folder",
+ "children": [
+  {
+   "name": "Floor",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     84,
+     2,
+     84
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       -1,
+       0
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.22,
+     0.2,
+     0.2
+    ],
+    "Material": "Slate",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   }
+  },
+  {
+   "name": "Wall_N",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     84,
+     16,
+     4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       8,
+       -42
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.33,
+     0.3,
+     0.3
+    ],
+    "Material": "Cobblestone",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   }
+  },
+  {
+   "name": "Wall_S",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     84,
+     16,
+     4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       8,
+       42
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.33,
+     0.3,
+     0.3
+    ],
+    "Material": "Cobblestone",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   }
+  },
+  {
+   "name": "Wall_E",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     4,
+     16,
+     84
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       42,
+       8,
+       0
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.33,
+     0.3,
+     0.3
+    ],
+    "Material": "Cobblestone",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   }
+  },
+  {
+   "name": "Wall_W",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     4,
+     16,
+     84
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -42,
+       8,
+       0
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.33,
+     0.3,
+     0.3
+    ],
+    "Material": "Cobblestone",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   }
+  },
+  {
+   "name": "MapTable",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     12,
+     3,
+     8
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       1.5,
+       0
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.25,
+     0.14,
+     0.1
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": true
+   }
+  },
+  {
+   "name": "MapTableSign",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     12,
+     5,
+     0.6
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       6,
+       -4.5
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.08,
+     0.05,
+     0.05
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   }
+  },
+  {
+   "name": "GatePad",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     14,
+     0.4,
+     8
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       0.2,
+       -34
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.6,
+     0.08,
+     0.06
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": false
+   }
+  },
+  {
+   "name": "GateArch_L",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2,
+     14,
+     2
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -8,
+       7,
+       -38
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.3,
+     0.27,
+     0.27
+    ],
+    "Material": "Cobblestone",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   }
+  },
+  {
+   "name": "GateArch_R",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2,
+     14,
+     2
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       8,
+       7,
+       -38
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.3,
+     0.27,
+     0.27
+    ],
+    "Material": "Cobblestone",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   }
+  },
+  {
+   "name": "GateArch_Top",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     18,
+     2,
+     2
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       15,
+       -38
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.3,
+     0.27,
+     0.27
+    ],
+    "Material": "Cobblestone",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   }
+  },
+  {
+   "name": "QuickPlayBoard",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     10,
+     7,
+     0.6
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -38,
+       5,
+       0
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.1,
+     0.06,
+     0.06
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   }
+  },
+  {
+   "name": "InviteBoard",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     10,
+     7,
+     0.6
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       38,
+       5,
+       0
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.1,
+     0.06,
+     0.06
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   }
+  },
+  {
+   "name": "Spawn",
+   "className": "SpawnLocation",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     10,
+     1,
+     10
+    ],
+    "Transparency": 1,
+    "CanCollide": false,
+    "Neutral": true,
+    "Duration": 0,
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       0.5,
+       24
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "TorchPost1",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.5,
+     8,
+     1.5
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -30,
+       4,
+       -30
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.15,
+     0.1,
+     0.08
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   }
+  },
+  {
+   "name": "TorchFire1",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.2,
+     1.2,
+     1.2
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -30,
+       8.6,
+       -30
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.9,
+     0.4,
+     0.1
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": false
+   },
+   "children": [
+    {
+     "name": "Fire",
+     "className": "Fire",
+     "properties": {
+      "Size": 4,
+      "Heat": 6,
+      "Color": [
+       0.9,
+       0.35,
+       0.1
+      ],
+      "SecondaryColor": [
+       0.5,
+       0.05,
+       0.05
+      ]
+     }
+    },
+    {
+     "name": "Light",
+     "className": "PointLight",
+     "properties": {
+      "Range": 22,
+      "Brightness": 2.2,
+      "Color": [
+       1,
+       0.5,
+       0.25
+      ],
+      "Shadows": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "TorchPost2",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.5,
+     8,
+     1.5
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       30,
+       4,
+       -30
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.15,
+     0.1,
+     0.08
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   }
+  },
+  {
+   "name": "TorchFire2",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.2,
+     1.2,
+     1.2
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       30,
+       8.6,
+       -30
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.9,
+     0.4,
+     0.1
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": false
+   },
+   "children": [
+    {
+     "name": "Fire",
+     "className": "Fire",
+     "properties": {
+      "Size": 4,
+      "Heat": 6,
+      "Color": [
+       0.9,
+       0.35,
+       0.1
+      ],
+      "SecondaryColor": [
+       0.5,
+       0.05,
+       0.05
+      ]
+     }
+    },
+    {
+     "name": "Light",
+     "className": "PointLight",
+     "properties": {
+      "Range": 22,
+      "Brightness": 2.2,
+      "Color": [
+       1,
+       0.5,
+       0.25
+      ],
+      "Shadows": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "TorchPost3",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.5,
+     8,
+     1.5
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -30,
+       4,
+       30
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.15,
+     0.1,
+     0.08
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   }
+  },
+  {
+   "name": "TorchFire3",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.2,
+     1.2,
+     1.2
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -30,
+       8.6,
+       30
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.9,
+     0.4,
+     0.1
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": false
+   },
+   "children": [
+    {
+     "name": "Fire",
+     "className": "Fire",
+     "properties": {
+      "Size": 4,
+      "Heat": 6,
+      "Color": [
+       0.9,
+       0.35,
+       0.1
+      ],
+      "SecondaryColor": [
+       0.5,
+       0.05,
+       0.05
+      ]
+     }
+    },
+    {
+     "name": "Light",
+     "className": "PointLight",
+     "properties": {
+      "Range": 22,
+      "Brightness": 2.2,
+      "Color": [
+       1,
+       0.5,
+       0.25
+      ],
+      "Shadows": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "TorchPost4",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.5,
+     8,
+     1.5
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       30,
+       4,
+       30
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.15,
+     0.1,
+     0.08
+    ],
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   }
+  },
+  {
+   "name": "TorchFire4",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     1.2,
+     1.2,
+     1.2
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       30,
+       8.6,
+       30
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.9,
+     0.4,
+     0.1
+    ],
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "CanCollide": false
+   },
+   "children": [
+    {
+     "name": "Fire",
+     "className": "Fire",
+     "properties": {
+      "Size": 4,
+      "Heat": 6,
+      "Color": [
+       0.9,
+       0.35,
+       0.1
+      ],
+      "SecondaryColor": [
+       0.5,
+       0.05,
+       0.05
+      ]
+     }
+    },
+    {
+     "name": "Light",
+     "className": "PointLight",
+     "properties": {
+      "Range": 22,
+      "Brightness": 2.2,
+      "Color": [
+       1,
+       0.5,
+       0.25
+      ],
+      "Shadows": true
+     }
+    }
+   ]
+  }
+ ]
+}

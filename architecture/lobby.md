@@ -54,7 +54,7 @@ All new code; one job per module.
 | `shared/PartyLogic` | both | pure party rules (join, leave, leader handover, ready, can-start check, size per mode) — unit-tested with Lune |
 | `shared/MatchTicket` | both | encode / decode / validate the match choice (`{mode, map, difficulty, rules, partyId}`), ≤ 200 chars JSON |
 | `server/lobby/PartyService` | lobby | parties in this server: create, invite accept, join request, leave, kick (leader), ready, pick; replicates party state with attributes on a `ReplicatedStorage.Parties` folder |
-| `server/lobby/InviteService` | lobby | validates "invite" intent, nothing more (the prompt itself is client-side); on join, reads `GetJoinData()` (`ReferredByPlayerId` / our LaunchData `{p = partyId}`) and puts the friend in the inviter's party if there is room |
+| ~~`server/lobby/InviteService`~~ (built inside PartyService: `arrive()`) | lobby | validates "invite" intent, nothing more (the prompt itself is client-side); on join, reads `GetJoinData()` (`ReferredByPlayerId` / our LaunchData `{p = partyId}`) and puts the friend in the inviter's party if there is room |
 | `server/lobby/LaunchService` | lobby | START: re-checks the party, makes a `ReservedServerId` (GUID), saves profiles, `TeleportAsync(MATCH_PLACE, members, options{ReservedServerId, TeleportData = ticket})`, retries / reports `TeleportInitFailed` |
 | `server/lobby/OpenServersService` | lobby | memory-store open-servers list, JOIN A SERVER and QUICK PLAY (below) |
 | `server/match/MatchJoin` | match | runs before `MapSelect`: reads the ticket from the first arrivals' join data, validates it, and hands MapSelect the map / mode / difficulty / rules so no menu pick is needed; records `partyId` for "back to lobby" |
@@ -99,6 +99,14 @@ All new code; one job per module.
   memory-store "open matches" list).
 - **Studio:** with no published places the lobby shows the party and the map table, but START / JOIN A SERVER / QUICK PLAY across servers say
   "Publish the game to start matches" instead of failing.
+
+## Build status (2026-12-07)
+
+Built: steps 1, 2, 3 (greybox), 4 (PartyService with invite arrival, PLAY / YOUR SERVER / JOIN A SERVER screens,
+LobbyHud), 5 (LaunchService) and 6 (OpenServersService) as code. Not yet tested in Studio. START, cross-server JOIN and
+BACK TO LOBBY wait for the place ids (`LobbyConfig.LOBBY_PLACE_ID`, `MATCH_PLACE_ID`). Not built: the walk-up "press E
+→ join party" request (v1 uses invites, FILL and the server list instead). Build: `rojo build maps/lobby/lobby.project.json
+-o builds/lobby.rbxlx`; greybox: `python -I maps/lobby/tools/build_greybox.py`.
 
 ## Build order (after approval)
 

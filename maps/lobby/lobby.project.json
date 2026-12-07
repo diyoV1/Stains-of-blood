@@ -1,0 +1,22 @@
+{
+  "name": "stains-of-blood+lobby",
+  "tree": {
+    "$path": "../../default.project.json",
+    "Workspace": {
+      "$className": "Workspace",
+      "LobbyHub": {
+        "$path": "hub/Hub.model.json"
+      }
+    },
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "Ambient": [0.12, 0.09, 0.1],
+        "Brightness": 0.6,
+        "ClockTime": 0.5,
+        "FogColor": [0.08, 0.05, 0.06],
+        "FogEnd": 220
+      }
+    }
+  }
+}

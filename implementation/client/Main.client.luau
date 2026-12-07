@@ -44,6 +44,28 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 while ReplicatedStorage:GetAttribute("ServerReady") ~= true do
 	ReplicatedStorage:GetAttributeChangedSignal("ServerReady"):Wait()
 end
+-- D-117: the Lobby place has no game: after WALK IN LOBBY only movement and the lobby overlay start.
+if ReplicatedStorage:GetAttribute("GameMode") == "Lobby" then
+	require(script.Parent:WaitForChild("MainMenu"):WaitForChild("SettingsSync")).start()
+	local function startLobby()
+		local movement = script.Parent:WaitForChild("Movement")
+		require(movement:WaitForChild("MovementController")).start()
+		require(movement:WaitForChild("CameraFeelController")).start()
+		require(script.Parent:WaitForChild("Lobby"):WaitForChild("LobbyHud")).start()
+	end
+	if player:GetAttribute("MenuOpen") == false then
+		startLobby()
+	else
+		local conn: RBXScriptConnection
+		conn = player:GetAttributeChangedSignal("MenuOpen"):Connect(function()
+			if player:GetAttribute("MenuOpen") == false then
+				conn:Disconnect()
+				startLobby()
+			end
+		end)
+	end
+	return
+end
 -- D-049: load the saved settings and save every change
 require(script.Parent:WaitForChild("MainMenu"):WaitForChild("SettingsSync")).start()
 -- HUD hides itself while MenuOpen is true, so it can start right away.

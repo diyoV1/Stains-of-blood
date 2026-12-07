@@ -44,6 +44,27 @@ for _, name in { "OwnerService", "CamoService", "ProfileService", "KitService", 
 	svc.init()
 	svc.start()
 end
+-- D-117: the Lobby place (Workspace.LobbyHub, maps/lobby/lobby.project.json) runs only the lobby services: parties,
+-- the open-servers list and the match launch. No map, no zombies, no weapons.
+if Workspace:FindFirstChild("LobbyHub") then
+	local lobby = script.Parent:WaitForChild("lobby")
+	local list = {}
+	for _, name in { "PartyService", "LaunchService", "OpenServersService" } do
+		local svc = require(lobby:WaitForChild(name)) :: any
+		svc.init()
+		table.insert(list, svc)
+	end
+	for _, svc in list do
+		svc.start()
+	end
+	local PartyService = require(lobby:WaitForChild("PartyService")) :: any
+	local LaunchService = require(lobby:WaitForChild("LaunchService")) :: any
+	PartyService.setHooks(LaunchService.launch, function() end)
+	ReplicatedStorage:SetAttribute("GameMode", "Lobby")
+	ReplicatedStorage:SetAttribute("ServerReady", true)
+	print("[Main] lobby place ready")
+	return
+end
 -- D-065: an all-maps place waits here for the first player's map choice (moves it to Workspace.Map).
 require(script.Parent:WaitForChild("MapSelect")).resolve()
 
