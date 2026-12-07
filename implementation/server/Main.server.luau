@@ -38,8 +38,8 @@ task.spawn(NPCService.prepareTemplate)
 -- D-110: KitService (weapon kits) too; it is not in SERVICES, it only runs here.
 -- D-111: OwnerService (owner unlocks + test panel) first, so the others can ask it who the owner is.
 local EARLY: { [string]: boolean } = { CamoService = true, ProfileService = true }
--- D-117: ReturnService (BACK TO LOBBY) needs no map either.
-for _, name in { "OwnerService", "CamoService", "ProfileService", "KitService", "ReturnService" } do
+-- D-117: ReturnService (BACK TO LOBBY) needs no map either. D-118: CosmeticsService (LOCKER) neither.
+for _, name in { "OwnerService", "CamoService", "ProfileService", "KitService", "ReturnService", "CosmeticsService" } do
 	local svc = require(script.Parent:WaitForChild(name)) :: any
 	svc.init()
 	svc.start()

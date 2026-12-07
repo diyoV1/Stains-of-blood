@@ -84,6 +84,27 @@ local function bannerFacts(player: Player, p: Profile.Profile): { [string]: numb
 	)
 end
 
+-- D-118: the same facts for the LOCKER (CosmeticsService adds katana numbers). nil until the profile loaded.
+function ProfileService.facts(player: Player): { [string]: number }?
+	local entry = entries[player]
+	if entry == nil or not entry.loaded then
+		return nil
+	end
+	return bannerFacts(player, entry.profile)
+end
+
+-- D-118: Blood Sigils are paid where XP is (rounds survived, rank-ups, victories); CosmeticsService sets this.
+local sigilHook: ((Player, string) -> ())? = nil
+function ProfileService.setSigilHook(fn: (Player, string) -> ())
+	sigilHook = fn
+end
+local function sigils(player: Player, why: string)
+	local h = sigilHook
+	if h then
+		task.spawn(h, player, why)
+	end
+end
+
 local function mirror(player: Player, p: Profile.Profile)
 	for _, f in C.FIELDS do
 		player:SetAttribute(C.ATTRIBUTE_PREFIX .. f, (p :: any)[f])
@@ -217,6 +238,7 @@ function ProfileService.endGame(round: number, victory: boolean)
 		if player.Parent then
 			local record = L.endGame(entry.profile, round, victory)
 			if victory then
+				sigils(player, "victory")
 				entry.profile.XP += C.XP.VICTORY -- D-098 (mirrored just below)
 				player:SetAttribute("GameXP", ((player:GetAttribute("GameXP") :: number?) or 0) + C.XP.VICTORY)
 			end
@@ -264,6 +286,9 @@ function ProfileService.addXp(player: Player, amount: number)
 	if after > before and r then
 		r:FireClient(player, after, L.title(after))
 	end
+	for _ = before + 1, after do
+		sigils(player, "rank")
+	end
 end
 
 -- D-101: a new game starts the per-game XP count again.
@@ -293,6 +318,7 @@ function ProfileService.onRoundEnded(round: number)
 		local life = player:GetAttribute("LifeState")
 		if player.Character and (life == nil or life == "Alive") then
 			ProfileService.addXp(player, L.roundXp(round))
+			sigils(player, "round")
 		end
 	end
 end

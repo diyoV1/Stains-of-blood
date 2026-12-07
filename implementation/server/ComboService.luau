@@ -30,6 +30,7 @@ local function stateOf(player: Player): ComboLogic.State
 end
 
 function ComboService.resetPlayer(player: Player)
+	player:SetAttribute("Streak", 0) -- D-118 aura calms down
 	local s = states[player]
 	if s then
 		ComboLogic.reset(s)
@@ -57,6 +58,9 @@ local function onDamaged(info: any)
 		melee = info.damageType == "melee",
 		healthShare = healthShare(player),
 	}, ComboConfig)
+	-- D-118: kill auras flare with the streak (client AuraFx reads these; StreakAt = server time of the last kill)
+	player:SetAttribute("Streak", stateOf(player).streak)
+	player:SetAttribute("StreakAt", workspace:GetServerTimeNow())
 	for _, r in rewards do
 		if r.bonus > 0 then
 			EconomyService.award(player, r.bonus, "combo")

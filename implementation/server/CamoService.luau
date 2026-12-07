@@ -306,8 +306,14 @@ local function loadElementModels()
 			end
 			local container = result :: Instance
 			for _, d in container:GetDescendants() do
-				if d:IsA("LuaSourceContainer") then
+				-- 2026-12-07 (owner: camos "take too much to load"): the Sketchfab pieces carry SurfaceAppearances whose
+				-- maps point at missing assets (rbxassetid://6, 12, 13). Every copy on a gun retried those downloads and
+				-- texture-pack builds (console flood). They never showed (CamoFx paints the pieces Neon), so drop them,
+				-- and any stale TextureID, once here.
+				if d:IsA("LuaSourceContainer") or d:IsA("SurfaceAppearance") then
 					d:Destroy()
+				elseif d:IsA("MeshPart") then
+					d.TextureID = ""
 				end
 			end
 			local model = Instance.new("Model")

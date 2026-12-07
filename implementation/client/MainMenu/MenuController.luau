@@ -28,6 +28,7 @@ local SettingsPanel = require(script.Parent:WaitForChild("SettingsPanel"))
 local CreditsPanel = require(script.Parent:WaitForChild("CreditsPanel"))
 local CamoPanel = require(script.Parent:WaitForChild("CamoPanel")) -- D-105
 local ProfilePanel = require(script.Parent:WaitForChild("ProfilePanel")) -- D-109
+local LockerPanel = require(script.Parent:WaitForChild("LockerPanel")) -- D-118
 local StoryConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("StoryConfig")) -- D-107
 local CardPanel = require(script.Parent:WaitForChild("CardPanel"))
 local GumConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GumConfig"))
@@ -305,7 +306,7 @@ function MenuController.start()
 	local playButton = ButtonFx.create(scaled, "PLAY", UDim2.fromScale(playSize.X, playSize.Y), 1, deps)
 	-- D-116: one column on the left: PLAY, LOADOUT, GUNSMITH, PROFILE, SETTINGS, CREDITS
 	local COLUMN_X = 0.045
-	local PLAY_Y = 0.37
+	local PLAY_Y = if touchOnly then 0.3 else 0.35 -- D-118: room for the 7th button (LOCKER)
 	settingsSize = Vector2.new(settingsSize.X, settingsSize.Y * 0.8)
 	playButton:SetAttribute("Primary", true)
 	playButton.AnchorPoint = Vector2.new(0, 0.5)
@@ -319,11 +320,11 @@ function MenuController.start()
 	loadoutButton.Position = UDim2.fromScale(COLUMN_X, rowY(1))
 	local settingsButton = ButtonFx.create(scaled, "SETTINGS", UDim2.fromScale(settingsSize.X, settingsSize.Y), 3, deps)
 	settingsButton.AnchorPoint = Vector2.new(0, 0.5)
-	settingsButton.Position = UDim2.fromScale(COLUMN_X, rowY(4))
+	settingsButton.Position = UDim2.fromScale(COLUMN_X, rowY(5))
 	-- next-steps #17: credits (CC BY licences) under SETTINGS, same size
 	local creditsButton = ButtonFx.create(scaled, "CREDITS", UDim2.fromScale(settingsSize.X, settingsSize.Y), 4, deps)
 	creditsButton.AnchorPoint = Vector2.new(0, 0.5)
-	creditsButton.Position = UDim2.fromScale(COLUMN_X, rowY(5))
+	creditsButton.Position = UDim2.fromScale(COLUMN_X, rowY(6))
 	-- gap step 19 (2026-12-05): invite friends (Roblox invite prompt), top-right corner
 	local inviteButton =
 		ButtonFx.create(scaled, "INVITE", UDim2.fromScale(settingsSize.X * 0.75, settingsSize.Y * 0.75), 5, deps)
@@ -346,8 +347,20 @@ function MenuController.start()
 	local profileButton = ButtonFx.create(scaled, "PROFILE", UDim2.fromScale(settingsSize.X, settingsSize.Y), 7, deps)
 	profileButton.AnchorPoint = Vector2.new(0, 0.5)
 	profileButton.Position = UDim2.fromScale(COLUMN_X, rowY(3))
-	local mainButtons =
-		{ playButton, loadoutButton, settingsButton, creditsButton, inviteButton, camosButton, profileButton }
+	-- D-118: LOCKER (auras, blades, titles, kill FX, emblems) under PROFILE
+	local lockerButton = ButtonFx.create(scaled, "LOCKER", UDim2.fromScale(settingsSize.X, settingsSize.Y), 8, deps)
+	lockerButton.AnchorPoint = Vector2.new(0, 0.5)
+	lockerButton.Position = UDim2.fromScale(COLUMN_X, rowY(4))
+	local mainButtons = {
+		playButton,
+		loadoutButton,
+		settingsButton,
+		creditsButton,
+		inviteButton,
+		camosButton,
+		profileButton,
+		lockerButton,
+	}
 	-- gap step 20 (2026-12-05): saved records + highest-round top 10 on the left
 	local records = require(script.Parent:WaitForChild("RecordsPanel")).new(scaled)
 	local function setMainSelectable(on: boolean)
@@ -413,6 +426,7 @@ function MenuController.start()
 	end)
 
 	local profile: ProfilePanel.Panel
+	local locker: LockerPanel.Panel
 	local function closeProfile()
 		profile.close()
 		setMainSelectable(true)
@@ -422,11 +436,26 @@ function MenuController.start()
 	end
 	profile = ProfilePanel.new(scaled, deps, closeProfile)
 	profileButton.Activated:Connect(function()
-		if leaving or panel.isOpen() or credits.isOpen() or camos.isOpen() or profile.isOpen() then
+		if leaving or panel.isOpen() or credits.isOpen() or camos.isOpen() or profile.isOpen() or locker.isOpen() then
 			return
 		end
 		setMainSelectable(false)
 		profile.open()
+	end)
+	local function closeLocker()
+		locker.close()
+		setMainSelectable(true)
+		if UserInputService.GamepadEnabled and not leaving then
+			GuiService.SelectedObject = lockerButton
+		end
+	end
+	locker = LockerPanel.new(scaled, deps, closeLocker)
+	lockerButton.Activated:Connect(function()
+		if leaving or panel.isOpen() or credits.isOpen() or camos.isOpen() or profile.isOpen() or locker.isOpen() then
+			return
+		end
+		setMainSelectable(false)
+		locker.open()
 	end)
 
 	---------------------------------------------------------------- 2026-12-04 LOADOUT: pick your hexball pack
@@ -490,7 +519,7 @@ function MenuController.start()
 	end, closeLoadout)
 	refreshLoadout()
 	loadoutButton.Activated:Connect(function()
-		if leaving or panel.isOpen() or credits.isOpen() or camos.isOpen() or profile.isOpen() then
+		if leaving or panel.isOpen() or credits.isOpen() or camos.isOpen() or profile.isOpen() or locker.isOpen() then
 			return
 		end
 		setMainSelectable(false)
@@ -779,7 +808,15 @@ function MenuController.start()
 	end
 	modes.setSubtitle("Pick a mode. Your hexball pack goes with you.")
 	playButton.Activated:Connect(function()
-		if leaving or panel.isOpen() or credits.isOpen() or loadout.isOpen() or camos.isOpen() or profile.isOpen() then
+		if
+			leaving
+			or panel.isOpen()
+			or credits.isOpen()
+			or loadout.isOpen()
+			or camos.isOpen()
+			or profile.isOpen()
+			or locker.isOpen()
+		then
 			return
 		end
 		-- D-117: in the Lobby place PLAY opens CREATE SERVER / JOIN A SERVER / QUICK PLAY; WALK IN LOBBY closes the menu
@@ -855,6 +892,7 @@ function MenuController.start()
 		panel.destroy()
 		credits.destroy()
 		camos.destroy()
+		locker.destroy()
 		loadout.destroy()
 		modes.destroy()
 		if difficultyPanel then

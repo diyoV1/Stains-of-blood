@@ -1,6 +1,6 @@
 # Attachments v2: 40–50 per gun + new gunsmith layout — proposal
 
-Status: **PROPOSED** (waiting for owner approval). Owner request 2026-12-07: "change the layout of the attachments and
+Status: **APPROVED** 2026-12-07 (owner: "layout ok with it"; 40–50 per gun, 5 per gun, 8 slots as proposed). Owner request 2026-12-07: "change the layout of the attachments and
 it's not that much of them, add more like 40-50 attachment per weapon". Builds on D-110 (weapon kits) and the
 system attachments (Glide Stock, Punch Rounds…). Our own list, names and numbers [HYPOTHESIS]; the idea of a weapon kit
 comes from BO3 [STOCK].

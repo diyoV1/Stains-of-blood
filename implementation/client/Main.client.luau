@@ -9,6 +9,8 @@ local MenuController = require(script.Parent:WaitForChild("MainMenu"):WaitForChi
 require(script.Parent:WaitForChild("Weapon"):WaitForChild("CamoPreload")).start() -- 2026-12-06 camo images load early
 -- 2026-12-06: camo animations (atoms, elemental pieces) also run in the menu's gunsmith preview, not only in a match
 require(script.Parent:WaitForChild("Weapon"):WaitForChild("CamoFx")).start()
+-- D-118: kill auras on every player (lobby and match)
+require(script.Parent:WaitForChild("Cosmetics"):WaitForChild("AuraFx")).start()
 
 local player = Players.LocalPlayer
 
