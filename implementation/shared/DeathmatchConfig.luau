@@ -23,6 +23,20 @@ local DeathmatchConfig = {
 	-- every spawn gets one primary from this list (random) and the sidearm; ammo is full each life
 	PRIMARIES = { "harrow_smg", "bastion_ar", "ridgeback_ar", "gravel_12", "warden_dmr" },
 	SIDEARM = "cinder_p9",
+	-- D-119: your MAIN GUN is your free-for-all primary when it is one of these regular guns (no wonder weapons,
+	-- launchers or the blade: PvP stays fair); anything else gets a random PRIMARIES gun as before.
+	MAIN_GUN_OK = {
+		"harrow_smg",
+		"bastion_ar",
+		"ridgeback_ar",
+		"gravel_12",
+		"warden_dmr",
+		"bulwark_lmg",
+		"thresher_rx",
+		"wasp_mp",
+		"hushline_pdw",
+		"quartet_sg",
+	},
 	SPAWN_TAG_FOLDER = "DMSpawns", -- Workspace.Map.DMSpawns: parts that mark spawn points (hidden at start)
 	KILLFEED_KEEP = 5,
 	-- D-103 rules, picked in the menu with the PvP map (MapSelect.Choose(mapId, rulesId)) and published as
@@ -121,6 +135,14 @@ function Logic.isRules(id: any): boolean
 		end
 	end
 	return false
+end
+
+-- D-119: the free-for-all primary: the player's main gun when allowed, else `random` (a PRIMARIES pick).
+function Logic.primaryFor(mainGun: any, random: string): string
+	if type(mainGun) == "string" and table.find(DeathmatchConfig.MAIN_GUN_OK, mainGun) then
+		return mainGun
+	end
+	return random
 end
 
 -- Kills needed to win under these rules.

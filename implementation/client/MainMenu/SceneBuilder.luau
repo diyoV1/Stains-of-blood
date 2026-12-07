@@ -335,7 +335,7 @@ function SceneBuilder.build(): Scene
 		end
 		local s = t * MenuConfig.CAMERA_DRIFT_SPEED
 		local pos = origin
-			+ Vector3.new(math.sin(s * 0.12) * 7, 5.5 + math.sin(s * 0.09) * 0.8, 26 + math.cos(s * 0.1) * 2)
+			+ Vector3.new(math.sin(s * 0.12) * 2.5, 5.5 + math.sin(s * 0.09) * 0.6, 26 + math.cos(s * 0.1) * 1.5) -- D-119: calmer, the lineup stays framed
 		local look = origin + Vector3.new(math.sin(s * 0.08) * 2.5, 5.5, -4)
 		camera.CFrame = CFrame.lookAt(pos, look)
 		camera.Focus = CFrame.new(look)

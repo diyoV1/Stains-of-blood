@@ -20,6 +20,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local C = require(Shared:WaitForChild("CosmeticsConfig"))
 local CamoConfig = require(Shared:WaitForChild("CamoConfig"))
 local OwnerService = require(script.Parent:WaitForChild("OwnerService"))
+local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
 local ProfileService = require(script.Parent:WaitForChild("ProfileService"))
 
 local L = C.logic
@@ -33,6 +34,7 @@ type Entry = {
 	bought: { [string]: boolean },
 	eq: { [string]: string },
 	sigils: number,
+	mainGun: string, -- D-119
 	passes: { [string]: boolean },
 	loaded: boolean,
 	dirty: boolean,
@@ -87,6 +89,16 @@ local function publish(player: Player, e: Entry)
 	player:SetAttribute("Cos_Owned", HttpService:JSONEncode(list))
 	player:SetAttribute("Cos_Facts", HttpService:JSONEncode(f))
 	player:SetAttribute(C.SIGIL_ATTRIBUTE, e.sigils)
+	player:SetAttribute(C.MAIN_GUN_ATTRIBUTE, e.mainGun)
+end
+
+-- D-119: any base (not forged) gun of WeaponConfig can be the MAIN GUN.
+local function validGun(id: any): boolean
+	if type(id) ~= "string" or #id > 64 then
+		return false
+	end
+	local def = WeaponConfig.get(id) :: any
+	return def ~= nil and not def.FORGED
 end
 
 -- Live pass checks (never saved). Missing pass ids (0) are skipped.
@@ -99,11 +111,15 @@ local function checkPasses(player: Player, e: Entry)
 	end
 end
 
-local function sanitize(raw: any): ({ [string]: boolean }, { [string]: string }, number)
+local function sanitize(raw: any): ({ [string]: boolean }, { [string]: string }, number, string)
 	local bought: { [string]: boolean } = {}
 	local eq: { [string]: string } = {}
 	local s = 0
+	local mg = C.MAIN_GUN_DEFAULT
 	if type(raw) == "table" then
+		if validGun(raw.mg) then
+			mg = raw.mg
+		end
 		if type(raw.b) == "table" then
 			for id, v in raw.b do
 				local item = L.get(id)
@@ -125,7 +141,7 @@ local function sanitize(raw: any): ({ [string]: boolean }, { [string]: string },
 			s = math.clamp(math.floor(raw.s), 0, 10_000_000)
 		end
 	end
-	return bought, eq, s
+	return bought, eq, s, mg
 end
 
 local function load(player: Player)
@@ -133,6 +149,7 @@ local function load(player: Player)
 		bought = {},
 		eq = {},
 		sigils = 0,
+		mainGun = C.MAIN_GUN_DEFAULT,
 		passes = {},
 		loaded = false,
 		dirty = false,
@@ -147,8 +164,8 @@ local function load(player: Player)
 				return st:GetAsync("u" .. player.UserId)
 			end)
 			if ok then
-				local b, eq, s = sanitize(result)
-				e.bought, e.eq = b, eq
+				local b, eq, s, mg = sanitize(result)
+				e.bought, e.eq, e.mainGun = b, eq, mg
 				e.sigils += s -- keep sigils earned while loading
 				break
 			elseif attempt == 3 then
@@ -171,7 +188,7 @@ local function save(player: Player, e: Entry)
 		return
 	end
 	e.dirty = false
-	local data = { b = e.bought, e = e.eq, s = e.sigils }
+	local data = { b = e.bought, e = e.eq, s = e.sigils, mg = e.mainGun }
 	local ok, err = pcall(function()
 		st:SetAsync("u" .. player.UserId, data, { player.UserId })
 	end)
@@ -229,6 +246,18 @@ function CosmeticsService.init()
 	local buyPass = Instance.new("RemoteEvent")
 	buyPass.Name = "BuyPass"
 	buyPass.Parent = folder
+	local setMain = Instance.new("RemoteEvent") -- D-119 SET AS MAIN (GUNSMITH)
+	setMain.Name = "SetMainGun"
+	setMain.Parent = folder
+	setMain.OnServerEvent:Connect(function(player: Player, id: any)
+		local e = entries[player]
+		if e == nil or not allowed(e) or not validGun(id) then
+			return
+		end
+		e.mainGun = id
+		e.dirty = true
+		player:SetAttribute(C.MAIN_GUN_ATTRIBUTE, id)
+	end)
 	local notice = Instance.new("RemoteEvent")
 	notice.Name = "Notice"
 	notice.Parent = folder

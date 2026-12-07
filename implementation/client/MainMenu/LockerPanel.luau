@@ -365,7 +365,16 @@ function LockerPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (
 
 	local conns: { RBXScriptConnection } = {}
 	for _, attr in
-		{ "Cos_Owned", "Cos_Facts", C.SIGIL_ATTRIBUTE, "Cos_aura", "Cos_blade", "Cos_title", "Cos_killfx", "Cos_emblem" }
+		{
+			"Cos_Owned",
+			"Cos_Facts",
+			C.SIGIL_ATTRIBUTE,
+			"Cos_aura",
+			"Cos_blade",
+			"Cos_title",
+			"Cos_killfx",
+			"Cos_emblem",
+		}
 	do
 		table.insert(
 			conns,

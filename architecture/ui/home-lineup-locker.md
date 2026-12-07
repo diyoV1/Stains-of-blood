@@ -1,6 +1,6 @@
 # Home screen with party lineup, MAIN GUN, LOCKER 3D preview — wireframes
 
-Status: **PROPOSED** (waiting for owner approval). Owner request 2026-12-07: "make a 3D model so I can view everything
+Status: **APPROVED** 2026-12-07 (owner: lineup "Yes, build it"; MAIN GUN = show-off + Versus starting gun, zombies keep the pistol; LOCKER try-on of every item, locked ones too). Owner request 2026-12-07: "make a 3D model so I can view everything
 (title …) so the player sees what his skin looks like; for the home page put the gun equipped …; make a main gun that
 the player equips; in the main [screen] show the profile with a small preview of his banner and cosmetics; in the lobby
 when all 4 players are there they can see each other before they start, like a Fortnite lobby". Ideas common to

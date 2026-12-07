@@ -8,6 +8,22 @@ return function(T: typeof(TestHarness))
 	local describe, it, expect = T.describe, T.it, T.expect
 	local L = DM.logic
 
+	describe("DeathmatchConfig.primaryFor (D-119 main gun)", function()
+		it("uses the main gun when it is a regular gun, else the random pick", function()
+			expect(L.primaryFor("bulwark_lmg", "bastion_ar")).toBe("bulwark_lmg")
+			expect(L.primaryFor("arc_caster", "bastion_ar")).toBe("bastion_ar")
+			expect(L.primaryFor("nightcleaver", "bastion_ar")).toBe("bastion_ar")
+			expect(L.primaryFor(nil, "gravel_12")).toBe("gravel_12")
+		end)
+		it("every allowed main gun is a real primary (not the sidearm)", function()
+			for _, id in DM.MAIN_GUN_OK do
+				expect(id == DM.SIDEARM).toBe(false)
+			end
+			for _, id in DM.PRIMARIES do
+				expect(table.find(DM.MAIN_GUN_OK, id) ~= nil).toBe(true)
+			end
+		end)
+	end)
 	describe("DeathmatchConfig.damage", function()
 		it("head hits do more than body, body more than limbs", function()
 			local head, body, limb = L.damage(38, 1, "head"), L.damage(38, 1, "torso_upper"), L.damage(38, 1, "legs")

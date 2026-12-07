@@ -134,6 +134,11 @@ function MenuController.start()
 
 	---------------------------------------------------------------- 3D backdrop
 	local scene = SceneBuilder.build()
+	-- D-119: your party (or this server's players) on pads in front of the camera, with auras, main guns, plaques
+	local lineupMod = script.Parent.Parent:FindFirstChild("Cosmetics")
+	local lineup = if lineupMod
+		then (require(lineupMod:WaitForChild("HomeLineup")) :: any).start(MenuConfig.SCENE_ORIGIN)
+		else nil
 
 	---------------------------------------------------------------- GUIs
 	local backdrop = newGui("MainMenuBackdrop", 100, false)
@@ -905,6 +910,9 @@ function MenuController.start()
 			rulesPanel.destroy()
 		end
 		sounds.destroy()
+		if lineup then
+			lineup.destroy()
+		end
 		scene.destroy() -- restores Lighting, Atmosphere, FOV and the previous camera type
 		content:Destroy()
 		backdrop:Destroy()

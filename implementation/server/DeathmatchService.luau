@@ -119,7 +119,7 @@ local function spawnPlayer(player: Player)
 	if rules == "gungame" then
 		WeaponService.giveLoadout(player, { L.gunFor(stat(player, "DMKills")) }) -- D-103: your place on the ladder
 	else
-		local primary = C.PRIMARIES[math.random(1, #C.PRIMARIES)]
+		local primary = L.primaryFor(player:GetAttribute("MainGun"), C.PRIMARIES[math.random(1, #C.PRIMARIES)]) -- D-119
 		WeaponService.giveLoadout(player, { primary, C.SIDEARM })
 	end
 	humanoid.Died:Connect(function()

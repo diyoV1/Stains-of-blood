@@ -353,6 +353,9 @@ local CosmeticsConfig = {
 		[string]: number,
 	},
 	KATANA_ID = "nightcleaver",
+	-- D-119: MAIN GUN (show-off on HOME / PROFILE / lineup; Versus primary when DeathmatchConfig allows it)
+	MAIN_GUN_ATTRIBUTE = "MainGun",
+	MAIN_GUN_DEFAULT = "bastion_ar",
 	-- Blood Sigils earned in play (CosmeticsService); never sold for Robux.
 	SIGILS = { PER_ROUND = 2, PER_BOSS = 25, PER_RANK_UP = 50, PER_VICTORY = 150, PER_DAILY = 30 },
 	ATTRIBUTE_PREFIX = "Cos_", -- equipped item per kind: Player attributes Cos_aura, Cos_blade, ...
