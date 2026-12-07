@@ -619,6 +619,15 @@ local function build()
 	t.Visible = false
 	t.ZIndex = 5
 	toast = t
+	-- Frees the mouse from the first-person camera while these screens are open (a visible Modal button unlocks the
+	-- cursor; it stops when the ScreenGui is disabled). Same trick as OwnerPanel / PhoneController.
+	local modal = Instance.new("TextButton")
+	modal.Name = "CursorUnlock"
+	modal.Size = UDim2.fromOffset(0, 0)
+	modal.BackgroundTransparency = 1
+	modal.Text = ""
+	modal.Modal = true
+	modal.Parent = g
 	g.Parent = player:WaitForChild("PlayerGui")
 
 	-- re-render when my party or any party attribute changes
