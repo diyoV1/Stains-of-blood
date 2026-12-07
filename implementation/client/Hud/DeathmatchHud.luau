@@ -111,34 +111,74 @@ function DeathmatchHud.start()
 	local order = 0
 	local remote = folder:WaitForChild("KillFeed", 10)
 	if remote and remote:IsA("RemoteEvent") then
-		remote.OnClientEvent:Connect(function(killer: any, victim: any, _weaponId: any, head: any)
+		remote.OnClientEvent:Connect(function(killer: any, victim: any, weaponId: any, head: any)
 			if type(victim) ~= "string" then
 				return
 			end
 			order -= 1
-			local line = Instance.new("TextLabel")
-			line.LayoutOrder = order
-			line.Size = UDim2.fromScale(1, 0.17)
-			line.BackgroundColor3 = Color3.fromRGB(14, 8, 8)
-			line.BackgroundTransparency = 0.4
-			line.FontFace = FONT
-			line.TextScaled = true
-			line.TextXAlignment = Enum.TextXAlignment.Right
 			local k = if type(killer) == "string" and killer ~= "" and killer ~= victim then killer else nil
-			line.Text = if k
-				then string.format("%s  %s  %s ", k, if head == true then "✛ HEADSHOT" else "✕", victim)
-				else string.format("%s  fell ", victim)
 			local involved = k == player.Name or victim == player.Name
 			if k and victim == player.Name then
 				showCard(k, if head == true then "KILLED YOU  -  HEADSHOT" else "KILLED YOU")
 			elseif k == player.Name then
 				showCard(victim, if head == true then "YOU KILLED  -  HEADSHOT" else "YOU KILLED")
 			end
-			line.TextColor3 = if involved then Color3.fromRGB(255, 214, 120) else BONE
+			-- 2026-12-07 kill-feed icon box: killer  [GUN ✛]  victim (the box shows the weapon and a headshot mark)
+			local nameColor = if involved then Color3.fromRGB(255, 214, 120) else BONE
+			local line = Instance.new("Frame")
+			line.LayoutOrder = order
+			line.Size = UDim2.fromScale(1, 0.17)
+			line.BackgroundColor3 = Color3.fromRGB(14, 8, 8)
+			line.BackgroundTransparency = 0.4
+			line.BorderSizePixel = 0
+			local row = Instance.new("UIListLayout")
+			row.FillDirection = Enum.FillDirection.Horizontal
+			row.HorizontalAlignment = Enum.HorizontalAlignment.Right
+			row.VerticalAlignment = Enum.VerticalAlignment.Center
+			row.SortOrder = Enum.SortOrder.LayoutOrder
+			row.Padding = UDim.new(0.015, 0)
+			row.Parent = line
+			local function piece(text: string, color: Color3, order_: number, box: boolean): TextLabel
+				local t = Instance.new("TextLabel")
+				t.LayoutOrder = order_
+				t.AutomaticSize = Enum.AutomaticSize.X
+				t.Size = UDim2.fromScale(0, if box then 0.8 else 0.9)
+				t.BackgroundTransparency = if box then 0.1 else 1
+				t.BackgroundColor3 = if head == true then Color3.fromRGB(120, 18, 14) else Color3.fromRGB(46, 36, 32)
+				t.BorderSizePixel = 0
+				t.FontFace = FONT
+				t.TextScaled = false
+				t.TextSize = if box then 13 else 16
+				t.TextColor3 = color
+				t.Text = text
+				t.Parent = line
+				if box then
+					local pad = Instance.new("UIPadding")
+					pad.PaddingLeft = UDim.new(0, 6)
+					pad.PaddingRight = UDim.new(0, 6)
+					pad.Parent = t
+					local c = Instance.new("UICorner")
+					c.CornerRadius = UDim.new(0, 4)
+					c.Parent = t
+					local st = Instance.new("UIStroke")
+					st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+					st.Color = if head == true then Color3.fromRGB(255, 80, 60) else Color3.fromRGB(110, 90, 80)
+					st.Parent = t
+				end
+				return t
+			end
+			if k then
+				piece(k, nameColor, 1, false)
+				local gun = if type(weaponId) == "string" and weaponId ~= "" then gunName(weaponId) else "?"
+				piece(gun .. (if head == true then "  ✛" else ""), BONE, 2, true)
+				piece(victim .. " ", nameColor, 3, false)
+			else
+				piece(victim .. "  fell ", nameColor, 1, false)
+			end
 			line.Parent = feedFrame
 			local lines = {}
 			for _, c in feedFrame:GetChildren() do
-				if c:IsA("TextLabel") then
+				if c:IsA("Frame") then
 					table.insert(lines, c)
 				end
 			end

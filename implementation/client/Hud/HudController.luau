@@ -95,13 +95,21 @@ function HudController.start()
 		end
 	end
 
-	local minimap = Minimap.new(shake, touch)
-	local round = RoundBanner.new(shake, ctx, startShake)
+	-- 2026-12-07: PvP has no zombies, rounds or Blood: no minimap (zombie dots), no round banner, no points row
+	local pvp = game:GetService("ReplicatedStorage"):GetAttribute("GameMode") == "Deathmatch"
+	local minimap = if pvp then nil else Minimap.new(shake, touch)
+	local round = if pvp then nil else RoundBanner.new(shake, ctx, startShake)
 	local vignette = DamageVignette.new(overlayRoot)
 	HitDirection.new(overlayRoot) -- UI pass 2026-12-04: red arc toward the zombie that hit you
 	GumToast.new(scaled) -- 2026-12-04 hexball pick-up card + active list
 	InventoryHud.new(scaled, ctx) -- 2026-12-04 armor, bandage / medkit slots, bag card (B)
 	local status = StatusPanel.new(shake, ctx, vignette.hit)
+	if pvp then
+		local points = shake:FindFirstChild("Points", true)
+		if points and points:IsA("GuiObject") then
+			points.Visible = false
+		end
+	end
 	GunPanel.new(shake, ctx) -- attribute-driven, no per-frame work
 	local fx = CenterFx.new(shake, ctx)
 	centerFx = fx
@@ -126,8 +134,12 @@ function HudController.start()
 		if not gui.Enabled then
 			return
 		end
-		minimap.step(dt)
-		round.step(dt)
+		if minimap then
+			minimap.step(dt)
+		end
+		if round then
+			round.step(dt)
+		end
 		status.step(dt)
 		if shakeLeft > 0 then
 			shakeLeft = math.max(0, shakeLeft - dt)
