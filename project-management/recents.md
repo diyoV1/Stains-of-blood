@@ -5,6 +5,28 @@ Claude adds an entry at the end of every session (before the last commit). Keep 
 
 ---
 
+## 2026-12-07 (night, last) — main PC
+
+**Done (owner: "do what you can do"; all pre-approved, each its own commit, 615 tests pass):**
+- LOCKER BLADES fix: the katana is raised with its flat side to the camera, blade skins glow from every angle.
+- PvP: zombie HUD hidden (minimap, round banner, Blood); kill feed shows killer [GUN ✛] victim.
+- D-123 ping to mark: J / middle mouse / D-pad right / touch "Ping"; hold = HELP.
+- D-124 rescue / extraction ending: Rescue Radio at spawn from round 15 (2500 Blood), 2 min, board at the landing zone.
+- D-125 lore: 15 notes / tapes / radios (Hollowmere 6, Zone-7 6, Test Arena 3), saved, kept in the phone's MESSAGES.
+- D-126 STORY Chapter 2 "The Beating Core" on Zone-7 (menu card is open now).
+- D-127 map special zombies: Grave Robber (Hollowmere, steals Blood) and Hot One (Zone-7, radiation).
+
+**Next (needs you or Studio on a zombie map):**
+1. Click Connect in Rojo, open `builds/all-maps.rbxlx` (rebuild it first), play Hollowmere + Zone-7. Try: ping, the
+   radio at round 15 (owner panel F8 can skip rounds), a lore piece, a Grave Robber / Hot One, STORY Chapter 2.
+2. Then I can do the Studio passes: phone + controller, performance with 24 zombies, balance.
+3. Owner items: sounds (ID verification), publish, badge / pass ids, 2-player test, store page.
+
+**Notes:** nothing seen in Studio for D-123..D-127 (Studio had only the lobby open). Git prints a harmless
+"bad tree object" from background maintenance after each commit; history is complete.
+
+---
+
 ## 2026-12-07 (night, later) — main PC
 
 **Done (D-122, APPROVED by owner pre-approval):**
