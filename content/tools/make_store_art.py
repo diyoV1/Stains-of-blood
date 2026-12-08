@@ -281,7 +281,8 @@ def icon(path):
     img.save(path)
 
 
-thumbnail(os.path.join(OUT, "thumbnail_1920x1080.png"), "main")
-thumbnail(os.path.join(OUT, "thumbnail_story_1920x1080.png"), "story")
-icon(os.path.join(OUT, "icon_512.png"))
-print("wrote", OUT)
+if __name__ == "__main__":
+    thumbnail(os.path.join(OUT, "thumbnail_1920x1080.png"), "main")
+    thumbnail(os.path.join(OUT, "thumbnail_story_1920x1080.png"), "story")
+    icon(os.path.join(OUT, "icon_512.png"))
+    print("wrote", OUT)
