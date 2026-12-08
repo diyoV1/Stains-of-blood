@@ -1,5 +1,6 @@
-"""Store art v2 (owner 2026-12-08: "dont look like a zombie game"): Roblox-style blocky zombies (green skin, glowing red
-eyes, torn bloody clothes, arms out) charging a survivor who is shooting, under a red moon. Original art from code.
+"""Store art v2: Roblox-style blocky zombies (green skin, glowing red eyes, torn clothes, arms out) closing in on a
+survivor with a flashlight, under a red moon. Original art from code.
+SAFE version: Roblox moderation (2026-12-08) rejected blood, wounds and shooting, so there is none of that here.
 Run:  python -I content/tools/store_art_v2.py <output folder>
 """
 import math
@@ -38,7 +39,6 @@ def zombie(img, d, glow, x, ground, u, rng, f=0.0, lunge=0.0):
     skin = rng.choice([(104, 150, 74), (120, 160, 90), (96, 130, 70), (130, 150, 96)])
     shirt = rng.choice([(70, 90, 130), (110, 84, 60), (190, 190, 180), (60, 70, 60), (130, 40, 40)])
     pants = rng.choice([(40, 50, 90), (50, 44, 40), (30, 30, 34)])
-    blood = (120, 8, 10)
     step = rng.uniform(-0.4, 0.4)
     dep = u * 0.9
     # back leg, back arm (darker, behind)
@@ -47,11 +47,8 @@ def zombie(img, d, glow, x, ground, u, rng, f=0.0, lunge=0.0):
     box3d(d, x - u * 2.6 - lunge * u, sy + u * 0.35, u * 2.0, u * 0.85, dep, shade(skin, 0.75), f)
     # front leg
     box3d(d, x - u - step * u, ground - 2 * u, u, 2 * u, dep, pants, f)
-    # torso with torn hem and blood
+    # torso with torn hem
     box3d(d, x - u, sy, 2 * u, 2 * u, dep, shirt, f)
-    for _ in range(4):
-        bx, by, br = x + rng.uniform(-0.8, 0.6) * u, sy + rng.uniform(0.2, 1.7) * u, rng.uniform(0.12, 0.35) * u
-        d.ellipse([bx - br, by - br, bx + br, by + br], fill=fogged(blood, f))
     for k in range(5):  # torn hem: skin showing in jagged bites
         tx = x - u + (k + 0.5) * 0.4 * u
         d.polygon([(tx - 0.16 * u, sy + 2 * u), (tx + 0.16 * u, sy + 2 * u), (tx, sy + 2 * u - rng.uniform(0.2, 0.5) * u)],
@@ -69,7 +66,6 @@ def zombie(img, d, glow, x, ground, u, rng, f=0.0, lunge=0.0):
     for k in range(4):
         tx = hx + 0.3 * u + k * 0.18 * u
         d.rectangle([tx, hy + 0.78 * u, tx + 0.09 * u, hy + 0.88 * u], fill=fogged((220, 210, 170), f))
-    d.ellipse([hx + 0.85 * u, hy + 0.1 * u, hx + 1.15 * u, hy + 0.35 * u], fill=fogged(blood, f))
     # front arm reaching
     box3d(d, x - u * 2.9 - lunge * u, sy + u * 0.05, u * 2.3, u * 0.85, dep, skin, f)
     hand_x = x - u * 2.9 - lunge * u
@@ -91,11 +87,10 @@ def survivor(d, glow, x, ground, u):
     d.rectangle([x + 0.25 * u, sy - 0.85 * u, x + 0.45 * u, sy - 0.68 * u], fill=(20, 20, 20))  # eye
     # arms forward holding the rifle
     box3d(d, x + 0.6 * u, sy + 0.35 * u, 1.9 * u, 0.8 * u, dep, skin)
-    gx, gy = x + 1.2 * u, sy + 0.3 * u
-    d.rectangle([gx, gy, gx + 3.2 * u, gy + 0.42 * u], fill=(24, 24, 26))
-    d.rectangle([gx + 0.5 * u, gy + 0.42 * u, gx + 0.9 * u, gy + 1.0 * u], fill=(24, 24, 26))
-    d.rectangle([gx - 0.6 * u, gy + 0.1 * u, gx, gy + 0.6 * u], fill=(60, 40, 28))
-    mx, my = gx + 3.2 * u, gy + 0.2 * u
+    gx, gy = x + 2.3 * u, sy + 0.45 * u
+    d.rectangle([gx, gy, gx + 1.3 * u, gy + 0.5 * u], fill=(30, 30, 34))
+    d.rectangle([gx + 1.3 * u, gy - 0.08 * u, gx + 1.55 * u, gy + 0.58 * u], fill=(255, 245, 200))
+    mx, my = gx + 1.55 * u, gy + 0.25 * u
     return mx, my
 
 
@@ -133,30 +128,18 @@ def thumbnail(path):
     zombie(img, d, glow, 1640, H + 60, 92, random.Random(3), 0.0, lunge=0.6)
     # survivor on the left, shooting
     mx, my = survivor(d, glow, 330, H - 40, 62)
-    # flashlight cone + tracers + muzzle flash
+    # flashlight cone
     cone = Image.new("RGB", (W, H), (0, 0, 0))
     cd = ImageDraw.Draw(cone)
     cd.polygon([(mx, my), (1500, my - 260), (1500, my + 200)], fill=(90, 80, 60))
-    img = to_img(np.asarray(img, dtype=np.float32) + np.asarray(cone.filter(ImageFilter.GaussianBlur(30)), dtype=np.float32) * 0.35)
+    img = to_img(np.asarray(img, dtype=np.float32) + np.asarray(cone.filter(ImageFilter.GaussianBlur(30)), dtype=np.float32) * 0.55)
     d = ImageDraw.Draw(img)
-    for k, (tx, ty) in enumerate([(1180, my - 60), (1420, my + 40), (980, my - 20)]):
-        d.line([(mx + 40, my), (tx, ty)], fill=(255, 230, 150), width=4 - k)
-        for _ in range(14):  # blood burst at the hit
-            r = rng.uniform(3, 11)
-            bx, by = tx + rng.uniform(-40, 40), ty + rng.uniform(-30, 30)
-            d.ellipse([bx - r, by - r, bx + r, by + r], fill=(170, 10, 12))
     gd = ImageDraw.Draw(glow)
-    gd.ellipse([mx - 60, my - 60, mx + 90, my + 60], fill=(255, 200, 90))
-    pts = []
-    for k in range(16):
-        a = k / 16 * math.pi * 2
-        r = 70 if k % 2 == 0 else 26
-        pts.append((mx + 20 + math.cos(a) * r * 1.4, my + math.sin(a) * r))
-    d.polygon(pts, fill=(255, 230, 140))
+    gd.ellipse([mx - 30, my - 30, mx + 30, my + 30], fill=(255, 240, 190))
     img = to_img(np.asarray(img, dtype=np.float32) + np.asarray(glow.filter(ImageFilter.GaussianBlur(10)), dtype=np.float32) * 1.3)
     # title
     big = ImageFont.truetype(TITLE_FONT, 210)
-    glow_text(img, "STAINS OF BLOOD", big, (W / 2, 150), (255, 236, 220), (200, 14, 16), (255, 40, 20), 24, 7)
+    glow_text(img, "STAINS OF BLOOD", big, (W / 2, 150), (255, 236, 220), (200, 14, 16), (255, 40, 20), 24, 7, drips=False)
     d = ImageDraw.Draw(img)
     sub = ImageFont.truetype(SUB_FONT, 54)
     tag = "ZOMBIE SURVIVAL  •  STORY  •  CO-OP"
@@ -164,7 +147,7 @@ def thumbnail(path):
     d.rectangle([W / 2 - w / 2 - 28, 268, W / 2 + w / 2 + 28, 345], fill=(10, 2, 2))
     d.text((W / 2 - w / 2, 276), tag, font=sub, fill=(255, 210, 190))
     badge = ImageFont.truetype(TITLE_FONT, 70)
-    a, b = "SURVIVE ", "THE HORDE"
+    a, b = "SURVIVE ", "THE NIGHT"
     wa, wb = d.textlength(a, font=badge), d.textlength(b, font=badge)
     bx = W - wa - wb - 110
     d.rounded_rectangle([bx, 60 + 880, bx + wa + wb + 60, 60 + 990], radius=16, fill=(170, 10, 14), outline=(255, 120, 90), width=4)
@@ -194,19 +177,11 @@ def icon(path):
     for k in range(6):
         d.rectangle([158 + k * 29, 250, 172 + k * 29, 272], fill=(225, 215, 175))
         d.rectangle([164 + k * 29, 292, 176 + k * 29, 310], fill=(225, 215, 175))
-    for _ in range(9):  # wounds and blood
-        r = rng.uniform(8, 22)
-        x, y = rng.uniform(110, 360), rng.uniform(80, 340)
-        if 140 < x < 340 and 150 < y < 315:
-            continue
-        d.ellipse([x - r, y - r, x + r, y + r], fill=(130, 10, 12))
-    for _ in range(5):
-        dx = rng.uniform(160, 320)
-        ln = rng.uniform(30, 70)
-        d.rounded_rectangle([dx - 6, 305, dx + 6, 305 + ln], radius=6, fill=(160, 8, 10))
+    for px, py, pw in ((120, 100, 40), (300, 90, 30), (330, 300, 36)):  # rot patches (darker green, no blood)
+        d.rectangle([px, py, px + pw, py + pw * 0.7], fill=(80, 116, 58))
     img = to_img(np.asarray(img, dtype=np.float32) + np.asarray(glow.filter(ImageFilter.GaussianBlur(14)), dtype=np.float32) * 0.9)
     f = ImageFont.truetype(TITLE_FONT, 74)
-    glow_text(img, "STAINS OF BLOOD", f, (S / 2, S * 0.88), (255, 236, 220), (200, 14, 16), (255, 40, 20), 12, 5)
+    glow_text(img, "STAINS OF BLOOD", f, (S / 2, S * 0.88), (255, 236, 220), (200, 14, 16), (255, 40, 20), 12, 5, drips=False)
     vignette(img, 0.5).save(path)
 
 

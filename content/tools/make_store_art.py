@@ -77,7 +77,7 @@ def heart(draw, cx, cy, size, fill):
     draw.polygon(pts, fill=fill)
 
 
-def glow_text(base, text, font, center, fill_top, fill_bottom, glow_color, glow_radius, outline=6):
+def glow_text(base, text, font, center, fill_top, fill_bottom, glow_color, glow_radius, outline=6, drips=True):
     w, h = base.size
     layer = Image.new("L", (w, h), 0)
     d = ImageDraw.Draw(layer)
@@ -109,7 +109,7 @@ def glow_text(base, text, font, center, fill_top, fill_bottom, glow_color, glow_
     base.paste(grad, (0, 0), mask)
     # drips under the letters
     dd = ImageDraw.Draw(base)
-    for _ in range(int(tw / 70)):
+    for _ in range(int(tw / 70) if drips else 0):
         dx = x + rng.uniform(tw * 0.03, tw * 0.97)
         top = y + th * 0.92
         ln = rng.uniform(th * 0.12, th * 0.5)
