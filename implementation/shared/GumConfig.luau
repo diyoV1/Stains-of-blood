@@ -106,6 +106,40 @@ local GUMS: { Gum } = {
 		uses = 2,
 	},
 	{
+		id = "dead_still",
+		name = "Dead Still",
+		blurb = "Use: every zombie on the map stands frozen for 6 seconds. 2 uses.",
+		kind = "activated",
+		rounds = 0,
+		color = { 120, 210, 240 },
+		uses = 2,
+	},
+	{
+		id = "cold_door",
+		name = "Cold Door",
+		blurb = "Use: you vanish and wake back at the start of the map. 2 uses.",
+		kind = "activated",
+		rounds = 0,
+		color = { 90, 110, 200 },
+		uses = 2,
+	},
+	{
+		id = "blood_gift",
+		name = "Blood Gift",
+		blurb = "Every player on your team gets 500 Blood.",
+		kind = "instant",
+		rounds = 0,
+		color = { 230, 60, 90 },
+	},
+	{
+		id = "nailed_shut",
+		name = "Nailed Shut",
+		blurb = "Every window on the map is boarded up again.",
+		kind = "instant",
+		rounds = 0,
+		color = { 170, 120, 70 },
+	},
+	{
 		id = "second_chance",
 		name = "Second Chance",
 		blurb = "Next time you go down, you get back up by yourself.",
@@ -135,6 +169,8 @@ local GumConfig = {
 	EMBER_RING_RADIUS = 14, -- studs
 	EMBER_RING_DAMAGE = 1e6, -- kills (it is a rare, limited panic button)
 	STONE_SKIN_TIME = 6, -- s
+	DEAD_STILL_TIME = 6, -- s (D-137)
+	BLOOD_GIFT = 500, -- points each (D-137)
 	ACTIVATE_REMOTE = "Activate", -- C->S (no arguments)
 	HELD_ATTRIBUTE = "HeldGum", -- Player attribute "<id>|<uses left>" (activated hexball in hand)
 	KEY_ACTION = "hexball", -- KeybindConfig action

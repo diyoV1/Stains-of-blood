@@ -70,6 +70,12 @@ end
 
 -- 2026-12-05: the thrown grenade looks like the real model ("M67 Fragmentation Grenade" by Vextin, CC BY), welded to
 -- the invisible physics ball; plain ball if the model has not loaded.
+-- D-137: does this player throw web grenades (Black Silk)? Set by Main.
+local webCheck: ((player: Player) -> boolean)? = nil
+function GrenadeService.setWebCheck(fn: ((player: Player) -> boolean)?)
+	webCheck = fn
+end
+
 local function attachModel(ball: Part, lure: boolean)
 	local copy: Model
 	if lure then
@@ -263,6 +269,14 @@ local function onThrow(player: Player, origin: any, direction: any, kind: any, c
 	ball.AssemblyLinearVelocity = velocity
 	ball.AssemblyAngularVelocity = Vector3.new(math.random() * 8 - 4, 0, 6)
 	attachModel(ball, lure)
+	if not lure and webCheck and webCheck(player) then
+		local silk = Instance.new("Highlight") -- D-137: a Black Silk grenade is wrapped in white
+		silk.FillColor = Color3.fromRGB(240, 240, 245)
+		silk.FillTransparency = 0.15
+		silk.OutlineTransparency = 1
+		silk.DepthMode = Enum.HighlightDepthMode.Occluded
+		silk.Parent = ball
+	end
 	if lure then
 		task.spawn(runLure, player, ball)
 		return

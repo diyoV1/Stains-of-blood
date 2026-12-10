@@ -64,7 +64,7 @@ local SEALS: { Seal } = {
 }
 
 local SoulSealsConfig = {
-	MAP = "Hollowmere", -- the only map with the seals for now (owner pick "Hollowmere first")
+	MAPS = { Hollowmere = "Hollowmere", Zone7 = "Zone-7", Ashfall = "the depot" }, -- D-137: every story map
 	SEALS = SEALS,
 	AWAKEN_ROUND = 8,
 	BREAK_HOLD = 2.5, -- s holding E on a sigil

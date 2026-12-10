@@ -111,7 +111,6 @@ SoundConfig.MISC = {
 	PLAYER_HURT = "rbxassetid://9120417632", -- player_hurt
 	ZOMBIE_GROAN = "rbxassetid://9125467848",
 	ZOMBIE_ATTACK = "rbxassetid://9125475729",
-	ZOMBIE_HIT = "rbxassetid://9118167969",
 	UI_CLICK = "rbxassetid://9119717523",
 	UI_HOVER = "rbxassetid://9113880475",
 	UI_PURCHASE = "rbxassetid://9113728625",
@@ -119,7 +118,6 @@ SoundConfig.MISC = {
 	GAME_OVER = "rbxassetid://9114630822",
 	-- D-039 asset drop
 	EXPLOSION = "rbxassetid://9116973611", -- explosion_close: rocket blast (3D at the blast)
-	EXPLOSION_FAR = "rbxassetid://9125484367", -- explosion_far: distant boom tail
 	BOSS_ROAR = "rbxassetid://9116302511", -- boss_roar: boss spawn / phase change
 	BOSS_SLAM = "rbxassetid://9120900126", -- boss_slam: ground slam impact
 	VICTORY = "rbxassetid://9125641284", -- victory_sting: boss killed, game won
@@ -135,6 +133,10 @@ SoundConfig.MISC = {
 	POWER_ON = "rbxassetid://9117888279", -- power-up thump, hum and wind-up
 	TRAP_ZAP = "rbxassetid://9118792325", -- laser zap, slowed and looped
 	DOLL_WAIL = "rbxassetid://9117044359", -- wind-up music box (a public-domain tune), slowed down
+	-- D-137 (ProSoundEffects)
+	TURRET_SHOT = "rbxassetid://9116335315", -- the LMG shot
+	GATE = "rbxassetid://9125989548", -- spirit whoosh, low airy growl
+	SPRING = "rbxassetid://9120710896", -- fast airy whomp
 	AMBIENCE = "rbxassetid://9114574159", -- "Ghost Wind": quiet loop under every zombie map
 }
 

@@ -31,6 +31,9 @@ local PowerupService = require(script.Parent:WaitForChild("PowerupService"))
 local PlayerStateService = require(script.Parent:WaitForChild("PlayerStateService"))
 local DamageService = require(script.Parent:WaitForChild("DamageService"))
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
+local MovementGuard = require(script.Parent:WaitForChild("MovementGuard"))
+local NPCService = require(script.Parent:WaitForChild("NPCService"))
+local ZombieAIService = require(script.Parent:WaitForChild("ZombieAIService"))
 
 local GumService = {}
 
@@ -123,6 +126,12 @@ local function applyGum(player: Player, id: string)
 		end
 	elseif id == "last_rites" then
 		PowerupService.triggerPurge()
+	elseif id == "blood_gift" then
+		for _, p in Players:GetPlayers() do
+			EconomyService.award(p, GumConfig.BLOOD_GIFT, "gum:gift")
+		end
+	elseif id == "nailed_shut" then
+		PowerupService.rebuildWindows()
 	elseif gum.kind == "activated" then
 		setHeld(player, id, gum.uses or 1) -- replaces the one you held
 	else
@@ -435,6 +444,22 @@ function onActivate(player: Player)
 	elseif id == "stone_skin" then
 		stoneUntil[player] = now + GumConfig.STONE_SKIN_TIME
 		player:SetAttribute("StoneSkinUntil", workspace:GetServerTimeNow() + GumConfig.STONE_SKIN_TIME)
+	elseif id == "dead_still" then
+		for _, h in NPCService.getAlive() do
+			if not h.model:GetAttribute("Boss") then
+				ZombieAIService.stun(h.id, GumConfig.DEAD_STILL_TIME, 0.02)
+			end
+		end
+	elseif id == "cold_door" then
+		local spawns = MapMarkers.getPlayerSpawns()
+		local ref: any = #spawns > 0 and spawns[rng:NextInteger(1, #spawns)].ref
+		local character = player.Character
+		if typeof(ref) ~= "Instance" or not ref:IsA("BasePart") or character == nil then
+			return -- nowhere to go: keep the use
+		end
+		local cf = CFrame.new(ref.Position + Vector3.new(0, 4, 0)) * ref.CFrame.Rotation
+		MovementGuard.grantTeleport(player, cf)
+		character:PivotTo(cf)
 	else
 		return
 	end

@@ -5,7 +5,7 @@
 --
 -- Reliquary: one box spot is active per game (random). Pay Config[CostKey] -> the lid opens, guns spin above it for
 --   BOX_CYCLE_TIME, then it settles on a weighted roll (ArmoryLogic.rollWeapon: rarity weights, never a gun you hold).
---   Only the buyer can take it within BOX_TAKE_TIME. From the BOX_MIN_ROLLS_BEFORE_MOVE-th roll at a spot, each roll may
+--   Only the buyer can take it within BOX_TAKE_TIME. After a few rolls at a spot, each roll may
 --   instead turn up the ash idol: the price is refunded and the box reappears at another spot after BOX_MOVE_TIME.
 -- Blood Forge: pay Config[CostKey] while holding a weapon that has a forged twin -> FORGE_TIME later (still alive, still
 --   holding it) the held gun becomes "<id>_forged" with full ammo. Needs the power switch on maps that have one.

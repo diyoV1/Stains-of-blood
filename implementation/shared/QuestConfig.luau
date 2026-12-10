@@ -81,7 +81,7 @@ QuestConfig.THEMES = {
 		items = "Ember Cores",
 		altar = "the Furnace",
 		charge = "Stoke",
-		weapon = "arc_caster",
+		weapon = "cinder_maw",
 		itemColor = { 255, 150, 60 },
 		altarColor = { 255, 90, 30 },
 	},

@@ -8,6 +8,7 @@
 --       ember: zombies around the hit burn — EMBER_TICKS ticks of health x EMBER_SHARE every EMBER_TICK_TIME;
 --       storm: lightning jumps from the hit zombie to up to STORM_ARCS more within range, killing each;
 --       gale:  a blast kills and flings up to GALE_MAX zombies around the hit.
+--       spirit: a ghost gun floats over the spot and shoots the dead; thrall: the zombie turns on the others (D-137).
 --     Visuals are server-made neon parts / flames (seen by everyone), removed after a moment.
 
 local Debris = game:GetService("Debris")
@@ -19,6 +20,7 @@ local Rite = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Rite
 local NPCService = require(script.Parent:WaitForChild("NPCService"))
 local DamageService = require(script.Parent:WaitForChild("DamageService"))
 local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
+local ZombieAIService = require(script.Parent:WaitForChild("ZombieAIService"))
 
 local L = Rite.logic
 
@@ -33,7 +35,13 @@ local function rgb(c: { number }): Color3
 end
 
 -- Damages a zombie for the shooter; a kill pays kill points (NPCService.damage alone pays nothing).
+-- D-137: a boss only ever loses BOSS_SHARE of its health per hit (Storm used to kill it outright).
 local function hurt(player: Player, id: number, amount: number)
+	local handle = NPCService.getHandle(id)
+	if handle and handle.model:GetAttribute("Boss") then
+		local _, max = NPCService.getHealth(id)
+		amount = math.min(amount, (max or amount) * Rite.BOSS_SHARE)
+	end
 	if NPCService.damage(id, amount, player) then
 		EconomyService.awardKill(player)
 	end
@@ -154,6 +162,81 @@ local function gale(player: Player, rite: Rite.Rite, at: Vector3, origin: Vector
 	end
 end
 
+-- D-137 Spirit Rite: the ghost gun.
+local function spirit(player: Player, rite: Rite.Rite, at: Vector3)
+	local eye = at + Vector3.new(0, 4, 0)
+	local gun = Instance.new("Part")
+	gun.Name = "SpiritGun"
+	gun.Anchored = true
+	gun.CanCollide = false
+	gun.CanQuery = false
+	gun.CanTouch = false
+	gun.Material = Enum.Material.Neon
+	gun.Color = rgb(rite.color)
+	gun.Transparency = 0.35
+	gun.Size = Vector3.new(0.35, 0.5, 2.6)
+	gun.CFrame = CFrame.new(eye)
+	local light = Instance.new("PointLight")
+	light.Color = gun.Color
+	light.Range = 14
+	light.Parent = gun
+	gun.Parent = Workspace
+	Debris:AddItem(gun, Rite.SPIRIT_TIME + 1)
+	task.spawn(function()
+		local stop = os.clock() + Rite.SPIRIT_TIME
+		while os.clock() < stop and player.Parent do
+			local h = zombiesNear(eye, rite.radius)[1]
+			if h then
+				local to = h.root.Position
+				gun.CFrame = CFrame.lookAt(eye + Vector3.new(0, math.sin(os.clock() * 3) * 0.3, 0), to)
+				bolt(gun.Position, to, gun.Color)
+				local _, max = NPCService.getHealth(h.id)
+				hurt(player, h.id, (max or 100) * Rite.SPIRIT_SHARE)
+			end
+			task.wait(Rite.SPIRIT_EVERY)
+		end
+		gun:Destroy()
+	end)
+end
+
+-- D-137 Thrall Rite: the zombie stands its ground, the dead come to it and it tears them down; then it dies.
+local nextThrall = 900000 -- lure keys, far from the grenade ones
+local function thrall(player: Player, rite: Rite.Rite, id: number)
+	local handle = NPCService.getHandle(id)
+	if handle == nil or not NPCService.isAlive(id) or handle.model:GetAttribute("Boss") then
+		return
+	end
+	local glow = Instance.new("Highlight")
+	glow.FillColor = rgb(rite.color)
+	glow.FillTransparency = 0.4
+	glow.OutlineColor = rgb(rite.color)
+	glow.DepthMode = Enum.HighlightDepthMode.Occluded
+	glow.Parent = handle.model
+	ZombieAIService.stun(id, Rite.THRALL_TIME, 0.05)
+	nextThrall += 1
+	local key = nextThrall
+	ZombieAIService.addLure(key, handle.root.Position)
+	task.spawn(function()
+		local stop, kills = os.clock() + Rite.THRALL_TIME, 0
+		while os.clock() < stop and kills < Rite.THRALL_KILLS and NPCService.isAlive(id) and player.Parent do
+			for _, h in zombiesNear(handle.root.Position, rite.radius) do
+				if h.id ~= id and not h.model:GetAttribute("Boss") then
+					bolt(handle.root.Position, h.root.Position, glow.FillColor)
+					hurt(player, h.id, (NPCService.getHealth(h.id) or 1e6) + 1)
+					kills += 1
+					break
+				end
+			end
+			task.wait(Rite.THRALL_EVERY)
+		end
+		ZombieAIService.removeLure(key)
+		glow:Destroy()
+		if NPCService.isAlive(id) then
+			hurt(player, id, (NPCService.getHealth(id) or 1e6) + 1)
+		end
+	end)
+end
+
 local function onDamaged(info: any)
 	local player = info.attacker
 	if typeof(player) ~= "Instance" or not player:IsA("Player") or info.damageType == "melee" then
@@ -184,6 +267,10 @@ local function onDamaged(info: any)
 		storm(player, rite, info.zombieId, at)
 	elseif rite.id == "gale" then
 		gale(player, rite, at, origin)
+	elseif rite.id == "spirit" then
+		spirit(player, rite, at)
+	elseif rite.id == "thrall" then
+		thrall(player, rite, info.zombieId)
 	end
 end
 

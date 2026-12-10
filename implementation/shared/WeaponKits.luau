@@ -589,6 +589,38 @@ function WeaponKits.addVisuals(model: Model, ids: { string })
 		)
 		drum.Shape = Enum.PartType.Cylinder
 	end
+	-- D-137 TWIN IRONS: a copy of the whole gun in the left hand (added last, so it copies the other attachments too)
+	if has.twin_irons and gripL then
+		local shift = CFrame.new(-0.95, 0, 0)
+		local source = {}
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") and d ~= handle and d.Transparency < 1 then
+				table.insert(source, d)
+			end
+		end
+		for _, d in source do
+			local rel = shift * handle.CFrame:ToObjectSpace(d.CFrame)
+			local c = d:Clone()
+			c.Name = "Kit_Twin"
+			for _, x in c:GetDescendants() do
+				if x:IsA("JointInstance") or x:IsA("WeldConstraint") then
+					x:Destroy()
+				end
+			end
+			c.CFrame = handle.CFrame * rel
+			local w = Instance.new("Weld")
+			w.Name = "GunWeld"
+			w.Part0 = handle
+			w.Part1 = c
+			w.C0 = rel
+			w.Parent = c
+			c.Parent = model
+		end
+		local gripR = handle:FindFirstChild("GripR")
+		if gripR and gripR:IsA("Attachment") then
+			gripL.Position = gripR.Position + shift.Position
+		end
+	end
 end
 
 return WeaponKits

@@ -459,6 +459,18 @@ function WeaponService.refillAllReserves(player: Player): boolean
 	return true
 end
 
+-- D-137 Grave Robber: `share` of the equipped gun's full reserve goes back into its reserve (at least 1 round).
+function WeaponService.addReserve(player: Player, share: number)
+	local loadout = loadouts[player]
+	local state = if loadout then equippedState(loadout) else nil
+	if loadout == nil or state == nil then
+		return
+	end
+	local max = state.def.RESERVE_MAX
+	state.reserve = math.min(max, state.reserve + math.max(1, math.floor(max * share)))
+	publish(player, loadout)
+end
+
 -- Puts a new gun in the first empty slot, otherwise in place of the EQUIPPED gun, and equips it (full ammo).
 -- Returns false for an unknown id, a gun already owned or a player without a loadout.
 function WeaponService.giveWeapon(player: Player, weaponId: string): boolean

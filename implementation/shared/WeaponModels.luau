@@ -801,17 +801,25 @@ function WeaponModels.addForgedLook(model: Model)
 	strip.Parent = model
 end
 
+-- D-137: guns that borrow another gun's model, in their own colour (nil = as it is).
+local MODEL_OF: { [string]: { id: string, tint: Color3? } } = {
+	grinder = { id = "thresher_rx" }, -- gap step 12 power-up gun
+	grave_howler = { id = "gravel_12" }, -- gap step 17 Wrath specialist
+	longnail_sr = { id = "warden_dmr", tint = Color3.fromRGB(74, 62, 44) },
+	mourner_smg = { id = "harrow_smg", tint = Color3.fromRGB(58, 34, 34) },
+	gospel_sg = { id = "ember_38", tint = Color3.fromRGB(150, 128, 84) },
+	cinder_maw = { id = "isotope_launcher", tint = Color3.fromRGB(96, 46, 26) },
+}
+
 -- Builds the model for a weapon id (WeaponConfig ids). Unknown ids get the rifle so nothing ever breaks visually.
 function WeaponModels.build(weaponId: string): Model
 	-- D-041: "<id>_forged" = the plain model with the forged look on top
 	local suffix = "_forged"
 	local forged = #weaponId > #suffix and string.sub(weaponId, -#suffix) == suffix
 	local baseId = if forged then string.sub(weaponId, 1, #weaponId - #suffix) else weaponId
-	if baseId == "grinder" then
-		baseId = "thresher_rx" -- gap step 12: the Grinder power-up gun uses the Thresher's model
-	end
-	if baseId == "grave_howler" then
-		baseId = "gravel_12" -- gap step 17: the Wrath specialist uses the Gravel 12's model
+	local borrow = MODEL_OF[baseId]
+	if borrow then
+		baseId = borrow.id
 	end
 	local model = WeaponModels.importedFor(baseId) -- D-039: the owner's imported model wins
 	if model == nil then
@@ -819,6 +827,16 @@ function WeaponModels.build(weaponId: string): Model
 		model = builder()
 	end
 	assert(model, "unreachable")
+	if borrow and borrow.tint then
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") and d.Transparency < 1 then
+				d.Color = borrow.tint
+			end
+			if d:IsA("SurfaceAppearance") then
+				d.Color = (borrow.tint :: Color3):Lerp(Color3.new(1, 1, 1), 0.35)
+			end
+		end
+	end
 	if forged then
 		WeaponModels.addForgedLook(model)
 	end

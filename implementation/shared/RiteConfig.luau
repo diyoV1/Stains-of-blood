@@ -6,7 +6,7 @@
 --   ember  = blast furnace: 15 %, 15 s attacker cooldown; zombies within 120 units burn: 7 ticks of health/6, 0.5 s
 --   storm  = dead wire:     20 %, 5 s attacker, 2 s global; chain lightning (arc count / range: tesla params, HYPOTHESIS)
 --   gale   = thunder wall:  25 %, 10 s attacker; zombies within 180 units of the blast are killed and flung
--- Not made: fireworks (a floating gun turret) and turned (a zombie fights for you) — need systems we do not have.
+--   spirit / thrall (D-137) = our versions of the floating gun and the turned zombie; every number [HYPOTHESIS]
 -- Unit distances use the lure's factor (1536 units -> 110 studs, ~0.072): [ROBLOX] HYPOTHESIS (D-002 open).
 -- Pure data + rules (Lune-tested: Rite.spec).
 
@@ -50,6 +50,24 @@ local RITES: { Rite } = {
 		radius = 180 * UNIT,
 		color = { 200, 230, 255 },
 	},
+	{
+		id = "spirit",
+		name = "Spirit Rite", -- a ghost gun rises where you hit and shoots the dead around it
+		chance = 0.15,
+		cooldown = 18,
+		globalCooldown = 4,
+		radius = 34,
+		color = { 150, 235, 255 },
+	},
+	{
+		id = "thrall",
+		name = "Thrall Rite", -- the zombie you hit turns on the others, then dies
+		chance = 0.15,
+		cooldown = 18,
+		globalCooldown = 4,
+		radius = 8,
+		color = { 190, 90, 255 },
+	},
 }
 
 local byId: { [string]: Rite } = {}
@@ -65,6 +83,13 @@ local RiteConfig = {
 	EMBER_TICK_TIME = 0.5,
 	EMBER_SHARE = 1 / 6, -- of the zombie's health per tick
 	STORM_ARCS = 4, -- zombies after the first one [HYPOTHESIS]
+	SPIRIT_TIME = 8, -- s the ghost gun shoots
+	SPIRIT_EVERY = 0.3, -- s between its shots
+	SPIRIT_SHARE = 0.4, -- of a zombie's full health per shot
+	THRALL_TIME = 8, -- s
+	THRALL_KILLS = 8, -- at most
+	THRALL_EVERY = 0.7, -- s between its kills
+	BOSS_SHARE = 0.01, -- a rite never takes more than this share of a boss's health per hit
 	GALE_MAX = 6, -- zombies flung at most (BO3 loop stops at 6)
 }
 

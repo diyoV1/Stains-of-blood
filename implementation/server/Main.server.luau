@@ -89,6 +89,7 @@ if not isDeathmatch then
 end
 local hasMap = MapMarkers.hasMap()
 local GumService: any = nil
+local MapExtrasService: any = nil -- D-137
 local TrapService: any = nil -- gap step 13
 local ShieldService: any = nil -- gap step 14
 local RiteService: any = nil -- gap step 15
@@ -257,6 +258,8 @@ if hasMap then
 	table.insert(SERVICES, { name = "GumService", service = GumService })
 	TrapService = require(script.Parent:WaitForChild("TrapService")) -- gap step 13: Shock Gate traps
 	table.insert(SERVICES, { name = "TrapService", service = TrapService })
+	MapExtrasService = require(script.Parent:WaitForChild("MapExtrasService")) -- D-137 turret, gates, springs
+	table.insert(SERVICES, { name = "MapExtrasService", service = MapExtrasService })
 	ShieldService = require(script.Parent:WaitForChild("ShieldService")) -- gap step 14: Coffin Lid shield
 	table.insert(SERVICES, { name = "ShieldService", service = ShieldService })
 	RiteService = require(script.Parent:WaitForChild("RiteService")) -- gap step 15: Forge rites
@@ -377,6 +380,9 @@ if RoundService then
 		end
 		if TrapService then
 			TrapService.resetGame() -- gap step 13
+		end
+		if MapExtrasService then
+			MapExtrasService.resetGame()
 		end
 		if ShieldService then
 			ShieldService.resetGame() -- gap step 14
@@ -666,7 +672,19 @@ if ZombieAIService and PlayerStateService and PerkService then
 		stun = ai.stun,
 		stagger = ai.stagger,
 		useFrag = GrenadeService.useOne,
+		giveAmmo = WeaponService.addReserve,
+		dropPouch = function(at: Vector3)
+			PowerupService.dropAt(at, "silk_pouch")
+		end,
 	})
+	NPCService.Died.connect(function(id: number, source: any, position: any) -- D-137 kill perks
+		if typeof(source) == "Instance" and source:IsA("Player") and typeof(position) == "Vector3" then
+			PerkEffectsService.onKill(source, id, position)
+		end
+	end)
+	GrenadeService.setWebCheck(function(player: Player): boolean
+		return PerkService.hasPerk(player, "perk_silk")
+	end)
 	WeaponService.setReloadHook(PerkEffectsService.onReload)
 	MeleeService.setHitHook(PerkEffectsService.onKnifeHit)
 	GrenadeService.setDetonateHook(PerkEffectsService.onFragBlast)

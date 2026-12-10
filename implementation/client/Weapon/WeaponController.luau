@@ -546,7 +546,7 @@ local function onFrame(dtRaw: number)
 
 	-- gates (spec section 6): no fire / ADS while sprinting, sliding, mantling, locked, in the menu or equipping
 	local wantFire = fireHeld and alive and not menuOpen
-	local wantAds = (adsHeld or adsToggled) and alive and not menuOpen
+	local wantAds = (adsHeld or adsToggled) and alive and not menuOpen and (d :: any).NO_ADS ~= true -- D-137 twin pistols
 	if (wantFire or wantAds) and moveState == "Sprint" then
 		sprintOutUntil = now + d.SPRINT_OUT_TIME -- movement ends the sprint (setSprintBlocked), then we wait SPRINT_OUT_TIME
 	end
@@ -579,6 +579,7 @@ local function onFrame(dtRaw: number)
 	adsAlpha = WeaponMath.approachAlpha(adsAlpha, adsWanted, dt, d.ADS_TIME)
 	if adsWanted ~= adsWasOn then
 		adsWasOn = adsWanted
+		player:SetAttribute("Aiming", adsWanted) -- local only (Hunter Sight glow)
 		Fx.playSlot(if adsWanted then "ADS_IN" else "ADS_OUT")
 	end
 	CameraFeelController.setZoom(d.ADS_FOV, adsAlpha)

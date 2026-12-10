@@ -13,6 +13,7 @@ local Workspace = game:GetService("Workspace")
 
 local PerkExtraConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PerkExtraConfig"))
 
+local PerkConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("PerkConfig"))
 local C = PerkExtraConfig
 local L = PerkExtraConfig.logic
 
@@ -27,6 +28,9 @@ export type Deps = {
 	stun: (id: number, seconds: number, speedMult: number) -> (),
 	stagger: (id: number, seconds: number, speedMult: number) -> (),
 	useFrag: (player: Player) -> boolean,
+	-- D-137
+	giveAmmo: (player: Player, share: number) -> (),
+	dropPouch: (at: Vector3) -> (),
 }
 
 local PerkEffectsService = {}
@@ -216,6 +220,26 @@ function PerkEffectsService.onZombieHit(player: Player)
 	end
 	lastContact[player] = now
 	webBlast(player, root.Position)
+end
+
+-- D-137: a kill by `player` (Leech Root, Grave Robber, Silk Pouch).
+function PerkEffectsService.onKill(player: Player, zombieId: number, at: Vector3)
+	local d = deps
+	if d == nil then
+		return
+	end
+	if d.hasPerk(player, "perk_leech") and player:GetAttribute("LifeState") == "Alive" then
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if humanoid and humanoid.Health > 0 then
+			humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + PerkConfig.LEECH_HEAL)
+		end
+	end
+	if d.hasPerk(player, "perk_scavenger") and math.random() < PerkConfig.SCAVENGE_CHANCE then
+		d.giveAmmo(player, PerkConfig.SCAVENGE_SHARE)
+	end
+	if webbed[zombieId] and d.hasPerk(player, "perk_silk") and math.random() < PerkConfig.SILK_POUCH_CHANCE then
+		d.dropPouch(at)
+	end
 end
 
 function PerkEffectsService.start(d: Deps)

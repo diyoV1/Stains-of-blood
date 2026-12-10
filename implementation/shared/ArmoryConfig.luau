@@ -12,8 +12,7 @@ local ArmoryConfig = table.freeze({
 	BOX_CYCLE_TIME = 4.2,
 	-- seconds the buyer has to take the gun before the lid closes (the gun is lost, no refund)
 	BOX_TAKE_TIME = 9,
-	-- the box can leave only after this many rolls at one spot; after that each roll has BOX_MOVE_CHANCE to leave
-	BOX_MIN_ROLLS_BEFORE_MOVE = 4,
+	-- each roll that may move the box (ArmoryLogic decides which) has BOX_MOVE_CHANCE to leave
 	BOX_MOVE_CHANCE = 0.18,
 	-- seconds until it reappears at another box spot (the roll that made it leave is refunded)
 	BOX_MOVE_TIME = 10,

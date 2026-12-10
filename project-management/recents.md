@@ -5,6 +5,28 @@ Claude adds an entry at the end of every session (before the last commit). Keep 
 
 ---
 
+## 2026-12-10 — main PC: "do everything that's missing" (D-129 to D-137)
+
+**Done (all committed, NOT pushed):** safe saves, story v3 + music, rewards and comfort settings, live events / codes /
+prestige / map vote, team deathmatch, Cinder Works and Drowned Court, lobby join, first-night guide, and D-137: Grave Gun
+turret, Blood Gates (teleporters), Bone Springs, 4 guns (Longnail, Mourner, Gospel, Cinder Maw), Twin Irons, 2 perks,
+4 hexballs, 2 Forge rites, Silk Pouch, Soul Seals on Zone-7 and Ashfall, Hunter Sight glow.
+
+**Next:**
+1. Restart Studio (its 3D view went black, also outside the game), then look at D-137 in a match. Only checked so far:
+   tests pass, the extras spawn on Ashfall, a jump pad launches the player. Not checked: gates, turret, rites, guns, Twin Irons look.
+2. Arcade mode: 4th preset in `DifficultyConfig`; on GameStarted call `InteractionService.devOpenAll/devPowerOn`
+   (not in story); keep arcade off the highest-round leaderboard (`ProfileService.endGame`).
+3. Third person toggle: new client module; move the camera back at RenderPriority.Last, restore it on PreSimulation, so
+   aiming code is untouched; hide the gun with ViewmodelHide, show the character; off in Versus.
+4. Secret song: 3 hidden items per map, a "secret" layer in `MusicConfig.LAYERS`.
+5. GUNSMITH (`CamoPanel`): gun list grouped by class, bigger on phones. Translations. Menu character colours. Crawl polish.
+6. Docs: D-137 sounds in `content/asset-register.md` section 8 (9116335315, 9125989548, 9120710896) and the D-133 ones; `progress.md`.
+
+**Notes:** waiting on the owner: publish + API access, place / pass / badge ids, boss and zombie model link, "push".
+
+---
+
 ## 2026-12-07 (late night) — main PC: story mode v2
 
 **Done (owner asked for health bars + a real story mode; chose "new final map" + "3D cutscenes"):**

@@ -102,6 +102,14 @@ PowerupConfig.POWERUPS = {
 		color = { 200, 30, 60 },
 		timed = false,
 	},
+	-- D-137: only ever dropped by a zombie wrapped in a Black Silk web (not in ORDER): refills the grabber's frags
+	silk_pouch = {
+		id = "silk_pouch",
+		displayName = "Silk Pouch",
+		short = "SP",
+		color = { 235, 235, 245 },
+		timed = false,
+	},
 } :: { [string]: PowerupDef }
 
 PowerupConfig.ORDER =

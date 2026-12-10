@@ -22,6 +22,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EconomyConfig = require(Shared:WaitForChild("EconomyConfig"))
 local PowerupConfig = require(Shared:WaitForChild("PowerupConfig"))
 local PowerupLogic = require(Shared:WaitForChild("PowerupLogic"))
+local GrenadeConfig = require(Shared:WaitForChild("GrenadeConfig"))
 local NPCService = require(script.Parent:WaitForChild("NPCService"))
 local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
 local WeaponService = require(script.Parent:WaitForChild("WeaponService"))
@@ -181,6 +182,8 @@ local function apply(id: string, grabber: Player?)
 		end)
 	elseif id == "grinder" and grabber then
 		WeaponService.giveTemporary(grabber, "grinder", PowerupConfig.GRINDER_TIME)
+	elseif id == "silk_pouch" and grabber then
+		grabber:SetAttribute(GrenadeConfig.ATTRIBUTE, GrenadeConfig.MAX_COUNT)
 	end
 	if id == "fire_sale" and hooks and hooks.fireSaleChanged then
 		hooks.fireSaleChanged()
@@ -433,6 +436,13 @@ end
 -- 2026-12-04: Hexball "Last Rites" uses the same purge as the power-up.
 function PowerupService.triggerPurge()
 	runPurge()
+end
+
+-- D-137: Hexball "Nailed Shut".
+function PowerupService.rebuildWindows()
+	if hooks then
+		hooks.rebuildAll()
+	end
 end
 
 return PowerupService

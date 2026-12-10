@@ -1289,6 +1289,77 @@ local ISOTOPE_LAUNCHER = variant(SUNDER_RL, {
 	TRACER_COLOR = { 120, 255, 90 },
 })
 
+-- D-137: three more guns on models we already have (WeaponModels.MODEL_OF) and Ashfall's own wonder weapon.
+-- LONGNAIL: slow heavy rifle; one round goes through a whole corridor. [ROBLOX] HYPOTHESIS balance, like the rest.
+local LONGNAIL = variant(WARDEN_DMR, {
+	id = "longnail_sr",
+	RARITY = "epic",
+	displayName = "Longnail",
+	RPM = 55,
+	MAG_SIZE = 5,
+	RESERVE_MAX = 40,
+	RELOAD_TIME = 3,
+	RELOAD_EMPTY_TIME = 3.4,
+	DAMAGE = 520,
+	HEADSHOT_MULT = 3,
+	PIERCE = 6,
+	ADS_FOV = 30,
+	ADS_TIME = 0.4,
+	SPREAD_HIP = 5,
+	TRACER_COLOR = { 255, 236, 190 },
+})
+-- MOURNER: the Harrow with a hundred-round belly. Never stops, never hits hard.
+local MOURNER = variant(HARROW_SMG, {
+	id = "mourner_smg",
+	RARITY = "rare",
+	displayName = "Mourner",
+	RPM = 900,
+	MAG_SIZE = 80,
+	RESERVE_MAX = 320,
+	RELOAD_TIME = 2.9,
+	RELOAD_EMPTY_TIME = 3.3,
+	DAMAGE = 27,
+	ADS_MOVE_MULT = 0.6,
+	EQUIP_TIME = 0.6,
+})
+-- GOSPEL: a revolver that fires shot shells. A shotgun you can wear on your hip.
+local GOSPEL = variant(EMBER_38, {
+	id = "gospel_sg",
+	RARITY = "rare",
+	displayName = "Gospel",
+	CLASS = "shotgun",
+	SOUND_SET = "shotgun",
+	RPM = 120,
+	MAG_SIZE = 5,
+	RESERVE_MAX = 50,
+	DAMAGE = 42,
+	HEADSHOT_MULT = 1.5,
+	PELLETS = 7,
+	PELLET_SPREAD = 5,
+	FALLOFF_START = 8,
+	FALLOFF_END = 28,
+	FALLOFF_MIN_MULT = 0.25,
+	MAX_RANGE = 120,
+})
+-- CINDER MAW (Ashfall, "The Furnace"): a short roaring line of fire that goes through everything in front of you.
+local CINDER_MAW = variant(LUMEN_LANCE, {
+	id = "cinder_maw",
+	RARITY = "mythic",
+	displayName = "Cinder Maw",
+	RPM = 600,
+	MAG_SIZE = 100,
+	RESERVE_MAX = 400,
+	RELOAD_TIME = 3,
+	RELOAD_EMPTY_TIME = 3,
+	DAMAGE = 650,
+	HEADSHOT_MULT = 1,
+	PIERCE = 20,
+	MAX_RANGE = 55,
+	SPREAD_HIP = 2.5,
+	SPREAD_ADS = 1.5,
+	TRACER_COLOR = { 255, 120, 30 },
+})
+
 local DEFS: { [string]: WeaponDef } = {}
 for _, def in
 	{
@@ -1312,6 +1383,10 @@ for _, def in
 		ARC_CASTER,
 		BONE_LANCE,
 		ISOTOPE_LAUNCHER,
+		LONGNAIL,
+		MOURNER,
+		GOSPEL,
+		CINDER_MAW,
 	}
 do
 	-- D-039: the wall price comes from the rarity tier (test guns stay 0: never on a wall)

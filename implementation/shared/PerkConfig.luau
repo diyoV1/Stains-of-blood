@@ -43,6 +43,13 @@ PerkConfig.THIRD_GUN_SLOTS = 3
 -- Twin Fang (fire rate): RPM x1.33 — engine specialty `specialty_doubletap2`, value UNKNOWN — [HYPOTHESIS]
 PerkConfig.FIRE_RATE_MULT = 1.33
 
+-- D-137 [HYPOTHESIS]: Leech Root heals this much per kill; Grave Robber: a kill has this chance to put part of the held
+-- gun's spare ammo back; Black Silk: a webbed zombie's chance to drop a Silk Pouch.
+PerkConfig.LEECH_HEAL = 6
+PerkConfig.SCAVENGE_CHANCE = 0.2
+PerkConfig.SCAVENGE_SHARE = 0.06
+PerkConfig.SILK_POUCH_CHANCE = 0.08
+
 PerkConfig.PERKS = {
 	perk_health = {
 		id = "perk_health",
@@ -101,6 +108,21 @@ PerkConfig.PERKS = {
 		color = { 160, 150, 170 },
 		symbol = "✱",
 	},
+	-- D-137: only from the Bone Dice and the Free Sample hexball
+	perk_leech = {
+		id = "perk_leech",
+		displayName = "Leech Root",
+		short = "LR",
+		color = { 190, 60, 90 },
+		symbol = "❥",
+	},
+	perk_scavenger = {
+		id = "perk_scavenger",
+		displayName = "Grave Robber",
+		short = "GB",
+		color = { 130, 170, 100 },
+		symbol = "⚱",
+	},
 } :: { [string]: PerkDef }
 
 -- Display order on the HUD.
@@ -113,6 +135,8 @@ PerkConfig.ORDER = {
 	"perk_thirdgun",
 	"perk_shock",
 	"perk_silk",
+	"perk_leech",
+	"perk_scavenger",
 }
 
 for _, def in PerkConfig.PERKS do

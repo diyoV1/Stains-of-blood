@@ -324,6 +324,17 @@ local LIST: { Attachment } = {
 	},
 	{
 		-- D-121 (research/game-design/gunsmith-layout.md 9.6, our own name and numbers)
+		-- D-137
+		id = "twin_irons",
+		name = "Twin Irons",
+		slot = "underbarrel",
+		blurb = "A second pistol in your left hand: twice the rounds, half again the fire rate. You can't aim; slower reload.",
+		kills = 120,
+		mods = { MAG_SIZE = 2, RESERVE_MAX = 1.5, RPM = 1.5, SPREAD_HIP = 0.75, RELOAD_TIME = 1.35 },
+		classes = { "pistol" },
+		fx = "akimbo",
+	},
+	{
 		id = "stub_grip",
 		name = "Stub Grip",
 		slot = "underbarrel",
@@ -658,6 +669,7 @@ local AttachmentConfig = {
 		bayonet = "+60% knife damage, +35% reach",
 		dazzle = "slows zombies in your light",
 		burn = "sets zombies burning",
+		akimbo = "a gun in each hand",
 	} :: { [string]: string },
 	BIPOD_RECOIL = 0.4, -- recoil x this while crouched
 	BAYONET_DAMAGE = 1.6, -- knife damage x
@@ -800,6 +812,9 @@ function Logic.apply(def: any, ids: { string }, alt: boolean?): any
 		end
 	end
 	out.KIT = table.concat(ids, ",")
+	if Logic.withFx(ids, "akimbo") then
+		out.NO_ADS = true -- D-137
+	end
 	if alt then
 		out.SIGHT_ALT = true
 	end

@@ -834,6 +834,11 @@ function SoulSealsService.reset()
 	end
 end
 
+local function mapName(): string
+	local id = ReplicatedStorage:GetAttribute("CurrentMap")
+	return (type(id) == "string" and C.MAPS[id]) or "the ground"
+end
+
 function SoulSealsService.onRound(r: number)
 	round = r
 	if not enabled then
@@ -846,7 +851,7 @@ function SoulSealsService.onRound(r: number)
 			end
 		end
 		if r == C.AWAKEN_ROUND then
-			notice("Something stirs beneath Hollowmere... five seals are waking")
+			notice(string.format("Something stirs beneath %s... five seals are waking", mapName()))
 		end
 	end
 end
@@ -901,12 +906,18 @@ function SoulSealsService.init()
 end
 
 function SoulSealsService.start()
-	enabled = ReplicatedStorage:GetAttribute("CurrentMap") == C.MAP
+	local mapId = ReplicatedStorage:GetAttribute("CurrentMap")
+	enabled = type(mapId) == "string" and C.MAPS[mapId] ~= nil
+	local spots = if enabled then sigilSpots() else {}
+	if enabled and #spots < #C.SEALS then
+		warn("[SoulSealsService] not enough rooms for five seals")
+		enabled = false
+	end
 	folder:SetAttribute("Enabled", enabled)
 	if not enabled then
 		return
 	end
-	for i, at in sigilSpots() do
+	for i, at in spots do
 		buildSigil(i, at)
 	end
 	print(string.format("[SoulSealsService] %d soul seal(s) placed", #sigils))
