@@ -10,6 +10,7 @@ local T = require("../TestHarness")
 
 local specs: { (typeof(T)) -> () } = {
 	require("./Config.spec"),
+	require("./SafeStore.spec"), -- D-129
 	require("./Lobby.spec"),
 	require("./Cosmetics.spec"),
 	require("./Phone.spec"),

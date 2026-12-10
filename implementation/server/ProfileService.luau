@@ -22,6 +22,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Profile = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ProfileConfig"))
+local SafeStore = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SafeStore")) -- D-129
 local Banner = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BannerConfig")) -- D-109
 local CamoConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CamoConfig"))
 
@@ -39,13 +40,18 @@ end
 
 local ProfileService = {}
 
-type Entry = { profile: Profile.Profile, loaded: boolean, dirty: boolean, awarded: { [number]: boolean } }
+type Entry = {
+	profile: Profile.Profile,
+	loaded: boolean,
+	handle: SafeStore.Handle?,
+	dirty: boolean,
+	awarded: { [number]: boolean },
+}
 
 local entries: { [Player]: Entry } = {}
 local store: DataStore? = nil
 local board: OrderedDataStore? = nil
 local warned = false
-local RETRIES = 2
 
 local function warnOnce(message: string)
 	if not warned then
@@ -152,34 +158,35 @@ local function checkBadges(player: Player, entry: Entry)
 end
 
 local function load(player: Player)
-	local entry: Entry = { profile = L.defaults(), loaded = false, dirty = false, awarded = {} }
+	local entry: Entry = { profile = L.defaults(), loaded = false, handle = nil, dirty = false, awarded = {} }
 	entries[player] = entry
+	local h: SafeStore.Handle? = nil
 	local s = store
 	if s then
-		for attempt = 1, RETRIES + 1 do
-			local ok, result = pcall(function()
-				return s:GetAsync(key(player))
-			end)
-			if ok then
-				-- keep anything counted while loading
-				local loaded = L.sanitize(result)
-				for _, f in C.FIELDS do
-					local now = (entry.profile :: any)[f]
-					if f == "HighestRound" then
-						(loaded :: any)[f] = math.max((loaded :: any)[f], now)
-					else
-						(loaded :: any)[f] += now
-					end
+		local result, problem
+		h, result, problem = SafeStore.load(s, key(player), player.UserId, HttpService:GenerateGUID(false), task.wait)
+		if h then
+			-- keep anything counted while loading
+			local loaded = L.sanitize(result)
+			for _, f in C.FIELDS do
+				local now = (entry.profile :: any)[f]
+				if f == "HighestRound" then
+					(loaded :: any)[f] = math.max((loaded :: any)[f], now)
+				else
+					(loaded :: any)[f] += now
 				end
-				entry.profile = loaded
-				break
-			elseif attempt > RETRIES then
-				warnOnce("load failed: " .. tostring(result))
-			else
-				task.wait(1)
 			end
+			entry.profile = loaded
+		else
+			warnOnce("load failed: " .. tostring(problem))
+			player:SetAttribute(SafeStore.ATTRIBUTE, true)
 		end
 	end
+	if h and entries[player] ~= entry then
+		SafeStore.save(h, nil, true, task.wait) -- they left while it loaded
+		return
+	end
+	entry.handle = h
 	entry.loaded = true
 	if player.Parent then
 		mirror(player, entry.profile)
@@ -187,19 +194,22 @@ local function load(player: Player)
 	end
 end
 
-local function save(player: Player, entry: Entry)
-	local s = store
-	if s == nil or not entry.loaded or not entry.dirty then
+local function save(player: Player, entry: Entry, leaving: boolean?)
+	local h = entry.handle
+	if h == nil or not entry.loaded then
+		return
+	end
+	if not entry.dirty then
+		if leaving then
+			SafeStore.save(h, nil, true, task.wait)
+		end
 		return
 	end
 	entry.dirty = false
-	local data = table.clone(entry.profile)
-	local ok, err = pcall(function()
-		s:SetAsync(key(player), data, { player.UserId })
-	end)
+	local ok, problem = SafeStore.save(h, table.clone(entry.profile), leaving == true, task.wait)
 	if not ok then
-		entry.dirty = true
-		warnOnce("save failed: " .. tostring(err))
+		entry.dirty = not h.lost
+		warnOnce("save failed for " .. player.Name .. ": " .. tostring(problem))
 	end
 end
 
@@ -431,26 +441,17 @@ function ProfileService.start()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		local entry = entries[player]
 		if entry then
-			save(player, entry)
+			entries[player] = nil
+			save(player, entry, true)
 		end
 		entries[player] = nil
 		carry[player] = nil
 	end)
 	game:BindToClose(function()
-		local pending = 0
 		for player, entry in entries do
-			if entry.dirty then
-				pending += 1
-				task.spawn(function()
-					save(player, entry)
-					pending -= 1
-				end)
-			end
+			task.spawn(save, player, entry, true)
 		end
-		local deadline = os.clock() + 20
-		while pending > 0 and os.clock() < deadline do
-			task.wait(0.2)
-		end
+		SafeStore.flush(task.wait, 25)
 	end)
 	task.spawn(function()
 		while true do

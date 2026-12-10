@@ -25,6 +25,7 @@ local RETRIES = 2
 type Entry = {
 	settings: MenuSettings.Settings?, -- nil = nothing saved yet (client keeps its defaults)
 	loaded: boolean,
+	canSave: boolean,
 	dirty: boolean,
 	lastMessage: number,
 	saved: MenuSettings.Settings?,
@@ -60,13 +61,15 @@ local function withRetry(fn: () -> any): (boolean, any)
 end
 
 local function load(player: Player)
-	local entry: Entry = { settings = nil, loaded = false, dirty = false, lastMessage = 0, saved = nil }
+	local entry: Entry =
+		{ settings = nil, loaded = false, canSave = false, dirty = false, lastMessage = 0, saved = nil }
 	entries[player] = entry
 	local s = store
 	if s ~= nil and player.UserId > 0 then
 		local ok, data = withRetry(function()
 			return s:GetAsync(key(player))
 		end)
+		entry.canSave = ok -- D-129: never save over settings we could not read
 		if not ok then
 			warnOnce("load failed: " .. tostring(data))
 		elseif type(data) == "table" and entries[player] == entry and entry.settings == nil then
@@ -79,7 +82,7 @@ end
 
 local function save(player: Player, entry: Entry)
 	local s, settings = store, entry.settings
-	if s == nil or settings == nil or not entry.dirty or player.UserId <= 0 then
+	if s == nil or settings == nil or not entry.canSave or not entry.dirty or player.UserId <= 0 then
 		entry.dirty = false
 		return
 	end

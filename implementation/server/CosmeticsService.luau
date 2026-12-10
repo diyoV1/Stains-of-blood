@@ -19,6 +19,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local C = require(Shared:WaitForChild("CosmeticsConfig"))
 local CamoConfig = require(Shared:WaitForChild("CamoConfig"))
+local SafeStore = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SafeStore")) -- D-129
 local OwnerService = require(script.Parent:WaitForChild("OwnerService"))
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
 local ProfileService = require(script.Parent:WaitForChild("ProfileService"))
@@ -37,6 +38,7 @@ type Entry = {
 	mainGun: string, -- D-119
 	passes: { [string]: boolean },
 	loaded: boolean,
+	handle: SafeStore.Handle?,
 	dirty: boolean,
 	window: number,
 	calls: number,
@@ -152,29 +154,32 @@ local function load(player: Player)
 		mainGun = C.MAIN_GUN_DEFAULT,
 		passes = {},
 		loaded = false,
+		handle = nil,
 		dirty = false,
 		window = 0,
 		calls = 0,
 	}
 	entries[player] = e
+	local h: SafeStore.Handle? = nil
 	local st = store
 	if st then
-		for attempt = 1, 3 do
-			local ok, result = pcall(function()
-				return st:GetAsync("u" .. player.UserId)
-			end)
-			if ok then
-				local b, eq, s, mg = sanitize(result)
-				e.bought, e.eq, e.mainGun = b, eq, mg
-				e.sigils += s -- keep sigils earned while loading
-				break
-			elseif attempt == 3 then
-				warnOnce("load failed: " .. tostring(result))
-			else
-				task.wait(1)
-			end
+		local result, problem
+		h, result, problem =
+			SafeStore.load(st, "u" .. player.UserId, player.UserId, HttpService:GenerateGUID(false), task.wait)
+		if h then
+			local b, eq, n, mg = sanitize(result)
+			e.bought, e.eq, e.mainGun = b, eq, mg
+			e.sigils += n -- keep sigils earned while loading
+		else
+			warnOnce("load failed: " .. tostring(problem))
+			player:SetAttribute(SafeStore.ATTRIBUTE, true)
 		end
 	end
+	if h and entries[player] ~= e then
+		SafeStore.save(h, nil, true, task.wait) -- they left while it loaded
+		return
+	end
+	e.handle = h
 	checkPasses(player, e)
 	e.loaded = true
 	if player.Parent then
@@ -182,19 +187,23 @@ local function load(player: Player)
 	end
 end
 
-local function save(player: Player, e: Entry)
-	local st = store
-	if st == nil or not e.loaded or not e.dirty then
+local function save(player: Player, e: Entry, leaving: boolean?)
+	local h = e.handle
+	if h == nil or not e.loaded then
+		return
+	end
+	if not e.dirty then
+		if leaving then
+			SafeStore.save(h, nil, true, task.wait)
+		end
 		return
 	end
 	e.dirty = false
-	local data = { b = e.bought, e = e.eq, s = e.sigils, mg = e.mainGun }
-	local ok, err = pcall(function()
-		st:SetAsync("u" .. player.UserId, data, { player.UserId })
-	end)
+	local ok, problem =
+		SafeStore.save(h, { b = e.bought, e = e.eq, s = e.sigils, mg = e.mainGun }, leaving == true, task.wait)
 	if not ok then
-		e.dirty = true
-		warnOnce("save failed: " .. tostring(err))
+		e.dirty = not h.lost
+		warnOnce("save failed for " .. player.Name .. ": " .. tostring(problem))
 	end
 end
 
@@ -341,14 +350,16 @@ function CosmeticsService.start()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		local e = entries[player]
 		if e then
-			save(player, e)
+			entries[player] = nil
+			save(player, e, true)
 		end
 		entries[player] = nil
 	end)
 	game:BindToClose(function()
 		for player, e in entries do
-			save(player, e)
+			task.spawn(save, player, e, true)
 		end
+		SafeStore.flush(task.wait, 25)
 	end)
 	-- republish when the facts behind unlocks change (rank, kills, camo progress), and re-check passes now and then
 	task.spawn(function()

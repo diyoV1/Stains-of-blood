@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CamoConfig = require(Shared:WaitForChild("CamoConfig"))
+local SafeStore = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SafeStore")) -- D-129
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
 local NPCService = require(script.Parent:WaitForChild("NPCService"))
 local OwnerService = require(script.Parent:WaitForChild("OwnerService")) -- D-111: the owner has every camo
@@ -32,6 +33,7 @@ type Entry = {
 	chains: { [string]: { last: number, count: number } },
 	dirty: boolean,
 	loaded: boolean,
+	handle: SafeStore.Handle?,
 	progressDirty: boolean,
 	picks: number,
 	pickWindow: number,
@@ -197,17 +199,19 @@ local function load(player: Player)
 		chains = {},
 		dirty = false,
 		loaded = false,
+		handle = nil,
 		progressDirty = false,
 		picks = 0,
 		pickWindow = 0,
 	}
 	entries[player] = entry
+	local h: SafeStore.Handle? = nil
 	local s = store
 	if s then
-		local ok, result = pcall(function()
-			return s:GetAsync(key(player))
-		end)
-		if ok then
+		local got, result, problem =
+			SafeStore.load(s, key(player), player.UserId, HttpService:GenerateGUID(false), task.wait)
+		h = got
+		if got then
 			local loaded = L.sanitize(result)
 			-- kills made while loading are added on top
 			for id, stats in entry.guns do
@@ -221,9 +225,15 @@ local function load(player: Player)
 			end
 			entry.guns = loaded
 		else
-			warnOnce("load failed: " .. tostring(result))
+			warnOnce("load failed: " .. tostring(problem))
+			player:SetAttribute(SafeStore.ATTRIBUTE, true)
 		end
 	end
+	if h and entries[player] ~= entry then
+		SafeStore.save(h, nil, true, task.wait) -- they left while it loaded
+		return
+	end
+	entry.handle = h
 	entry.loaded = true
 	if player.Parent then
 		publishWorn(player, entry)
@@ -239,9 +249,15 @@ local function load(player: Player)
 	end
 end
 
-local function save(player: Player, entry: Entry)
-	local s = store
-	if s == nil or not entry.loaded or not entry.dirty then
+local function save(player: Player, entry: Entry, leaving: boolean?)
+	local h = entry.handle
+	if h == nil or not entry.loaded then
+		return
+	end
+	if not entry.dirty then
+		if leaving then
+			SafeStore.save(h, nil, true, task.wait)
+		end
 		return
 	end
 	entry.dirty = false
@@ -249,12 +265,10 @@ local function save(player: Player, entry: Entry)
 	for id, stats in entry.guns do
 		data[id] = table.clone(stats)
 	end
-	local ok, err = pcall(function()
-		s:SetAsync(key(player), data, { player.UserId })
-	end)
+	local ok, problem = SafeStore.save(h, data, leaving == true, task.wait)
 	if not ok then
-		entry.dirty = true
-		warnOnce("save failed: " .. tostring(err))
+		entry.dirty = not h.lost
+		warnOnce("save failed for " .. player.Name .. ": " .. tostring(problem))
 	end
 end
 
@@ -354,14 +368,16 @@ function CamoService.start()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		local entry = entries[player]
 		if entry then
-			save(player, entry)
+			entries[player] = nil
+			save(player, entry, true)
 		end
 		entries[player] = nil
 	end)
 	game:BindToClose(function()
 		for player, entry in entries do
-			save(player, entry)
+			task.spawn(save, player, entry, true)
 		end
+		SafeStore.flush(task.wait, 25)
 	end)
 	-- menu progress at most once a second
 	task.spawn(function()

@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local DailyConfig = require(Shared:WaitForChild("DailyConfig"))
+local SafeStore = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SafeStore")) -- D-129
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
 local NPCService = require(script.Parent:WaitForChild("NPCService"))
 
@@ -28,7 +29,7 @@ local deps: Deps? = nil
 local store: DataStore? = nil
 local warned = false
 local doneRemote: RemoteEvent
-type Entry = { state: DailyConfig.State, dirty: boolean, loaded: boolean }
+type Entry = { state: DailyConfig.State, dirty: boolean, loaded: boolean, handle: SafeStore.Handle? }
 local entries: { [Player]: Entry } = {}
 local today = L.dayOf(os.time())
 local picked = L.pick(today)
@@ -141,14 +142,15 @@ function DailyService.onRound(round: number)
 end
 
 local function load(player: Player)
-	local entry: Entry = { state = L.sanitize(nil, today), dirty = false, loaded = false }
+	local entry: Entry = { state = L.sanitize(nil, today), dirty = false, loaded = false, handle = nil }
 	entries[player] = entry
+	local h: SafeStore.Handle? = nil
 	local s = store
 	if s then
-		local ok, result = pcall(function()
-			return s:GetAsync(key(player))
-		end)
-		if ok then
+		local got, result, problem =
+			SafeStore.load(s, key(player), player.UserId, HttpService:GenerateGUID(false), task.wait)
+		h = got
+		if got then
 			local loaded = L.sanitize(result, today)
 			-- keep anything counted while loading
 			for id, v in entry.state.progress do
@@ -159,28 +161,38 @@ local function load(player: Player)
 			end
 			entry.state = loaded
 		else
-			warnOnce("load failed: " .. tostring(result))
+			warnOnce("load failed: " .. tostring(problem))
+			player:SetAttribute(SafeStore.ATTRIBUTE, true)
 		end
 	end
+	if h and entries[player] ~= entry then
+		SafeStore.save(h, nil, true, task.wait) -- they left while it loaded
+		return
+	end
+	entry.handle = h
 	entry.loaded = true
 	if player.Parent then
 		publish(player, entry)
 	end
 end
 
-local function save(player: Player, entry: Entry)
-	local s = store
-	if s == nil or not entry.loaded or not entry.dirty then
+local function save(player: Player, entry: Entry, leaving: boolean?)
+	local h = entry.handle
+	if h == nil or not entry.loaded then
+		return
+	end
+	if not entry.dirty then
+		if leaving then
+			SafeStore.save(h, nil, true, task.wait)
+		end
 		return
 	end
 	entry.dirty = false
 	local data = { day = entry.state.day, progress = entry.state.progress, done = entry.state.done }
-	local ok, err = pcall(function()
-		s:SetAsync(key(player), data, { player.UserId })
-	end)
+	local ok, problem = SafeStore.save(h, data, leaving == true, task.wait)
 	if not ok then
-		entry.dirty = true
-		warnOnce("save failed: " .. tostring(err))
+		entry.dirty = not h.lost
+		warnOnce("save failed for " .. player.Name .. ": " .. tostring(problem))
 	end
 end
 
@@ -217,14 +229,16 @@ function DailyService.start()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		local entry = entries[player]
 		if entry then
-			save(player, entry)
+			entries[player] = nil
+			save(player, entry, true)
 		end
 		entries[player] = nil
 	end)
 	game:BindToClose(function()
 		for player, entry in entries do
-			save(player, entry)
+			task.spawn(save, player, entry, true)
 		end
+		SafeStore.flush(task.wait, 25)
 	end)
 	task.spawn(function()
 		while true do
