@@ -144,4 +144,18 @@ Call of Duty publisher posts describe other games (not BO3), so they are tagged 
 | S116 | ResetEra thread "Infinity Ward — How we designed Gunsmith 2.0" https://www.resetera.com/threads/infinity-ward-how-we-designed-gunsmith-2-0-for-modern-warfare-2.632012/ | [COMMUNITY] | ACCESSED 2026-12-07 (forum only; the linked YouTube video was NOT watched) | Secondhand reactions only. Not used as evidence for layout. |
 | S117 | Search snippets on MW3 conversion kits / optics: destructoid (page 403), oneesports, game8 (403) | [COMMUNITY] | PARTIAL (snippets, 2026-12-07) | HYPOTHESIS. |
 
+## Tier 6c — Gap list 2026-12-10 (game-design-researcher)
+
+| # | Source | Origin | Status | Confidence / notes |
+|---|---|---|---|---|
+| S118 | Roblox Creator Docs — Discovery https://create.roblox.com/docs/discovery.md | [ROBLOX] | ACCESSED 2026-12-10 | Official. Home signals (play-through, first-play bounce, play days, playtime, co-play days); a custom thumbnail is required. |
+| S119 | Roblox Creator Docs — Kids and Select https://create.roblox.com/docs/production/publishing/kids-and-select | [ROBLOX] | ACCESSED 2026-12-10 | Official. 16+ trial phase first. Contradiction: fetched page says 100 plays / 50,000 R$ review fee; a search snippet said 500 / 100,000. Re-check on the live page. |
+| S120 | Roblox Creator Docs — Player data and purchasing https://create.roblox.com/docs/cloud-services/data-stores/player-data-purchasing | [ROBLOX] | ACCESSED 2026-12-10 | Official. Session locking; a failed load must not be written back. |
+| S121 | Roblox Creator Docs — Onboarding https://create.roblox.com/docs/production/game-design/onboarding | [ROBLOX] | ACCESSED 2026-12-10 | Official. First minutes, funnels, quick first reward. |
+| S122 | Roblox Creator Docs — Experience events https://create.roblox.com/docs/production/promotion/experience-events · Private servers https://create.roblox.com/docs/production/monetization/private-servers.md | [ROBLOX] | ACCESSED 2026-12-10 | Official. |
+| S123 | Zombie Uprising update log https://devforum.roblox.com/t/ussf-zombie-uprising-updates-and-roadmap/564488 | [COMMUNITY] (developer) | ACCESSED 2026-12-10 | Prestige, daily missions, skins, third-person setting, touch button size, map vote. Read through a summary. |
+| S124 | Michael's Zombies page https://www.roblox.com/games/8054462345 | [COMMUNITY] | ACCESSED 2026-12-10 | Event maps, private servers with admin commands. Page snapshot looked old. |
+| S125 | Wikipedia "Call of Duty: Black Ops III" https://en.wikipedia.org/wiki/Call_of_Duty:_Black_Ops_III | [COMMUNITY] | PARTIAL 2026-12-10 | First 100k characters. Zombies XP, weapon kits, gums, map list. |
+| S126 | Search summaries only: Hunty Zombie codes, Those Who Remain perks, friend referral announcement https://devforum.roblox.com/t/announcing-the-new-friend-referral-system-for-your-experiences/3623795 | [COMMUNITY] / [ROBLOX] | PARTIAL 2026-12-10 | HYPOTHESIS. Fandom Zombies page: HTTP 402. |
+
 Also not accessible 2026-12-07: GamesRadar "Modern Warfare gunsmith system" (body truncated in fetch), Sportskeeda "Black Ops 6 Gunsmith explained" (HTTP 405).

@@ -4,6 +4,20 @@ Owner: `game-design-researcher`. Scores 0–5 against game-design fundamentals. 
 Scale: 0 missing · 1 placeholder / blocked · 2 exists, clear problems · 3 solid on paper, unverified by play · 4 verified
 good in play with small gaps · 5 verified strong.
 
+## Update 2026-12-10 (code check + web research, nothing played)
+
+Only rows whose evidence changed. Still capped at 3 without a human full run. Older "missing" claims below are out of date.
+
+| # | Fundamental | Was | Now | Evidence (read in code) | Judgement |
+|---|---|---|---|---|---|
+| 3 | Session-to-session | 3 | 2 | `ProfileService`, `CosmeticsService`, `CamoService`, `KitService`, `DailyService` set `loaded = true` even when the load failed, then `SetAsync` over the real save | Progress can be wiped by one bad load; fix before publishing |
+| 10 | Social | 3 | 3 | Ping (D-123), lobby and party (D-117) built; `LobbyConfig` place ids are 0; late joiners still get start points only (`EconomyService.join`) | Built, not usable live yet |
+| 12 | Variety | 3 | 3 | 4 zombie maps, 3 story chapters, 2 PvP modes on 1 map | Much more, still unplayed |
+| 15 | Discovery | 0 | 1 | Icon + thumbnails drawn (2026-12-07 store art); not published | A custom thumbnail is required for Home (S118); under-16 reach needs review (S119) |
+| 19 | Audio | 1 | 2 | `SoundConfig` filled from the Roblox library, `GameSounds` wired; no music, no hound / power-up / perk / door / trap sound | No longer silent; mood music missing |
+
+Lowest now: Discovery 1/5; then Session-to-session, Audio, Mobile, Performance 2/5.
+
 ## Update 2026-12-06 (paper re-score, nothing played)
 
 Only rows whose evidence changed. Still capped at 3 (no human full run). Re-score properly after next-steps #2 / #18.

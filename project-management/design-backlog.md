@@ -3,7 +3,28 @@
 Owner: `game-design-researcher`. **Proposals only** until the owner picks them (no item here is APPROVED). Ranked by player
 impact vs effort. Impact H/M/L = how much it changes a real player's experience; Effort S/M/L = rough build size.
 Items already in `project-management/next-10-steps.md` are marked **(in next-steps #n)**; this backlog only ranks them, it
-does not change that file. Last updated: 2026-12-04 (audit of the same date in `game-audit.md`).
+does not change that file. Last updated: 2026-12-10 (audit update of the same date in `game-audit.md`).
+
+## Current ranking (2026-12-10) — PROPOSED, owner picks
+
+| Rank | Item | Impact | Effort | Audit row | Evidence | Suggested owner |
+|---|---|---|---|---|---|---|
+| 1 | **Save safety**: a failed load must never overwrite the save; then session locking / `UpdateAsync` | H | S–M | 3 | `implementation/server/ProfileService.luau` load / save (same in Cosmetics, Camo, Kit, Daily); S120 | roblox-architect → luau-developer |
+| 2 | **First full playtest** in Studio (all maps, story 1–3), bug list | H | S | all | No playtest report in `tests/reports/` | owner + qa-engineer |
+| 3 | **Publish + ids** (lobby place, passes, badges) and the maturity questionnaire | H | S | 15 | `LobbyConfig`, `CosmeticsConfig.PASS_IDS`, `ProfileConfig.BADGES` all 0; S119 | owner |
+| 4 | **2–4 player test** (revive, ping, lobby, PvP hits) | H | S | 9, 10 | D-102, D-117, D-123 unverified | owner + qa-engineer |
+| 5 | **Phone, controller and performance pass** | H | M | 13, 14 | Client 35.8 FPS avg in the only benchmark (2026-12-01) | qa-engineer → luau-developer |
+| 6 | **First-minute tutorial + analytics funnel** | H | M | 5 | `GuideConfig` has 6 text hints; no AnalyticsService; S118, S121 | roblox-architect |
+| 7 | **Music + missing sounds** (menu, round, boss, cutscene, hounds, power-ups) | H | S–M | 19 | `SoundConfig` / `GameSounds` have no music slot | asset-uploader flow |
+| 8 | **Late-join points + story checkpoints** | M | S–M | 10, 11 | `EconomyService.join`; `StoryService` GameStarted → `beginChapter` | roblox-architect |
+| 9 | **Small leftovers**: boss / daily sigils, titles and emblems in matches, PvP rewards | M | S | 3 | `CosmeticsService.award` "boss" / "daily" never called; no `Cos_` use in `client/Hud` | luau-developer |
+| 10 | **Real zombie animations + boss model** | M | M | 7, 20 | `ZombiePresentationLogic.ANIMATION_IDS` (stock R6); `BossConfig` comments | content-pipeline |
+
+Later ideas: team PvP mode + second PvP map, weekly challenge run with its own leaderboard, private servers, game events,
+friend-invite rewards, vote-kick and AFK handling, dual pistols, colour-blind / subtitle settings.
+Avoid: income boosts, paid random rewards, login-streak guilt.
+
+## Old ranking (2026-12-04) — many rows are now done, kept for history
 
 | Rank | Item | Impact | Effort | Fundamental (audit row) | Evidence | Suggested owner |
 |---|---|---|---|---|---|---|
