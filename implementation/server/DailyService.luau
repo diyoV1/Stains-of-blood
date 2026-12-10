@@ -22,17 +22,25 @@ local NPCService = require(script.Parent:WaitForChild("NPCService"))
 local C = DailyConfig
 local L = DailyConfig.logic
 
-export type Deps = { addXp: (player: Player, amount: number) -> () }
+export type Deps = { addXp: (player: Player, amount: number) -> (), weeklyDone: (player: Player) -> () }
 
 local DailyService = {}
 local deps: Deps? = nil
 local store: DataStore? = nil
 local warned = false
 local doneRemote: RemoteEvent
-type Entry = { state: DailyConfig.State, dirty: boolean, loaded: boolean, handle: SafeStore.Handle? }
+type Entry = {
+	state: DailyConfig.State,
+	week: DailyConfig.State,
+	dirty: boolean,
+	loaded: boolean,
+	handle: SafeStore.Handle?,
+}
 local entries: { [Player]: Entry } = {}
 local today = L.dayOf(os.time())
 local picked = L.pick(today)
+local thisWeek = L.weekOf(os.time()) -- D-134
+local pickedWeek = L.pickWeek(thisWeek)
 
 local function warnOnce(msg: string)
 	if not warned then
@@ -57,9 +65,30 @@ local function publish(player: Player, entry: Entry)
 		})
 	end
 	player:SetAttribute(C.ATTRIBUTE, HttpService:JSONEncode(rows))
+	local w = pickedWeek[1]
+	player:SetAttribute(
+		C.WEEK_ATTRIBUTE,
+		HttpService:JSONEncode({
+			text = L.label(w),
+			progress = entry.week.progress[w.id] or 0,
+			goal = w.goal,
+			done = entry.week.done[w.id] == true,
+			xp = w.xp,
+		})
+	)
 end
 
 local function rollDay()
+	local week = L.weekOf(os.time())
+	if week ~= thisWeek then
+		thisWeek = week
+		pickedWeek = L.pickWeek(week)
+		for player, entry in entries do
+			entry.week = L.sanitize(nil, week)
+			entry.dirty = true
+			publish(player, entry)
+		end
+	end
 	local now = L.dayOf(os.time())
 	if now ~= today then
 		today = now
@@ -79,9 +108,16 @@ function DailyService.add(player: Player, stat: string, amount: number)
 	if entry == nil then
 		return
 	end
-	local before = HttpService:JSONEncode(entry.state.progress)
+	local before = HttpService:JSONEncode(entry.state.progress) .. HttpService:JSONEncode(entry.week.progress)
 	local finished = L.advance(entry.state, picked, stat, amount)
-	if HttpService:JSONEncode(entry.state.progress) ~= before or #finished > 0 then
+	for _, c in L.advance(entry.week, pickedWeek, stat, amount) do
+		table.insert(finished, c)
+		if deps then
+			deps.weeklyDone(player)
+		end
+	end
+	local after = HttpService:JSONEncode(entry.state.progress) .. HttpService:JSONEncode(entry.week.progress)
+	if after ~= before or #finished > 0 then
 		entry.dirty = true
 		publish(player, entry)
 	end
@@ -142,7 +178,13 @@ function DailyService.onRound(round: number)
 end
 
 local function load(player: Player)
-	local entry: Entry = { state = L.sanitize(nil, today), dirty = false, loaded = false, handle = nil }
+	local entry: Entry = {
+		state = L.sanitize(nil, today),
+		week = L.sanitize(nil, thisWeek),
+		dirty = false,
+		loaded = false,
+		handle = nil,
+	}
 	entries[player] = entry
 	local h: SafeStore.Handle? = nil
 	local s = store
@@ -160,6 +202,15 @@ local function load(player: Player)
 				loaded.done[id] = true
 			end
 			entry.state = loaded
+			local saved = if type(result) == "table" then result.week else nil
+			local loadedWeek = L.sanitize(saved, thisWeek)
+			for id, v in entry.week.progress do
+				loadedWeek.progress[id] = math.max(loadedWeek.progress[id] or 0, v)
+			end
+			for id in entry.week.done do
+				loadedWeek.done[id] = true
+			end
+			entry.week = loadedWeek
 		else
 			warnOnce("load failed: " .. tostring(problem))
 			player:SetAttribute(SafeStore.ATTRIBUTE, true)
@@ -188,7 +239,12 @@ local function save(player: Player, entry: Entry, leaving: boolean?)
 		return
 	end
 	entry.dirty = false
-	local data = { day = entry.state.day, progress = entry.state.progress, done = entry.state.done }
+	local data = {
+		day = entry.state.day,
+		progress = entry.state.progress,
+		done = entry.state.done,
+		week = { day = entry.week.day, progress = entry.week.progress, done = entry.week.done },
+	}
 	local ok, problem = SafeStore.save(h, data, leaving == true, task.wait)
 	if not ok then
 		entry.dirty = not h.lost

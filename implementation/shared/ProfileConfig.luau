@@ -19,6 +19,9 @@ export type Profile = {
 	Story3: number, -- D-128: 1 = STORY chapter 3 finished
 	Banner: number, -- D-109: equipped banner id (BannerConfig; 0 = default)
 	SoulSeals: number, -- 2026-12-06: 1 = the Soul Seals mission finished (GOAT camo, with rank 60)
+	Prestige: number, -- D-134: times the rank was started over
+	Codes: number, -- D-134: bit mask of promo codes used (LiveConfig)
+	Referred: number, -- D-134: 1 = the friend-invite reward was paid
 	Lore: number, -- D-125: bit mask of lore pieces found (LoreConfig entry.bit)
 }
 
@@ -39,6 +42,9 @@ local FIELDS = {
 	"Banner",
 	"SoulSeals",
 	"Lore",
+	"Prestige",
+	"Codes",
+	"Referred",
 }
 
 local ProfileConfig = {
@@ -99,6 +105,9 @@ function Logic.defaults(): Profile
 		SoulSeals = 0,
 		Banner = 0,
 		Lore = 0,
+		Prestige = 0,
+		Codes = 0,
+		Referred = 0,
 	}
 end
 
@@ -125,6 +134,9 @@ function Logic.add(p: Profile, stat: string, by: number): boolean
 		or stat == "Victories"
 		or stat == "Banner"
 		or stat == "Lore"
+		or stat == "Prestige"
+		or stat == "Codes"
+		or stat == "Referred"
 	then
 		return false
 	end
@@ -184,6 +196,21 @@ function Logic.title(level: number): string
 		return x.MAX_TITLE
 	end
 	return x.TITLES[math.clamp(math.floor((level - 1) / 10) + 1, 1, #x.TITLES)]
+end
+
+-- D-134: the rank your unlocks count from: the top one for good after a prestige.
+function Logic.unlockLevel(p: Profile): number
+	return if p.Prestige > 0 then ProfileConfig.XP.MAX_LEVEL else (Logic.level(p.XP))
+end
+
+-- D-134: start over from rank 1. False when not at the top rank, or at the prestige cap.
+function Logic.prestige(p: Profile, cap: number): boolean
+	if Logic.level(p.XP) < ProfileConfig.XP.MAX_LEVEL or p.Prestige >= cap then
+		return false
+	end
+	p.Prestige += 1
+	p.XP = 0
+	return true
 end
 
 -- D-098: XP for surviving `round`.

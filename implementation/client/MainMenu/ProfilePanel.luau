@@ -16,6 +16,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Banner = require(Shared:WaitForChild("BannerConfig"))
 local CamoConfig = require(Shared:WaitForChild("CamoConfig"))
 local ProfileConfig = require(Shared:WaitForChild("ProfileConfig"))
+local LiveConfig = require(Shared:WaitForChild("LiveConfig"))
 local BannerView = require(script.Parent:WaitForChild("BannerView"))
 local ButtonFx = require(script.Parent:WaitForChild("ButtonFx"))
 local MenuConfig = require(script.Parent:WaitForChild("MenuConfig"))
@@ -26,7 +27,7 @@ local PREFIX = ProfileConfig.config.ATTRIBUTE_PREFIX
 local ProfilePanel = {}
 
 export type Panel = {
-	open: () -> (),
+	open: (target: Player?) -> (), -- whose card (yours when left out)
 	close: () -> (),
 	isOpen: () -> boolean,
 }
@@ -72,7 +73,7 @@ local function factsOf(player: Player): Banner.Facts
 	end
 	return BL.facts(
 		stats,
-		math.max(1, num(player, "Rank")),
+		math.max(1, num(player, "Rank"), num(player, "UnlockRank")), -- D-134
 		camo,
 		CamoConfig.logic.best,
 		CamoConfig.GOLD,
@@ -241,6 +242,84 @@ function ProfilePanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> 
 		end
 	end
 
+	-- D-134: one button under the XP bar: PRESTIGE on your own card at the top rank, VOTE TO REMOVE on someone else's
+	local liveRemotes = ReplicatedStorage:FindFirstChild(LiveConfig.REMOTES_FOLDER)
+	local action = ButtonFx.create(card, "PRESTIGE", UDim2.fromScale(0.45, 0.05), 3, deps)
+	action.Position = UDim2.fromScale(0.3, 0.445)
+	local function refreshAction()
+		local isMe = viewing == me
+		action.Text = if isMe then "PRESTIGE" else "VOTE TO REMOVE"
+		action.Visible = if isMe
+			then num(me, "Rank") >= ProfileConfig.config.XP.MAX_LEVEL
+				and num(me, PREFIX .. "Prestige") < LiveConfig.PRESTIGE_MAX
+			else #Players:GetPlayers() >= LiveConfig.VOTE_MIN_PLAYERS
+	end
+	local sure = 0
+	action.Activated:Connect(function()
+		liveRemotes = liveRemotes or ReplicatedStorage:FindFirstChild(LiveConfig.REMOTES_FOLDER)
+		if liveRemotes == nil then
+			return
+		end
+		if os.clock() - sure > 4 then -- ask twice
+			sure = os.clock()
+			action.Text = "SURE?"
+			return
+		end
+		sure = 0
+		if viewing == me then
+			(liveRemotes:FindFirstChild("Prestige") :: RemoteEvent):FireServer()
+		else
+			(liveRemotes:FindFirstChild("VoteKick") :: RemoteEvent):FireServer(viewing.UserId)
+			action.Text = "VOTED"
+		end
+	end)
+
+	-- D-134: promo codes
+	local codeBox = Instance.new("TextBox")
+	codeBox.PlaceholderText = "ENTER CODE"
+	codeBox.Text = ""
+	codeBox.ClearTextOnFocus = true
+	codeBox.Position = UDim2.fromScale(0.48, 0.025)
+	codeBox.Size = UDim2.fromScale(0.24, 0.055)
+	codeBox.BackgroundColor3 = Color3.fromRGB(34, 24, 24)
+	codeBox.BorderSizePixel = 0
+	codeBox.Font = Enum.Font.GothamBold
+	codeBox.TextScaled = true
+	codeBox.TextColor3 = MenuConfig.COLOR_FLASH
+	codeBox.PlaceholderColor3 = MenuConfig.COLOR_ASH
+	codeBox.ZIndex = 22
+	codeBox.Parent = panel
+	local bp = Instance.new("UIPadding")
+	bp.PaddingTop = UDim.new(0.18, 0)
+	bp.PaddingBottom = UDim.new(0.18, 0)
+	bp.Parent = codeBox
+	local redeemButton = ButtonFx.create(panel, "REDEEM", UDim2.fromScale(0.12, 0.065), 2, deps)
+	redeemButton.Position = UDim2.fromScale(0.73, 0.02)
+	local busy = false
+	local function redeem()
+		liveRemotes = liveRemotes or ReplicatedStorage:FindFirstChild(LiveConfig.REMOTES_FOLDER)
+		local fn = liveRemotes and liveRemotes:FindFirstChild("Redeem")
+		if busy or codeBox.Text == "" or fn == nil or not fn:IsA("RemoteFunction") then
+			return
+		end
+		busy = true
+		local ok, answer = pcall(function()
+			return fn:InvokeServer(codeBox.Text)
+		end)
+		codeBox.Text = ""
+		codeBox.PlaceholderText = if ok and type(answer) == "string" then answer else "Try again later"
+		task.delay(4, function()
+			codeBox.PlaceholderText = "ENTER CODE"
+		end)
+		busy = false
+	end
+	redeemButton.Activated:Connect(redeem)
+	codeBox.FocusLost:Connect(function(enter: boolean)
+		if enter then
+			redeem()
+		end
+	end)
+
 	local function refreshCard()
 		local p = viewing
 		for _, c in bannerHolder:GetChildren() do
@@ -253,7 +332,9 @@ function ProfilePanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> 
 		})
 		f.Size = UDim2.fromScale(1, 1)
 		local level = math.max(1, num(p, "Rank"))
-		rankText.Text = "RANK " .. level
+		local stars = num(p, PREFIX .. "Prestige")
+		rankText.Text = (if stars > 0 then "★" .. stars .. "  " else "") .. "RANK " .. level
+		refreshAction()
 		local t = p:GetAttribute("RankTitle")
 		titleText.Text = if type(t) == "string" then string.upper(t) else ""
 		local into, need = num(p, "RankXp"), num(p, "RankXpNeed")
@@ -370,7 +451,7 @@ function ProfilePanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> 
 	end
 
 	-- live updates while open (equip confirmed, rank up, camo unlock, players joining / leaving)
-	for _, attr in { BC.ATTRIBUTE, "Rank", CamoConfig.PROGRESS_ATTRIBUTE } do
+	for _, attr in { BC.ATTRIBUTE, "Rank", "RankXp", PREFIX .. "Prestige", CamoConfig.PROGRESS_ATTRIBUTE } do
 		me:GetAttributeChangedSignal(attr):Connect(refreshAll)
 	end
 	Players.PlayerAdded:Connect(refreshAll)
@@ -397,12 +478,12 @@ function ProfilePanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> 
 	function api.isOpen()
 		return isOpen
 	end
-	function api.open()
+	function api.open(target: Player?)
 		if isOpen then
 			return
 		end
 		isOpen = true
-		viewing = me
+		viewing = target or me
 		panel.Visible = true
 		refreshAll()
 		slideTo(SHOWN, Enum.EasingDirection.Out)

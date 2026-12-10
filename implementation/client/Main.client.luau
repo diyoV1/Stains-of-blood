@@ -41,6 +41,7 @@ local function startMovement()
 	require(script.Parent:WaitForChild("Adrenaline"):WaitForChild("AdrenalineController")).start()
 end
 
+task.spawn(require(script.Parent:WaitForChild("Hud"):WaitForChild("EventFx")).start) -- D-134
 MenuController.start() -- sets MenuOpen = true synchronously
 -- D-065: an all-maps place loads its map (and creates every remote) only after the first player picks it, so the
 -- game HUD and controllers start once the server says ServerReady (their remote waits have timeouts).

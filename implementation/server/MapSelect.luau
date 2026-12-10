@@ -22,6 +22,7 @@ local DifficultyConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitFo
 local StoryConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("StoryConfig")) -- D-107
 local DeathmatchConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DeathmatchConfig")) -- D-103
 local LobbyConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LobbyConfig")) -- D-117
+local LiveConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LiveConfig")) -- D-134
 local MatchTicket = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MatchTicket")) -- D-117
 
 local MapSelect = {}
@@ -139,13 +140,72 @@ function MapSelect.resolve(): string?
 		signal:Fire()
 		return true
 	end
+	-- D-134: with several players here the map is a vote: the first pick starts MAP_VOTE_TIME s (shorter once everyone
+	-- has picked). `Vote` (attribute) = the standings, for the menu.
+	local ballots: { [Player]: { id: string, wanted: any, mode: any } } = {}
+	local voteEnds: number? = nil
+	local function runVote(first: string)
+		voteEnds = os.clock() + LiveConfig.MAP_VOTE_TIME
+		while chosen == nil and os.clock() < (voteEnds :: number) do
+			local voted, here = {}, Players:GetPlayers()
+			for p, b in ballots do
+				if p.Parent then
+					voted[p] = b.id
+				end
+			end
+			local count: { [string]: number } = {}
+			local n = 0
+			for _, id in voted do
+				count[id] = (count[id] or 0) + 1
+				n += 1
+			end
+			local parts = {}
+			for _, e in list do
+				if count[e.id] then
+					table.insert(parts, e.name .. " " .. count[e.id])
+				end
+			end
+			local left = math.ceil((voteEnds :: number) - os.clock())
+			folder:SetAttribute("Vote", string.format("VOTE  %s  -  %d s", table.concat(parts, "  ·  "), left))
+			if n >= #here then
+				break
+			end
+			task.wait(0.5)
+		end
+		folder:SetAttribute("Vote", nil)
+		local voted = {}
+		for p, b in ballots do
+			if p.Parent then
+				voted[p] = b.id
+			end
+		end
+		local winner = LiveConfig.logic.mapWinner(voted, first)
+		for _, b in ballots do
+			if b.id == winner then
+				tryChoose(b.id, b.wanted, b.mode)
+				return
+			end
+		end
+		tryChoose(first, nil, nil)
+	end
 	local conn = choose.OnServerEvent:Connect(function(player: Player, id: any, wanted: any, mode: any)
 		local now = os.clock()
 		if now - (lastTry[player] or -math.huge) < 0.5 then
 			return
 		end
 		lastTry[player] = now
-		tryChoose(id, wanted, mode)
+		if #Players:GetPlayers() < 2 then
+			tryChoose(id, wanted, mode)
+			return
+		end
+		local entry = if type(id) == "string" and #id <= 64 then maps:FindFirstChild(id) else nil
+		if chosen ~= nil or entry == nil or entry:FindFirstChild("Map") == nil then
+			return
+		end
+		ballots[player] = { id = id, wanted = wanted, mode = mode }
+		if voteEnds == nil then
+			runVote(id)
+		end
 	end)
 	-- D-117: a party sent here from the lobby carries a match ticket in its teleport data. The client can edit
 	-- teleport data, so the ticket is validated like a menu choice (choices only, nothing else is trusted).

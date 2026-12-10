@@ -24,7 +24,20 @@ local POOL: { Challenge } = {
 	{ id = "skulls", text = "Break the Watching Skulls", stat = "skulls", goal = 1, xp = 800 },
 }
 
+-- D-134: one big challenge a week (same for everyone, changes on Monday UTC), counted and paid the same way.
+local WEEKLY: { Challenge } = {
+	{ id = "w_kills", text = "Kill %d zombies", stat = "kill", goal = 1500, xp = 4000 },
+	{ id = "w_headshots", text = "Get %d headshot kills", stat = "headshot", goal = 500, xp = 4000 },
+	{ id = "w_points", text = "Earn %d points", stat = "points", goal = 150000, xp = 4000 },
+	{ id = "w_special", text = "Kill %d special zombies", stat = "special", goal = 60, xp = 4000 },
+	{ id = "w_melee", text = "Kill %d zombies with your knife", stat = "melee", goal = 150, xp = 4000 },
+	{ id = "w_round", text = "Reach round %d", stat = "round", goal = 25, xp = 5000, best = true },
+}
+
 local DailyConfig = {
+	WEEKLY = WEEKLY,
+	WEEKLY_SIGILS = 200, -- Blood Sigils for the weekly one
+	WEEK_ATTRIBUTE = "Weekly", -- Player attribute: JSON { text, progress, goal, done, xp }
 	COUNT = 3,
 	POOL = POOL,
 	STORE_NAME = "SoB_Daily_v1",
@@ -36,6 +49,15 @@ local Logic = {}
 
 function Logic.dayOf(unixTime: number): number
 	return math.floor(unixTime / DailyConfig.DAY_SECONDS)
+end
+
+-- The week number (weeks start on Monday UTC; 1 January 1970 was a Thursday).
+function Logic.weekOf(unixTime: number): number
+	return math.floor((Logic.dayOf(unixTime) + 3) / 7)
+end
+
+function Logic.pickWeek(week: number): { Challenge }
+	return { WEEKLY[(week % #WEEKLY) + 1] }
 end
 
 -- The challenges of `day` (COUNT distinct pool entries, the same everywhere).

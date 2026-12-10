@@ -465,6 +465,20 @@ function MenuController.start()
 		setMainSelectable(false)
 		profile.open()
 	end)
+	-- D-134: a click on a plaque in the line-up opens that player's card (HomeLineup sets ViewProfile)
+	player:GetAttributeChangedSignal("ViewProfile"):Connect(function()
+		local uid = player:GetAttribute("ViewProfile")
+		local target = if type(uid) == "number" then Players:GetPlayerByUserId(uid) else nil
+		player:SetAttribute("ViewProfile", nil)
+		if target == nil or leaving or not playButton.Selectable then
+			return
+		end
+		if panel.isOpen() or credits.isOpen() or camos.isOpen() or profile.isOpen() or locker.isOpen() then
+			return
+		end
+		setMainSelectable(false)
+		profile.open(target)
+	end)
 	local function closeLocker()
 		locker.close()
 		setMainSelectable(true)
@@ -577,6 +591,15 @@ function MenuController.start()
 			mapsPanel.setSubtitle(text)
 		end
 		task.spawn(function()
+			local select = ReplicatedStorage:FindFirstChild("MapSelect")
+			if select then -- D-134: the map vote's standings
+				select:GetAttributeChangedSignal("Vote"):Connect(function()
+					local vote = select:GetAttribute("Vote")
+					if mapsPanel and type(vote) == "string" then
+						mapsPanel.setSubtitle(vote)
+					end
+				end)
+			end
 			waitServerReady()
 			if mapsPanel then
 				mapsPanel.close()

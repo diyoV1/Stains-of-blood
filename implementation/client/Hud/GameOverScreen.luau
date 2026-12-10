@@ -1,6 +1,6 @@
 --!strict
 -- GameOverScreen (client, run item 5): full-screen end card when GameState.RoundState == "GameOver" (RoundService, D-022).
---   Ash-black backdrop with a blood-red burn gradient sweeping up from the bottom, title "THE ZONE TAKES YOU", rounds
+--   Ash-black backdrop with a blood-red burn gradient sweeping up from the bottom, title (one per map), rounds
 --   survived (GameOverRound), the player's Blood at the end, and the countdown to the next game (RoundStateEnd).
 --   D-050 / D-101: plus the team scoreboard for this game (Scoreboard: kills, headshots, revives, downs, earned, XP).
 --   Fades out when the state changes. Presentation only; original design (no copied layouts or fonts).
@@ -15,6 +15,12 @@ local HudConfig = require(script.Parent:WaitForChild("HudConfig"))
 local Scoreboard = require(script.Parent:WaitForChild("Scoreboard")) -- D-101
 
 local player = Players.LocalPlayer
+-- D-134: one line per map
+local TITLES: { [any]: string } = {
+	Hollowmere = "THE BELL TOLLS FOR YOU",
+	Zone7 = "THE ZONE TAKES YOU",
+	Ashfall = "THE FIRE TAKES YOU",
+}
 local GameOverScreen = {}
 local started = false
 
@@ -75,7 +81,7 @@ function GameOverScreen.start()
 
 	local title = text(
 		back,
-		"THE ZONE TAKES YOU",
+		"THE DEAD TAKE YOU",
 		UDim2.fromScale(0.5, 0.36),
 		UDim2.fromScale(0.7, 0.12),
 		HudConfig.COLOR_BLOOD_BRIGHT,
@@ -165,7 +171,7 @@ function GameOverScreen.start()
 					then string.format("YOU ESCAPED AFTER %d ROUND%s", n, if n == 1 then "" else "S")
 					else string.format("THE RESCUE LEFT WITHOUT YOU ON ROUND %d", n)
 			else
-				title.Text = "THE ZONE TAKES YOU"
+				title.Text = TITLES[ReplicatedStorage:GetAttribute("CurrentMap")] or "THE DEAD TAKE YOU"
 			end
 			local pts = player:GetAttribute("Points")
 			blood.Text = if type(pts) == "number" then string.format("%d BLOOD LEFT IN YOUR VEINS", pts) else ""

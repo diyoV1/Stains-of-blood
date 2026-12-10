@@ -29,6 +29,7 @@ export type PlaqueInfo = {
 	title: string?,
 	emblem: string?,
 	rank: number?,
+	prestige: number?, -- D-134
 	banner: number?,
 	ready: string?, -- "READY ✔" / "not ready" / nil
 	leader: boolean?,
@@ -302,7 +303,14 @@ function AvatarRig.build(player: Player, cf: CFrame, parent: Instance): Rig?
 				.. info.name
 				.. (if info.emblem then "  " .. info.emblem else "")
 			line(name, 0.06, 0.42, Color3.new(1, 1, 1), Enum.Font.GothamBlack)
-			local sub = (info.title or "") .. (if info.rank then "  ·  RANK " .. info.rank else "")
+			local sub = (info.title or "")
+				.. (
+					if info.rank
+						then "  ·  " .. (if info.prestige and info.prestige > 0
+							then "★" .. info.prestige .. " "
+							else "") .. "RANK " .. info.rank
+						else ""
+				)
 			line(sub, 0.52, 0.36, Color3.fromRGB(235, 220, 200), Enum.Font.GothamBold)
 			if info.ready then
 				local r = Instance.new("TextLabel")
@@ -374,6 +382,7 @@ function AvatarRig.dressFromPlayer(rig: Rig, player: Player, ready: string?, lea
 		title = if title then title.name else nil,
 		emblem = if emblem then emblem.glyph else nil,
 		rank = if type(rank) == "number" then rank else nil,
+		prestige = attr("Life_Prestige"),
 		banner = attr(Banner.config.ATTRIBUTE),
 		ready = ready,
 		leader = leader,

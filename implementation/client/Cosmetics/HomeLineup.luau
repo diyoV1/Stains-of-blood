@@ -8,6 +8,7 @@
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -97,6 +98,26 @@ function HomeLineup.start(origin: Vector3): Lineup
 	local pads: { [number]: { part: BasePart, label: BillboardGui } } = {}
 	local rigs: { [number]: { rig: AvatarRig.Rig?, sig: string } } = {}
 	local alive = true
+	-- D-134: a click near someone in the line-up opens their profile card (MenuController watches ViewProfile)
+	local clicks = UserInputService.InputBegan:Connect(function(input: InputObject, processed: boolean)
+		local tap = input.UserInputType == Enum.UserInputType.Touch
+		if processed or not (tap or input.UserInputType == Enum.UserInputType.MouseButton1) then
+			return
+		end
+		local camera = Workspace.CurrentCamera
+		for i, slot in rigs do
+			local uid = slot.rig and tonumber(string.match(slot.sig, "^%d+"))
+			if camera and uid then
+				local at, seen = camera:WorldToScreenPoint(padPosition(origin, i) + Vector3.new(0, 3.5, 0))
+				local dx = math.abs(at.X - input.Position.X)
+				local dy = math.abs(at.Y - input.Position.Y)
+				if seen and dx < camera.ViewportSize.X * 0.06 and dy < camera.ViewportSize.Y * 0.28 then
+					me:SetAttribute("ViewProfile", uid)
+					return
+				end
+			end
+		end
+	end)
 
 	local function makePad(i: number)
 		local pos = padPosition(origin, i)
@@ -202,6 +223,7 @@ function HomeLineup.start(origin: Vector3): Lineup
 	return {
 		destroy = function()
 			alive = false
+			clicks:Disconnect()
 			for _, slot in rigs do
 				if slot.rig then
 					(slot.rig :: AvatarRig.Rig).destroy()

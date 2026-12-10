@@ -21,6 +21,7 @@ local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local LiveConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("LiveConfig"))
 local Profile = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ProfileConfig"))
 local SafeStore = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SafeStore")) -- D-129
 local Banner = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BannerConfig")) -- D-109
@@ -78,7 +79,7 @@ local function bannerFacts(player: Player, p: Profile.Profile): { [string]: numb
 			camo = v
 		end
 	end
-	local level = L.level(p.XP)
+	local level = L.unlockLevel(p) -- D-134: a prestige never locks anything again
 	return Banner.logic.facts(
 		p :: any,
 		level,
@@ -118,6 +119,7 @@ local function mirror(player: Player, p: Profile.Profile)
 	-- D-098 rank
 	local level, into, need = L.level(p.XP)
 	player:SetAttribute("Rank", level)
+	player:SetAttribute("UnlockRank", L.unlockLevel(p))
 	player:SetAttribute("RankTitle", L.title(level))
 	player:SetAttribute("RankXp", into)
 	player:SetAttribute("RankXpNeed", need)
@@ -282,7 +284,8 @@ end
 -- D-098: add XP (whole numbers; a level-up tells that player).
 function ProfileService.addXp(player: Player, amount: number)
 	local entry = entries[player]
-	local add = math.floor(amount)
+	local mult = ReplicatedStorage:GetAttribute("XpMult") -- D-134 events (LiveService)
+	local add = math.floor(amount * (if type(mult) == "number" then mult else 1))
 	if entry == nil or add <= 0 then
 		return
 	end
@@ -344,6 +347,29 @@ function ProfileService.onPoints(player: Player, _value: number, delta: number, 
 	if whole > 0 then
 		ProfileService.addXp(player, whole)
 	end
+end
+
+-- D-134: the loaded profile (nil until then). Call changed() after editing it.
+function ProfileService.get(player: Player): Profile.Profile?
+	local entry = entries[player]
+	return if entry and entry.loaded then entry.profile else nil
+end
+
+function ProfileService.changed(player: Player)
+	local entry = entries[player]
+	if entry then
+		entry.dirty = true
+		mirror(player, entry.profile)
+	end
+end
+
+function ProfileService.prestige(player: Player): boolean
+	local entry = entries[player]
+	if entry == nil or not entry.loaded or not L.prestige(entry.profile, LiveConfig.PRESTIGE_MAX) then
+		return false
+	end
+	ProfileService.changed(player)
+	return true
 end
 
 -- D-098: every player still standing at the end of `round` gets the round XP.

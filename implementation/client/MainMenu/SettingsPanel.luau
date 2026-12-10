@@ -206,7 +206,8 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 		layout.SortOrder = Enum.SortOrder.LayoutOrder
 		layout.Parent = holder
 		for i, name in options do
-			local b = ButtonFx.create(holder, name, UDim2.fromScale((0.97 - 0.02 * (#options - 1)) / #options, 0.9), i, deps)
+			local b =
+				ButtonFx.create(holder, name, UDim2.fromScale((0.97 - 0.02 * (#options - 1)) / #options, 0.9), i, deps)
 			local mark = Instance.new("Frame") -- shape cue for the chosen option (not colour alone)
 			mark.AnchorPoint = Vector2.new(0.5, 1)
 			mark.Position = UDim2.fromScale(0.5, 0.97)

@@ -39,7 +39,9 @@ task.spawn(NPCService.prepareTemplate)
 -- D-111: OwnerService (owner unlocks + test panel) first, so the others can ask it who the owner is.
 local EARLY: { [string]: boolean } = { CamoService = true, ProfileService = true }
 -- D-117: ReturnService (BACK TO LOBBY) needs no map either. D-118: CosmeticsService (LOCKER) neither.
-for _, name in { "OwnerService", "CamoService", "ProfileService", "KitService", "ReturnService", "CosmeticsService" } do
+for _, name in
+	{ "OwnerService", "CamoService", "ProfileService", "KitService", "ReturnService", "CosmeticsService", "LiveService" }
+do
 	local svc = require(script.Parent:WaitForChild(name)) :: any
 	svc.init()
 	svc.start()
@@ -147,6 +149,12 @@ DailyService.setDeps({
 		ProfileService.addXp(player, amount)
 		CosmeticsService.award(player, "daily") -- D-132: Blood Sigils
 	end,
+	weeklyDone = function(player: Player)
+		CosmeticsService.give(
+			player,
+			require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("DailyConfig")).WEEKLY_SIGILS
+		) -- D-134
+	end,
 })
 EconomyService.Changed.connect(function(player: Player, _value: number, delta: number, reason: string?)
 	if reason == "boss" and delta > 0 then
@@ -155,6 +163,11 @@ EconomyService.Changed.connect(function(player: Player, _value: number, delta: n
 end)
 EconomyService.Changed.connect(DailyService.onPoints)
 DamageService.ZombieDamaged.connect(DailyService.onZombieDamaged)
+-- D-134 Roblox analytics (funnel, game overs, spending)
+local AnalyticsHooks = require(script.Parent:WaitForChild("AnalyticsHooks"))
+table.insert(SERVICES, { name = "AnalyticsHooks", service = AnalyticsHooks })
+DamageService.ZombieDamaged.connect(AnalyticsHooks.onZombieDamaged)
+EconomyService.Changed.connect(AnalyticsHooks.onPoints)
 -- D-100 weapon camos: kills per gun unlock camo tiers (cosmetic).
 local CamoService = require(script.Parent:WaitForChild("CamoService"))
 table.insert(SERVICES, { name = "CamoService", service = CamoService })
@@ -305,6 +318,13 @@ if RoundService then
 	end)
 	RoundService.RoundEnded.connect(ProfileService.onRoundEnded) -- D-098 round XP
 	RoundService.RoundStarted.connect(DailyService.onRound) -- D-099
+	RoundService.RoundStarted.connect(AnalyticsHooks.onRound)
+	RoundService.GameOver.connect(function(round: number)
+		AnalyticsHooks.onGameOver(round, false)
+	end)
+	RoundService.Victory.connect(function(round: number)
+		AnalyticsHooks.onGameOver(round, true)
+	end)
 	RoundService.GameStarted.connect(ProfileService.resetGameXp) -- D-101
 	RoundService.Victory.connect(function(round: number)
 		ProfileService.endGame(round, true) -- gap step 20

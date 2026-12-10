@@ -216,6 +216,16 @@ local function allowed(e: Entry): boolean
 	return e.calls <= RATE and e.loaded
 end
 
+-- D-134: a plain amount of Blood Sigils (promo codes, invites, prestige, weekly challenge).
+function CosmeticsService.give(player: Player, amount: number)
+	local e = entries[player]
+	if e and amount > 0 then
+		e.sigils += math.floor(amount)
+		e.dirty = true
+		player:SetAttribute(C.SIGIL_ATTRIBUTE, e.sigils)
+	end
+end
+
 -- Blood Sigils (earned only). `why` = "round" | "rank" | "victory" | "boss" | "daily".
 function CosmeticsService.award(player: Player, why: string)
 	local e = entries[player]

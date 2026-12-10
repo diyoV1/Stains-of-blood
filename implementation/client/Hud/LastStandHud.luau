@@ -85,6 +85,10 @@ function LastStandHud.start()
 
 	RunService.RenderStepped:Connect(function()
 		local life = player:GetAttribute("LifeState")
+		local state = ReplicatedStorage:FindFirstChild("GameState")
+		if state and state:GetAttribute("RoundState") == "GameOver" then
+			life = "Over" -- D-134: the end card covers everything
+		end
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		local root = character and character:FindFirstChild("HumanoidRootPart")

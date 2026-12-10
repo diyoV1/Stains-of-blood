@@ -46,7 +46,8 @@ function DailyHud.start()
 	header.Font = Enum.Font.GothamBlack
 	header.Text = "DAILY"
 	header.TextColor3 = Color3.fromRGB(236, 190, 90)
-	local lines = { label(gui, 0.34, 0.021), label(gui, 0.363, 0.021), label(gui, 0.386, 0.021) }
+	local lines =
+		{ label(gui, 0.34, 0.021), label(gui, 0.363, 0.021), label(gui, 0.386, 0.021), label(gui, 0.413, 0.021) } -- the 4th = this week's
 	local toast = Instance.new("TextLabel")
 	toast.AnchorPoint = Vector2.new(0.5, 0.5)
 	toast.Position = UDim2.fromScale(0.5, 0.68)
@@ -67,6 +68,14 @@ function DailyHud.start()
 		end)
 		local visible = ok and type(rows) == "table" and #rows > 0 and player:GetAttribute("MenuOpen") ~= true
 		header.Visible = visible
+		-- D-134: this week's challenge under today's
+		local okW, week = pcall(function()
+			return HttpService:JSONDecode(player:GetAttribute("Weekly") :: any)
+		end)
+		if visible and okW and type(week) == "table" then
+			week.text = "WEEK: " .. tostring(week.text)
+			rows[#lines] = week
+		end
 		for i, l in lines do
 			local row = if visible then rows[i] else nil
 			l.Visible = row ~= nil
@@ -87,6 +96,7 @@ function DailyHud.start()
 		end
 	end
 	player:GetAttributeChangedSignal("Daily"):Connect(refresh)
+	player:GetAttributeChangedSignal("Weekly"):Connect(refresh)
 	player:GetAttributeChangedSignal("MenuOpen"):Connect(refresh)
 	refresh()
 
