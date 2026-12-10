@@ -24,6 +24,7 @@ local function graphicsLevel(): number?
 end
 local function push()
 	FxSettings.set(current.blood, MenuSettings.effectDensity(current.effects, graphicsLevel()), current.hitStop == "On")
+	FxSettings.setAccess(current.reduceMotion == "On", current.colorBlind == "On")
 end
 push()
 changed.connect(push)
@@ -43,6 +44,11 @@ function MenuState.get(): MenuSettings.Settings
 		hitStop = current.hitStop,
 		aimAssist = current.aimAssist,
 		peekMode = current.peekMode,
+		reduceMotion = current.reduceMotion,
+		subtitleSize = current.subtitleSize,
+		crosshair = current.crosshair,
+		colorBlind = current.colorBlind,
+		touchSize = current.touchSize,
 		keys = table.clone(current.keys),
 	}
 end
@@ -99,6 +105,32 @@ end
 
 function MenuState.setAimAssist(value: any)
 	current.aimAssist = MenuSettings.normalizeOnOff(value)
+	changed.fire()
+end
+
+-- D-132 comfort / accessibility settings
+function MenuState.setReduceMotion(value: any)
+	current.reduceMotion = MenuSettings.normalizeOffOn(value)
+	changed.fire()
+end
+
+function MenuState.setSubtitleSize(value: any)
+	current.subtitleSize = MenuSettings.normalizeUiSize(value)
+	changed.fire()
+end
+
+function MenuState.setCrosshair(value: any)
+	current.crosshair = MenuSettings.normalizeCrosshair(value)
+	changed.fire()
+end
+
+function MenuState.setColorBlind(value: any)
+	current.colorBlind = MenuSettings.normalizeOffOn(value)
+	changed.fire()
+end
+
+function MenuState.setTouchSize(value: any)
+	current.touchSize = MenuSettings.normalizeUiSize(value)
 	changed.fire()
 end
 

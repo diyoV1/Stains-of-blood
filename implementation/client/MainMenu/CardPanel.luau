@@ -149,7 +149,7 @@ function CardPanel.new(
 		local body = Instance.new("TextLabel")
 		body.BackgroundTransparency = 1
 		body.Position = UDim2.fromScale(0.06, 0.44)
-		body.Size = UDim2.fromScale(0.88, 0.48)
+		body.Size = UDim2.fromScale(0.88, if card.tag then 0.34 else 0.48)
 		body.FontFace = FONT_BODY
 		body.Text = card.body
 		body.TextScaled = true
@@ -160,13 +160,13 @@ function CardPanel.new(
 		body.ZIndex = 23
 		body.Parent = b
 		local bl = Instance.new("UITextSizeConstraint")
-		bl.MaxTextSize = 20
+		bl.MaxTextSize = if rows == 1 then 30 else 20
 		bl.Parent = body
 		if card.tag then
 			local tag = Instance.new("TextLabel")
-			tag.AnchorPoint = Vector2.new(1, 0)
-			tag.Position = UDim2.fromScale(0.97, 0.05)
-			tag.Size = UDim2.fromScale(0.3, 0.18)
+			tag.AnchorPoint = Vector2.new(1, 1) -- D-132: bottom right, clear of the name
+			tag.Position = UDim2.fromScale(0.97, 0.96)
+			tag.Size = UDim2.fromScale(0.42, 0.15)
 			tag.BackgroundColor3 = MenuConfig.COLOR_BLOOD
 			tag.FontFace = FONT_BOLD
 			tag.Text = card.tag

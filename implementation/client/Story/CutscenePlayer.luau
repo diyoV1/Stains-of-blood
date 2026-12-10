@@ -21,6 +21,9 @@ local Cutscene = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("
 local ActorRig = require(script.Parent:WaitForChild("ActorRig"))
 local CutsceneSets = require(script.Parent:WaitForChild("CutsceneSets"))
 local MusicController = require(script.Parent.Parent:WaitForChild("MusicController")) -- D-131
+local FxSettings = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FxSettings"))
+local MenuState = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("MenuState"))
+local MenuSettings = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MenuSettings"))
 local SoundConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SoundConfig"))
 local C, L = Cutscene.config, Cutscene.logic
 
@@ -145,7 +148,14 @@ local function buildGui()
 	)
 	ui.line.ZIndex = 4
 	local maxText = Instance.new("UITextSizeConstraint")
-	maxText.MaxTextSize = 34
+	-- D-132 STORY TEXT size setting
+	local function textSize()
+		local k = MenuSettings.uiScale(MenuState.get().subtitleSize)
+		maxText.MaxTextSize = math.floor(34 * k)
+		ui.line.Size = UDim2.fromScale(0.72, 0.075 * k)
+	end
+	textSize()
+	MenuState.changed.connect(textSize)
 	maxText.Parent = ui.line
 	ui.slam = label(
 		gui,
@@ -803,7 +813,7 @@ local function frame(dt: number)
 	end
 	cf *= CFrame.Angles(math.sin(now * 0.7) * 0.004, math.sin(now * 0.5) * 0.006, math.rad(shot.roll or 0))
 	if now < lv.shakeUntil then
-		local s = lv.shake
+		local s = lv.shake * FxSettings.motion()
 		cf *= CFrame.new((math.random() - 0.5) * s, (math.random() - 0.5) * s, 0) * CFrame.Angles(
 			0,
 			0,

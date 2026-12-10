@@ -6,6 +6,12 @@
 local BarricadeConfig = table.freeze({
 	-- 1.5 s per board — stock time = grab/hold/pull animation length, value UNKNOWN (UQ-021) — [HYPOTHESIS]
 	TEAR_INTERVAL = 1.5,
+	-- D-133 reach-through: instead of pulling a board a zombie swings at a player within REACH_RANGE of it and
+	-- REACH_WINDOW of the window, with this chance — `notetrackboardmelee`, zombie_reachin_freq 50 — chance [DECOMP]
+	-- STRONGLY SUPPORTED; distances (109.8 / 51 units) converted by hand — [ROBLOX] HYPOTHESIS
+	REACH_CHANCE = 0.5,
+	REACH_RANGE = 6.5,
+	REACH_WINDOW = 4.5,
 	-- 1 s after each repaired board — `blocker_trigger_think` loop wait — [DECOMP] STRONGLY SUPPORTED
 	REPAIR_INTERVAL = 1,
 	-- 10 points per repaired board — default `cost` — [DECOMP] STRONGLY SUPPORTED

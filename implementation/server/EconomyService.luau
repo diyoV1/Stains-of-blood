@@ -33,6 +33,8 @@ EconomyService.Changed = Signal.new()
 local initialised = false
 local started = false
 local points: { [Player]: number } = {}
+-- D-132: points of players who left this game (by user id): they get them back if they rejoin it, never more.
+local leftWith: { [number]: number } = {}
 local connections: { any } = {} -- RBXScriptConnection or Signal connection
 local awardedRemote: UnreliableRemoteEvent
 
@@ -91,6 +93,7 @@ end
 
 -- Every player back to START_POINTS (new game).
 function EconomyService.resetAll()
+	table.clear(leftWith)
 	for _, player in Players:GetPlayers() do
 		set(player, difficulty().START_POINTS, 0, "reset")
 	end
@@ -150,7 +153,10 @@ function EconomyService.start()
 	started = true
 	table.insert(connections, (DamageService.ZombieDamaged :: any).connect(onDamaged))
 	local function join(player: Player)
-		set(player, difficulty().START_POINTS, 0, "join")
+		local state = ReplicatedStorage:FindFirstChild("GameState")
+		local round = state and state:GetAttribute("Round")
+		local start = logic.joinPoints(difficulty().START_POINTS, if type(round) == "number" then round else 0)
+		set(player, leftWith[player.UserId] or start, 0, "join")
 	end
 	table.insert(connections, Players.PlayerAdded:Connect(join))
 	for _, player in Players:GetPlayers() do
@@ -159,6 +165,7 @@ function EconomyService.start()
 	table.insert(
 		connections,
 		Players.PlayerRemoving:Connect(function(player: Player)
+			leftWith[player.UserId] = points[player]
 			points[player] = nil
 		end)
 	)

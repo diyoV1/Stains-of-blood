@@ -10,6 +10,7 @@ export type Logic = {
 	killPoints: (location: string?, melee: boolean?, scalar: number?) -> number,
 	downPenalty: (points: number) -> number,
 	penalty: (points: number, share: number) -> number,
+	joinPoints: (start: number, round: number) -> number,
 	canAfford: (points: number, cost: number) -> boolean,
 }
 
@@ -57,6 +58,13 @@ function EconomyLogic.new(cfg: any): Logic
 		return award(cfg.KILL_BASE + bonus, scalar)
 	end
 
+	-- D-132: someone joining a game already on `round` gets a fair start: START + JOIN_PER_ROUND for every round played,
+	-- up to JOIN_MAX.
+	local function joinPoints(start: number, round: number): number
+		local extra = math.max(0, math.floor(round) - 1) * cfg.JOIN_PER_ROUND
+		return math.max(start, math.min(start + extra, cfg.JOIN_MAX))
+	end
+
 	-- player_reduce_points: lost = round_up_to_ten(int(points x share)), never more than the player has.
 	local function penalty(points: number, share: number): number
 		local p = math.max(0, points)
@@ -80,6 +88,7 @@ function EconomyLogic.new(cfg: any): Logic
 		killPoints = killPoints,
 		downPenalty = downPenalty,
 		penalty = penalty,
+		joinPoints = joinPoints,
 		canAfford = canAfford,
 	})
 end

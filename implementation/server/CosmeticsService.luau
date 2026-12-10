@@ -226,6 +226,7 @@ function CosmeticsService.award(player: Player, why: string)
 		elseif why == "victory" then per.PER_VICTORY
 		elseif why == "boss" then per.PER_BOSS
 		elseif why == "daily" then per.PER_DAILY
+		elseif why == "pvp" then per.PER_PVP_WIN
 		else 0
 	if e == nil or amount <= 0 then
 		return

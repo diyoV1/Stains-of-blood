@@ -39,6 +39,12 @@ local DeathmatchConfig = {
 	},
 	SPAWN_TAG_FOLDER = "DMSpawns", -- Workspace.Map.DMSpawns: parts that mark spawn points (hidden at start)
 	KILLFEED_KEEP = 5,
+	-- D-132 rewards: XP per kill, for playing a match to the end (with MIN_REWARD_PLAYERS+ players) and for winning it;
+	-- the winner also gets Blood Sigils (CosmeticsConfig.SIGILS.PER_PVP_WIN). [HYPOTHESIS]
+	XP_KILL = 25,
+	XP_MATCH = 150,
+	XP_WIN = 400,
+	MIN_REWARD_PLAYERS = 2,
 	-- D-103 rules, picked in the menu with the PvP map (MapSelect.Choose(mapId, rulesId)) and published as
 	-- ReplicatedStorage attribute RULES_ATTRIBUTE. "ffa" = the D-090 free-for-all. "gungame" = everyone starts with the
 	-- first gun of GUN_GAME; each kill swaps you to the next one; a kill with the last gun wins (your kills are your

@@ -10,6 +10,9 @@ local EconomyConfig = table.freeze({
 
 	-- 500 — points-economy.md `init_player_levelvars` (players 1-4) — [DECOMP] STRONGLY SUPPORTED
 	START_POINTS = 500,
+	-- D-132: joining late: + 350 per round already played, at most 5000 — [ROBLOX] HYPOTHESIS
+	JOIN_PER_ROUND = 350,
+	JOIN_MAX = 5000,
 	-- 10 per damaging hit — points-economy.md `zombie_score_damage_normal` — [DECOMP] STRONGLY SUPPORTED
 	HIT_POINTS = 10,
 	-- 50 — points-economy.md kill base (1-4 players) — [DECOMP] STRONGLY SUPPORTED

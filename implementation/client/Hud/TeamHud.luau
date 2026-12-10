@@ -17,6 +17,8 @@ local KeyBind = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChi
 local InventoryHud = require(script.Parent:WaitForChild("InventoryHud"))
 local BannerView = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("BannerView")) -- D-109
 
+local NameTags = require(script.Parent:WaitForChild("NameTags"))
+
 local SELECT_HOLD = 0.3 -- s: gamepad Select held this long = scoreboard; a shorter tap opens the inventory pack
 
 local TeamHud = {}
@@ -128,7 +130,7 @@ local function fillBoard(rows: Frame, title: TextLabel)
 		local downed = p:GetAttribute("LifeState") == "Downed"
 		local banner = BannerView.make(row, BannerView.idOf(p), {
 			title = p.DisplayName,
-			sub = if downed then "DOWNED" else nil,
+			sub = if downed then "DOWNED" else NameTags.titleOf(p), -- D-132: their worn title
 			tag = false,
 			zIndex = row.ZIndex,
 		})

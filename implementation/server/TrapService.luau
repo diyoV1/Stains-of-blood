@@ -14,6 +14,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local SoundConfig = require(Shared:WaitForChild("SoundConfig"))
 local EconomyConfig = require(Shared:WaitForChild("EconomyConfig"))
 local Trap = require(Shared:WaitForChild("TrapConfig"))
 local MapMarkers = require(script.Parent:WaitForChild("MapMarkers"))
@@ -167,6 +168,15 @@ local function onBuy(t: TrapState, player: Player)
 	end
 	t.boughtAt = os.clock()
 	t.token += 1
+	-- D-133: crackles while it is on
+	local hum = Instance.new("Sound")
+	hum.SoundId = SoundConfig.MISC.TRAP_ZAP
+	hum.Looped = true
+	hum.Volume = 0.6
+	hum.PlaybackSpeed = 0.45
+	hum.RollOffMaxDistance = 70
+	hum.Parent = t.switch
+	hum:Play()
 	local token = t.token
 	refresh(t)
 	print(string.format("[TrapService] %s turned on %s", player.Name, t.id))
@@ -175,6 +185,8 @@ local function onBuy(t: TrapState, player: Player)
 			local phase = L.phase(os.clock(), t.boughtAt)
 			if phase == "active" then
 				zap(t)
+			elseif hum.Parent then
+				hum:Destroy()
 			end
 			refresh(t)
 			if phase == "ready" then
@@ -182,6 +194,7 @@ local function onBuy(t: TrapState, player: Player)
 			end
 			task.wait(C.TICK)
 		end
+		hum:Destroy()
 	end)
 end
 

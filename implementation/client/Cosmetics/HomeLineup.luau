@@ -87,7 +87,7 @@ local function padPosition(origin: Vector3, i: number): Vector3
 	local row = if i <= 4 then 0 else 1
 	local col = (i - 1) % 4
 	-- between the menu column (left) and the records panel (right), close to the camera (it sits at z ~ +26)
-	return origin + Vector3.new(-4.6 + col * 4 + row * 2, 0, 10 - row * 4)
+	return origin + Vector3.new(-3.2 + col * 3.4 + row * 1.7, 0, 10 - row * 4)
 end
 
 function HomeLineup.start(origin: Vector3): Lineup

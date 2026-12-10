@@ -14,10 +14,13 @@
 --   Zone-7 blast door) cannot be bought until that flag is set. resetDoors() also turns the power off.
 -- Perks are PerkService; box / upgrade slots have no service yet (D-027).
 
+local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
+local SoundConfig = require(Shared:WaitForChild("SoundConfig"))
 local EconomyConfig = require(Shared:WaitForChild("EconomyConfig"))
 local EconomyLogic = require(Shared:WaitForChild("EconomyLogic"))
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
@@ -79,6 +82,20 @@ local function collectParts(ref: Instance): { PartState }
 end
 
 local function setOpen(door: DoorState, open: boolean)
+	if open and not door.open and door.parts[1] then
+		-- D-133: creak, from an invisible point (the door parts themselves vanish)
+		local at = Instance.new("Attachment")
+		at.Parent = Workspace.Terrain
+		at.WorldPosition = door.parts[1].part.Position
+		local s = Instance.new("Sound")
+		s.SoundId = SoundConfig.MISC.DOOR_OPEN
+		s.Volume = 1
+		s.PlaybackSpeed = 0.8
+		s.RollOffMaxDistance = 90
+		s.Parent = at
+		s:Play()
+		Debris:AddItem(at, 6)
+	end
 	door.open = open
 	for _, s in door.parts do
 		s.part.Transparency = if open then 1 else s.transparency

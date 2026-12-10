@@ -21,6 +21,9 @@ local Workspace = game:GetService("Workspace")
 
 local KeyBind = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("KeyBind"))
 
+local MenuState = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("MenuState"))
+local MenuSettings = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("MenuSettings"))
+
 local TouchLayout = {}
 local started = false
 
@@ -146,7 +149,9 @@ function TouchLayout.start()
 			return
 		end
 		local vp = cam.ViewportSize
-		local size = math.clamp(vp.Y * UNIT, MIN_PX, MAX_PX)
+		-- D-132 TOUCH BUTTONS setting; never under MIN_PX
+		local scale = MenuSettings.uiScale(MenuState.get().touchSize)
+		local size = math.max(MIN_PX, math.clamp(vp.Y * UNIT, MIN_PX, MAX_PX) * scale)
 		local cell = size * GAP
 		local bound = boundActions()
 		for _, slot in SLOTS do

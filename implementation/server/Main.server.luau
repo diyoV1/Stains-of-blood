@@ -139,9 +139,20 @@ local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
 table.insert(SERVICES, { name = "EconomyService", service = EconomyService })
 EconomyService.Changed.connect(ProfileService.onPoints) -- D-098: points earned -> XP
 -- D-099 daily challenges: kills (ZombieDamaged), points / repairs / skulls (economy), rounds (RoundStarted, below).
+local CosmeticsService = require(script.Parent:WaitForChild("CosmeticsService"))
 local DailyService = require(script.Parent:WaitForChild("DailyService"))
 table.insert(SERVICES, { name = "DailyService", service = DailyService })
-DailyService.setDeps({ addXp = ProfileService.addXp })
+DailyService.setDeps({
+	addXp = function(player: Player, amount: number)
+		ProfileService.addXp(player, amount)
+		CosmeticsService.award(player, "daily") -- D-132: Blood Sigils
+	end,
+})
+EconomyService.Changed.connect(function(player: Player, _value: number, delta: number, reason: string?)
+	if reason == "boss" and delta > 0 then
+		CosmeticsService.award(player, "boss") -- D-132
+	end
+end)
 EconomyService.Changed.connect(DailyService.onPoints)
 DamageService.ZombieDamaged.connect(DailyService.onZombieDamaged)
 -- D-100 weapon camos: kills per gun unlock camo tiers (cosmetic).

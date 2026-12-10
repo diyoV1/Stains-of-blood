@@ -59,6 +59,7 @@ type EntryState = {
 	barricadeId: string,
 	spot: number?,
 	startedAt: number,
+	reachAt: number?, -- D-133: the swing through the window lands at this time
 	nextTearAt: number?, -- D-026: next board pull while in the "tear" stage
 }
 
@@ -422,7 +423,38 @@ local function faceTarget(root: BasePart, target: Vector3)
 	end
 end
 
-local function tickEntry(state: ZombieState, entry: EntryState, now: number, candidates: { Logic.Candidate })
+-- One zombie hit on a player.
+local function strike(state: ZombieState, target: Target)
+	local damage = Config.ZOMBIE_MELEE_DAMAGE * attrNumber(state, "DamageMult", 1) -- D-040
+	-- UI pass 2026-12-04: the client HitDirection arc points at the attacker
+	target.player:SetAttribute("HitFrom", state.handle.root.Position)
+	target.player:SetAttribute("HitFromCount", ((target.player:GetAttribute("HitFromCount") :: number?) or 0) + 1)
+	if damageHook then
+		damageHook(target.player, damage) -- PlayerStateService.damage: a fatal hit downs the player (D-024)
+	else
+		target.humanoid:TakeDamage(damage)
+	end
+	stats.meleeHits += 1
+	ZombieAIService.MeleeHit.fire(state.id, target.player, damage)
+end
+
+-- D-133: a player standing right at a boarded window (inside), close to the zombie: the one it can reach.
+local function reachable(pos: Vector3, repair: Vector3, targets: { Target }, candidates: { Logic.Candidate }): Target?
+	local index, distance = Logic.nearestTarget(pos.X, pos.Y, pos.Z, candidates)
+	local target = if index then targets[index] else nil
+	if target == nil or distance == nil or distance > BarricadeConfig.REACH_RANGE then
+		return nil
+	end
+	return if (target.position - repair).Magnitude <= BarricadeConfig.REACH_WINDOW then target else nil
+end
+
+local function tickEntry(
+	state: ZombieState,
+	entry: EntryState,
+	now: number,
+	targets: { Target },
+	candidates: { Logic.Candidate }
+)
 	local root = state.handle.root
 	local pos = root.Position
 	-- Map pass 2026-12-04 (stuck-zombie fix): once through the window, a player standing at the repair point blocked the
@@ -448,8 +480,26 @@ local function tickEntry(state: ZombieState, entry: EntryState, now: number, can
 			faceTarget(root, info.repair.WorldPosition)
 			Logic.resetStuck(state.stuck, pos.X, pos.Z, now)
 			entry.startedAt = now
+			-- D-133: reach through the boards at someone standing in the window (BO3: 50 % per check)
+			local stunned = state.stunUntil ~= nil and now < state.stunUntil
+			if entry.reachAt and now >= entry.reachAt then
+				entry.reachAt = nil
+				local victim = reachable(pos, info.repair.WorldPosition, targets, candidates)
+				if victim and not stunned then
+					strike(state, victim)
+				end
+			end
 			if now >= (entry.nextTearAt or 0) then
 				entry.nextTearAt = now + BarricadeConfig.TEAR_INTERVAL
+				if
+					not stunned
+					and reachable(pos, info.repair.WorldPosition, targets, candidates)
+					and math.random() < BarricadeConfig.REACH_CHANCE
+				then
+					entry.reachAt = now + Config.ZOMBIE_MELEE_WINDUP
+					ZombieAIService.MeleeWindup.fire(state.id)
+					return
+				end
 				if barricadeHooks then
 					barricadeHooks.tear(entry.barricadeId)
 				end
@@ -583,20 +633,7 @@ local function tickChase(state: ZombieState, now: number, targets: { Target }, c
 		faceTarget(root, target.position)
 		Logic.resetStuck(state.stuck, pos.X, pos.Z, now)
 		if fire then
-			local damage = Config.ZOMBIE_MELEE_DAMAGE * attrNumber(state, "DamageMult", 1) -- D-040
-			-- UI pass 2026-12-04: the client HitDirection arc points at the attacker
-			target.player:SetAttribute("HitFrom", root.Position)
-			target.player:SetAttribute(
-				"HitFromCount",
-				((target.player:GetAttribute("HitFromCount") :: number?) or 0) + 1
-			)
-			if damageHook then
-				damageHook(target.player, damage) -- PlayerStateService.damage: a fatal hit downs the player (D-024)
-			else
-				target.humanoid:TakeDamage(damage)
-			end
-			stats.meleeHits += 1
-			ZombieAIService.MeleeHit.fire(state.id, target.player, damage)
+			strike(state, target)
 		end
 		return
 	end
@@ -633,7 +670,7 @@ local function runTick()
 		end
 		local entry = state.entry
 		if entry then
-			tickEntry(state, entry, now, candidates)
+			tickEntry(state, entry, now, targets, candidates)
 		else
 			tickChase(state, now, targets, candidates)
 		end

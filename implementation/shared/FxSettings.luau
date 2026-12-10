@@ -28,7 +28,8 @@ FxSettings.MAX_BULLET_HOLES = 40
 local BLOOD_SCALE: { [string]: number } = { Off = 0, Reduced = 0.45, Full = 1 }
 local BLOOD_DECALS: { [string]: number } = { Off = 0, Reduced = 6, Full = 16 }
 
-local state = { blood = FxSettings.DEFAULT_BLOOD :: Blood, density = 1, hitStop = true }
+local state =
+	{ blood = FxSettings.DEFAULT_BLOOD :: Blood, density = 1, hitStop = true, reduceMotion = false, colorBlind = false }
 
 function FxSettings.normalizeBlood(value: any): Blood
 	if value == "Off" or value == "Reduced" or value == "Full" then
@@ -44,6 +45,21 @@ function FxSettings.set(blood: any, density: number, hitStop: boolean?)
 	if hitStop ~= nil then
 		state.hitStop = hitStop
 	end
+end
+
+-- D-132: comfort settings (MenuState writes them).
+function FxSettings.setAccess(reduceMotion: boolean, colorBlind: boolean)
+	state.reduceMotion = reduceMotion
+	state.colorBlind = colorBlind
+end
+
+-- Multiplier for every camera shake / bob / screen shake.
+function FxSettings.motion(): number
+	return if state.reduceMotion then 0.1 else 1
+end
+
+function FxSettings.colorBlind(): boolean
+	return state.colorBlind
 end
 
 function FxSettings.blood(): Blood

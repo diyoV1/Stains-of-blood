@@ -14,13 +14,18 @@ local Workspace = game:GetService("Workspace")
 local KeyBind = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("KeyBind"))
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local Config = require(Shared:WaitForChild("MovementConfig"))
+local Config = table.clone(require(Shared:WaitForChild("MovementConfig"))) -- own copy: FEEL_SCALE follows the settings
 local MovementMath = require(Shared:WaitForChild("MovementMath"))
 local PeekConfig = require(Shared:WaitForChild("PeekConfig"))
 local PeekLogic = require(Shared:WaitForChild("PeekLogic"))
 local MovementController = require(script.Parent:WaitForChild("MovementController"))
 -- run item 5: the player's field-of-view setting shifts the base camera FOV (kicks and ADS zoom stay on top of it)
 local MenuState = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("MenuState"))
+local FxSettings = require(Shared:WaitForChild("FxSettings"))
+local BASE_FEEL = Config.FEEL_SCALE
+MenuState.changed.connect(function() -- D-132 reduce motion
+	Config.FEEL_SCALE = BASE_FEEL * FxSettings.motion()
+end)
 
 local mm = MovementMath.new(Config)
 local RENDER_STEP_NAME = "SoB_CameraFeel"

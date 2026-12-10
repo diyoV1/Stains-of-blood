@@ -227,7 +227,7 @@ local function build(root: BasePart, itemId: string, shakeCamera: boolean): Hand
 		s.Ended:Once(function()
 			s:Destroy()
 		end)
-		if shakeCamera then
+		if shakeCamera and FxSettings.motion() >= 1 then
 			local cam = Workspace.CurrentCamera
 			local start = os.clock()
 			local conn: RBXScriptConnection

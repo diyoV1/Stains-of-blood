@@ -66,6 +66,18 @@ function NoticeToast.start()
 	watch("RiteToast", function(name: string): string
 		return name .. " bound to your gun"
 	end, Color3.fromRGB(255, 150, 60))
+	-- D-129 / D-132: this session cannot be saved (the server could not read the saved copy)
+	local function saveOff()
+		if player:GetAttribute("SaveOff") == true then
+			NoticeToast.show("Your progress can't be saved right now - rejoin to fix it", Color3.fromRGB(255, 110, 90))
+		end
+	end
+	player:GetAttributeChangedSignal("SaveOff"):Connect(saveOff)
+	player:GetAttributeChangedSignal("MenuOpen"):Connect(function()
+		if player:GetAttribute("MenuOpen") ~= true then
+			task.delay(2, saveOff)
+		end
+	end)
 	watch("NoticeToast", function(text: string): string
 		return text
 	end)

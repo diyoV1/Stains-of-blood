@@ -23,6 +23,8 @@ local RoundConfig = require(Shared:WaitForChild("RoundConfig"))
 local WeaponMath = require(Shared:WaitForChild("WeaponMath"))
 local DamageService = require(script.Parent:WaitForChild("DamageService"))
 local WeaponService = require(script.Parent:WaitForChild("WeaponService"))
+local ProfileService = require(script.Parent:WaitForChild("ProfileService"))
+local CosmeticsService = require(script.Parent:WaitForChild("CosmeticsService"))
 local CharacterService = require(script.Parent:WaitForChild("CharacterService"))
 
 local C = DeathmatchConfig
@@ -155,6 +157,7 @@ function DeathmatchService.recordKill(killer: Player?, victim: Player, weaponId:
 	if killer and killer ~= victim and state == "Playing" then
 		local kills = stat(killer, "DMKills") + 1
 		killer:SetAttribute("DMKills", kills)
+		ProfileService.addXp(killer, C.XP_KILL) -- D-132
 		-- D-103 Gun Game: the next gun right away (the winning kill ends the match instead)
 		if rules == "gungame" and kills < limit and humanoidOf(killer) then
 			task.defer(WeaponService.giveLoadout, killer, { L.gunFor(kills) })
@@ -231,6 +234,17 @@ local function endMatch()
 	local f = folder :: Folder
 	f:SetAttribute("Winner", if lead and lead.kills > 0 then lead.name else "")
 	f:SetAttribute("State", state)
+	-- D-132 rewards: everyone who played (scored or died at least once), and the winner
+	if lead and lead.kills > 0 and #Players:GetPlayers() >= C.MIN_REWARD_PLAYERS then
+		for _, p in Players:GetPlayers() do
+			if stat(p, "DMKills") + stat(p, "DMDeaths") > 0 then
+				ProfileService.addXp(p, C.XP_MATCH + (if p.Name == lead.name then C.XP_WIN else 0))
+			end
+			if p.Name == lead.name then
+				CosmeticsService.award(p, "pvp")
+			end
+		end
+	end
 	task.delay(C.RESULTS_TIME, function()
 		resetMatch()
 		for _, p in Players:GetPlayers() do

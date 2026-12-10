@@ -127,7 +127,30 @@ SoundConfig.MISC = {
 	BOX_JINGLE = "rbxassetid://9117040377", -- box_jingle: weapon cycling loop
 	BOX_MOVE = "rbxassetid://9125805579", -- box_move: box leaves
 	FORGE_RUN = "rbxassetid://9125698754", -- forge_run: Blood Forge machine running
+	-- D-133 (all ProSoundEffects from the Creator Store, content/asset-register.md section 8)
+	HOUND_GROWL = "rbxassetid://9113137533", -- dog-like snarl and panting (a random slice is played)
+	POWERUP = "rbxassetid://9114369623", -- fairy dust chime: a power-up picked up
+	PERK_DRINK = "rbxassetid://9114172109", -- gulping
+	DOOR_OPEN = "rbxassetid://9114496277", -- wood creaks and groans
+	POWER_ON = "rbxassetid://9117888279", -- power-up thump, hum and wind-up
+	TRAP_ZAP = "rbxassetid://9118792325", -- laser zap, slowed and looped
+	DOLL_WAIL = "rbxassetid://9117044359", -- wind-up music box (a public-domain tune), slowed down
+	AMBIENCE = "rbxassetid://9114574159", -- "Ghost Wind": quiet loop under every zombie map
 }
+
+-- D-133: map sound markers (Workspace.Map.Sounds parts, attribute SoundCue) -> what plays there. `every` = seconds
+-- between one-shots (min, max) for the ones that do not loop; `cue` "round" = once at each round start.
+SoundConfig.CUES = {
+	wind_graveyard_loop = { id = "rbxassetid://9114574159", pitch = 1 },
+	iron_gate_creak_random = { id = "rbxassetid://9114496277", pitch = 1.1, every = { 18, 45 } },
+	organ_drone_low_loop = { id = "rbxassetid://9119386571", pitch = 0.6 },
+	choir_whisper_loop = { id = "rbxassetid://9114170124", pitch = 0.8 },
+	deep_breathing_well_loop = { id = "rbxassetid://9120494643", pitch = 0.8 },
+	bell_toll_distant_round_start = { id = "rbxassetid://9113804436", pitch = 0.8, cue = "round" },
+	engine_idle_after_power_loop = { id = "rbxassetid://9119386548", pitch = 0.9, cue = "power" },
+	water_drips_loop = { id = "rbxassetid://9112893185", pitch = 0.9 },
+	reversed_choir_pit_loop = { id = "rbxassetid://9114244841", pitch = 0.7 },
+} :: { [string]: { id: string, pitch: number, every: { number }?, cue: string? } }
 
 -- Mix per slot. pitchVar / volumeVar are +- fractions picked at random every play so no two shots sound the same.
 SoundConfig.MIX = {

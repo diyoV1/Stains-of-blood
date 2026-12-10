@@ -15,6 +15,7 @@ local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local FxSettings = require(Shared:WaitForChild("FxSettings"))
 local MenuSettings = require(Shared:WaitForChild("MenuSettings"))
 local MenuState = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("MenuState"))
 local CenterFx = require(script.Parent:WaitForChild("CenterFx"))
@@ -90,7 +91,7 @@ function HudController.start()
 	local shakeLeft = 0
 	local rng = Random.new()
 	local function startShake()
-		if ctx.density() > 0 then
+		if ctx.density() > 0 and FxSettings.motion() >= 1 then
 			shakeLeft = HudConfig.SHAKE_TIME
 		end
 	end

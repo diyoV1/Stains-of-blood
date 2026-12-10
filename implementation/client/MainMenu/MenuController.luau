@@ -725,7 +725,7 @@ function MenuController.start()
 			},
 			{
 				title = "Story",
-				body = "Chapter 1: The Hollow Bell. A stranger texts your phone. Do what he says.",
+				body = "Three chapters. Your squad, your choices, and the thing that rings the bell.",
 				color = Color3.fromRGB(150, 10, 10),
 			},
 		},

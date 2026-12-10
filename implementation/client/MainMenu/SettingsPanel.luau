@@ -62,7 +62,8 @@ local function row(parent: Instance, order: number, height: number): Frame
 	return f
 end
 
-local ROW_HEIGHT = 0.057 -- 2026-12-05: twelve rows (D-049: 0.062 for eleven)
+local CANVAS = 1.55 -- D-132: the option list scrolls (its canvas is this many times the window)
+local ROW_HEIGHT = 0.085 / CANVAS
 
 function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> ()): Panel
 	local panel = Instance.new("Frame")
@@ -106,8 +107,26 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 		textLabel(titleRow, "SETTINGS", UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), Enum.TextXAlignment.Center)
 	title.TextColor3 = MenuConfig.COLOR_EMBER
 
+	local scroll = Instance.new("ScrollingFrame")
+	scroll.Name = "Options"
+	scroll.LayoutOrder = 2
+	scroll.BackgroundTransparency = 1
+	scroll.BorderSizePixel = 0
+	scroll.Size = UDim2.fromScale(1, 0.8)
+	scroll.CanvasSize = UDim2.fromScale(0, CANVAS)
+	scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+	scroll.ScrollBarThickness = 8
+	scroll.ScrollBarImageColor3 = MenuConfig.COLOR_EMBER
+	scroll.VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar
+	scroll.ZIndex = 21
+	scroll.Parent = panel
+	local rowList = Instance.new("UIListLayout")
+	rowList.Padding = UDim.new(0.01 / CANVAS, 0)
+	rowList.SortOrder = Enum.SortOrder.LayoutOrder
+	rowList.Parent = scroll
+
 	-- volume
-	local volRow = row(panel, 2, 0.09)
+	local volRow = row(scroll, 2, 0.1 / CANVAS)
 	local volLabel = textLabel(volRow, "", UDim2.fromScale(0.3, 0.6), UDim2.fromScale(0, 0.2), Enum.TextXAlignment.Left)
 	local minus = ButtonFx.create(volRow, "-", UDim2.fromScale(0.1, 0.9), 1, deps)
 	minus.AnchorPoint = Vector2.new(0, 0.5)
@@ -157,6 +176,13 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 	local hitStopButtons: { [string]: { button: TextButton, mark: Frame } } = {}
 	local peekButtons: { [string]: { button: TextButton, mark: Frame } } = {}
 	local assistButtons: { [string]: { button: TextButton, mark: Frame } } = {}
+	-- D-132: { store, the setting it shows }
+	local extra: { { store: { [string]: { button: TextButton, mark: Frame } }, key: string } } = {}
+	local function extraStore(key: string): { [string]: { button: TextButton, mark: Frame } }
+		local store = {}
+		table.insert(extra, { store = store, key = key })
+		return store
+	end
 
 	local function optionRow(
 		order: number,
@@ -165,7 +191,7 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 		store: { [string]: { button: TextButton, mark: Frame } },
 		onPick: (string) -> ()
 	)
-		local r = row(panel, order, ROW_HEIGHT)
+		local r = row(scroll, order, ROW_HEIGHT)
 		textLabel(r, labelText, UDim2.fromScale(0.3, 0.6), UDim2.fromScale(0, 0.2), Enum.TextXAlignment.Left)
 		local holder = Instance.new("Frame")
 		holder.BackgroundTransparency = 1
@@ -180,7 +206,7 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 		layout.SortOrder = Enum.SortOrder.LayoutOrder
 		layout.Parent = holder
 		for i, name in options do
-			local b = ButtonFx.create(holder, name, UDim2.fromScale(0.94 / #options, 0.9), i, deps)
+			local b = ButtonFx.create(holder, name, UDim2.fromScale((0.97 - 0.02 * (#options - 1)) / #options, 0.9), i, deps)
 			local mark = Instance.new("Frame") -- shape cue for the chosen option (not colour alone)
 			mark.AnchorPoint = Vector2.new(0.5, 1)
 			mark.Position = UDim2.fromScale(0.5, 0.97)
@@ -207,8 +233,17 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 	optionRow(10, "AIM ASSIST", MenuSettings.ON_OFF_OPTIONS :: { string }, assistButtons, MenuState.setAimAssist)
 	optionRow(11, "UI SIZE", MenuSettings.UI_SIZE_OPTIONS :: { string }, sizeButtons, MenuState.setUiSize)
 
+	-- D-132: comfort and accessibility
+	local onOff = MenuSettings.ON_OFF_OPTIONS :: { string }
+	local sizes = MenuSettings.UI_SIZE_OPTIONS :: { string }
+	optionRow(12, "REDUCE MOTION", onOff, extraStore("reduceMotion"), MenuState.setReduceMotion)
+	optionRow(13, "CROSSHAIR", MenuSettings.CROSSHAIR_OPTIONS, extraStore("crosshair"), MenuState.setCrosshair)
+	optionRow(14, "COLOUR BLIND", onOff, extraStore("colorBlind"), MenuState.setColorBlind)
+	optionRow(15, "STORY TEXT", sizes, extraStore("subtitleSize"), MenuState.setSubtitleSize)
+	optionRow(16, "TOUCH BUTTONS", sizes, extraStore("touchSize"), MenuState.setTouchSize)
+
 	-- back
-	local backRow = row(panel, 12, ROW_HEIGHT)
+	local backRow = row(panel, 12, 0.075)
 	local back = ButtonFx.create(backRow, "BACK", UDim2.fromScale(0.42, 0.9), 1, deps)
 	back.AnchorPoint = Vector2.new(0.5, 0.5)
 	back.Position = UDim2.fromScale(0.74, 0.5)
@@ -248,6 +283,11 @@ function SettingsPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () ->
 		end
 		for name, e in assistButtons do
 			e.mark.Visible = name == s.aimAssist
+		end
+		for _, x in extra do
+			for name, e in x.store do
+				e.mark.Visible = name == (s :: any)[x.key]
+			end
 		end
 	end
 	local changedConn = MenuState.changed.connect(refresh)

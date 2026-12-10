@@ -152,6 +152,8 @@ if not PVP then
 end -- 2026-12-05 gap step 17
 if not PVP then
 	require(script.Parent:WaitForChild("Hud"):WaitForChild("TeamHud")).start()
+	task.spawn(require(script.Parent:WaitForChild("Hud"):WaitForChild("PowerLights")).start) -- D-133
+	require(script.Parent:WaitForChild("Hud"):WaitForChild("NameTags")).start() -- D-132 titles + emblems
 end -- 2026-12-05 gap step 19
 if not PVP then
 	require(script.Parent:WaitForChild("Hud"):WaitForChild("GuideHud")).start()

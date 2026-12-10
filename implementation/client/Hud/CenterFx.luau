@@ -9,6 +9,8 @@ local TweenService = game:GetService("TweenService")
 
 local HudMath = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HudMath"))
 local HudConfig = require(script.Parent:WaitForChild("HudConfig"))
+local MenuState = require(script.Parent.Parent:WaitForChild("MainMenu"):WaitForChild("MenuState"))
+local FxSettings = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FxSettings"))
 local HudUi = require(script.Parent:WaitForChild("HudUi"))
 
 local CenterFx = {}
@@ -53,6 +55,23 @@ function CenterFx.new(root: Frame, _ctx: HudUi.Ctx): Instance_
 		})
 		HudUi.stroke(f, OUTLINE, 1)
 	end
+	-- D-132: the player's crosshair colour
+	local COLORS: { [string]: Color3 } = {
+		Green = Color3.fromRGB(90, 255, 110),
+		Cyan = Color3.fromRGB(80, 230, 255),
+		Yellow = Color3.fromRGB(255, 235, 70),
+		Pink = Color3.fromRGB(255, 110, 220),
+	}
+	local function recolor()
+		local color = COLORS[MenuState.get().crosshair] or HudConfig.COLOR_BONE
+		for _, f in cross:GetChildren() do
+			if f:IsA("Frame") then
+				f.BackgroundColor3 = color
+			end
+		end
+	end
+	MenuState.changed.connect(recolor)
+	task.defer(recolor)
 	tick("Up", UDim2.fromScale(0.07, 0.24), UDim2.fromScale(0.5, 0.2))
 	tick("Down", UDim2.fromScale(0.07, 0.24), UDim2.fromScale(0.5, 0.8))
 	tick("Left", UDim2.fromScale(0.24, 0.07), UDim2.fromScale(0.2, 0.5))
@@ -101,7 +120,9 @@ function CenterFx.new(root: Frame, _ctx: HudUi.Ctx): Instance_
 		table.clear(hitTweens)
 		hitToken += 1
 		local myToken = hitToken
-		local color = if isHeadshot then HudConfig.COLOR_BLOOD_BRIGHT else Color3.new(1, 1, 1)
+		local headColor = if FxSettings.colorBlind() then Color3.fromRGB(255, 160, 30) else HudConfig.COLOR_BLOOD_BRIGHT
+		local color = if isHeadshot then headColor else Color3.new(1, 1, 1)
+		diamondStroke.Color = headColor
 		for _, bar in bars do
 			bar.BackgroundColor3 = color
 			bar.BackgroundTransparency = 0

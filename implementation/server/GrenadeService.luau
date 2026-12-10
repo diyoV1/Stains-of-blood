@@ -14,6 +14,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local SoundConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SoundConfig"))
+
 local Grenade = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GrenadeConfig"))
 local WeaponConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("WeaponConfig"))
 local DamageService = require(script.Parent:WaitForChild("DamageService"))
@@ -148,6 +150,13 @@ local function runLure(player: Player, ball: Part)
 	if lureHooks then
 		lureHooks.add(key, ball.Position)
 	end
+	local wail = Instance.new("Sound")
+	wail.SoundId = SoundConfig.MISC.DOLL_WAIL
+	wail.Volume = 1
+	wail.PlaybackSpeed = 0.8
+	wail.RollOffMaxDistance = 110
+	wail.Parent = ball
+	wail:Play()
 	ball:SetAttribute("Wailing", true) -- clients: pulse / sway (LureFx)
 	local light = ball:FindFirstChildOfClass("PointLight")
 	local endAt = os.clock() + LC.ACTIVE_TIME

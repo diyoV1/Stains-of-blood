@@ -21,6 +21,11 @@ export type Settings = {
 	hitStop: OnOff,
 	aimAssist: OnOff, -- 2026-12-05 controller / touch aim assist (AimAssistConfig)
 	peekMode: PeekMode, -- D-049: shoulder peek Q / E held or toggled
+	reduceMotion: OnOff, -- D-132: "On" = no camera bob / tilt / shakes
+	subtitleSize: UiSize, -- D-132: story lines
+	crosshair: string, -- D-132: CROSSHAIR_OPTIONS
+	colorBlind: OnOff, -- D-132: blue / orange instead of red / green cues
+	touchSize: UiSize, -- D-132: on-screen buttons on phones
 	keys: { [string]: string }, -- 2026-12-05 rebindable keys (KeybindConfig: action id -> Enum.KeyCode name)
 }
 
@@ -42,6 +47,7 @@ MenuSettings.SENSITIVITY_OPTIONS = { "0.5", "0.75", "1", "1.25", "1.5", "2" }
 MenuSettings.FOV_OPTIONS = { "70", "80", "90", "100" }
 MenuSettings.BLOOD_OPTIONS = { "Off", "Reduced", "Full" } :: { Blood }
 MenuSettings.ON_OFF_OPTIONS = { "On", "Off" } :: { OnOff }
+MenuSettings.CROSSHAIR_OPTIONS = { "White", "Green", "Cyan", "Yellow", "Pink" }
 MenuSettings.DEFAULT_SENSITIVITY = 1
 MenuSettings.DEFAULT_FOV = 70 -- must equal MovementConfig.FOV_BASE (camera base); higher values widen the view
 MenuSettings.DEFAULT_BLOOD = "Reduced" :: Blood -- FxSettings.DEFAULT_BLOOD (content-rating choice, run item 8)
@@ -113,6 +119,15 @@ function MenuSettings.normalizeOnOff(value: any): OnOff
 	return if value == "Off" then "Off" else "On"
 end
 
+-- D-132: an On / Off setting whose default is Off.
+function MenuSettings.normalizeOffOn(value: any): OnOff
+	return if value == "On" then "On" else "Off"
+end
+
+function MenuSettings.normalizeCrosshair(value: any): string
+	return if table.find(MenuSettings.CROSSHAIR_OPTIONS, value) then value else MenuSettings.CROSSHAIR_OPTIONS[1]
+end
+
 -- Option label for a stored number (matches the preset strings: 1 -> "1", 0.75 -> "0.75").
 function MenuSettings.numberLabel(n: number): string
 	if n == math.floor(n) then
@@ -167,6 +182,11 @@ function MenuSettings.defaults(): Settings
 		hitStop = "On",
 		aimAssist = "On",
 		peekMode = MenuSettings.DEFAULT_PEEK_MODE,
+		reduceMotion = "Off",
+		subtitleSize = "Normal",
+		crosshair = MenuSettings.CROSSHAIR_OPTIONS[1],
+		colorBlind = "Off",
+		touchSize = "Normal",
 		keys = if keybinds then keybinds.defaults() else {},
 	}
 end
@@ -194,6 +214,11 @@ function MenuSettings.sanitize(raw: any): Settings
 		hitStop = MenuSettings.normalizeOnOff(field("hitStop")),
 		aimAssist = MenuSettings.normalizeOnOff(field("aimAssist")),
 		peekMode = MenuSettings.normalizePeekMode(field("peekMode")),
+		reduceMotion = MenuSettings.normalizeOffOn(field("reduceMotion")),
+		subtitleSize = MenuSettings.normalizeUiSize(field("subtitleSize")),
+		crosshair = MenuSettings.normalizeCrosshair(field("crosshair")),
+		colorBlind = MenuSettings.normalizeOffOn(field("colorBlind")),
+		touchSize = MenuSettings.normalizeUiSize(field("touchSize")),
 		keys = if keybinds then keybinds.normalize(field("keys")) else {},
 	}
 end
