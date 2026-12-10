@@ -225,6 +225,15 @@ local function handle(player: Player, action: any, a: any, b: any, c: any)
 	local party = PartyService.partyOf(player)
 	if action == "create" then
 		PartyService.create(player, if isMode(a) then a else LobbyConfig.DEFAULT_MODE)
+	elseif action == "joinPlayer" then -- D-135: press E on someone in the hub; friends may join a closed party
+		local other = if type(a) == "number" and a ~= uid then playerById(a) else nil
+		local theirs = if other then PartyService.partyOf(other) else nil
+		if other and theirs then
+			local ok, friends = pcall(function()
+				return player:IsFriendsWithAsync(other.UserId)
+			end)
+			PartyService.join(player, theirs.id, not (ok and friends))
+		end
 	elseif party == nil then
 		return
 	elseif action == "leave" then

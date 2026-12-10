@@ -201,6 +201,38 @@ function DeathmatchHud.start()
 		return if type(v) == "number" then v else 0
 	end
 
+	-- D-135: team outlines; mates show through walls, enemies only their colour when in sight
+	if folder:GetAttribute("Rules") == "team" then
+		task.spawn(function()
+			while true do
+				local mine2 = player:GetAttribute(DeathmatchConfig.TEAM_ATTRIBUTE)
+				for _, p in Players:GetPlayers() do
+					local c = p.Character
+					local t = p:GetAttribute(DeathmatchConfig.TEAM_ATTRIBUTE)
+					local rgb = if type(t) == "number" then DeathmatchConfig.TEAM_COLORS[t] else nil
+					if p ~= player and c and rgb then
+						local old = c:FindFirstChild("SoB_Side")
+						local hl: Highlight
+						if old and old:IsA("Highlight") then
+							hl = old
+						else
+							hl = Instance.new("Highlight")
+							hl.Name = "SoB_Side"
+							hl.FillTransparency = 1
+							hl.OutlineTransparency = 0.2
+							hl.Parent = c
+						end
+						hl.OutlineColor = Color3.fromRGB(rgb[1], rgb[2], rgb[3])
+						hl.DepthMode = if t == mine2
+							then Enum.HighlightDepthMode.AlwaysOnTop
+							else Enum.HighlightDepthMode.Occluded
+					end
+				end
+				task.wait(0.5)
+			end
+		end)
+	end
+
 	RunService.RenderStepped:Connect(function()
 		gui.Enabled = player:GetAttribute("MenuOpen") ~= true
 		local stateName = folder:GetAttribute("State")
@@ -222,6 +254,26 @@ function DeathmatchHud.start()
 			math.floor(left % 60),
 			leadText
 		)
+		local teams = folder:GetAttribute("Rules") == "team" -- D-135
+		if teams then
+			local function score(i: number): number
+				return (folder:GetAttribute("Team" .. i) :: number?) or 0
+			end
+			top.RichText = true
+			local function side(i: number): string
+				local c = DeathmatchConfig.TEAM_COLORS[i]
+				return string.format(
+					'<font color="rgb(%d,%d,%d)">%s %d</font>',
+					c[1],
+					c[2],
+					c[3],
+					DeathmatchConfig.TEAM_NAMES[i],
+					score(i)
+				)
+			end
+			top.Text =
+				string.format("%s   %d:%02d   %s", side(1), math.floor(left / 60), math.floor(left % 60), side(2))
+		end
 		if gunGame then
 			local k = num("DMKills")
 			local ladder = DeathmatchConfig.GUN_GAME
@@ -240,8 +292,15 @@ function DeathmatchHud.start()
 		end
 		if stateName == "Results" then
 			local w = folder:GetAttribute("Winner")
-			if type(w) == "string" and w ~= "" then
-				centre.Text = if w == player.Name then "YOU WIN THE PIT" else string.upper(w) .. " WINS THE PIT"
+			local wonTeam = folder:GetAttribute("WinnerTeam")
+			if teams then
+				local name = if type(wonTeam) == "number" then DeathmatchConfig.TEAM_NAMES[wonTeam] else nil
+				centre.Text = if name == nil
+					then "A DRAW"
+					elseif num(DeathmatchConfig.TEAM_ATTRIBUTE) == wonTeam then "YOUR SIDE WINS"
+					else name .. " WINS"
+			elseif type(w) == "string" and w ~= "" then
+				centre.Text = if w == player.Name then "YOU WIN" else string.upper(w) .. " WINS"
 			else
 				centre.Text = "NOBODY WINS"
 			end

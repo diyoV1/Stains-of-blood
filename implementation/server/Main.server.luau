@@ -40,7 +40,15 @@ task.spawn(NPCService.prepareTemplate)
 local EARLY: { [string]: boolean } = { CamoService = true, ProfileService = true }
 -- D-117: ReturnService (BACK TO LOBBY) needs no map either. D-118: CosmeticsService (LOCKER) neither.
 for _, name in
-	{ "OwnerService", "CamoService", "ProfileService", "KitService", "ReturnService", "CosmeticsService", "LiveService" }
+	{
+		"OwnerService",
+		"CamoService",
+		"ProfileService",
+		"KitService",
+		"ReturnService",
+		"CosmeticsService",
+		"LiveService",
+	}
 do
 	local svc = require(script.Parent:WaitForChild(name)) :: any
 	svc.init()

@@ -542,7 +542,16 @@ function LobbyScreens.refreshList()
 	local mode = tabMode
 	task.spawn(function()
 		local ok, list = pcall(function()
-			return (r :: RemoteFunction):InvokeServer(mode)
+			-- D-135: my online friends who are in a match (the server checks them)
+			local ids = {}
+			pcall(function()
+				for _, f in player:GetFriendsOnlineAsync(200) :: any do
+					if f.PlaceId == LobbyConfig.MATCH_PLACE_ID and LobbyConfig.MATCH_PLACE_ID > 0 then
+						table.insert(ids, f.VisitorId)
+					end
+				end
+			end)
+			return (r :: RemoteFunction):InvokeServer(mode, ids)
 		end)
 		if not ok or type(list) ~= "table" then
 			status.Text = "Wait a moment before refreshing again."

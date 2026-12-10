@@ -276,6 +276,110 @@
               "Value": "{\"Brightness\": 1.2, \"ClockTime\": 0.5, \"Ambient\": [0.28, 0.22, 0.22], \"OutdoorAmbient\": [0.36, 0.3, 0.3], \"EnvironmentDiffuseScale\": 0.3, \"EnvironmentSpecularScale\": 0.2, \"GlobalShadows\": true, \"ExposureCompensation\": 0.6}"
             }
           }
+        },
+        "CinderWorks": {
+          "$className": "Folder",
+          "$attributes": {
+            "DisplayName": "Cinder Works (PvP)",
+            "Blurb": "Versus: three lanes through a dead smelter, with a walkway over the middle.",
+            "Order": 6,
+            "Mode": "Deathmatch"
+          },
+          "Map": {
+            "$path": "cinder-works/map"
+          },
+          "LightingFx": {
+            "$className": "Folder",
+            "Atmosphere": {
+              "$className": "Atmosphere",
+              "$properties": {
+                "Density": 0.3,
+                "Offset": 0.1,
+                "Color": [
+                  0.34,
+                  0.26,
+                  0.22
+                ],
+                "Decay": [
+                  0.14,
+                  0.08,
+                  0.06
+                ],
+                "Glare": 0,
+                "Haze": 2
+              }
+            },
+            "ColorCorrection": {
+              "$className": "ColorCorrectionEffect",
+              "$properties": {
+                "Saturation": -0.15,
+                "Contrast": 0.15,
+                "TintColor": [
+                  1,
+                  0.97,
+                  0.93
+                ]
+              }
+            }
+          },
+          "LightingProps": {
+            "$className": "StringValue",
+            "$properties": {
+              "Value": "{\"Brightness\": 1.2, \"ClockTime\": 0.5, \"Ambient\": [0.3, 0.24, 0.2], \"OutdoorAmbient\": [0.34, 0.26, 0.22], \"EnvironmentDiffuseScale\": 0.3, \"EnvironmentSpecularScale\": 0.4, \"GlobalShadows\": true, \"ExposureCompensation\": 0.5}"
+            }
+          }
+        },
+        "DrownedCourt": {
+          "$className": "Folder",
+          "$attributes": {
+            "DisplayName": "Drowned Court (PvP)",
+            "Blurb": "Versus: a flooded graveyard cloister under a cold moon.",
+            "Order": 7,
+            "Mode": "Deathmatch"
+          },
+          "Map": {
+            "$path": "drowned-court/map"
+          },
+          "LightingFx": {
+            "$className": "Folder",
+            "Atmosphere": {
+              "$className": "Atmosphere",
+              "$properties": {
+                "Density": 0.36,
+                "Offset": 0.1,
+                "Color": [
+                  0.2,
+                  0.3,
+                  0.36
+                ],
+                "Decay": [
+                  0.06,
+                  0.12,
+                  0.16
+                ],
+                "Glare": 0,
+                "Haze": 2
+              }
+            },
+            "ColorCorrection": {
+              "$className": "ColorCorrectionEffect",
+              "$properties": {
+                "Saturation": -0.15,
+                "Contrast": 0.15,
+                "TintColor": [
+                  0.86,
+                  0.95,
+                  1
+                ]
+              }
+            }
+          },
+          "LightingProps": {
+            "$className": "StringValue",
+            "$properties": {
+              "Value": "{\"Brightness\": 1.4, \"ClockTime\": 0.5, \"Ambient\": [0.22, 0.27, 0.32], \"OutdoorAmbient\": [0.26, 0.32, 0.38], \"EnvironmentDiffuseScale\": 0.3, \"EnvironmentSpecularScale\": 0.4, \"GlobalShadows\": true, \"ExposureCompensation\": 0.5}"
+            }
+          }
         }
       }
     },

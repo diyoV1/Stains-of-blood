@@ -5,7 +5,7 @@
 --     from every living enemy, with one random primary + the sidearm (full ammo) and SPAWN_SHIELD s of protection
 --     (ends early when they hit someone). Death -> RESPAWN_DELAY s -> respawn.
 --   * Damage: DamageService's player-hit hook. Server raycast (the same validated shot path as zombies), damage from
---     DeathmatchConfig.logic.damage. No lag compensation (v1): a fast target at high ping can be missed.
+--     DeathmatchConfig.logic.damage. D-135: HitRewind adds lag compensation.
 --   * Health regen after REGEN_DELAY s without damage.
 --   * Score: player attributes DMKills / DMDeaths; ReplicatedStorage.Deathmatch attributes State ("Playing" /
 --     "Results"), EndsAt (server time), KillLimit, Leader, Winner; RemoteEvent KillFeed (killer, victim, weaponId,
@@ -25,6 +25,7 @@ local DamageService = require(script.Parent:WaitForChild("DamageService"))
 local WeaponService = require(script.Parent:WaitForChild("WeaponService"))
 local ProfileService = require(script.Parent:WaitForChild("ProfileService"))
 local CosmeticsService = require(script.Parent:WaitForChild("CosmeticsService"))
+local HitRewind = require(script.Parent:WaitForChild("HitRewind"))
 local CharacterService = require(script.Parent:WaitForChild("CharacterService"))
 
 local C = DeathmatchConfig
@@ -65,6 +66,34 @@ local function stat(player: Player, name: string): number
 	return if type(v) == "number" then v else 0
 end
 
+local function teamOf(player: Player): number
+	return stat(player, C.TEAM_ATTRIBUTE)
+end
+
+-- D-135: the sides' scores live on the folder (a player who leaves keeps their kills on the board).
+local function teamScores(): { number }
+	local f = folder :: Folder
+	return { (f:GetAttribute("Team1") :: number?) or 0, (f:GetAttribute("Team2") :: number?) or 0 }
+end
+
+local function joinTeam(player: Player)
+	if rules ~= "team" then
+		return
+	end
+	local sizes = { 0, 0 }
+	for _, p in Players:GetPlayers() do
+		local t = if p ~= player then teamOf(p) else 0
+		if sizes[t] then
+			sizes[t] += 1
+		end
+	end
+	player:SetAttribute(C.TEAM_ATTRIBUTE, L.teamFor(sizes, teamScores()))
+end
+
+local function sameTeam(a: Player, b: Player): boolean
+	return rules == "team" and teamOf(a) ~= 0 and teamOf(a) == teamOf(b)
+end
+
 local function refreshLeader()
 	local scores = {}
 	for _, p in Players:GetPlayers() do
@@ -84,7 +113,10 @@ local function pickSpawn(player: Player): CFrame
 	end
 	local enemies: { { number } } = {}
 	for _, p in Players:GetPlayers() do
-		local root = p ~= player and humanoidOf(p) and (p.Character :: Model):FindFirstChild("HumanoidRootPart")
+		local root = p ~= player
+			and not sameTeam(p, player)
+			and humanoidOf(p)
+			and (p.Character :: Model):FindFirstChild("HumanoidRootPart")
 		if root and root:IsA("BasePart") then
 			table.insert(enemies, { root.Position.X, root.Position.Y, root.Position.Z })
 		end
@@ -94,7 +126,13 @@ local function pickSpawn(player: Player): CFrame
 	if s == nil then
 		return CFrame.new(0, 10, 0)
 	end
-	return s.CFrame + Vector3.new(0, 3, 0)
+	-- face the middle of the map (whatever way the marker points)
+	local middle = Vector3.zero
+	for _, m in spawns do
+		middle += m.Position / #spawns
+	end
+	local at = s.Position + Vector3.new(0, 3, 0)
+	return CFrame.lookAt(at, Vector3.new(middle.X, at.Y, middle.Z + 0.01))
 end
 
 local function spawnPlayer(player: Player)
@@ -155,6 +193,10 @@ function DeathmatchService.recordKill(killer: Player?, victim: Player, weaponId:
 		end
 	end
 	if killer and killer ~= victim and state == "Playing" then
+		if rules == "team" and folder and teamOf(killer) ~= 0 then
+			local key = "Team" .. teamOf(killer)
+			folder:SetAttribute(key, ((folder:GetAttribute(key) :: number?) or 0) + 1)
+		end
 		local kills = stat(killer, "DMKills") + 1
 		killer:SetAttribute("DMKills", kills)
 		ProfileService.addXp(killer, C.XP_KILL) -- D-132
@@ -184,7 +226,7 @@ local function onPlayerHit(
 	end
 	local shooterHum = humanoidOf(shooter)
 	local humanoid = humanoidOf(victim)
-	if shooterHum == nil or humanoid == nil then
+	if shooterHum == nil or humanoid == nil or sameTeam(shooter, victim) then
 		return nil
 	end
 	shieldUntil[shooter] = 0 -- firing at someone ends your own spawn shield
@@ -223,6 +265,19 @@ local function resetMatch()
 	matchStart = now()
 	local f = folder :: Folder
 	f:SetAttribute("Winner", "")
+	f:SetAttribute("WinnerTeam", 0)
+	f:SetAttribute("Team1", 0)
+	f:SetAttribute("Team2", 0)
+	if rules == "team" then -- fresh, even sides
+		for _, p in Players:GetPlayers() do
+			p:SetAttribute(C.TEAM_ATTRIBUTE, nil)
+		end
+		for _, p in Players:GetPlayers() do
+			if ready[p] then
+				joinTeam(p)
+			end
+		end
+	end
 	f:SetAttribute("EndsAt", matchStart + C.TIME_LIMIT)
 	f:SetAttribute("State", state)
 	refreshLeader()
@@ -232,15 +287,23 @@ local function endMatch()
 	state = "Results"
 	local lead = refreshLeader()
 	local f = folder :: Folder
+	local won = if rules == "team" then L.leadingTeam(teamScores()) else 0
+	f:SetAttribute("WinnerTeam", won)
 	f:SetAttribute("Winner", if lead and lead.kills > 0 then lead.name else "")
 	f:SetAttribute("State", state)
+	local function isWinner(p: Player): boolean
+		if rules == "team" then
+			return won ~= 0 and teamOf(p) == won
+		end
+		return lead ~= nil and p.Name == lead.name
+	end
 	-- D-132 rewards: everyone who played (scored or died at least once), and the winner
 	if lead and lead.kills > 0 and #Players:GetPlayers() >= C.MIN_REWARD_PLAYERS then
 		for _, p in Players:GetPlayers() do
 			if stat(p, "DMKills") + stat(p, "DMDeaths") > 0 then
-				ProfileService.addXp(p, C.XP_MATCH + (if p.Name == lead.name then C.XP_WIN else 0))
+				ProfileService.addXp(p, C.XP_MATCH + (if isWinner(p) then C.XP_WIN else 0))
 			end
-			if p.Name == lead.name then
+			if isWinner(p) and stat(p, "DMKills") + stat(p, "DMDeaths") > 0 then
 				CosmeticsService.award(p, "pvp")
 			end
 		end
@@ -300,11 +363,13 @@ function DeathmatchService.init()
 			return
 		end
 		ready[player] = true
+		joinTeam(player)
 		player:SetAttribute("DMKills", stat(player, "DMKills"))
 		player:SetAttribute("DMDeaths", stat(player, "DMDeaths"))
 		task.spawn(spawnPlayer, player)
 	end)
 	DamageService.setPlayerHitHook(onPlayerHit)
+	HitRewind.start() -- D-135 lag compensation
 end
 
 function DeathmatchService.start()
@@ -345,7 +410,11 @@ function DeathmatchService.start()
 		end
 		if state == "Playing" then
 			local lead = refreshLeader()
-			if L.isOver(if lead then lead.kills else 0, now() - matchStart, limit) then
+			local top = if lead then lead.kills else 0
+			if rules == "team" then
+				top = math.max(table.unpack(teamScores()))
+			end
+			if L.isOver(top, now() - matchStart, limit) then
 				endMatch()
 			end
 		end

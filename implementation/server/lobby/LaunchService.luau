@@ -4,6 +4,7 @@
 -- tells the party "Could not start the match" and keeps it together. Until the experience is published
 -- (LobbyConfig.MATCH_PLACE_ID = 0) it refuses politely instead of failing.
 
+local MemoryStoreService = game:GetService("MemoryStoreService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TeleportService = game:GetService("TeleportService")
@@ -46,10 +47,27 @@ function LaunchService.launch(party: any)
 	options:SetTeleportData({ [LobbyConfig.TICKET_KEY] = ticket })
 	party.started = true -- nobody joins while the teleport runs
 	for attempt = 1, LobbyConfig.TELEPORT_RETRIES do
+		local result: TeleportAsyncResult? = nil
 		local ok, err = pcall(function()
-			TeleportService:TeleportAsync(LobbyConfig.MATCH_PLACE_ID, list, options)
+			result = TeleportService:TeleportAsync(LobbyConfig.MATCH_PLACE_ID, list, options)
 		end)
 		if ok then
+			-- D-135: remember where they went, so friends can follow (OpenServersService)
+			local code = if result then result.ReservedServerAccessCode else nil
+			if code and code ~= "" then
+				for _, p in list do
+					local userId, host = p.UserId, p.DisplayName
+					task.spawn(function()
+						pcall(function()
+							MemoryStoreService:GetHashMap(LobbyConfig.MATCH_MAP):SetAsync(
+								tostring(userId),
+								{ code = code, host = host, ticket = ticket },
+								LobbyConfig.MATCH_EXPIRY
+							)
+						end)
+					end)
+				end
+			end
 			PartyService.markStarted(party, true)
 			return
 		end

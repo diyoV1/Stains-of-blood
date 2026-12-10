@@ -1,0 +1,55 @@
+{
+  "name": "cinder-works-lighting",
+  "tree": {
+    "$className": "Lighting",
+    "$properties": {
+      "Brightness": 1.2,
+      "ClockTime": 0.5,
+      "Ambient": [
+        0.3,
+        0.24,
+        0.2
+      ],
+      "OutdoorAmbient": [
+        0.34,
+        0.26,
+        0.22
+      ],
+      "EnvironmentDiffuseScale": 0.3,
+      "EnvironmentSpecularScale": 0.4,
+      "GlobalShadows": true,
+      "ExposureCompensation": 0.5
+    },
+    "Atmosphere": {
+      "$className": "Atmosphere",
+      "$properties": {
+        "Density": 0.3,
+        "Offset": 0.1,
+        "Color": [
+          0.34,
+          0.26,
+          0.22
+        ],
+        "Decay": [
+          0.14,
+          0.08,
+          0.06
+        ],
+        "Glare": 0,
+        "Haze": 2
+      }
+    },
+    "ColorCorrection": {
+      "$className": "ColorCorrectionEffect",
+      "$properties": {
+        "Saturation": -0.15,
+        "Contrast": 0.15,
+        "TintColor": [
+          1,
+          0.97,
+          0.93
+        ]
+      }
+    }
+  }
+}

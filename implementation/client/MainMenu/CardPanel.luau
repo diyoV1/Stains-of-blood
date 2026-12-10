@@ -121,6 +121,17 @@ function CardPanel.new(
 		s.Transparency = 0.6
 		s.Parent = b
 		strokes[i] = s
+		-- D-136: lit from above in the card's own colour
+		local lit = Instance.new("UIGradient")
+		lit.Rotation = 90
+		lit.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1):Lerp(card.color, 0.2)),
+			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(150, 140, 140)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(90, 84, 84)),
+		})
+		lit.Parent = b
+		local base = MenuConfig.COLOR_CHAR:Lerp(card.color, if card.disabled then 0 else 0.22)
+		b.BackgroundColor3 = base
 		local dot = Instance.new("Frame")
 		dot.AnchorPoint = Vector2.new(0, 0.5)
 		dot.Position = UDim2.fromScale(0.05, 0.22)
@@ -146,6 +157,9 @@ function CardPanel.new(
 		name.TextColor3 = if card.disabled then Color3.fromRGB(90, 84, 80) else MenuConfig.COLOR_FLASH
 		name.ZIndex = 23
 		name.Parent = b
+		local nl = Instance.new("UITextSizeConstraint")
+		nl.MaxTextSize = 34 -- every card's title the same size
+		nl.Parent = name
 		local body = Instance.new("TextLabel")
 		body.BackgroundTransparency = 1
 		body.Position = UDim2.fromScale(0.06, 0.44)
@@ -156,7 +170,7 @@ function CardPanel.new(
 		body.TextWrapped = true
 		body.TextXAlignment = Enum.TextXAlignment.Left
 		body.TextYAlignment = Enum.TextYAlignment.Top
-		body.TextColor3 = MenuConfig.COLOR_ASH
+		body.TextColor3 = Color3.fromRGB(205, 192, 182)
 		body.ZIndex = 23
 		body.Parent = b
 		local bl = Instance.new("UITextSizeConstraint")
@@ -181,10 +195,12 @@ function CardPanel.new(
 		if not card.disabled then
 			b.MouseEnter:Connect(function()
 				deps.play("hover")
-				b.BackgroundColor3 = Color3.fromRGB(40, 26, 24)
+				b.BackgroundColor3 = MenuConfig.COLOR_CHAR:Lerp(card.color, 0.42)
+				s.Thickness = 4
 			end)
 			b.MouseLeave:Connect(function()
-				b.BackgroundColor3 = MenuConfig.COLOR_CHAR
+				b.BackgroundColor3 = base
+				s.Thickness = 2
 			end)
 			b.Activated:Connect(function()
 				deps.play("click")

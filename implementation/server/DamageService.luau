@@ -29,6 +29,7 @@ local Signal = require(Shared:WaitForChild("Signal"))
 local WeaponMath = require(Shared:WaitForChild("WeaponMath"))
 local CamoStyle = require(Shared:WaitForChild("CamoStyle")) -- 2026-12-06 camo kill bursts
 local NPCService = require(script.Parent:WaitForChild("NPCService"))
+local HitRewind = require(script.Parent:WaitForChild("HitRewind")) -- D-135
 
 export type ShotResult = {
 	kind: string, -- "zombie" | "player" (D-090 PvP) | "world" | "none"
@@ -256,6 +257,40 @@ local function resolveRay(
 	local before = travelled or 0
 	lastZombieModel = nil
 	local result = Workspace:Raycast(origin, dir * math.max(0, def.MAX_RANGE - before), rayParams)
+	-- D-135 PvP: no body in the way right now? Try where the shooter saw everyone.
+	local seen = playerHitHook
+	if seen then
+		local unit = dir.Unit
+		local hitsBody = result ~= nil
+			and result.Instance:FindFirstAncestorWhichIsA("Model") ~= nil
+			and Players:GetPlayerFromCharacter(result.Instance:FindFirstAncestorWhichIsA("Model")) ~= nil
+		if not hitsBody then
+			local reach = if result then result.Distance else def.MAX_RANGE - before
+			local victim, partName, dist = HitRewind.test(player, origin, unit, reach)
+			if victim then
+				local at = origin + unit * dist
+				local kind = seen(player, victim, def, before + dist, partName, at)
+				if kind then
+					if hitConfirm and confirmNow then
+						hitConfirm:FireClient(player, shotId, kind)
+					end
+					if relay then
+						relayFx(player, def, origin, at, SURFACE_ZOMBIE)
+					end
+					return {
+						kind = "player",
+						position = at,
+						distance = dist,
+						zombieId = nil,
+						location = WeaponMath.locationOf(partName),
+						damage = 0,
+						killed = kind == "kill" or kind == "headkill",
+					},
+						kind
+				end
+			end
+		end
+	end
 	if result == nil then
 		local endPos = origin + dir * math.min(def.MAX_RANGE, def.FX_MAX_DIST)
 		if relay then

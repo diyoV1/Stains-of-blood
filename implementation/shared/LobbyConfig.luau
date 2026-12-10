@@ -17,6 +17,8 @@ LobbyConfig.MAPS = table.freeze({
 	table.freeze({ id = "Ashfall", name = "Ashfall Depot", mapMode = "Zombies" }), -- D-128
 	table.freeze({ id = "TestArena", name = "Test Arena", mapMode = "Zombies" }),
 	table.freeze({ id = "ThePit", name = "The Pit", mapMode = "Deathmatch" }),
+	table.freeze({ id = "CinderWorks", name = "Cinder Works", mapMode = "Deathmatch" }), -- D-135
+	table.freeze({ id = "DrownedCourt", name = "Drowned Court", mapMode = "Deathmatch" }),
 })
 
 LobbyConfig.START_COUNTDOWN = 5 -- s between START and the teleport
@@ -28,6 +30,9 @@ LobbyConfig.OPEN_MAP = "OpenServers"
 LobbyConfig.OPEN_REFRESH = 5
 LobbyConfig.OPEN_EXPIRY = 30
 LobbyConfig.OPEN_LIST_MAX = 100
+LobbyConfig.MATCH_MAP = "FriendMatches" -- D-135 MemoryStoreHashMap: user id -> the match server they were sent to
+LobbyConfig.MATCH_EXPIRY = 5400 -- s
+LobbyConfig.FRIENDS_CHECKED = 5 -- online friends looked up per list request
 LobbyConfig.LIST_COOLDOWN = 3 -- s between two list requests from one player
 
 -- Remotes (ReplicatedStorage.LobbyRemotes) and replicated state (ReplicatedStorage.Parties.<partyId> attributes).

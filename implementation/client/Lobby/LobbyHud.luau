@@ -107,6 +107,38 @@ function LobbyHud.start()
 				then string.upper(tostring(p:GetAttribute("Mode"))) .. "\n" .. mapName(p:GetAttribute("Map"))
 				else "CREATE A SERVER"
 		end
+		-- D-135: press E on a player who has a party (and you are not in it) to join them
+		local parties = ReplicatedStorage:FindFirstChild(LobbyConfig.PARTIES_FOLDER)
+		for _, other in Players:GetPlayers() do
+			local root = other ~= player and other.Character and other.Character:FindFirstChild("HumanoidRootPart")
+			if not root then
+				continue
+			end
+			local id = other:GetAttribute("PartyId")
+			local theirs = if type(id) == "string" and parties then parties:FindFirstChild(id) else nil
+			local joinable = theirs ~= nil
+				and theirs ~= p
+				and #members(theirs) < ((theirs:GetAttribute("Max") :: number?) or 4)
+			local pp = root:FindFirstChild("SoB_Join")
+			if joinable and pp == nil then
+				local np = Instance.new("ProximityPrompt")
+				np.Name = "SoB_Join"
+				np.ActionText = "Join"
+				np.ObjectText = other.DisplayName
+				np.MaxActivationDistance = 9
+				np.RequiresLineOfSight = false
+				np.Triggered:Connect(function()
+					local f = ReplicatedStorage:FindFirstChild(LobbyConfig.REMOTES_FOLDER)
+					local r = f and f:FindFirstChild("Action")
+					if r and r:IsA("RemoteEvent") then
+						r:FireServer("joinPlayer", other.UserId)
+					end
+				end)
+				np.Parent = root
+			elseif pp and not joinable then
+				pp:Destroy()
+			end
+		end
 		-- outlines on my party members (not me)
 		for _, other in Players:GetPlayers() do
 			local inParty = other ~= player and table.find(list, other.UserId) ~= nil and other.Character ~= nil

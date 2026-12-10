@@ -291,12 +291,20 @@ local function makeState(model: Model, fx: string, atomParent: Instance?): State
 			end
 		end
 	end
+	local own = cam ~= nil and model:IsDescendantOf(cam)
 	local atoms: { Atom } = {}
 	if fx == "hell" or fx == "goat" then
 		for i = 1, ATOMS do
 			local atom = makeAtom(s, i, atomParent)
 			if fx == "goat" then
 				atom.ball.Color = GOAT_COLORS[(i - 1) % #GOAT_COLORS + 1]
+			end
+			if own then -- in your own hands: small, and no trail (it would streak across the screen as you turn)
+				atom.ball.Size *= 0.4
+				local trail = atom.ball:FindFirstChildOfClass("Trail")
+				if trail then
+					trail:Destroy()
+				end
 			end
 			table.insert(atoms, atom)
 		end
@@ -539,6 +547,10 @@ local function atomStep(st: State, t: number)
 	end
 	local cf = st.model:GetBoundingBox()
 	local a, b = 0.55 * st.size, 0.2 * st.size -- ellipse radii: along the gun / around it
+	local cam = workspace.CurrentCamera
+	if cam and st.model:IsDescendantOf(cam) then
+		a, b = math.min(a, 0.5), math.min(b, 0.14)
+	end
 	for _, atom in st.atoms do
 		local ang = t * atom.speed + atom.phase
 		local localPos = atom.plane * Vector3.new(math.sin(ang) * b, 0, math.cos(ang) * a)

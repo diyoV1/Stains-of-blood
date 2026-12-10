@@ -1,0 +1,741 @@
+{
+ "className": "Folder",
+ "children": [
+  {
+   "name": "Spawn_1",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "CanCollide": false,
+    "Transparency": 0.5,
+    "Size": [
+     4,
+     1,
+     4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       5,
+       0.5,
+       12
+      ],
+      "orientation": [
+       [
+        -0.44132,
+        0,
+        -0.89735
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0.89735,
+        0,
+        -0.44132
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.8,
+     0.1,
+     0.1
+    ],
+    "Material": "Neon"
+   }
+  },
+  {
+   "name": "Spawn_2",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "CanCollide": false,
+    "Transparency": 0.5,
+    "Size": [
+     4,
+     1,
+     4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       127,
+       0.5,
+       72
+      ],
+      "orientation": [
+       [
+        0.44132,
+        0,
+        0.89735
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        -0.89735,
+        0,
+        0.44132
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.8,
+     0.1,
+     0.1
+    ],
+    "Material": "Neon"
+   }
+  },
+  {
+   "name": "Spawn_3",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "CanCollide": false,
+    "Transparency": 0.5,
+    "Size": [
+     4,
+     1,
+     4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       5,
+       0.5,
+       30
+      ],
+      "orientation": [
+       [
+        -0.193022,
+        0,
+        -0.981194
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0.981194,
+        0,
+        -0.193022
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.8,
+     0.1,
+     0.1
+    ],
+    "Material": "Neon"
+   }
+  },
+  {
+   "name": "Spawn_4",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "CanCollide": false,
+    "Transparency": 0.5,
+    "Size": [
+     4,
+     1,
+     4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       127,
+       0.5,
+       54
+      ],
+      "orientation": [
+       [
+        0.193022,
+        0,
+        0.981194
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        -0.981194,
+        0,
+        0.193022
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.8,
+     0.1,
+     0.1
+    ],
+    "Material": "Neon"
+   }
+  },
+  {
+   "name": "Spawn_5",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "CanCollide": false,
+    "Transparency": 0.5,
+    "Size": [
+     4,
+     1,
+     4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       5,
+       0.5,
+       44
+      ],
+      "orientation": [
+       [
+        0.032769,
+        0,
+        -0.999463
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0.999463,
+        0,
+        0.032769
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.8,
+     0.1,
+     0.1
+    ],
+    "Material": "Neon"
+   }
+  },
+  {
+   "name": "Spawn_6",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "CanCollide": false,
+    "Transparency": 0.5,
+    "Size": [
+     4,
+     1,
+     4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       127,
+       0.5,
+       40
+      ],
+      "orientation": [
+       [
+        -0.032769,
+        0,
+        0.999463
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        -0.999463,
+        0,
+        -0.032769
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.8,
+     0.1,
+     0.1
+    ],
+    "Material": "Neon"
+   }
+  },
+  {
+   "name": "Spawn_7",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "CanCollide": false,
+    "Transparency": 0.5,
+    "Size": [
+     4,
+     1,
+     4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       5,
+       0.5,
+       58
+      ],
+      "orientation": [
+       [
+        0.253713,
+        0,
+        -0.96728
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0.96728,
+        0,
+        0.253713
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.8,
+     0.1,
+     0.1
+    ],
+    "Material": "Neon"
+   }
+  },
+  {
+   "name": "Spawn_8",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "CanCollide": false,
+    "Transparency": 0.5,
+    "Size": [
+     4,
+     1,
+     4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       127,
+       0.5,
+       26
+      ],
+      "orientation": [
+       [
+        -0.253713,
+        0,
+        0.96728
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        -0.96728,
+        0,
+        -0.253713
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.8,
+     0.1,
+     0.1
+    ],
+    "Material": "Neon"
+   }
+  },
+  {
+   "name": "Spawn_9",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "CanCollide": false,
+    "Transparency": 0.5,
+    "Size": [
+     4,
+     1,
+     4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       5,
+       0.5,
+       74
+      ],
+      "orientation": [
+       [
+        0.464549,
+        0,
+        -0.885547
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0.885547,
+        0,
+        0.464549
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.8,
+     0.1,
+     0.1
+    ],
+    "Material": "Neon"
+   }
+  },
+  {
+   "name": "Spawn_10",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "CanCollide": false,
+    "Transparency": 0.5,
+    "Size": [
+     4,
+     1,
+     4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       127,
+       0.5,
+       10
+      ],
+      "orientation": [
+       [
+        -0.464549,
+        0,
+        0.885547
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        -0.885547,
+        0,
+        -0.464549
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.8,
+     0.1,
+     0.1
+    ],
+    "Material": "Neon"
+   }
+  },
+  {
+   "name": "Spawn_11",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "CanCollide": false,
+    "Transparency": 0.5,
+    "Size": [
+     4,
+     1,
+     4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       36,
+       0.5,
+       6
+      ],
+      "orientation": [
+       [
+        -0.768221,
+        0,
+        -0.640184
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0.640184,
+        0,
+        -0.768221
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.8,
+     0.1,
+     0.1
+    ],
+    "Material": "Neon"
+   }
+  },
+  {
+   "name": "Spawn_12",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "CanCollide": false,
+    "Transparency": 0.5,
+    "Size": [
+     4,
+     1,
+     4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       96,
+       0.5,
+       78
+      ],
+      "orientation": [
+       [
+        0.768221,
+        0,
+        0.640184
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        -0.640184,
+        0,
+        0.768221
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.8,
+     0.1,
+     0.1
+    ],
+    "Material": "Neon"
+   }
+  },
+  {
+   "name": "Spawn_13",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "CanCollide": false,
+    "Transparency": 0.5,
+    "Size": [
+     4,
+     1,
+     4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       70,
+       0.5,
+       22
+      ],
+      "orientation": [
+       [
+        -0.980581,
+        0,
+        0.196116
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        -0.196116,
+        0,
+        -0.980581
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.8,
+     0.1,
+     0.1
+    ],
+    "Material": "Neon"
+   }
+  },
+  {
+   "name": "Spawn_14",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "CanCollide": false,
+    "Transparency": 0.5,
+    "Size": [
+     4,
+     1,
+     4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       62,
+       0.5,
+       62
+      ],
+      "orientation": [
+       [
+        0.980581,
+        0,
+        -0.196116
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0.196116,
+        0,
+        0.980581
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.8,
+     0.1,
+     0.1
+    ],
+    "Material": "Neon"
+   }
+  },
+  {
+   "name": "Spawn_15",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "CanCollide": false,
+    "Transparency": 0.5,
+    "Size": [
+     4,
+     1,
+     4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       100,
+       0.5,
+       34
+      ],
+      "orientation": [
+       [
+        -0.229039,
+        0,
+        0.973417
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        -0.973417,
+        0,
+        -0.229039
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.8,
+     0.1,
+     0.1
+    ],
+    "Material": "Neon"
+   }
+  },
+  {
+   "name": "Spawn_16",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "CanCollide": false,
+    "Transparency": 0.5,
+    "Size": [
+     4,
+     1,
+     4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       32,
+       0.5,
+       50
+      ],
+      "orientation": [
+       [
+        0.229039,
+        0,
+        -0.973417
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0.973417,
+        0,
+        0.229039
+       ]
+      ]
+     }
+    },
+    "Color": [
+     0.8,
+     0.1,
+     0.1
+    ],
+    "Material": "Neon"
+   }
+  }
+ ]
+}

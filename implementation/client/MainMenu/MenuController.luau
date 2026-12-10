@@ -667,6 +667,7 @@ function MenuController.start()
 	end
 	-- D-103 Versus: pick the rules, then the PvP map loads (the first map whose mode is Deathmatch).
 	local rulesPanel: CardPanel.Panel? = nil
+	local versusMaps: CardPanel.Panel? = nil
 	local function openVersus()
 		player:SetAttribute("ChosenMode", "versus")
 		local select = ReplicatedStorage:FindFirstChild("MapSelect")
@@ -675,21 +676,20 @@ function MenuController.start()
 			return
 		end
 		local ok, list = pcall(HttpService.JSONDecode, HttpService, select:GetAttribute("Maps") :: any)
-		local pvpMap: string? = nil
+		local pvpMaps: { any } = {}
 		if ok and type(list) == "table" then
 			for _, info in list do
 				if type(info) == "table" and info.mode == "Deathmatch" and type(info.id) == "string" then
-					pvpMap = info.id
-					break
+					table.insert(pvpMaps, info)
 				end
 			end
 		end
-		if pvpMap == nil then
+		if #pvpMaps == 0 then
 			modes.open()
 			return
 		end
 		if rulesPanel == nil then
-			local colors = { Color3.fromRGB(190, 30, 30), Color3.fromRGB(200, 140, 40) }
+			local colors = { Color3.fromRGB(190, 30, 30), Color3.fromRGB(90, 150, 200), Color3.fromRGB(200, 140, 40) }
 			local cards: { CardPanel.Card } = {}
 			for k, r in DeathmatchConfig.RULES do
 				table.insert(cards, { title = r.name, body = r.blurb, color = colors[k] or colors[1] })
@@ -699,10 +699,37 @@ function MenuController.start()
 				if starting then
 					return
 				end
-				if remote and remote:IsA("RemoteEvent") then
-					remote:FireServer(pvpMap, DeathmatchConfig.RULES[k].id)
+				-- D-135: then which PvP map
+				local rp = rulesPanel :: CardPanel.Panel
+				rp.close()
+				local mapCards: { CardPanel.Card } = {}
+				local tints =
+					{ Color3.fromRGB(190, 90, 40), Color3.fromRGB(220, 110, 30), Color3.fromRGB(80, 140, 150) }
+				for n, pvpMap in pvpMaps do
+					table.insert(mapCards, {
+						title = string.gsub(pvpMap.name, " %(PvP%)", ""),
+						body = string.gsub(pvpMap.blurb, "^Versus: ", ""),
+						color = tints[n] or tints[1],
+					})
 				end
-				startWhenReady("Loading the pit...")
+				if versusMaps then
+					versusMaps.destroy()
+				end
+				versusMaps = CardPanel.new(scaled, deps, "WHERE?", mapCards, #mapCards, function(n: number)
+					if starting or pvpMaps[n] == nil then
+						return
+					end
+					if remote and remote:IsA("RemoteEvent") then
+						remote:FireServer(pvpMaps[n].id, DeathmatchConfig.RULES[k].id)
+					end
+					startWhenReady("Loading...")
+				end, function()
+					if not starting then
+						(versusMaps :: CardPanel.Panel).close()
+						rp.open()
+					end
+				end)
+				versusMaps.open()
 			end, function()
 				if starting then
 					return
@@ -743,7 +770,7 @@ function MenuController.start()
 			},
 			{
 				title = "Versus",
-				body = "Player against player in the pit. Free-for-all or Gun Game.",
+				body = "Player against player. Free-for-all, Team Deathmatch or Gun Game.",
 				color = Color3.fromRGB(120, 60, 160),
 			},
 			{

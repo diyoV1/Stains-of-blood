@@ -149,6 +149,68 @@ local function cooled(t: { [Player]: number }, player: Player, seconds: number):
 	return true
 end
 
+-- D-135: the match a friend was sent to, if it was recorded and they really are friends.
+local function matchOf(player: Player, friendId: number): any
+	local okF, friends = pcall(function()
+		return player:IsFriendsWithAsync(friendId)
+	end)
+	if not (okF and friends) then
+		return nil
+	end
+	local ok, v = pcall(function()
+		return MemoryStoreService:GetHashMap(LobbyConfig.MATCH_MAP):GetAsync(tostring(friendId))
+	end)
+	if ok and type(v) == "table" and type(v.code) == "string" and type(v.ticket) == "table" then
+		return v
+	end
+	return nil
+end
+
+-- `ids` = the client's online friends who are in a match (a hint only: checked above).
+local function friendMatches(player: Player, ids: any): { Entry }
+	local out: { Entry } = {}
+	if LobbyConfig.MATCH_PLACE_ID <= 0 or type(ids) ~= "table" then
+		return out
+	end
+	for i = 1, LobbyConfig.FRIENDS_CHECKED do
+		local id = ids[i]
+		if type(id) ~= "number" or id ~= id or id % 1 ~= 0 then
+			break
+		end
+		local m = matchOf(player, id)
+		if m then
+			table.insert(out, {
+				id = "friend:" .. string.format("%d", id),
+				host = tostring(m.host) .. "  (FRIEND, PLAYING)",
+				mode = tostring(m.ticket.mode),
+				map = m.ticket.map,
+				opt = m.ticket.opt,
+				count = 1,
+				max = LobbyConfig.PARTY_MAX[m.ticket.mode] or 4,
+				job = "",
+			})
+		end
+	end
+	return out
+end
+
+local function joinFriend(player: Player, friendId: number)
+	local m = matchOf(player, friendId)
+	if m == nil or LobbyConfig.MATCH_PLACE_ID <= 0 then
+		PartyService.notify(player, "That match is over.")
+		return
+	end
+	local options = Instance.new("TeleportOptions")
+	options.ReservedServerAccessCode = m.code
+	options:SetTeleportData({ [LobbyConfig.TICKET_KEY] = m.ticket })
+	local ok = pcall(function()
+		TeleportService:TeleportAsync(LobbyConfig.MATCH_PLACE_ID, { player }, options)
+	end)
+	if not ok then
+		PartyService.notify(player, "Could not reach that match.")
+	end
+end
+
 function OpenServersService.init()
 	local ok, m = pcall(function()
 		return MemoryStoreService:GetSortedMap(LobbyConfig.OPEN_MAP)
@@ -165,14 +227,25 @@ function OpenServersService.init()
 	quick.Name = "Quick"
 	quick.Parent = remotes
 
-	list.OnServerInvoke = function(player: Player, mode: any): any
+	list.OnServerInvoke = function(player: Player, mode: any, friends: any): any
 		if LobbyConfig.PARTY_MAX[mode] == nil or not cooled(lastList, player, LobbyConfig.LIST_COOLDOWN) then
 			return nil
 		end
-		return ofMode(fetch(), mode)
+		local out = ofMode(fetch(), mode)
+		for _, e in friendMatches(player, friends) do -- D-135: friends' running matches first
+			if e.mode == mode then
+				table.insert(out, 1, e)
+			end
+		end
+		return out
 	end
 	joinOpen.OnServerEvent:Connect(function(player: Player, id: any)
 		if type(id) ~= "string" or #id > 80 or not cooled(lastJoin, player, 1) then
+			return
+		end
+		local friendId = string.match(id, "^friend:(%d+)$")
+		if friendId then
+			joinFriend(player, tonumber(friendId) :: number)
 			return
 		end
 		for _, e in fetch() do

@@ -52,13 +52,23 @@ local DeathmatchConfig = {
 	RULES_ATTRIBUTE = "PvpRules",
 	DEFAULT_RULES = "ffa",
 	RULES = {
-		{ id = "ffa", name = "Free-for-all", blurb = "Every player for themselves. First to 20 kills wins the pit." },
+		{ id = "ffa", name = "Free-for-all", blurb = "Every player for themselves. First to 20 kills wins." },
+		{
+			id = "team",
+			name = "Team Deathmatch",
+			blurb = "Two sides. No friendly fire. First side to 40 kills wins.",
+		},
 		{
 			id = "gungame",
 			name = "Gun Game",
 			blurb = "Every kill swaps your gun for the next one. Score a kill with the last gun to win.",
 		},
 	},
+	-- D-135 Team Deathmatch: two sides, no friendly fire, first side to TEAM_KILL_LIMIT. [HYPOTHESIS]
+	TEAM_KILL_LIMIT = 40,
+	TEAM_ATTRIBUTE = "DMTeam", -- Player attribute: 1 | 2
+	TEAM_NAMES = { "BLOOD", "BONE" },
+	TEAM_COLORS = { { 215, 45, 35 }, { 120, 190, 235 } }, -- two hues that stay apart for colour-blind eyes
 	GUN_GAME = {
 		"bulwark_lmg",
 		"ridgeback_ar",
@@ -153,7 +163,23 @@ end
 
 -- Kills needed to win under these rules.
 function Logic.killLimit(rules: string): number
-	return if rules == "gungame" then #DeathmatchConfig.GUN_GAME else DeathmatchConfig.KILL_LIMIT
+	if rules == "gungame" then
+		return #DeathmatchConfig.GUN_GAME
+	end
+	return if rules == "team" then DeathmatchConfig.TEAM_KILL_LIMIT else DeathmatchConfig.KILL_LIMIT
+end
+
+-- D-135: the side a new player joins (the smaller one; level: the one that is behind, else 1).
+function Logic.teamFor(sizes: { number }, scores: { number }): number
+	if sizes[1] ~= sizes[2] then
+		return if sizes[1] < sizes[2] then 1 else 2
+	end
+	return if scores[2] < scores[1] then 2 else 1
+end
+
+-- The leading side (0 = level).
+function Logic.leadingTeam(scores: { number }): number
+	return if scores[1] == scores[2] then 0 elseif scores[1] > scores[2] then 1 else 2
 end
 
 -- Gun Game: the gun for a player with `kills` kills (the last gun once at or past the end).

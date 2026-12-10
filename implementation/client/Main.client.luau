@@ -158,6 +158,7 @@ if not PVP then
 end -- 2026-12-05 gap step 19
 if not PVP then
 	require(script.Parent:WaitForChild("Hud"):WaitForChild("GuideHud")).start()
+	task.spawn(require(script.Parent:WaitForChild("Hud"):WaitForChild("FirstNight")).start) -- D-136
 end -- 2026-12-05 gap step 21
 if not PVP then
 	task.spawn(require(script.Parent:WaitForChild("Hud"):WaitForChild("PingHud")).start)

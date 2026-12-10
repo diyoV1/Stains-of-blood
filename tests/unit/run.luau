@@ -66,6 +66,7 @@ local specs: { (typeof(T)) -> () } = {
 	require("./SoulSeals.spec"), -- D-114
 	require("./Daily.spec"),
 	require("./Live.spec"), -- D-134
+	require("./Rewind.spec"), -- D-135
 	require("./Camo.spec"),
 	require("./Keybind.spec"),
 	require("./WeaponMath.spec"),

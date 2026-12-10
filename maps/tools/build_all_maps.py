@@ -22,8 +22,12 @@ MAPS = [
      "The small practice yard. Every machine close together; good for trying things out.", 4),
     ("ThePit", "the-pit", "The Pit (PvP)",
      "Versus: every player for themselves. First to 20 kills in a torch-lit stone pit.", 5),
+    ("CinderWorks", "cinder-works", "Cinder Works (PvP)",
+     "Versus: three lanes through a dead smelter, with a walkway over the middle.", 6),
+    ("DrownedCourt", "drowned-court", "Drowned Court (PvP)",
+     "Versus: a flooded graveyard cloister under a cold moon.", 7),
 ]
-MODES = {"ThePit": "Deathmatch"}  # D-090: maps that run another game mode (default: zombies)
+MODES = {"ThePit": "Deathmatch", "CinderWorks": "Deathmatch", "DrownedCourt": "Deathmatch"}  # D-090: maps that run another game mode (default: zombies)
 
 root = os.path.join(os.path.dirname(__file__), "..")
 
