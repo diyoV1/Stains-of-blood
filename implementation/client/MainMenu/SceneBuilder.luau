@@ -157,6 +157,26 @@ function SceneBuilder.build(): Scene
 	Lighting.FogEnd = 150
 	Lighting.ExposureCompensation = 0.2
 
+	-- The server lights the map while the menu is still open (that is when it is picked). Those values arrive here and
+	-- would be thrown away by destroy(): keep them for later and put the menu's own look back.
+	local menuLook: { [string]: any } = {}
+	for _, prop in SAVED_LIGHTING do
+		menuLook[prop] = (Lighting :: any)[prop]
+	end
+	local watching: { RBXScriptConnection } = {}
+	for _, prop in SAVED_LIGHTING do
+		table.insert(
+			watching,
+			Lighting:GetPropertyChangedSignal(prop):Connect(function()
+				local now = (Lighting :: any)[prop]
+				if now ~= menuLook[prop] then
+					savedLighting[prop] = now;
+					(Lighting :: any)[prop] = menuLook[prop]
+				end
+			end)
+		)
+	end
+
 	local atmosphere = Instance.new("Atmosphere")
 	atmosphere.Name = "MenuAtmosphere"
 	atmosphere.Density = 0.42
@@ -348,10 +368,16 @@ function SceneBuilder.build(): Scene
 			return
 		end
 		destroyed = true
+		for _, c in watching do
+			c:Disconnect()
+		end
 		folder:Destroy()
 		atmosphere:Destroy()
 		for _, entry in hiddenAtmospheres do
-			entry.inst.Parent = entry.parent
+			-- (the map's own lighting may have destroyed it meanwhile)
+			pcall(function()
+				entry.inst.Parent = entry.parent
+			end)
 		end
 		for prop, value in savedLighting do
 			(Lighting :: any)[prop] = value

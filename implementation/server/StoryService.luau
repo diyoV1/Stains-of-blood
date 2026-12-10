@@ -8,8 +8,11 @@
 --   (RoundService.Victory) · ending (epilogue to clients, story XP + profile flag once per player).
 -- A step whose map feature is missing (no quest on the map, no power switch) is skipped with a warning.
 -- Story targets the phone tracks (PhoneConfig tag, priority StoryConfig.OBJECTIVE_PRIORITY) live in Workspace.Story.
--- A new game (RoundService.GameStarted, e.g. after a wipe) restarts the chapter from step 1.
--- Security: no client input besides ProximityPrompts (server-checked: alive, in reach).
+-- A new game (RoundService.GameStarted, e.g. after a wipe) resumes at the last checkpoint step (D-130), else step 1:
+-- the round is set back to the checkpoint's, doors and power come back, and everyone gets some Blood.
+-- D-130: spoken lines ("say"), act cards ("act"), world beats ("beat"), choices (remote Choice), stalkers, escapes.
+-- Security: client input is ProximityPrompts (server-checked: alive, in reach) and the choice vote (1 or 2, only while
+-- a choice is open).
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -52,6 +55,15 @@ type Deps = {
 	) -> boolean)?,
 	npcDied: any?, -- NPCService.Died
 	award: ((Player, number, string?) -> any)?,
+	-- D-130
+	zoneEnabled: ((zoneId: string) -> boolean)?,
+	damagePlayer: ((Player, number) -> ())?,
+	despawn: ((id: number) -> boolean)?,
+	isAlive: ((id: number) -> boolean)?,
+	setPaused: ((boolean) -> ())?,
+	setNextRound: ((number) -> ())?,
+	openDoors: (() -> ())?,
+	powerOn: (() -> ())?,
 }
 
 local deps: Deps? = nil
@@ -79,6 +91,21 @@ local holdPoint: Vector3? = nil
 local holdLeft = 0
 local carry: { item: BasePart?, by: Player?, goal: Vector3?, delivered: boolean } = { delivered = false }
 local hunt: { id: number?, dead: boolean, tries: number } = { dead = false, tries = 0 }
+-- D-130
+local choices: { [string]: number } = {}
+local votes: { [Player]: number } = {}
+local choiceOpen = false
+local choiceAt, choiceUntil = 0, 0
+local pausedSpawns = false
+local stalk: { id: number?, untilT: number, tries: number } = { untilT = 0, tries = 0 }
+local escape: { at: Vector3?, untilT: number, nextQuake: number } = { untilT = 0, nextQuake = 0 }
+local checkpoint = 1 -- step index a wipe resumes at
+local checkpointRound = 1
+local nextBeat = 1
+local midDone = false
+local introSeen = false
+local waitingForDeps = false
+local CHOICE_DELAY = 6 -- s of talk before the vote opens
 
 ------------------------------------------------------------------------------------------------ helpers
 
@@ -176,22 +203,44 @@ local function aliveRoot(player: Player): BasePart?
 end
 
 -- Texts go out one by one, TEXT_GAP s apart, in order (a step that ends quickly does not mix its texts with the next).
-local textQueue: { string } = {}
+type Spoken = { text: string, who: string? } -- who = a spoken line; nil = a phone text
+local textQueue: { Spoken } = {}
 local nextTextAt = 0
 
-local function sendTexts(step: StoryConfig.Step)
-	for _, text in step.texts do
-		table.insert(textQueue, text)
+local function speak(lines: { StoryConfig.Talk }?)
+	for _, l in lines or {} do
+		table.insert(textQueue, { text = l.text, who = l.who })
 	end
+end
+
+local function sendTexts(step: StoryConfig.Step)
+	-- spoken lines of the step before are old news now
+	for i = #textQueue, 1, -1 do
+		if textQueue[i].who then
+			table.remove(textQueue, i)
+		end
+	end
+	for _, text in step.texts do
+		table.insert(textQueue, { text = text })
+	end
+	speak(step.talk)
 end
 
 local function pumpTexts()
 	local c = chapter
-	if c == nil or #textQueue == 0 or os.clock() < nextTextAt then
+	local step = stepNow()
+	if c == nil or #textQueue == 0 or os.clock() < nextTextAt or (step and step.kind == "cutscene") then
 		return
 	end
-	event:FireAllClients("text", c.contact, table.remove(textQueue, 1))
-	nextTextAt = os.clock() + TEXT_GAP
+	local item = table.remove(textQueue, 1) :: Spoken
+	if item.who then
+		local t = L.lineTime(item.text)
+		event:FireAllClients("say", item.who, item.text, t)
+		nextTextAt = os.clock() + t + 0.2
+	else
+		event:FireAllClients("text", c.contact, item.text)
+		nextTextAt = os.clock() + TEXT_GAP
+	end
 end
 
 ------------------------------------------------------------------------------------------------ bell
@@ -802,6 +851,29 @@ local function tickCarry(): boolean
 	return false
 end
 
+-- the phone follows this zombie
+local function markElite(h: any, label: string)
+	local root = h.root
+	if typeof(root) == "Instance" and root:IsA("BasePart") then
+		local mark = Instance.new("Part")
+		mark.Name = "EliteMark"
+		mark.Size = Vector3.new(1, 1, 1)
+		mark.Transparency = 1
+		mark.Anchored = false
+		mark.CanCollide = false
+		mark.CanQuery = false
+		mark.CanTouch = false
+		mark.Massless = true
+		mark.CFrame = root.CFrame
+		local w = Instance.new("WeldConstraint")
+		w.Part0 = root
+		w.Part1 = mark
+		w.Parent = mark
+		mark.Parent = h.model
+		trackable(mark, label)
+	end
+end
+
 -- hunt: a named elite on the next spawn
 local function tryHunt(step: StoryConfig.Step, round: number)
 	local d = deps :: Deps
@@ -820,26 +892,301 @@ local function tryHunt(step: StoryConfig.Step, round: number)
 		DamageMult = 1.8,
 	})
 	hunt.id = h.id
-	local root = h.root
-	if typeof(root) == "Instance" and root:IsA("BasePart") then
-		local mark = Instance.new("Part")
-		mark.Name = "EliteMark"
-		mark.Size = Vector3.new(1, 1, 1)
-		mark.Transparency = 1
-		mark.Anchored = false
-		mark.CanCollide = false
-		mark.CanQuery = false
-		mark.CanTouch = false
-		mark.Massless = true
-		mark.CFrame = root.CFrame
-		local w = Instance.new("WeldConstraint")
-		w.Part0 = root
-		w.Part1 = mark
-		w.Parent = mark
-		mark.Parent = h.model
-		trackable(mark, step.name or "Elite")
-	end
+	markElite(h, step.name or "Elite")
 	event:FireAllClients("text", (chapter :: StoryConfig.Chapter).contact, (step.name or "It") .. " is here.")
+end
+
+------------------------------------------------------------------------------------------------ D-130 missions
+
+local function inGame(p: Player): boolean
+	return p:GetAttribute("InGame") ~= false
+end
+
+local function pauseSpawns(on: boolean)
+	local d = deps :: Deps
+	if pausedSpawns ~= on and d.setPaused then
+		pausedSpawns = on
+		d.setPaused(on)
+	end
+end
+
+local function toastAll(text: string)
+	for _, p in Players:GetPlayers() do
+		p:SetAttribute("NoticeToast", string.format("%s|%s", text, os.clock()))
+	end
+end
+
+-- choice: everyone votes; spawning holds its breath meanwhile
+local function startChoice(step: StoryConfig.Step)
+	local ch = step.choice
+	if ch == nil then
+		return
+	end
+	table.clear(votes)
+	choiceOpen = false
+	choiceAt = os.clock() + CHOICE_DELAY
+	choiceUntil = choiceAt + (step.time or 20)
+	pauseSpawns(true)
+end
+
+local function tickChoice(step: StoryConfig.Step): boolean
+	local ch = step.choice
+	if ch == nil then
+		return true
+	end
+	local now = os.clock()
+	if now < choiceAt then
+		setGoal()
+		return false
+	end
+	if not choiceOpen then
+		choiceOpen = true
+		event:FireAllClients("choice", ch.prompt, ch.options[1], ch.options[2], choiceUntil - now)
+	end
+	local list: { number } = {}
+	for p, v in votes do
+		if p.Parent == Players then
+			table.insert(list, v)
+		end
+	end
+	local players = #Players:GetPlayers()
+	setGoal(#list, players)
+	if now < choiceUntil and #list < players then
+		return false
+	end
+	choiceOpen = false
+	local won = L.voteWinner(list, math.random(1, 2))
+	choices[ch.id] = won
+	event:FireAllClients("chosen", ch.options[won])
+	local blood = ch.rewards and ch.rewards[won] or 0
+	local d = deps :: Deps
+	if blood > 0 and d.award then
+		for _, p in Players:GetPlayers() do
+			d.award(p, blood, "story")
+		end
+		toastAll(string.format("+%d BLOOD", blood))
+	end
+	pauseSpawns(false)
+	return true
+end
+
+-- stalk: something that cannot be killed hunts the squad for `time` s
+local function tickStalk(step: StoryConfig.Step, round: number): boolean
+	local d = deps :: Deps
+	if d.applyVariant == nil then
+		return true
+	end
+	local now = os.clock()
+	if stalk.untilT > 0 and now >= stalk.untilT then
+		if stalk.id and d.despawn then
+			d.despawn(stalk.id)
+		end
+		stalk.id = nil
+		return true
+	end
+	local lost = stalk.id == nil or (d.isAlive ~= nil and not d.isAlive(stalk.id :: number))
+	if lost then
+		stalk.tries += 1
+		if stalk.tries > 200 then
+			return true
+		end
+		local h = d.spawnSpecial(round)
+		if h then
+			d.applyVariant(h.id, "elite", StoryConfig.STALK_HEALTH, 1.35, Color3.fromRGB(150, 10, 10), {
+				EliteName = step.name or "IT",
+				SpeedMult = 1.1,
+				DamageMult = 1.4,
+			})
+			stalk.id = h.id
+			if stalk.untilT == 0 then
+				stalk.untilT = now + (step.time or 45)
+				event:FireAllClients("beat", "roar")
+			end
+			markElite(h, step.name or "It")
+		end
+	end
+	if stalk.untilT > 0 then
+		folder:SetAttribute("Goal", string.format("%s: %d s", step.title, math.ceil(stalk.untilT - now)))
+	end
+	return false
+end
+
+-- escape: run for a far open zone before the place comes down
+local function startEscape(step: StoryConfig.Step)
+	local d = deps :: Deps
+	local middle, n = Vector3.zero, 0
+	for _, p in Players:GetPlayers() do
+		local root = aliveRoot(p)
+		if root and inGame(p) then
+			middle += root.Position
+			n += 1
+		end
+	end
+	escape = { untilT = 0, nextQuake = 0 }
+	if n == 0 then
+		return
+	end
+	middle /= n
+	local best, at = -1, nil :: Vector3?
+	for _, z in MapMarkers.getZones() do
+		local ref = z.ref
+		if
+			typeof(ref) == "Instance"
+			and ref:IsA("BasePart")
+			and (z.isStartZone or d.zoneEnabled == nil or d.zoneEnabled(z.zoneId))
+		then
+			local v = floorBelow(ref.Position + Vector3.new(0, ref.Size.Y / 2 - 1, 0))
+			local dist = (v - middle).Magnitude
+			if dist > best then
+				best, at = dist, v
+			end
+		end
+	end
+	if at == nil then
+		warn("[StoryService] no open zone to run to: escape step skipped")
+		return
+	end
+	escape.at = at
+	escape.untilT = os.clock() + L.escapeTime(step.time or 35, best)
+	local r = StoryConfig.ESCAPE_RADIUS
+	local ring = part(
+		"EscapeZone",
+		Vector3.new(0.3, r * 2, r * 2),
+		Color3.fromRGB(90, 255, 130),
+		Enum.Material.Neon,
+		CFrame.new(at + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	)
+	ring.Shape = Enum.PartType.Cylinder
+	ring.Transparency = 0.7
+	local beacon = part(
+		"EscapeBeacon",
+		Vector3.new(2, 60, 2),
+		Color3.fromRGB(90, 255, 130),
+		Enum.Material.Neon,
+		CFrame.new(at + Vector3.new(0, 30, 0))
+	)
+	beacon.Transparency = 0.5
+	trackable(ring, "GET OUT")
+end
+
+local function tickEscape(step: StoryConfig.Step, round: number): boolean
+	local at = escape.at
+	if at == nil then
+		return true
+	end
+	local d = deps :: Deps
+	local now = os.clock()
+	local left = escape.untilT - now
+	if now >= escape.nextQuake then
+		escape.nextQuake = now + 4.5
+		event:FireAllClients("beat", "quake")
+	end
+	if d.aliveCount() < StoryConfig.TERMINAL_CAP and math.random() < 1.2 * TICK then
+		d.spawnSpecial(round)
+	end
+	local out: { Player } = {}
+	local inside = 0
+	for _, p in Players:GetPlayers() do
+		local root = aliveRoot(p)
+		if root and inGame(p) then
+			local flat = Vector3.new(root.Position.X - at.X, 0, root.Position.Z - at.Z).Magnitude
+			if flat <= StoryConfig.ESCAPE_RADIUS and math.abs(root.Position.Y - at.Y) < 14 then
+				inside += 1
+			else
+				table.insert(out, p)
+			end
+		end
+	end
+	folder:SetAttribute("Goal", string.format("%s: %d s", step.title, math.max(0, math.ceil(left))))
+	if inside > 0 and #out == 0 then
+		return true
+	end
+	if left > 0 then
+		return false
+	end
+	-- too late: it comes down on whoever is still inside (tried a few times, a fresh hit protects for a moment)
+	local hit = d.damagePlayer
+	if hit then
+		for _, p in out do
+			task.spawn(function()
+				for _ = 1, 3 do
+					if aliveRoot(p) then
+						hit(p, 10000)
+					end
+					task.wait(1)
+				end
+			end)
+		end
+	end
+	if inside > 0 then
+		return true
+	end
+	escape.untilT = now + 30 -- nobody made it: the wipe resumes at the checkpoint (or they get one more try)
+	return false
+end
+
+-- Is the step about half way through (its `mid` lines are said then)?
+local function halfWay(step: StoryConfig.Step, round: number): boolean
+	local elapsed = os.clock() - stepStart
+	local k = step.kind
+	if k == "terminals" then
+		for _, t in terminals do
+			if t.at then
+				return true
+			end
+		end
+		return false
+	elseif k == "hold" then
+		return holdLeft < (step.time or 60) / 2
+	elseif k == "bell" then
+		return bellPhase == "hold" and bellUntil - os.clock() < (step.time or 60) / 2
+	elseif k == "sigils" then
+		for _, s in sigils do
+			if s.count >= (step.kills or 12) then
+				return true
+			end
+		end
+		return false
+	elseif k == "carry" then
+		return carry.by ~= nil
+	elseif k == "round" then
+		return round >= (step.round or 1) - 1
+	elseif k == "items" then
+		local gs = gameState()
+		local n = gs and gs:GetAttribute("QuestCells")
+		return type(n) == "number" and n >= 1
+	elseif k == "stalk" then
+		return stalk.untilT > 0 and stalk.untilT - os.clock() < (step.time or 45) / 2
+	elseif k == "hunt" then
+		return hunt.id ~= nil and elapsed > 20
+	end
+	return elapsed > 6
+end
+
+local function tickDrama(step: StoryConfig.Step, round: number)
+	if step.kind == "cutscene" then
+		return
+	end
+	local beats = step.beats
+	local b = beats and beats[nextBeat]
+	if b and os.clock() - stepStart >= b.at then
+		nextBeat += 1
+		if b.beat == "swarm" then
+			local d = deps :: Deps
+			event:FireAllClients("beat", "roar")
+			for _ = 1, b.n or 4 do
+				if d.aliveCount() < StoryConfig.BELL_CAP then
+					d.spawnSpecial(round)
+				end
+			end
+		else
+			event:FireAllClients("beat", b.beat, b.text, b.rig)
+		end
+	end
+	if not midDone and step.mid and halfWay(step, round) then
+		midDone = true
+		speak(step.mid)
+	end
 end
 
 local function onNpcDied(id: number)
@@ -853,7 +1200,10 @@ end
 local function finishChapter()
 	local c = chapter :: StoryConfig.Chapter
 	local d = deps :: Deps
-	event:FireAllClients("ending", c.number, c.name, c.epilogue, c.hook)
+	local lines, hook = L.epilogue(c, choices)
+	event:FireAllClients("ending", c.number, c.name, lines, hook)
+	checkpoint = 1 -- the next game is a fresh chapter
+	introSeen = false
 	local key = "Story" .. c.number
 	for _, p in Players:GetPlayers() do
 		if not paid[p.UserId] then
@@ -877,6 +1227,10 @@ end
 enterStep = function(i: number)
 	local c = chapter :: StoryConfig.Chapter
 	clearWorld()
+	pauseSpawns(false)
+	while c.steps[i] and not L.plays(c.steps[i], choices) do
+		i += 1 -- the squad's choices skip this one
+	end
 	stepIndex = i
 	stepStart = os.clock()
 	bellPhase = ""
@@ -888,7 +1242,21 @@ enterStep = function(i: number)
 	folder:SetAttribute("StepId", step.id)
 	folder:SetAttribute("Title", step.title)
 	setGoal()
-	event:FireAllClients("step", i, step.title)
+	nextBeat = 1
+	midDone = false
+	folder:SetAttribute("Music", step.music)
+	if step.checkpoint then
+		local gsNow = gameState()
+		checkpoint = i
+		checkpointRound = math.max(1, (gsNow and gsNow:GetAttribute("Round") :: number?) or checkpointRound)
+	end
+	if step.act then
+		local top, name = string.match(step.act, "^(.-)|(.*)$")
+		event:FireAllClients("act", top or "", name or step.act)
+	end
+	if step.kind ~= "cutscene" and step.kind ~= "choice" then
+		event:FireAllClients("step", i, step.title)
+	end
 	sendTexts(step)
 	if step.kind == "power" then
 		for _, slot in MapMarkers.getInteractSlots() do
@@ -943,6 +1311,12 @@ enterStep = function(i: number)
 		startCarry(step)
 	elseif step.kind == "hunt" then
 		hunt = { dead = false, tries = 0 }
+	elseif step.kind == "choice" then
+		startChoice(step)
+	elseif step.kind == "stalk" then
+		stalk = { untilT = 0, tries = 0 }
+	elseif step.kind == "escape" then
+		startEscape(step)
 	end
 end
 
@@ -1015,6 +1389,12 @@ local function stepDone(step: StoryConfig.Step): boolean
 		end
 		setGoal()
 		return hunt.dead or hunt.tries > 200
+	elseif step.kind == "choice" then
+		return tickChoice(step)
+	elseif step.kind == "stalk" then
+		return tickStalk(step, math.max(round, 1))
+	elseif step.kind == "escape" then
+		return tickEscape(step, math.max(round, 1))
 	end
 	return false -- ending: stays
 end
@@ -1038,13 +1418,65 @@ local function beginChapter()
 	folder:SetAttribute("Chapter", c.number)
 	folder:SetAttribute("Name", c.name)
 	folder:SetAttribute("Contact", c.contact)
-	enterStep(1)
+	local resume = checkpoint
+	if resume <= 1 or d == nil then
+		table.clear(choices)
+		-- after a wipe you do not sit through the opening film again
+		enterStep(if introSeen and c.steps[1].kind == "cutscene" then 2 else 1)
+		introSeen = true
+		return
+	end
+	-- D-130: back to the checkpoint. The round number comes back now; doors, power and Blood once the round runs (every
+	-- other service has reset itself by then).
+	local my = token
+	clearWorld()
+	pauseSpawns(false)
+	stepIndex = 0
+	folder:SetAttribute("StepId", "resume")
+	folder:SetAttribute("Goal", "Get back up")
+	folder:SetAttribute("Music", "dread")
+	if d.setNextRound then
+		d.setNextRound(checkpointRound)
+	end
+	task.spawn(function()
+		local gs = gameState()
+		while token == my and (gs == nil or gs:GetAttribute("RoundState") ~= "Active") do
+			task.wait(0.25)
+			gs = gameState()
+		end
+		task.wait(1)
+		if token ~= my then
+			return
+		end
+		if d.openDoors then
+			d.openDoors()
+		end
+		if d.powerOn then
+			for k = 1, resume do
+				if c.steps[k].kind == "power" then
+					d.powerOn()
+					break
+				end
+			end
+		end
+		local award = d.award
+		if award then
+			for _, p in Players:GetPlayers() do
+				award(p, L.resumeBlood(checkpointRound), "story")
+			end
+		end
+		toastAll("BACK AT THE CHECKPOINT")
+		enterStep(resume)
+	end)
 end
 
 ------------------------------------------------------------------------------------------------ lifecycle
 
 function StoryService.setDeps(d: Deps)
 	deps = d
+	if waitingForDeps then
+		StoryService.start()
+	end
 end
 
 function StoryService.init()
@@ -1054,6 +1486,14 @@ function StoryService.init()
 	local e = Instance.new("RemoteEvent")
 	e.Name = "Event"
 	e.Parent = f
+	local vote = Instance.new("RemoteEvent")
+	vote.Name = StoryConfig.CHOICE_REMOTE
+	vote.Parent = f
+	vote.OnServerEvent:Connect(function(player: Player, option: any)
+		if choiceOpen and (option == 1 or option == 2) then
+			votes[player] = option
+		end
+	end)
 	f.Parent = ReplicatedStorage
 	folder = f
 	event = e
@@ -1066,9 +1506,10 @@ function StoryService.start()
 		return
 	end
 	if d == nil then
-		warn("[StoryService] no deps: story off")
+		waitingForDeps = true -- Main starts the services first and wires their deps after: setDeps starts us
 		return
 	end
+	waitingForDeps = false
 	print(string.format("[StoryService] STORY chapter %d: %s", c.number, c.name))
 	d.roundSignals.GameStarted.connect(beginChapter)
 	d.roundSignals.Victory.connect(function()
@@ -1092,6 +1533,19 @@ function StoryService.start()
 			end)
 		end
 	end)
+	-- Studio only: ServerStorage.StoryDevSkip:Fire() finishes the current step (playtests)
+	if game:GetService("RunService"):IsStudio() then
+		local skip = Instance.new("BindableEvent")
+		skip.Name = "StoryDevSkip"
+		skip.Event:Connect(function()
+			local step = stepNow()
+			if step then
+				payReward(step)
+				nextStep()
+			end
+		end)
+		skip.Parent = game:GetService("ServerStorage")
+	end
 	-- the chapter begins with the first game (RoundService.GameStarted, after the first player presses PLAY)
 	task.spawn(function()
 		while true do
@@ -1105,12 +1559,19 @@ function StoryService.start()
 			local step = stepNow()
 			if step and step.kind ~= "ending" then
 				local my = token
+				local gs = gameState()
+				tickDrama(step, math.max(1, (gs and gs:GetAttribute("Round") :: number?) or 1))
 				local ok, done = pcall(stepDone, step)
 				if not ok then
 					warn("[StoryService] step check failed: " .. tostring(done))
 				elseif done and my == token then
 					payReward(step)
 					nextStep()
+					if step.kind == "choice" and step.choice then
+						-- what they say about it goes before the next step's own lines
+						local reply = step.choice.replies[choices[step.choice.id] or 1]
+						table.insert(textQueue, 1, { text = reply.text, who = reply.who })
+					end
 				end
 			end
 		end

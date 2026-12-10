@@ -442,6 +442,15 @@ if RoundService and BossService and SpawnService then
 				applyVariant = NPCService.applyVariant,
 				npcDied = NPCService.Died,
 				award = EconomyService.award,
+				-- D-130
+				zoneEnabled = ZoneService.isZoneEnabled,
+				damagePlayer = PlayerStateService.damage,
+				despawn = NPCService.despawn,
+				isAlive = NPCService.isAlive,
+				setPaused = SpawnService.setPaused,
+				setNextRound = RoundService.devSetNextRound,
+				openDoors = InteractionService.devOpenAll,
+				powerOn = InteractionService.devPowerOn,
 			})
 			if CutsceneService and PlayerStateService then
 				CutsceneService.setDeps({

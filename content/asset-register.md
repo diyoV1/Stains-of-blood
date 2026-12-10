@@ -370,3 +370,18 @@ Store audio uploaded by **ProSoundEffects** (user 7462895450), Roblox's licensed
 experience; no upload, no credit needed. Footsteps and landing use Roblox built-in `rbxasset://sounds/...`. Each pick was
 measured in Studio (PlaybackLoudness: one clean burst, attack time, length); silent starts are skipped with
 `SoundConfig.START`. Status: IN GAME, owner listen-check pending.
+
+## Music and cinematic sounds (D-131, 2026-12-10)
+
+All from Roblox's licensed Creator Store audio library, usable in any Roblox experience. Ids in `MusicConfig`.
+
+| Use | Asset id | Track | Publisher |
+|---|---|---|---|
+| menu, calm | 139743346356072 | Forgotten Crypt Ambient | DistroKid |
+| dread | 1835336655 | Death Toll No Church Bell | APM Music |
+| hunt | 1835248722 | Stalking the Prey | APM Music |
+| boss | 1838626086 | Hell Ride | APM Music |
+| escape | 1842754581 | Enemy Escape | APM Music |
+| sad | 9042833937 | When I Am Laid in Earth | APM Music |
+| hope | 9042589035 | Summer Dawn | APM Music |
+| bell, boom, sting, whisper, riser, roar, slam | see `MusicConfig.SFX` | sound effects | APM / Pro Sound Effects |

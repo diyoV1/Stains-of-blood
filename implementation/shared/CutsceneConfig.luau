@@ -12,7 +12,18 @@
 
 export type V3 = { number }
 export type Cam = { pos: V3, look: V3 }
-export type Shot = { t: number, d: number, from: Cam, to: Cam, fov: number? }
+export type Shot = {
+	t: number,
+	d: number,
+	from: Cam,
+	to: Cam,
+	fov: number?,
+	fov2: number?, -- D-130: the view angle at the end of the shot (a push in or a pull out)
+	roll: number?, -- D-130: degrees of camera tilt (a dutch angle)
+	hand: number?, -- D-130: handheld shake (1 = normal, 4 = running)
+	dof: number?, -- D-130: focus distance in studs (everything else goes soft)
+	snap: boolean?, -- D-130: fast start, slow end (a whip move)
+}
 export type Line = { t: number, d: number, who: string, text: string }
 export type Act = {
 	t: number,
@@ -20,15 +31,19 @@ export type Act = {
 	act: string, -- walk | pose | glow | show | hide | face
 	to: V3?, -- walk target (set space)
 	d: number?, -- walk time
-	pose: string?, -- idle | kneel | raise | hold | aim | point | cower | zombie | fall | sit | phone | cheer
+	pose: string?, -- ActorRig POSES
 	yaw: number?, -- face: degrees (0 = looking -Z)
 }
-export type Fx = { t: number, fx: string, d: number?, text: string? }
+-- fx: fade_in fade_out flash shake heart bell ring alarm title; D-130: impact (white hit + boom + view punch),
+-- slam (huge word), shoot (actor `a` fires for d s), burst (dark spray + sparks at actor `a`), riser, whisper, roar,
+-- sting, black (hard cut to black for d s), music (text = MusicConfig key)
+export type Fx = { t: number, fx: string, d: number?, text: string?, a: string? }
 export type ActorDef = { id: string, rig: string, at: V3, yaw: number?, pose: string?, hidden: boolean?, prop: string? }
 export type Scene = {
 	id: string,
 	set: string,
 	duration: number,
+	music: string?, -- D-130: MusicConfig key
 	actors: { ActorDef },
 	shots: { Shot },
 	acts: { Act },
@@ -58,6 +73,8 @@ local CutsceneConfig = {
 	ATTRIBUTE_IN = "InCutscene", -- Player attribute while a scene plays
 	STAGE = { 0, 2600, 0 } :: V3, -- the sets are built here, far above every map
 	GAP = 0.4, -- s of black between two scenes of one queue
+	-- D-130: who sits in a squad seat no player has (so a solo player has a squad in the story too)
+	SQUAD_NAMES = { "MASON", "RUTH", "DIEGO", "WREN" },
 	FIRST_DELAY = 1.5, -- s from the server's start to the first frame (clients build the set meanwhile)
 }
 
@@ -177,6 +194,72 @@ CutsceneConfig.RIGS = {
 		pants = { 40, 44, 36 },
 		hair = { 40, 30, 20 },
 	},
+	-- D-130 the four survivors: Mason (ex-soldier), Ruth (paramedic), Diego (mechanic, the joker), Wren (hears things)
+	survivor1 = {
+		name = "Mason",
+		skin = { 150, 108, 80 },
+		shirt = { 74, 82, 62 },
+		pants = { 52, 54, 46 },
+		hat = { 60, 66, 50 },
+	},
+	survivor2 = {
+		name = "Ruth",
+		skin = { 110, 76, 56 },
+		shirt = { 190, 60, 50 },
+		pants = { 36, 40, 60 },
+		hair = { 24, 18, 16 },
+	},
+	survivor3 = {
+		name = "Diego",
+		skin = { 200, 150, 112 },
+		shirt = { 60, 90, 130 },
+		pants = { 50, 50, 56 },
+		hair = { 30, 22, 18 },
+	},
+	survivor4 = {
+		name = "Wren",
+		skin = { 226, 192, 170 },
+		shirt = { 56, 46, 70 },
+		pants = { 30, 30, 36 },
+		hair = { 180, 70, 40 },
+	},
+	gravedigger = {
+		name = "The Gravedigger",
+		skin = { 96, 104, 88 },
+		shirt = { 50, 42, 34 },
+		pants = { 34, 30, 26 },
+		coat = { 40, 34, 28 },
+		hat = { 26, 22, 18 },
+		scale = 2.1,
+		eyes = { 255, 170, 40 },
+	},
+	patient_zero = {
+		name = "Patient Zero",
+		skin = { 130, 150, 110 },
+		shirt = { 210, 190, 60 },
+		pants = { 190, 170, 50 },
+		scale = 1.5,
+		eyes = { 140, 255, 90 },
+	},
+	conductor = {
+		name = "The Conductor",
+		skin = { 110, 104, 96 },
+		shirt = { 20, 24, 44 },
+		pants = { 16, 18, 30 },
+		coat = { 22, 26, 50 },
+		hat = { 16, 18, 34 },
+		scale = 1.7,
+		eyes = { 255, 170, 40 },
+	},
+	marta_ghost = {
+		name = "Marta",
+		skin = { 196, 206, 216 },
+		shirt = { 176, 186, 200 },
+		pants = { 150, 160, 176 },
+		robe = true,
+		hair = { 120, 110, 100 },
+		eyes = { 170, 210, 255 },
+	},
 	heart = { name = "Heart", skin = { 200, 10, 16 }, shirt = { 255, 30, 30 }, pants = { 0, 0, 0 }, prop = true },
 	heart_half = { name = "Half", skin = { 170, 10, 14 }, shirt = { 255, 40, 30 }, pants = { 0, 0, 0 }, prop = true },
 	screen = { name = "Screen", skin = { 20, 30, 24 }, shirt = { 120, 255, 140 }, pants = { 0, 0, 0 }, prop = true },
@@ -184,18 +267,20 @@ CutsceneConfig.RIGS = {
 } :: { [string]: Rig }
 
 -- Sets the client knows how to build (CutsceneSets), with their lighting.
-CutsceneConfig.SETS = {
-	village = { clock = 0.5, ambient = { 40, 46, 70 }, fog = { 40, 46, 64 }, fogEnd = 260 },
-	ossuary = { clock = 0, ambient = { 30, 16, 14 }, fog = { 10, 4, 4 }, fogEnd = 120 },
-	road = { clock = 23, ambient = { 30, 34, 50 }, fog = { 22, 24, 34 }, fogEnd = 220 },
-	lab = { clock = 12, ambient = { 70, 80, 76 }, fog = { 20, 26, 24 }, fogEnd = 300 },
-	gate = { clock = 22, ambient = { 36, 44, 40 }, fog = { 30, 40, 34 }, fogEnd = 280 },
-	pit = { clock = 0, ambient = { 60, 10, 10 }, fog = { 30, 4, 4 }, fogEnd = 160 },
-	core = { clock = 0, ambient = { 24, 50, 30 }, fog = { 8, 20, 10 }, fogEnd = 160 },
-	depot = { clock = 18.2, ambient = { 90, 40, 30 }, fog = { 120, 40, 24 }, fogEnd = 360 },
-	foundry = { clock = 0, ambient = { 80, 36, 20 }, fog = { 50, 16, 8 }, fogEnd = 200 },
-	dawn = { clock = 6.3, ambient = { 140, 110, 100 }, fog = { 230, 170, 130 }, fogEnd = 500 },
-} :: { [string]: { clock: number, ambient: { number }, fog: { number }, fogEnd: number } }
+CutsceneConfig.SETS =
+	{
+		village = { clock = 0.5, ambient = { 40, 46, 70 }, fog = { 40, 46, 64 }, fogEnd = 260, exposure = 0.4 },
+		ossuary = { clock = 0, ambient = { 30, 16, 14 }, fog = { 10, 4, 4 }, fogEnd = 120, exposure = 0.4 },
+		road = { clock = 23, ambient = { 30, 34, 50 }, fog = { 22, 24, 34 }, fogEnd = 220, exposure = 0.45 },
+		lab = { clock = 12, ambient = { 70, 80, 76 }, fog = { 20, 26, 24 }, fogEnd = 300, exposure = 0.05 },
+		gate = { clock = 22, ambient = { 36, 44, 40 }, fog = { 30, 40, 34 }, fogEnd = 280, exposure = 0.45 },
+		pit = { clock = 0, ambient = { 60, 10, 10 }, fog = { 30, 4, 4 }, fogEnd = 160, exposure = 0.4 },
+		core = { clock = 0, ambient = { 24, 50, 30 }, fog = { 8, 20, 10 }, fogEnd = 160, exposure = 0.35 },
+		depot = { clock = 18.2, ambient = { 90, 40, 30 }, fog = { 120, 40, 24 }, fogEnd = 360, exposure = 0.15 },
+		foundry = { clock = 0, ambient = { 80, 36, 20 }, fog = { 50, 16, 8 }, fogEnd = 200, exposure = 0.15 },
+		yard = { clock = 0.3, ambient = { 46, 22, 24 }, fog = { 46, 12, 12 }, fogEnd = 190, exposure = 0.45 }, -- D-130
+		dawn = { clock = 6.3, ambient = { 140, 110, 100 }, fog = { 230, 170, 130 }, fogEnd = 500, exposure = 0 },
+	} :: { [string]: { clock: number, ambient: { number }, fog: { number }, fogEnd: number, exposure: number } }
 
 local function cam(px: number, py: number, pz: number, lx: number, ly: number, lz: number): Cam
 	return { pos = { px, py, pz }, look = { lx, ly, lz } }
@@ -226,6 +311,7 @@ CutsceneConfig.SCENES = {
 	------------------------------------------------------------------------------------------------ PROLOGUE (1911)
 	p1_village = {
 		id = "p1_village",
+		music = "calm",
 		set = "village",
 		duration = 24,
 		actors = {
@@ -278,6 +364,7 @@ CutsceneConfig.SCENES = {
 	},
 	p1_ossuary = {
 		id = "p1_ossuary",
+		music = "dread",
 		set = "ossuary",
 		duration = 32,
 		actors = {
@@ -341,13 +428,16 @@ CutsceneConfig.SCENES = {
 			{ t = 9, fx = "heart" },
 			{ t = 10.4, fx = "heart" },
 			{ t = 11.6, fx = "heart" },
-			{ t = 25.2, fx = "flash" },
-			{ t = 25.2, fx = "shake", d = 1.5 },
+			{ t = 22.5, fx = "riser" },
+			{ t = 25.2, fx = "impact" },
+			{ t = 25.2, fx = "shake", d = 1.8 },
+			{ t = 27.2, fx = "whisper" },
 			{ t = 30.8, fx = "fade_out", d = 1.2 },
 		},
 	},
 	p1_turning = {
 		id = "p1_turning",
+		music = "hunt",
 		set = "village",
 		duration = 21,
 		actors = {
@@ -396,6 +486,7 @@ CutsceneConfig.SCENES = {
 	------------------------------------------------------------------------------------------------ CHAPTER 1
 	c1_road = {
 		id = "c1_road",
+		music = "dread",
 		set = "road",
 		duration = 26,
 		actors = join(squadAt({ { -5, 0, 1 }, { -6, 0, 5 }, { -2, 0, 7 }, { 0, 0, 9 } }, 0), {
@@ -445,12 +536,13 @@ CutsceneConfig.SCENES = {
 			{ t = 0, fx = "fade_in", d = 1.5 },
 			{ t = 12.4, fx = "ring" },
 			{ t = 13.6, fx = "ring" },
-			{ t = 22.6, fx = "title", d = 3.2, text = "CHAPTER 1|THE HOLLOW BELL" },
-			{ t = 24.8, fx = "fade_out", d = 1.2 },
+			{ t = 22.5, fx = "riser" },
+			{ t = 25.4, fx = "black", d = 0.8 },
 		},
 	},
 	c1_end = {
 		id = "c1_end",
+		music = "sad",
 		set = "pit",
 		duration = 31,
 		actors = join(squadAt({ { -8, 0, 2 }, { -3, 0, 4 }, { 3, 0, 4 }, { 8, 0, 2 } }, 0), {
@@ -509,8 +601,10 @@ CutsceneConfig.SCENES = {
 		},
 		fx = {
 			{ t = 0, fx = "fade_in", d = 1.5 },
+			{ t = 19.2, fx = "sting" },
 			{ t = 19.2, fx = "flash" },
-			{ t = 23.4, fx = "flash" },
+			{ t = 23.4, fx = "impact" },
+			{ t = 23.4, fx = "burst", a = "elias" },
 			{ t = 23.4, fx = "shake", d = 0.8 },
 			{ t = 29.5, fx = "flash" },
 			{ t = 29.8, fx = "fade_out", d = 1.2 },
@@ -519,6 +613,7 @@ CutsceneConfig.SCENES = {
 	------------------------------------------------------------------------------------------------ CHAPTER 2
 	p2_lab = {
 		id = "p2_lab",
+		music = "dread",
 		set = "lab",
 		duration = 28,
 		actors = {
@@ -577,12 +672,15 @@ CutsceneConfig.SCENES = {
 			{ t = 15.4, fx = "heart" },
 			{ t = 16.4, fx = "heart" },
 			{ t = 20, fx = "alarm", d = 8 },
-			{ t = 20.4, fx = "flash" },
+			{ t = 17.5, fx = "riser" },
+			{ t = 20.4, fx = "impact" },
+			{ t = 23, fx = "roar" },
 			{ t = 26.8, fx = "fade_out", d = 1.2 },
 		},
 	},
 	c2_gate = {
 		id = "c2_gate",
+		music = "dread",
 		set = "gate",
 		duration = 22,
 		actors = join(squadAt({ { -5, 0, 26 }, { -2, 0, 29 }, { 2, 0, 28 }, { 5, 0, 26 } }, 0), {
@@ -633,6 +731,7 @@ CutsceneConfig.SCENES = {
 	},
 	c2_end = {
 		id = "c2_end",
+		music = "sad",
 		set = "core",
 		duration = 30,
 		actors = join(squadAt({ { -8, 0, 0 }, { -5, 0, 3 }, { 0, 0, 4 }, { 5, 0, 2 } }, 0), {
@@ -702,6 +801,7 @@ CutsceneConfig.SCENES = {
 	------------------------------------------------------------------------------------------------ CHAPTER 3
 	c3_depot = {
 		id = "c3_depot",
+		music = "dread",
 		set = "depot",
 		duration = 32,
 		actors = join(squadAt({ { -6, 1.5, 3 }, { -2, 1.5, 4 }, { 2, 1.5, 4 }, { 6, 1.5, 3 } }, 0), {
@@ -766,8 +866,9 @@ CutsceneConfig.SCENES = {
 			{ t = 0, fx = "fade_in", d = 1.5 },
 			{ t = 15, fx = "heart" },
 			{ t = 16.4, fx = "heart" },
-			{ t = 22.4, fx = "flash" },
+			{ t = 22.4, fx = "impact" },
 			{ t = 22.6, fx = "shake", d = 1.4 },
+			{ t = 24.2, fx = "roar" },
 			{ t = 25.2, fx = "ring" },
 			{ t = 28.4, fx = "title", d = 3.2, text = "CHAPTER 3|THE LAST HEARTBEAT" },
 			{ t = 30.8, fx = "fade_out", d = 1.2 },
@@ -775,6 +876,7 @@ CutsceneConfig.SCENES = {
 	},
 	c3_end = {
 		id = "c3_end",
+		music = "boss",
 		set = "foundry",
 		duration = 31,
 		actors = join(squadAt({ { -7, 0, 4 }, { -3, 0, 6 }, { 3, 0, 6 }, { 7, 0, 4 } }, 0), {
@@ -835,46 +937,876 @@ CutsceneConfig.SCENES = {
 			{ t = 1, fx = "heart" },
 			{ t = 2.4, fx = "heart" },
 			{ t = 8, fx = "heart" },
-			{ t = 19.2, fx = "flash" },
-			{ t = 19.2, fx = "shake", d = 2 },
+			{ t = 15.5, fx = "riser" },
+			{ t = 19.2, fx = "impact" },
+			{ t = 19.4, fx = "roar" },
+			{ t = 19.2, fx = "shake", d = 2.5 },
 			{ t = 29.8, fx = "fade_out", d = 1.2 },
 		},
 	},
-	c3_dawn = {
-		id = "c3_dawn",
-		set = "dawn",
-		duration = 26,
-		actors = join(squadAt({ { -6, 2.2, 0 }, { -2, 2.2, 1 }, { 2, 2.2, 0 }, { 6, 2.2, 1 } }, 180, "sit"), {
-			{ id = "phone", rig = "screen", at = { 6.6, 3.8, 0.4 } },
+	------------------------------------------------------------------------------------------------ D-130 (2026-12-10)
+	-- Fast cuts, action and the reveals. Most scenes here have at least one hit (impact + slam).
+	c1_fight = {
+		id = "c1_fight",
+		music = "boss",
+		set = "road",
+		duration = 17,
+		actors = join(squadAt({ { -5, 0, 1 }, { -8, 0, 4 }, { -2, 0, 8 }, { 0, 0, 10 } }, 0, "aim"), {
+			{ id = "dead1", rig = "turned", at = { -5, 0, -26 }, pose = "zombie" },
+			{ id = "dead2", rig = "turned", at = { -9, 0, -30 }, pose = "zombie" },
+			{ id = "dead3", rig = "turned", at = { 1, 0, -28 }, pose = "zombie" },
+			{ id = "dead4", rig = "turned", at = { 5, 0, -34 }, pose = "zombie" },
+			{ id = "dead5", rig = "turned", at = { -13, 0, -33 }, pose = "zombie" },
 		}),
 		shots = {
-			{ t = 0, d = 8, from = cam(-34, 7, 22, 0, 4, 0), to = cam(-12, 6, 20, 0, 4, 0) },
-			{ t = 8, d = 8, from = cam(0, 5, 14, 0, 3.5, 0), to = cam(0, 4.5, 10, 0, 3.5, 0) },
-			{ t = 16, d = 10, from = cam(8, 5, 5, 6.6, 3.8, 0.4), to = cam(7.6, 4.6, 3, 6.6, 3.8, 0.4), fov = 45 },
-		},
-		acts = {
-			{ t = 9, a = "squad3", act = "pose", pose = "cheer" },
-			{ t = 16.6, a = "squad4", act = "pose", pose = "phone" },
-		},
-		lines = {
-			{ t = 1, d = 1.8, who = "", text = "Dawn." },
+			{ t = 0, d = 1.7, from = cam(-3, 2, 9, -5, 3, -20), to = cam(-4, 2, 6, -5, 3, -20), fov = 70, hand = 2 },
+			{
+				t = 1.7,
+				d = 1.3,
+				from = cam(-4, 4, -5, -5, 4.2, 1),
+				to = cam(-4.6, 4.2, -2.6, -5, 4.2, 1),
+				fov = 48,
+				dof = 4,
+			},
 			{
 				t = 3,
+				d = 1.6,
+				from = cam(-4, 2, -2, -4, 3.2, -16),
+				to = cam(-3, 2, -1.4, -4, 3.2, -12),
+				hand = 4,
+				roll = 6,
+			},
+			{
+				t = 4.6,
+				d = 1.7,
+				from = cam(-17, 3, -8, -4, 3, -6),
+				to = cam(-13, 3, -2, -4, 3, -4),
+				fov = 56,
+				hand = 2,
+			},
+			{
+				t = 6.3,
+				d = 1.5,
+				from = cam(-13, 4, -5, -5, 3.4, -0.6),
+				to = cam(-11, 4, -4, -5, 3.4, -0.6),
+				fov = 52,
+				hand = 3,
+				roll = -9,
+			},
+			{ t = 7.8, d = 1.4, from = cam(-1, 3, 3, -5.5, 3, 0), to = cam(-1.6, 3, 2.4, -5.5, 3, 0), hand = 3 },
+			{ t = 9.2, d = 1.8, from = cam(-12, 1, 6, -5, 4, 1), to = cam(-11, 1.2, 7, -5, 4, 1), fov = 60, roll = 5 },
+			{ t = 11, d = 6, from = cam(-4, 4, 15, 0, 6, -60), to = cam(-3, 16, 36, 0, 9, -80), snap = true },
+		},
+		acts = {
+			{ t = 0, a = "dead1", act = "walk", to = { -5, 0, -2.2 }, d = 6.2 },
+			{ t = 0, a = "dead2", act = "walk", to = { -7, 0, -8 }, d = 4.4 },
+			{ t = 0, a = "dead3", act = "walk", to = { -1, 0, -9 }, d = 4.2 },
+			{ t = 0, a = "dead4", act = "walk", to = { 4, 0, -12 }, d = 7 },
+			{ t = 0, a = "dead5", act = "walk", to = { -13, 0, -10 }, d = 7 },
+			{ t = 4.2, a = "dead3", act = "pose", pose = "fall" },
+			{ t = 5.4, a = "dead2", act = "pose", pose = "fall" },
+			{ t = 6.3, a = "squad1", act = "pose", pose = "stagger" },
+			{ t = 6.3, a = "dead1", act = "pose", pose = "lunge" },
+			{ t = 7.8, a = "squad2", act = "face", yaw = 40 },
+			{ t = 8.5, a = "dead1", act = "pose", pose = "fall" },
+			{ t = 9.2, a = "squad1", act = "pose", pose = "aim" },
+			{ t = 11, a = "squad1", act = "walk", to = { -4, 0, -16 }, d = 5 },
+			{ t = 11.1, a = "squad2", act = "walk", to = { -8, 0, -13 }, d = 5 },
+			{ t = 11.2, a = "squad3", act = "walk", to = { -1, 0, -10 }, d = 5 },
+			{ t = 11.3, a = "squad4", act = "walk", to = { 1, 0, -8 }, d = 5 },
+		},
+		lines = {
+			{ t = 1.8, d = 1.2, who = "{squad1}", text = "FIRE!" },
+			{ t = 6.4, d = 1.3, who = "{squad1}", text = "It's got me! IT'S GOT ME!" },
+			{ t = 9.2, d = 1.7, who = "{squad2}", text = "Told you. I patch you up." },
+			{ t = 11.2, d = 2, who = "{squad3}", text = "I want double the reward!" },
+		},
+		fx = {
+			{ t = 1.7, fx = "shoot", a = "squad1", d = 1.2 },
+			{ t = 3.2, fx = "shoot", a = "squad3", d = 2.2 },
+			{ t = 3.4, fx = "shoot", a = "squad2", d = 2 },
+			{ t = 4.2, fx = "burst", a = "dead3" },
+			{ t = 5.4, fx = "burst", a = "dead2" },
+			{ t = 6.3, fx = "impact" },
+			{ t = 6.3, fx = "roar" },
+			{ t = 8.4, fx = "shoot", a = "squad2", d = 0.3 },
+			{ t = 8.5, fx = "burst", a = "dead1" },
+			{ t = 8.5, fx = "impact" },
+			{ t = 11.3, fx = "bell" },
+			{ t = 12.6, fx = "title", d = 3.4, text = "CHAPTER 1|THE HOLLOW BELL" },
+			{ t = 15.8, fx = "fade_out", d = 1.1 },
+		},
+	},
+	c1_rise = {
+		id = "c1_rise",
+		music = "dread",
+		set = "yard",
+		duration = 18,
+		actors = join(squadAt({ { -5, 0, 12 }, { -1.5, 0, 14 }, { 2, 0, 14 }, { 5, 0, 12 } }, 0), {
+			{ id = "digger", rig = "gravedigger", at = { 0, -10, -12 }, yaw = 180, pose = "zombie" },
+			{ id = "dead1", rig = "turned", at = { -10, -6, -6 }, yaw = 160, pose = "zombie" },
+			{ id = "dead2", rig = "turned", at = { 10, -6, -5 }, yaw = 200, pose = "zombie" },
+		}),
+		shots = {
+			{ t = 0, d = 3, from = cam(8, 30, 6, 14, 34, -30), to = cam(6, 30, 2, 14, 34, -30), fov = 50, roll = 5 },
+			{ t = 3, d = 2.6, from = cam(0, 4, 8, 0, 3.5, 16), to = cam(0, 4, 10, 0, 3.5, 16), fov = 52, dof = 6 },
+			{
+				t = 5.6,
+				d = 2.2,
+				from = cam(3, 0.8, -4, 0, 0.6, -12),
+				to = cam(1.5, 0.8, -7, 0, 0.6, -12),
+				fov = 50,
+				hand = 2,
+			},
+			{ t = 7.8, d = 4.2, from = cam(0, 1, 0, 0, 2, -12), to = cam(0, 1.4, -3, 0, 10, -12), fov = 72, hand = 3 },
+			{ t = 12, d = 2.4, from = cam(-9, 5, 6, 0, 5, -2), to = cam(-11, 6, 8, 0, 5, -2), hand = 2, roll = -6 },
+			{
+				t = 14.4,
+				d = 3.6,
+				from = cam(0, 9, -6, 0, 10.2, -12),
+				to = cam(0, 9.6, -7.6, 0, 10.4, -12),
+				fov = 55,
+				fov2 = 42,
+			},
+		},
+		acts = {
+			{ t = 4, a = "squad4", act = "pose", pose = "point" },
+			{ t = 7.8, a = "digger", act = "walk", to = { 0, 0, -12 }, d = 3.4 },
+			{ t = 8.6, a = "dead1", act = "walk", to = { -10, 0, -6 }, d = 2 },
+			{ t = 8.9, a = "dead2", act = "walk", to = { 10, 0, -5 }, d = 2 },
+			{ t = 11.4, a = "digger", act = "pose", pose = "raise" },
+			{ t = 12, a = "squad1", act = "pose", pose = "aim" },
+			{ t = 12.2, a = "squad2", act = "pose", pose = "cower" },
+			{ t = 12.3, a = "squad3", act = "walk", to = { 4, 0, 20 }, d = 1.8 },
+		},
+		lines = {
+			{ t = 0.6, d = 2.2, who = "", text = "One ring. They heard it in every grave on the hill." },
+			{ t = 3.4, d = 2, who = "{squad4}", text = "The ground is breathing." },
+			{ t = 12.2, d = 2, who = "{squad3}", text = "Nope. Nope nope nope." },
+		},
+		fx = {
+			{ t = 0, fx = "fade_in", d = 0.4 },
+			{ t = 0.2, fx = "bell" },
+			{ t = 2.4, fx = "shake", d = 0.6 },
+			{ t = 5.4, fx = "riser" },
+			{ t = 5.6, fx = "shake", d = 2 },
+			{ t = 7.8, fx = "impact" },
+			{ t = 7.8, fx = "burst", a = "digger" },
+			{ t = 8, fx = "shake", d = 3.2 },
+			{ t = 11.4, fx = "roar" },
+			{ t = 14.4, fx = "impact" },
+			{ t = 14.5, fx = "slam", d = 2.4, text = "THE GRAVEDIGGER" },
+			{ t = 17, fx = "fade_out", d = 0.9 },
+		},
+	},
+	c1_betrayal = {
+		id = "c1_betrayal",
+		music = "dread",
+		set = "ossuary",
+		duration = 34,
+		actors = join(squadAt({ { -5, 0, -5 }, { -2, 0, -3 }, { 2, 0, -3 }, { 5, 0, -5 } }, 0), {
+			{ id = "elias", rig = "sexton", at = { 0, 0, -13 } },
+			{ id = "abbot", rig = "abbot_risen", at = { 0, -9, -21 }, yaw = 180, hidden = true },
+			{ id = "heart", rig = "heart_half", at = { 0, 3.6, -18 } },
+		}),
+		shots = {
+			{ t = 0, d = 4, from = cam(0, 7, 4, 0, 3, -14), to = cam(0, 5, 1, 0, 3, -14) },
+			{
+				t = 4,
+				d = 4.4,
+				from = cam(1.5, 4.2, -8, 0, 4.2, -13),
+				to = cam(1, 4.2, -9.4, 0, 4.3, -13),
+				fov = 46,
+				dof = 5,
+			},
+			{ t = 8.4, d = 2.2, from = cam(-3, 4, -9, -5, 4, -5), to = cam(-3.6, 4, -8, -5, 4, -5), fov = 45, dof = 4 },
+			{
+				t = 10.6,
+				d = 4.2,
+				from = cam(-2, 3.4, -10, 0, 4.4, -13),
+				to = cam(-1.4, 3.6, -10.8, 0, 4.5, -13),
+				fov = 44,
+				dof = 3.5,
+			},
+			{ t = 14.8, d = 2.4, from = cam(4, 4, -8, 2, 4, -3), to = cam(3.4, 4, -6.6, 2, 4, -3), fov = 46, dof = 4 },
+			{
+				t = 17.2,
+				d = 5.6,
+				from = cam(2, 3, -9, 0, 4.2, -13),
+				to = cam(0.6, 3.6, -10.4, 0, 4.4, -13),
+				fov = 48,
+				fov2 = 34,
+				dof = 3.5,
+			},
+			{
+				t = 22.8,
+				d = 1.7,
+				from = cam(3, 4.2, -9, 5, 4.2, -5),
+				to = cam(3.6, 4.2, -7.6, 5, 4.2, -5),
+				fov = 42,
+				hand = 3,
+			},
+			{ t = 24.5, d = 3.5, from = cam(0, 2, -7, 0, 4, -19), to = cam(0, 1.6, -5, 0, 8, -20), fov = 66, hand = 4 },
+			{
+				t = 28,
+				d = 3,
+				from = cam(1, 3.2, -6.4, 0, 4, -13),
+				to = cam(0.6, 3.2, -7.6, 0, 4, -13),
+				fov = 40,
+				dof = 3,
+			},
+			{
+				t = 31,
+				d = 3,
+				from = cam(0, 6.6, -14.5, 0, 8.4, -20),
+				to = cam(0, 7, -15.8, 0, 8.6, -20),
+				fov = 58,
+				fov2 = 46,
+				roll = 8,
+			},
+		},
+		acts = {
+			{ t = 4.2, a = "elias", act = "face", yaw = 180 },
+			{ t = 8.6, a = "squad1", act = "pose", pose = "aim" },
+			{ t = 17.2, a = "elias", act = "pose", pose = "hold" },
+			{ t = 22.9, a = "squad4", act = "pose", pose = "point" },
+			{ t = 24.5, a = "abbot", act = "show" },
+			{ t = 24.5, a = "abbot", act = "walk", to = { 0, 0, -20.5 }, d = 1.2 },
+			{ t = 25.9, a = "abbot", act = "pose", pose = "raise" },
+			{ t = 25, a = "squad2", act = "pose", pose = "cower" },
+			{ t = 25, a = "squad3", act = "pose", pose = "stagger" },
+			{ t = 28, a = "elias", act = "glow" },
+			{ t = 28.6, a = "elias", act = "pose", pose = "bow" },
+		},
+		lines = {
+			{ t = 0.6, d = 3.2, who = "{squad2}", text = "Elias? We rang it. We fed the marks. It's done. Isn't it?" },
+			{ t = 4.4, d = 3.8, who = "ELIAS", text = "Done. Yes. You lasted longer than any of the others." },
+			{ t = 8.5, d = 2, who = "{squad1}", text = "What others?" },
+			{
+				t = 10.8,
+				d = 3.8,
+				who = "ELIAS",
+				text = "Ninety-one squads. A hundred years. I sent every one of them the same message.",
+			},
+			{ t = 14.9, d = 2.2, who = "{squad3}", text = "...He was never hiding from the Abbot." },
+			{
+				t = 17.4,
+				d = 5.2,
+				who = "ELIAS",
+				text = "I was nine when he made me ring it. He said if I keep bringing people... one day he'll let me die.",
+			},
+			{ t = 22.9, d = 1.5, who = "{squad4}", text = "Behind him. BEHIND HIM!" },
+			{ t = 28.1, d = 2.6, who = "ELIAS", text = "Kneel, little ringers. Please. It hurts less if you kneel." },
+		},
+		fx = {
+			{ t = 0, fx = "fade_in", d = 1 },
+			{ t = 10.8, fx = "heart" },
+			{ t = 17.6, fx = "heart" },
+			{ t = 19.4, fx = "heart" },
+			{ t = 20.6, fx = "riser" },
+			{ t = 21, fx = "whisper" },
+			{ t = 24.5, fx = "impact" },
+			{ t = 24.5, fx = "music", text = "boss" },
+			{ t = 24.6, fx = "burst", a = "abbot" },
+			{ t = 24.6, fx = "shake", d = 2.6 },
+			{ t = 26, fx = "roar" },
+			{ t = 31, fx = "impact" },
+			{ t = 31.1, fx = "slam", d = 2.4, text = "THE BLOOD ABBOT" },
+			{ t = 33.1, fx = "fade_out", d = 0.8 },
+		},
+	},
+	c2_zero = {
+		id = "c2_zero",
+		music = "hunt",
+		set = "lab",
+		duration = 22,
+		actors = {
+			{ id = "zero", rig = "patient_zero", at = { 0, 0, -7 }, yaw = 180 },
+			{ id = "sci1", rig = "scientist", at = { 8, 0, 2 }, yaw = -60 },
+			{ id = "sci2", rig = "scientist", at = { -6, 0, 4 }, yaw = 30 },
+			{ id = "vask", rig = "vask", at = { -14, 0, 10 }, yaw = 40 },
+			{ id = "half", rig = "heart_half", at = { 0, 5, -12 } },
+		},
+		shots = {
+			{
+				t = 0,
+				d = 4.2,
+				from = cam(17, 14, 12, 0, 2, -6),
+				to = cam(16.6, 14, 11.8, 0, 2, -6),
+				fov = 60,
+				roll = 4,
+			},
+			{ t = 4.2, d = 3.6, from = cam(2, 3, 1, 0, 5.6, -7), to = cam(1, 3.4, -1.4, 0, 6, -7), fov = 46, dof = 7 },
+			{ t = 7.8, d = 2.6, from = cam(6, 4, 6, 8, 3.6, 2), to = cam(6.6, 4, 5, 8, 3.6, 2), fov = 48, hand = 3 },
+			{
+				t = 10.4,
+				d = 2.6,
+				from = cam(13, 1.4, 6, 4, 5.6, -2),
+				to = cam(12.4, 1.4, 5.6, 5.4, 5.8, 0),
+				fov = 66,
+				hand = 4,
+				roll = 8,
+			},
+			{
+				t = 13,
+				d = 3.4,
+				from = cam(-12, 4.2, 12.5, -14, 4, 10),
+				to = cam(-12.6, 4.2, 11.8, -14, 4, 10),
+				fov = 42,
+				dof = 3,
+			},
+			{
+				t = 16.4,
+				d = 5.6,
+				from = cam(0, 3, 10, 2, 5, 0),
+				to = cam(0.6, 5, 7.4, 2, 6.4, 0),
+				fov = 60,
+				fov2 = 46,
+				hand = 2,
+			},
+		},
+		acts = {
+			{ t = 4.4, a = "zero", act = "pose", pose = "stagger" },
+			{ t = 6.6, a = "zero", act = "pose", pose = "zombie" },
+			{ t = 7.8, a = "sci1", act = "pose", pose = "cower" },
+			{ t = 8, a = "zero", act = "walk", to = { 5, 0, 0 }, d = 3.4 },
+			{ t = 11.6, a = "zero", act = "pose", pose = "lunge" },
+			{ t = 12, a = "sci1", act = "pose", pose = "fall" },
+			{ t = 10, a = "sci2", act = "walk", to = { -18, 0, 12 }, d = 3 },
+			{ t = 13.2, a = "vask", act = "pose", pose = "phone" },
+			{ t = 14, a = "zero", act = "walk", to = { 2, 0, 0 }, d = 2 },
+			{ t = 16.4, a = "zero", act = "face", yaw = 180 },
+			{ t = 16.6, a = "zero", act = "pose", pose = "zombie" },
+		},
+		lines = {
+			{ t = 0.4, d = 3.4, who = "", text = "CAMERA 7-C. 1986. 02:14 in the morning." },
+			{
+				t = 4.4,
+				d = 3.2,
+				who = "DR. VASK",
+				text = "Pavel Orlov. Night shift. Two daughters. He only touched the glass.",
+			},
+			{ t = 7.9, d = 2.2, who = "SCIENTIST", text = "Pavel? Pavel, it's me. It's Anna. Put your hand down..." },
+			{ t = 13.2, d = 3, who = "DR. VASK", text = "Security. Lock sector seven. No. Leave them inside." },
+		},
+		fx = {
+			{ t = 0, fx = "fade_in", d = 0.4 },
+			{ t = 4.2, fx = "heart" },
+			{ t = 5.6, fx = "heart" },
+			{ t = 6.8, fx = "alarm", d = 15 },
+			{ t = 9.4, fx = "riser" },
+			{ t = 12, fx = "impact" },
+			{ t = 12, fx = "burst", a = "sci1" },
+			{ t = 12.8, fx = "black", d = 0.3 },
+			{ t = 18, fx = "impact" },
+			{ t = 18, fx = "roar" },
+			{ t = 18.1, fx = "slam", d = 2.6, text = "PATIENT ZERO" },
+			{ t = 21, fx = "fade_out", d = 0.9 },
+		},
+	},
+	c2_lie = {
+		id = "c2_lie",
+		music = "sad",
+		set = "core",
+		duration = 32,
+		actors = join(squadAt({ { -5, 0, 3 }, { -1.5, 0, 5 }, { 2, 0, 5 }, { 5, 0, 3 } }, 0), {
+			{ id = "vask", rig = "vask_old", at = { 0, 0, -6 }, yaw = 0 },
+			{ id = "abbot", rig = "abbot_risen", at = { 0, -9, -9.5 }, yaw = 180, hidden = true },
+		}),
+		shots = {
+			{ t = 0, d = 4.4, from = cam(0, 9, 15, 0, 6, -12), to = cam(0, 6, 10, 0, 5, -10) },
+			{
+				t = 4.4,
+				d = 3,
+				from = cam(-1, 4.5, 1, 0, 4.4, -6),
+				to = cam(-0.6, 4.5, -1.6, 0, 4.4, -6),
+				fov = 44,
+				dof = 5,
+			},
+			{
+				t = 7.4,
+				d = 2.2,
+				from = cam(-1, 4, 1, -1.5, 4.1, 5),
+				to = cam(-1.2, 4, 2, -1.5, 4.1, 5),
+				fov = 44,
+				dof = 3,
+			},
+			{
+				t = 9.6,
+				d = 5.4,
+				from = cam(2, 3.6, -2.6, 0, 4.2, -6),
+				to = cam(1, 4, -3.8, 0, 4.4, -6),
+				fov = 42,
+				dof = 3,
+			},
+			{ t = 15, d = 2.6, from = cam(3, 4, 1.6, 2, 4.1, 5), to = cam(2.6, 4, 2.4, 2, 4.1, 5), fov = 42, dof = 3 },
+			{
+				t = 17.6,
+				d = 5,
+				from = cam(-1.6, 3.4, -2.6, 0, 3.4, -6),
+				to = cam(-0.8, 3.6, -3.6, 0, 3.4, -6),
+				fov = 44,
+				fov2 = 34,
+				dof = 2.6,
+			},
+			{ t = 22.6, d = 3, from = cam(0, 3, 1.6, 0, 3, -9), to = cam(0, 2.6, 4, 0, 6, -9.5), fov = 68, hand = 4 },
+			{
+				t = 25.6,
+				d = 2.6,
+				from = cam(-6, 4, -1, -5, 4.1, 3),
+				to = cam(-5.6, 4.1, 0.4, -5, 4.1, 3),
+				fov = 48,
+				hand = 2,
+			},
+			{
+				t = 28.2,
+				d = 3.8,
+				from = cam(0, 6, -1.5, 0, 8, -9.5),
+				to = cam(0, 7, -3.4, 0, 8.4, -9.5),
+				fov = 58,
+				fov2 = 44,
+				roll = -8,
+			},
+		},
+		acts = {
+			{ t = 6.6, a = "vask", act = "face", yaw = 180 },
+			{ t = 7.5, a = "squad2", act = "pose", pose = "cower" },
+			{ t = 17.8, a = "vask", act = "pose", pose = "kneel" },
+			{ t = 22.6, a = "vask", act = "pose", pose = "fall" },
+			{ t = 22.6, a = "abbot", act = "show" },
+			{ t = 22.6, a = "abbot", act = "walk", to = { 0, 0, -9.5 }, d = 1.4 },
+			{ t = 24.2, a = "abbot", act = "pose", pose = "raise" },
+			{ t = 25.6, a = "squad1", act = "pose", pose = "aim" },
+			{ t = 25.7, a = "squad3", act = "pose", pose = "aim" },
+		},
+		lines = {
+			{
+				t = 0.6,
+				d = 3.6,
+				who = "{squad1}",
+				text = "The control room's empty, Vask. There's forty years of dust on your chair.",
+			},
+			{ t = 4.6, d = 2, who = "DR. VASK", text = "I know. I'm sorry. Turn the light on me." },
+			{ t = 7.5, d = 2, who = "{squad2}", text = "Oh God. There's a wire in her. It goes into the core." },
+			{
+				t = 9.8,
+				d = 5,
+				who = "DR. VASK",
+				text = "It kept me breathing. But it's always hungry. So I fed it my team. One every year.",
+			},
+			{ t = 15.1, d = 2.4, who = "{squad3}", text = "And then you ran out of team. So you called us." },
+			{
+				t = 17.8,
+				d = 4.4,
+				who = "DR. VASK",
+				text = "I wanted to hate you. But you came all the way down here for me. Nobody ever came.",
+			},
+			{ t = 25.8, d = 2.2, who = "{squad1}", text = "Vask! VASK!" },
+		},
+		fx = {
+			{ t = 0, fx = "fade_in", d = 1 },
+			{ t = 9.6, fx = "heart" },
+			{ t = 13, fx = "heart" },
+			{ t = 18.8, fx = "riser" },
+			{ t = 20.5, fx = "heart" },
+			{ t = 22.6, fx = "impact" },
+			{ t = 22.6, fx = "music", text = "boss" },
+			{ t = 22.7, fx = "burst", a = "vask" },
+			{ t = 22.7, fx = "alarm", d = 9 },
+			{ t = 22.7, fx = "shake", d = 2.6 },
+			{ t = 24.3, fx = "roar" },
+			{ t = 28.2, fx = "impact" },
+			{ t = 28.3, fx = "slam", d = 2.6, text = "IT WEARS HIS FACE" },
+			{ t = 31, fx = "fade_out", d = 0.9 },
+		},
+	},
+	c3_train = {
+		id = "c3_train",
+		music = "hunt",
+		set = "depot",
+		duration = 19,
+		actors = join(squadAt({ { -6, 1.5, 3 }, { -2, 1.5, 4 }, { 2, 1.5, 4 }, { 6, 1.5, 3 } }, 0, "aim"), {
+			{ id = "train", rig = "train", at = { -190, 0, -4 } },
+			{ id = "boss", rig = "conductor", at = { 14, 1.5, 2 }, yaw = 90, hidden = true },
+		}),
+		shots = {
+			{ t = 0, d = 2.8, from = cam(16, 3, 2, -40, 5, -4), to = cam(14, 3, 2, -40, 5, -4), fov = 50, hand = 2 },
+			{ t = 2.8, d = 2, from = cam(-2, 4.6, -1, -2, 5, 4), to = cam(-1, 4.8, -1, 0, 5, 4), fov = 56, hand = 3 },
+			{
+				t = 4.8,
+				d = 2.2,
+				from = cam(-14, 1, -9, -40, 5, -4),
+				to = cam(-12, 1, -9, -10, 5, -4),
+				fov = 74,
+				hand = 5,
+				roll = 10,
+			},
+			{ t = 7, d = 3, from = cam(20, 6, 9, -4, 5, -3), to = cam(18, 5, 8, -4, 5, -3) },
+			{ t = 10, d = 3.4, from = cam(7, 2.4, 4, 14, 3.4, 2), to = cam(8, 2.6, 3.4, 14, 6, 2), fov = 52, dof = 6 },
+			{
+				t = 13.4,
+				d = 5.6,
+				from = cam(7.6, 7, 2.6, 14, 8, 2),
+				to = cam(9.4, 7.6, 2.4, 14, 8.4, 2),
+				fov = 56,
+				fov2 = 40,
+				roll = 6,
+			},
+		},
+		acts = {
+			{ t = 0, a = "train", act = "walk", to = { -16, 0, -4 }, d = 7.4 },
+			{ t = 7.6, a = "squad2", act = "pose", pose = "stagger" },
+			{ t = 9.9, a = "boss", act = "show" },
+			{ t = 11.6, a = "boss", act = "face", yaw = -90 },
+			{ t = 13.6, a = "boss", act = "pose", pose = "point" },
+		},
+		lines = {
+			{ t = 0.5, d = 2.2, who = "{squad4}", text = "It isn't slowing down." },
+			{ t = 2.9, d = 1.8, who = "{squad1}", text = "Get back from the edge! BACK!" },
+			{ t = 10.2, d = 2.4, who = "", text = "One passenger got off." },
+			{ t = 13.5, d = 1.8, who = "THE CONDUCTOR", text = "Tickets. Please." },
+		},
+		fx = {
+			{ t = 0, fx = "fade_in", d = 0.4 },
+			{ t = 0.4, fx = "shake", d = 7 },
+			{ t = 3.4, fx = "riser" },
+			{ t = 7.2, fx = "impact" },
+			{ t = 7.3, fx = "shake", d = 1.4 },
+			{ t = 9.8, fx = "sting" },
+			{ t = 15.3, fx = "impact" },
+			{ t = 15.3, fx = "roar" },
+			{ t = 15.4, fx = "slam", d = 2.4, text = "THE CONDUCTOR" },
+			{ t = 18, fx = "fade_out", d = 0.9 },
+		},
+	},
+	c3_marta = {
+		id = "c3_marta",
+		music = "sad",
+		set = "village",
+		duration = 36,
+		actors = join(squadAt({ { -5, 0, 18 }, { -2, 0, 20 }, { 2, 0, 20 }, { 5, 0, 18 } }, 0), {
+			{ id = "marta", rig = "marta_ghost", at = { 0, 0, 10 }, yaw = 0 },
+		}),
+		shots = {
+			{ t = 0, d = 5, from = cam(0, 14, 40, 0, 4, 8), to = cam(0, 9, 31, 0, 4, 10) },
+			{
+				t = 5,
+				d = 3.4,
+				from = cam(3.4, 4, 15, 5, 4.1, 18),
+				to = cam(3.8, 4, 15.8, 5, 4.1, 18),
+				fov = 44,
+				dof = 3,
+			},
+			{
+				t = 8.4,
+				d = 4.2,
+				from = cam(1.6, 4.2, 15, 0, 4.3, 10),
+				to = cam(1.1, 4.3, 13.8, 0, 4.4, 10),
+				fov = 44,
+				dof = 4,
+			},
+			{
+				t = 12.6,
+				d = 2.2,
+				from = cam(-1.4, 4, 17, -2, 4.1, 20),
+				to = cam(-1.6, 4, 17.6, -2, 4.1, 20),
+				fov = 44,
+				dof = 3,
+			},
+			{
+				t = 14.8,
+				d = 5.6,
+				from = cam(-2.4, 4, 14, 0, 4.4, 10),
+				to = cam(-1.6, 4.2, 13, 0, 4.4, 10),
+				fov = 44,
+				dof = 3.4,
+			},
+			{
+				t = 20.4,
+				d = 5.4,
+				from = cam(0.6, 4.4, 13.6, 0, 4.5, 10),
+				to = cam(0.3, 4.4, 12.6, 0, 4.5, 10),
+				fov = 42,
+				fov2 = 34,
+				dof = 3,
+			},
+			{
+				t = 25.8,
+				d = 2.6,
+				from = cam(1.6, 4, 17, 2, 4.1, 20),
+				to = cam(1.7, 4, 17.8, 2, 4.1, 20),
+				fov = 42,
+				dof = 3,
+			},
+			{ t = 28.4, d = 7.6, from = cam(8, 5, 16, 0, 4, 13), to = cam(18, 13, 27, 0, 5, 8) },
+		},
+		acts = {
+			{ t = 5.2, a = "squad4", act = "pose", pose = "phone" },
+			{ t = 8, a = "marta", act = "face", yaw = 180 },
+			{ t = 20.6, a = "marta", act = "pose", pose = "hold" },
+			{ t = 29.5, a = "squad4", act = "walk", to = { 1, 0, 13.5 }, d = 3.4 },
+		},
+		lines = {
+			{ t = 0.8, d = 3.6, who = "", text = "The phone rang. And Ashfall was gone." },
+			{ t = 5.2, d = 3, who = "{squad4}", text = "Who are you? Really?" },
+			{ t = 8.6, d = 3.8, who = "UNKNOWN NUMBER", text = "My name is Marta. I lived right here. By the well." },
+			{ t = 12.7, d = 2, who = "{squad2}", text = "Marta from Hollowmere? That was 1911." },
+			{
+				t = 15,
+				d = 5,
+				who = "MARTA",
+				text = "Jonas turned first. Then me. I've been dead a hundred years. I just never stopped calling for help.",
+			},
+			{
+				t = 20.6,
+				d = 5,
+				who = "MARTA",
+				text = "You're the first ones who picked up. When the Heart burns, everything it holds goes still. Me too.",
+			},
+			{ t = 25.9, d = 2.4, who = "{squad3}", text = "No. No, there has to be another way." },
+			{ t = 28.8, d = 4, who = "MARTA", text = "Promise me you'll burn it. Please. I want to sleep." },
+		},
+		fx = {
+			{ t = 0, fx = "fade_in", d = 2 },
+			{ t = 0.2, fx = "ring" },
+			{ t = 1.2, fx = "ring" },
+			{ t = 15, fx = "heart" },
+			{ t = 20.8, fx = "heart" },
+			{ t = 34.2, fx = "fade_out", d = 1.6 },
+		},
+	},
+	c3_bound = {
+		id = "c3_bound",
+		music = "dread",
+		set = "foundry",
+		duration = 30,
+		actors = join(squadAt({ { -6, 0, 6 }, { -2, 0, 8 }, { 2, 0, 8 }, { 6, 0, 6 } }, 0, "aim"), {
+			{ id = "collector", rig = "collector", at = { 0, 0, -8 }, yaw = 180 },
+			{ id = "bound", rig = "collector_bound", at = { 0, 0, -8 }, yaw = 180, hidden = true },
+			{ id = "heart", rig = "heart", at = { 0, 5, -5.6 } },
+		}),
+		shots = {
+			{ t = 0, d = 4, from = cam(0, 9, 18, 0, 4, -8), to = cam(0, 6, 12, 0, 4, -8) },
+			{
+				t = 4,
+				d = 4.6,
+				from = cam(-2, 4.6, -2.4, 0, 5, -8),
+				to = cam(-1.2, 4.8, -3.4, 0, 5, -8),
+				fov = 48,
+				dof = 5,
+			},
+			{ t = 8.6, d = 2.4, from = cam(-4.6, 4, 3, -6, 4.1, 6), to = cam(-5, 4, 4, -6, 4.1, 6), fov = 44, dof = 3 },
+			{
+				t = 11,
+				d = 5,
+				from = cam(2, 4.4, -2, 0, 5, -6),
+				to = cam(1, 4.8, -3, 0, 5, -7),
+				fov = 44,
+				fov2 = 36,
+				dof = 4,
+			},
+			{ t = 16, d = 3, from = cam(0, 5, -2, 0, 5, -7), to = cam(0, 5, -3.4, 0, 5, -7.4), fov = 40, hand = 2 },
+			{ t = 19, d = 3.4, from = cam(0, 1.4, 2, 0, 5, -8), to = cam(0, 1, 5, 0, 8, -8), fov = 70, hand = 5 },
+			{ t = 22.4, d = 2.6, from = cam(-9, 3, 2, 0, 5, 0), to = cam(-10, 3, 4, 0, 5, 0), hand = 3, roll = -7 },
+			{
+				t = 25,
+				d = 5,
+				from = cam(0, 7, 1, 0, 8.6, -8),
+				to = cam(0, 7.6, -1.6, 0, 8.8, -8),
+				fov = 56,
+				fov2 = 42,
+				roll = 8,
+			},
+		},
+		acts = {
+			{ t = 0.2, a = "collector", act = "pose", pose = "hold" },
+			{ t = 11.2, a = "heart", act = "walk", to = { 0, 5.2, -6.4 }, d = 3 },
+			{ t = 16.4, a = "heart", act = "walk", to = { 0, 5, -7.9 }, d = 2.4 },
+			{ t = 16.4, a = "collector", act = "pose", pose = "raise" },
+			{ t = 19, a = "heart", act = "hide" },
+			{ t = 19, a = "collector", act = "hide" },
+			{ t = 19, a = "bound", act = "show" },
+			{ t = 19.1, a = "bound", act = "pose", pose = "raise" },
+			{ t = 19.3, a = "squad2", act = "pose", pose = "stagger" },
+			{ t = 19.4, a = "squad3", act = "pose", pose = "stagger" },
+			{ t = 22.6, a = "bound", act = "pose", pose = "zombie" },
+		},
+		lines = {
+			{
+				t = 0.6,
+				d = 3.2,
+				who = "THE COLLECTOR",
+				text = "A heart needs hands to carry it. I have tried so many hands.",
+			},
+			{
+				t = 4.2,
+				d = 4.2,
+				who = "THE COLLECTOR",
+				text = "Abbots. Doctors. All of them broke. Then you came, and you would not break.",
+			},
+			{ t = 8.7, d = 2.2, who = "{squad1}", text = "You don't get ours." },
+			{
+				t = 11.2,
+				d = 4.4,
+				who = "THE COLLECTOR",
+				text = "I know. I was going to take yours and put it in here. But I find I am... jealous.",
+			},
+			{ t = 16.2, d = 2.6, who = "{squad4}", text = "He's putting it in HIMSELF!" },
+			{ t = 22.6, d = 2, who = "{squad3}", text = "So that's a lot bigger than before." },
+		},
+		fx = {
+			{ t = 0, fx = "fade_in", d = 1 },
+			{ t = 4, fx = "heart" },
+			{ t = 11, fx = "heart" },
+			{ t = 13, fx = "heart" },
+			{ t = 15.2, fx = "riser" },
+			{ t = 19, fx = "impact" },
+			{ t = 19, fx = "music", text = "boss" },
+			{ t = 19.1, fx = "burst", a = "bound" },
+			{ t = 19.1, fx = "shake", d = 3 },
+			{ t = 20.2, fx = "roar" },
+			{ t = 25, fx = "impact" },
+			{ t = 25.1, fx = "slam", d = 2.8, text = "THE HEARTBOUND" },
+			{ t = 29, fx = "fade_out", d = 0.9 },
+		},
+	},
+	-- Ending 1: the promise was kept.
+	c3_goodbye = {
+		id = "c3_goodbye",
+		music = "hope",
+		set = "dawn",
+		duration = 42,
+		actors = join(squadAt({ { -6, 2.2, 0 }, { -2, 2.2, 1 }, { 2, 2.2, 0 }, { 6, 2.2, 1 } }, 180, "sit"), {
+			{ id = "marta", rig = "marta_ghost", at = { 8, 0, 12 }, yaw = 0 },
+			{ id = "jonas", rig = "marta_ghost", at = { 22, 0, 30 }, yaw = 0, hidden = true },
+		}),
+		shots = {
+			{ t = 0, d = 7, from = cam(-34, 7, 22, 0, 4, 0), to = cam(-16, 6, 20, 0, 4, 0) },
+			{ t = 7, d = 5, from = cam(0, 5, 12, 0, 4, 0), to = cam(0, 4.6, 9.6, 0, 4, 0) },
+			{
+				t = 12,
+				d = 4,
+				from = cam(4.4, 5, 4.4, 6, 4.4, 1),
+				to = cam(4.8, 4.9, 3.6, 6, 4.4, 1),
+				fov = 44,
+				dof = 3,
+			},
+			{ t = 16, d = 6, from = cam(6, 4.2, 8, 8, 4.3, 12), to = cam(6.6, 4.3, 9, 8, 4.4, 12), fov = 42, dof = 4 },
+			{ t = 22, d = 5, from = cam(4.6, 4.8, 4, 6, 4.4, 1), to = cam(5, 4.8, 3.4, 6, 4.4, 1), fov = 40, dof = 3 },
+			{ t = 27, d = 6, from = cam(4, 5, 8, 14, 4, 20), to = cam(4, 6, 6, 16, 4, 22) },
+			{ t = 33, d = 9, from = cam(-10, 8, 18, 0, 5, 0), to = cam(-40, 34, 60, 0, 8, -60) },
+		},
+		acts = {
+			{ t = 26.5, a = "jonas", act = "show" },
+			{ t = 27, a = "marta", act = "face", yaw = 150 },
+			{ t = 27.2, a = "marta", act = "walk", to = { 21, 0, 28.5 }, d = 5.2 },
+			{ t = 32.6, a = "marta", act = "hide" },
+			{ t = 32.6, a = "jonas", act = "hide" },
+		},
+		lines = {
+			{
+				t = 1.5,
 				d = 4.4,
 				who = "",
 				text = "For the first time in a hundred years, nothing under the ground had a pulse.",
 			},
-			{ t = 8.5, d = 2.4, who = "{squad3}", text = "Somebody's buying breakfast." },
-			{ t = 11, d = 2.8, who = "{squad1}", text = "And somebody's finally claiming that reward." },
-			{ t = 17, d = 2.2, who = "{squad4}", text = "...Whose phone is ringing?" },
-			{ t = 19.4, d = 2.8, who = "UNKNOWN NUMBER", text = "Hollowmere. The bell rang tonight." },
+			{ t = 7.4, d = 2, who = "{squad1}", text = "Everybody whole?" },
+			{ t = 9.5, d = 2.3, who = "{squad3}", text = "Define whole." },
+			{ t = 12.3, d = 3.2, who = "{squad4}", text = "She's here. She's still here. Just for a minute." },
+			{ t = 16.3, d = 5, who = "MARTA", text = "I forgot how loud the birds are. I forgot there were birds." },
+			{ t = 22.2, d = 4.2, who = "{squad4}", text = "Is it dark? Where you're going?" },
+			{
+				t = 27.2,
+				d = 4.8,
+				who = "MARTA",
+				text = "No. Jonas is there. He's waiting by the well. He looks so young.",
+			},
+		},
+		fx = {
+			{ t = 0, fx = "fade_in", d = 2.5 },
+			{ t = 34.6, fx = "title", d = 5, text = "THE END|THE BELL IS SILENT" },
+			{ t = 40, fx = "fade_out", d = 1.8 },
+		},
+	},
+	-- Ending 2: they kept an ember.
+	c3_ember = {
+		id = "c3_ember",
+		music = "sad",
+		set = "dawn",
+		duration = 36,
+		actors = join(squadAt({ { -6, 2.2, 0 }, { -2, 2.2, 1 }, { 2, 2.2, 0 }, { 6, 2.2, 1 } }, 180, "sit"), {
+			{ id = "ember", rig = "heart_half", at = { -5.2, 4, 1.6 }, hidden = true },
+			{ id = "marta", rig = "marta_ghost", at = { -6, 0, 14 }, yaw = 0, hidden = true },
+		}),
+		shots = {
+			{ t = 0, d = 6, from = cam(-34, 7, 22, 0, 4, 0), to = cam(-16, 6, 20, 0, 4, 0) },
+			{ t = 6, d = 4, from = cam(1, 5, 5, 2, 4.4, 0), to = cam(1.4, 4.9, 4, 2, 4.4, 0), fov = 46, dof = 4 },
+			{
+				t = 10,
+				d = 5,
+				from = cam(-4, 4.6, 6, -6, 4.2, 0),
+				to = cam(-4.6, 4.6, 5, -6, 4.2, 0.4),
+				fov = 46,
+				dof = 4,
+			},
+			{
+				t = 15,
+				d = 4.6,
+				from = cam(-4.4, 4.4, 8, -6, 4.2, 14),
+				to = cam(-5, 4.4, 10, -6, 4.4, 14),
+				fov = 44,
+				dof = 4,
+			},
+			{
+				t = 19.6,
+				d = 4.4,
+				from = cam(-8, 4.6, 5, -6, 4.5, 0),
+				to = cam(-7, 4.6, 4, -6, 4.6, 0),
+				fov = 42,
+				dof = 4,
+				roll = 6,
+			},
+			{
+				t = 24,
+				d = 3,
+				from = cam(-6, 4.6, 4.6, -6, 4.4, 0),
+				to = cam(-6, 4.7, 3, -6, 4.4, 0),
+				fov = 40,
+				fov2 = 28,
+			},
+			{ t = 27, d = 9, from = cam(-14, 9, 22, 0, 5, 0), to = cam(-44, 40, 66, 0, 8, -60) },
+		},
+		acts = {
+			{ t = 10.4, a = "squad1", act = "pose", pose = "sit_hold" },
+			{ t = 10.8, a = "ember", act = "show" },
+			{ t = 15, a = "marta", act = "show" },
+			{ t = 19.4, a = "marta", act = "hide" },
+			{ t = 24.4, a = "squad1", act = "glow" },
+		},
+		lines = {
+			{ t = 1.2, d = 4, who = "", text = "Every dead thing in Ashfall lay down. Every one but one." },
+			{ t = 6.2, d = 3.4, who = "{squad3}", text = "So we won. Right? This is what winning looks like?" },
+			{ t = 10.4, d = 4, who = "{squad1}", text = "It's just an ember. It's small. It can't hurt anybody." },
+			{
+				t = 15.2,
+				d = 4,
+				who = "MARTA",
+				text = "I asked you for one thing. I'll remember. I'll remember for a very long time.",
+			},
+			{ t = 20, d = 3.2, who = "{squad2}", text = "{squad1}? Your eyes." },
 		},
 		fx = {
 			{ t = 0, fx = "fade_in", d = 2 },
-			{ t = 16.4, fx = "ring" },
-			{ t = 17.6, fx = "ring" },
-			{ t = 22, fx = "title", d = 3.4, text = "THE END?|THANK YOU FOR PLAYING" },
-			{ t = 24.8, fx = "fade_out", d = 1.2 },
+			{ t = 11, fx = "heart" },
+			{ t = 12.6, fx = "heart" },
+			{ t = 15, fx = "whisper" },
+			{ t = 20, fx = "heart" },
+			{ t = 21.4, fx = "riser" },
+			{ t = 24.4, fx = "heart" },
+			{ t = 26.2, fx = "impact" },
+			{ t = 26.4, fx = "bell" },
+			{ t = 28.4, fx = "title", d = 5, text = "THE END?|THE HEART REMEMBERS" },
+			{ t = 34, fx = "fade_out", d = 1.8 },
 		},
 	},
 } :: { [string]: Scene }
@@ -920,9 +1852,20 @@ function Logic.speaker(who: string, names: { string }): string
 	local n = string.match(who, "^{squad(%d)}$")
 	if n then
 		local i = tonumber(n) :: number
-		return string.upper(names[i] or ("SURVIVOR " .. i))
+		return string.upper(names[i] or CutsceneConfig.SQUAD_NAMES[i] or ("SURVIVOR " .. i))
 	end
 	return who
+end
+
+-- D-130: "{squadN}" inside a spoken line becomes that player's (or survivor's) name.
+function Logic.fill(text: string, names: { string }): string
+	return (
+		string.gsub(text, "{squad(%d)}", function(n: string): string
+			local i = tonumber(n) :: number
+			local own = CutsceneConfig.SQUAD_NAMES[i] or "Survivor"
+			return names[i] or (string.sub(own, 1, 1) .. string.lower(string.sub(own, 2)))
+		end)
+	)
 end
 
 -- The scenes of a queue string "a,b,c" that exist (unknown ids dropped).
@@ -999,6 +1942,9 @@ function Logic.validate(scene: Scene): string?
 		end
 	end
 	for _, f in scene.fx do
+		if f.a and not ids[f.a] then
+			return "fx for unknown actor " .. f.a
+		end
 		if f.t < 0 or f.t > scene.duration then
 			return "fx outside the scene"
 		end

@@ -61,8 +61,8 @@ function StoryHud.start()
 	stack.Name = "Messages"
 	stack.BackgroundTransparency = 1
 	stack.AnchorPoint = Vector2.new(1, 0)
-	stack.Position = UDim2.fromScale(0.985, 0.3)
-	stack.Size = UDim2.fromScale(0.27, 0.36)
+	stack.Position = UDim2.fromScale(0.985, 0.41)
+	stack.Size = UDim2.fromScale(0.27, 0.3)
 	stack.Parent = gui
 	local layout = Instance.new("UIListLayout")
 	layout.Padding = UDim.new(0, 6)

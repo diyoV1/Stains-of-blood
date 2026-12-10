@@ -5,26 +5,26 @@
     "$properties": {
       "Technology": "Future",
       "ClockTime": 0,
-      "Brightness": 0.6,
+      "Brightness": 1.2,
       "Ambient": [
-        0.0863,
-        0.0706,
-        0.0784
+        0.21,
+        0.18,
+        0.2
       ],
       "OutdoorAmbient": [
-        0.1647,
-        0.149,
-        0.1725
+        0.32,
+        0.3,
+        0.36
       ],
       "EnvironmentDiffuseScale": 0.2,
       "EnvironmentSpecularScale": 0.5,
       "GlobalShadows": true,
-      "ExposureCompensation": 0.15
+      "ExposureCompensation": 0.85
     },
     "Atmosphere": {
       "$className": "Atmosphere",
       "$properties": {
-        "Density": 0.5,
+        "Density": 0.3,
         "Offset": 0.12,
         "Color": [
           0.2745,
@@ -37,7 +37,7 @@
           0.1333
         ],
         "Glare": 0,
-        "Haze": 3
+        "Haze": 1.2
       }
     },
     "Bloom": {

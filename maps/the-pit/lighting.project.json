@@ -3,22 +3,22 @@
   "tree": {
     "$className": "Lighting",
     "$properties": {
-      "Brightness": 0.6,
+      "Brightness": 1.2,
       "ClockTime": 0.5,
       "Ambient": [
-        0.16,
-        0.12,
-        0.12
+        0.28,
+        0.22,
+        0.22
       ],
       "OutdoorAmbient": [
-        0.22,
-        0.17,
-        0.17
+        0.36,
+        0.3,
+        0.3
       ],
       "EnvironmentDiffuseScale": 0.3,
       "EnvironmentSpecularScale": 0.2,
       "GlobalShadows": true,
-      "ExposureCompensation": 0.3
+      "ExposureCompensation": 0.6
     },
     "Atmosphere": {
       "$className": "Atmosphere",

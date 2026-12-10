@@ -337,6 +337,12 @@ SETS.road = function(root)
 	for i = 0, 12 do
 		tree(root, (if i % 2 == 0 then -16 else 16) + (i % 3) * 3, -120 + i * 14, 14 + (i % 4) * 3)
 	end
+	-- D-130: road flares (the fight on the road is lit by them)
+	for _, p in { Vector3.new(-9, 0.4, -14), Vector3.new(0, 0.4, -24), Vector3.new(-7, 0.4, -36) } do
+		local f = box(root, "Flare", p, Vector3.new(0.3, 0.3, 1.4), rgb(255, 70, 40), Enum.Material.Neon)
+		light(f, rgb(255, 80, 45), 34, 1.3)
+		fire(f, 2.5, rgb(255, 80, 40))
+	end
 	-- the hill and the red glow of Hollowmere
 	box(
 		root,
@@ -632,6 +638,56 @@ SETS.foundry = function(root)
 	for x = -24, 24, 12 do
 		box(root, "Chain", Vector3.new(x, 18, 0), Vector3.new(0.3, 16, 0.3), rgb(30, 30, 30), Enum.Material.Metal)
 	end
+end
+
+-- D-130: Hollowmere's graveyard tonight: rows of graves, an open grave at (0, 0, -12), the bell tower, a red moon.
+SETS.yard = function(root)
+	ground(root, 320, rgb(38, 34, 30), Enum.Material.Ground)
+	for x = -30, 30, 7 do
+		for z = -44, -4, 9 do
+			if math.abs(x) > 5 or z < -20 then
+				box(
+					root,
+					"Grave",
+					Vector3.new(x + (z % 3), 1.3, z),
+					Vector3.new(2, 2.6, 0.5),
+					rgb(96, 92, 88),
+					Enum.Material.Slate,
+					CFrame.Angles(math.rad((x * 7 + z) % 11 - 5), 0, math.rad((x + z * 3) % 13 - 6))
+				)
+			end
+		end
+	end
+	for i = 0, 7 do
+		local a = i / 8 * math.pi * 2
+		box(
+			root,
+			"Dirt",
+			Vector3.new(math.cos(a) * 5, 0.2, -12 + math.sin(a) * 4),
+			Vector3.new(3, 1.6, 2),
+			rgb(54, 40, 30),
+			Enum.Material.Ground,
+			CFrame.Angles(0.3, a, 0.2)
+		)
+	end
+	local hole =
+		box(root, "Hole", Vector3.new(0, 0.04, -12), Vector3.new(7, 0.1, 5), rgb(14, 8, 8), Enum.Material.Slate)
+	light(hole, rgb(255, 60, 20), 18, 2)
+	box(root, "Tower", Vector3.new(14, 16, -30), Vector3.new(8, 32, 8), rgb(60, 56, 56), Enum.Material.Slate)
+	box(root, "Belfry", Vector3.new(14, 35, -30), Vector3.new(8.4, 6, 8.4), rgb(50, 46, 46), Enum.Material.Slate).Transparency =
+		0.5
+	local bell = cyl(root, "Bell", Vector3.new(14, 34, -30), 3.2, 3.6, rgb(120, 96, 50), Enum.Material.Metal)
+	light(bell, rgb(255, 60, 30), 20, 2)
+	for i = 0, 5 do
+		tree(root, -34 + i * 13, -56 - (i % 2) * 6, 16 + (i % 3) * 4)
+	end
+	for _, x in { -8, 8 } do
+		lamp(root, Vector3.new(x, 5, 4), rgb(255, 120, 60), 22, 1.4)
+		box(root, "Post", Vector3.new(x, 2.4, 4), Vector3.new(0.4, 4.8, 0.4), rgb(26, 24, 24), Enum.Material.Metal)
+	end
+	local moon =
+		box(root, "Moon", Vector3.new(-40, 80, -170), Vector3.new(26, 26, 26), rgb(200, 40, 30), Enum.Material.Neon)
+	moon.Shape = Enum.PartType.Ball
 end
 
 SETS.dawn = function(root)

@@ -22,9 +22,25 @@
 --               slower and drops it when downed; anyone can pick it up again
 --   hunt        kill the named elite `name` (health x `health` x players); it is marked on everyone's phone
 --   Any step may carry `reward`: Blood paid to every player when it is done.
+--   D-130 (owner 2026-12-10 "it just feels like doing tasks ... make the story go harder"):
+--   choice      everyone votes between two options; it is remembered (steps with `when` depend on it)
+--   stalk       an enemy far too strong to kill hunts the squad for `time` s, then leaves
+--   escape      the place is coming down: reach the exit (an open zone) within `time` s or go down
+--   Any step may also carry: `act` (big act card), `talk` / `mid` (spoken lines at the start / half way through),
+--   `beats` (things that happen in the world: blackout, quake, whisper, apparition, lightning, roar, heart, swarm),
+--   `checkpoint` (a wipe resumes here), `when` (only played if that choice was made), `music` (MusicConfig key).
 -- Each step: id, kind, title (the goal line + phone), texts (sent by the contact when the step starts).
 -- Pure data + rules, no Roblox APIs (Lune: Story.spec).
 
+export type Talk = { who: string, text: string } -- who: "{squadN}" = that player, or the survivor who fills the seat
+export type Beat = { at: number, beat: string, n: number?, text: string?, rig: string? } -- at = s into the step
+export type Choice = {
+	id: string,
+	prompt: string,
+	options: { string }, -- two
+	replies: { Talk }, -- what is said after each
+	rewards: { number }?, -- Blood to everyone for each
+}
 export type Step = {
 	id: string,
 	kind: string,
@@ -43,6 +59,14 @@ export type Step = {
 	name: string?, -- hunt: the elite's name
 	health: number?, -- hunt: health multiplier
 	reward: number?, -- Blood to every player when done
+	act: string?, -- "ACT II|THE BELL"
+	talk: { Talk }?,
+	mid: { Talk }?,
+	beats: { Beat }?,
+	checkpoint: boolean?,
+	when: { id: string, is: number }?,
+	choice: Choice?,
+	music: string?,
 }
 export type Chapter = {
 	number: number,
@@ -53,9 +77,19 @@ export type Chapter = {
 	steps: { Step },
 	epilogue: { string },
 	hook: string, -- the last text (next chapter)
+	alt: { id: string, is: number, epilogue: { string }, hook: string }?, -- the other ending, if that choice was made
 	xp: number, -- paid once per player on the first finish
 	sigilGroups: { string }, -- map part-name prefixes for the sigil spots (by zone); empty = random zones
 }
+
+local A, B, C, D = "{squad1}", "{squad2}", "{squad3}", "{squad4}" -- Mason, Ruth, Diego, Wren when nobody plays them
+local function say(...: string): { Talk }
+	local list, out = { ... }, {}
+	for i = 1, #list, 2 do
+		table.insert(out, { who = list[i], text = list[i + 1] })
+	end
+	return out
+end
 
 local SEXTON = "THE SEXTON"
 
@@ -72,7 +106,7 @@ local CHAPTER_1: Chapter = {
 			id = "prologue",
 			kind = "cutscene",
 			title = "How it started",
-			scenes = { "p1_village", "p1_ossuary", "p1_turning", "c1_road" },
+			scenes = { "p1_village", "p1_ossuary", "p1_turning", "c1_road", "c1_fight" },
 			texts = {},
 		},
 		{
@@ -88,6 +122,21 @@ local CHAPTER_1: Chapter = {
 		},
 		{
 			id = "first_night",
+			act = "ACT I|FORTY NIGHTS",
+			music = "dread",
+			talk = say(
+				A,
+				"Windows first. Nobody goes anywhere alone.",
+				C,
+				"Nobody goes anywhere alone. Love that. Very comforting.",
+				B,
+				"If you get hurt, you shout. I patch you up. That's the deal."
+			),
+			mid = say(D, "...Does anyone else hear a heartbeat?", A, "That's yours. Keep shooting."),
+			beats = {
+				{ at = 25, beat = "whisper", text = "IT KNOWS YOU ARE HERE" },
+				{ at = 60, beat = "heart" },
+			},
 			kind = "round",
 			round = 3,
 			title = "Survive the first night (reach round 3)",
@@ -96,6 +145,8 @@ local CHAPTER_1: Chapter = {
 		},
 		{
 			id = "power",
+			talk = say(B, "Who keeps an engine running under a chapel?", A, "Somebody who needed the bell to ring."),
+			beats = { { at = 12, beat = "blackout" }, { at = 30, beat = "apparition", rig = "monk" } },
 			kind = "power",
 			title = "Restart the bell engine (turn on the power)",
 			texts = {
@@ -105,6 +156,9 @@ local CHAPTER_1: Chapter = {
 		},
 		{
 			id = "vigil",
+			talk = say(C, "Three lamps. Ninety seconds. I'm in terrible shape for this."),
+			mid = say(D, "The one behind us just lit by itself.", A, "Don't look at it. Run."),
+			beats = { { at = 20, beat = "lightning" }, { at = 45, beat = "apparition", rig = "monk" } },
 			kind = "terminals",
 			count = 3,
 			time = 90,
@@ -118,6 +172,14 @@ local CHAPTER_1: Chapter = {
 		},
 		{
 			id = "bones",
+			talk = say(
+				B,
+				"These aren't saints. Look at the size. They're children.",
+				C,
+				"...Okay. I want to go home now."
+			),
+			mid = say(D, "It said thank you. When I picked it up. It said thank you."),
+			beats = { { at = 30, beat = "whisper", text = "GIVE US BACK" } },
 			kind = "items",
 			title = "Find the three Saint's Bones",
 			texts = {
@@ -127,6 +189,9 @@ local CHAPTER_1: Chapter = {
 		},
 		{
 			id = "ossuary",
+			music = "hunt",
+			talk = say(A, "Backs to the altar. Nothing gets through us."),
+			beats = { { at = 4, beat = "quake" }, { at = 18, beat = "blackout" }, { at = 30, beat = "quake" } },
 			kind = "charge",
 			title = "Wake the Ossuary and hold it",
 			texts = {
@@ -136,6 +201,7 @@ local CHAPTER_1: Chapter = {
 		},
 		{
 			id = "lance",
+			mid = say(C, "Dibs. I'm calling dibs."),
 			kind = "claim",
 			title = "Take the Bone Lance",
 			reward = 1500,
@@ -143,6 +209,17 @@ local CHAPTER_1: Chapter = {
 		},
 		{
 			id = "clapper",
+			act = "ACT II|THE BELL",
+			checkpoint = true,
+			music = "dread",
+			talk = say(
+				D,
+				"They hid it for a reason. Why would monks hide a piece of their own bell?",
+				A,
+				"Ask the sexton."
+			),
+			mid = say(C, "It's warm. Why is it warm?"),
+			beats = { { at = 20, beat = "apparition", rig = "turned" }, { at = 40, beat = "heart" } },
 			kind = "carry",
 			to = "bell",
 			reward = 1000,
@@ -154,6 +231,10 @@ local CHAPTER_1: Chapter = {
 		},
 		{
 			id = "bell",
+			music = "boss",
+			talk = say(B, "He's awfully sure about what happens when it rings."),
+			mid = say(A, "HOLD! Hold the tower!", D, "The ground. Look at the ground!"),
+			beats = { { at = 30, beat = "quake" }, { at = 45, beat = "lightning" } },
 			kind = "bell",
 			time = 60,
 			rate = 1.2,
@@ -164,7 +245,19 @@ local CHAPTER_1: Chapter = {
 			},
 		},
 		{
+			id = "rise",
+			kind = "cutscene",
+			title = "The graves open",
+			scenes = { "c1_rise" },
+			texts = {},
+		},
+		{
 			id = "gravedigger",
+			checkpoint = true,
+			music = "boss",
+			talk = say(A, "Big one! Spread out, aim for the head!", C, "He has a SHOVEL! Why does that make it worse?"),
+			mid = say(B, "He's slowing down. Keep it up!"),
+			beats = { { at = 6, beat = "roar" }, { at = 25, beat = "swarm", n = 5 } },
 			kind = "hunt",
 			name = "THE GRAVEDIGGER",
 			health = 14,
@@ -176,7 +269,60 @@ local CHAPTER_1: Chapter = {
 			},
 		},
 		{
+			id = "elias_choice",
+			kind = "choice",
+			time = 22,
+			title = "Can you trust the Sexton?",
+			music = "sad",
+			texts = { "You're so close now. One more thing and the hill is free. You trust me, don't you?" },
+			talk = say(D, "There was a page in the Gravedigger's coat. It says: the ringer serves me still."),
+			choice = {
+				id = "elias",
+				prompt = "The page says the Sexton serves the Abbot. He says he needs you.",
+				options = { "TRUST HIM", "CUT HIM OFF" },
+				replies = {
+					{
+						who = SEXTON,
+						text = "Good. GOOD. I left something for you. And something is coming to meet you.",
+					},
+					{ who = A, text = "Then we finish this without you." },
+				},
+				rewards = { 2500, 0 },
+			},
+		},
+		{
+			id = "hangman",
+			kind = "stalk",
+			when = { id = "elias", is = 1 },
+			name = "THE HANGMAN",
+			time = 45,
+			reward = 1500,
+			music = "hunt",
+			title = "You can't kill it. SURVIVE",
+			texts = { "His name was Father Orrin. He hanged himself from the bell rope. It didn't take." },
+			talk = say(B, "The bullets aren't doing anything!", A, "Then stop shooting and RUN!"),
+			beats = {
+				{ at = 1, beat = "blackout" },
+				{ at = 14, beat = "whisper", text = "HE SENT ME" },
+				{ at = 26, beat = "blackout" },
+			},
+		},
+		{
 			id = "sigils",
+			act = "ACT III|THE HOLLOW OPENS",
+			checkpoint = true,
+			talk = say(
+				B,
+				"We're feeding it. Whatever is down there, we're feeding it.",
+				A,
+				"And if we stop, it eats the next village."
+			),
+			mid = say(D, "The heartbeat is faster. It's matching mine."),
+			beats = {
+				{ at = 20, beat = "heart" },
+				{ at = 40, beat = "quake" },
+				{ at = 70, beat = "apparition", rig = "abbot" },
+			},
 			kind = "sigils",
 			count = 3,
 			kills = 12,
@@ -188,13 +334,31 @@ local CHAPTER_1: Chapter = {
 			},
 		},
 		{
+			id = "collapse",
+			kind = "escape",
+			time = 35,
+			reward = 1500,
+			music = "escape",
+			title = "The hill is caving in. GET OUT",
+			texts = { "It's opening. Run, little ringers. Run to me." },
+			talk = say(C, "The floor! THE FLOOR IS GOING!", A, "MOVE! Everybody MOVE!"),
+		},
+		{
+			id = "betrayal",
+			kind = "cutscene",
+			title = "The ringer",
+			scenes = { "c1_betrayal" },
+			texts = {},
+		},
+		{
 			id = "rite",
+			checkpoint = true,
+			music = "boss",
+			talk = say(A, "A hundred years of this. It ends with us."),
 			kind = "rite",
 			title = "Go down. Kill the Blood Abbot",
 			texts = {
 				"Yes. YES. The hollow is open. Thank you for your hands.",
-				"Did you think I was hiding from him? I was waiting for you to do the work.",
-				"Kneel, little ringers. The Abbot is hungry.",
 			},
 		},
 		{
@@ -250,6 +414,18 @@ local CHAPTER_2: Chapter = {
 		},
 		{
 			id = "first_shift",
+			act = "ACT I|THE DEAD SHIFT",
+			music = "dread",
+			talk = say(
+				C,
+				"So the last person who texted us fed us to a demon. And we picked up AGAIN.",
+				B,
+				"You could have stayed home.",
+				C,
+				"With that thing beating? I can hear it when I sleep."
+			),
+			mid = say(D, "They're still wearing their badges."),
+			beats = { { at = 30, beat = "heart" }, { at = 70, beat = "whisper", text = "SECTOR SEVEN" } },
 			kind = "round",
 			round = 4,
 			title = "Hold the checkpoint (reach round 4)",
@@ -257,6 +433,8 @@ local CHAPTER_2: Chapter = {
 		},
 		{
 			id = "power",
+			talk = say(A, "My rule: when someone says the lights will draw them, you load first."),
+			beats = { { at = 10, beat = "blackout" } },
 			kind = "power",
 			title = "Restore the station power",
 			texts = {
@@ -266,6 +444,10 @@ local CHAPTER_2: Chapter = {
 		},
 		{
 			id = "cooling",
+			music = "escape",
+			talk = say(B, "If the cooling fails, how long do we have?", "DR. VASK", "Long enough to regret it."),
+			mid = say(A, "One's up! Go go go!"),
+			beats = { { at = 15, beat = "quake" }, { at = 40, beat = "lightning" } },
 			kind = "terminals",
 			count = 3,
 			time = 75,
@@ -279,6 +461,8 @@ local CHAPTER_2: Chapter = {
 		},
 		{
 			id = "rods",
+			talk = say(D, "The hands that pulled these out. Look at the scratches. They were pulling from the inside."),
+			beats = { { at = 30, beat = "apparition", rig = "scientist" } },
 			kind = "items",
 			title = "Recover the three Fuel Rods",
 			texts = {
@@ -288,6 +472,9 @@ local CHAPTER_2: Chapter = {
 		},
 		{
 			id = "core",
+			music = "hunt",
+			talk = say(A, "One minute. Nobody dies in the next minute."),
+			beats = { { at = 5, beat = "quake" }, { at = 25, beat = "blackout" } },
 			kind = "charge",
 			title = "Load the Core and hold it",
 			texts = {
@@ -303,6 +490,12 @@ local CHAPTER_2: Chapter = {
 		},
 		{
 			id = "checkpoint",
+			act = "ACT II|LOWER LEVELS",
+			checkpoint = true,
+			music = "hunt",
+			talk = say(B, "Vask, how many people were on your team?", "DR. VASK", "Focus on the checkpoint, please."),
+			mid = say(C, "She didn't answer. Did anyone notice she didn't answer?"),
+			beats = { { at = 20, beat = "swarm", n = 5 }, { at = 40, beat = "swarm", n = 6 } },
 			kind = "hold",
 			time = 60,
 			radius = 16,
@@ -315,6 +508,19 @@ local CHAPTER_2: Chapter = {
 		},
 		{
 			id = "second_shift",
+			music = "dread",
+			talk = say(
+				D,
+				"I found the staff list. Thirty-one names. Thirty of them are crossed out.",
+				B,
+				"Who's the one that isn't?",
+				D,
+				"Hers."
+			),
+			beats = {
+				{ at = 40, beat = "whisper", text = "DO NOT OPEN THE DOORS" },
+				{ at = 100, beat = "apparition", rig = "vask_old" },
+			},
 			kind = "round",
 			round = 12,
 			title = "Survive the long shift (reach round 12)",
@@ -324,7 +530,24 @@ local CHAPTER_2: Chapter = {
 			},
 		},
 		{
+			id = "zero_scene",
+			kind = "cutscene",
+			title = "Sector seven, 02:14",
+			scenes = { "c2_zero" },
+			texts = {},
+		},
+		{
 			id = "patient_zero",
+			checkpoint = true,
+			music = "boss",
+			talk = say(
+				B,
+				"He had two daughters, Vask. You told us that like it was the weather.",
+				A,
+				"Put him to rest."
+			),
+			mid = say(C, "He's crying. Is he CRYING?"),
+			beats = { { at = 6, beat = "roar" }, { at = 25, beat = "swarm", n = 6 } },
 			kind = "hunt",
 			name = "PATIENT ZERO",
 			health = 16,
@@ -336,7 +559,45 @@ local CHAPTER_2: Chapter = {
 			},
 		},
 		{
+			id = "tunnel_choice",
+			kind = "choice",
+			time = 22,
+			title = "There are voices in the sealed tunnel",
+			music = "sad",
+			texts = { "Motion in tunnel four. Ignore it. Seal it and the heart gets weaker. That is an order." },
+			talk = say(D, "There are people in there. Alive. I can hear them counting each other."),
+			choice = {
+				id = "tunnel",
+				prompt = "Somebody is knocking from inside tunnel four. Vask orders you to seal it.",
+				options = { "OPEN IT", "SEAL IT" },
+				replies = {
+					{ who = C, text = "They're out! Six of them, they're OUT! ...Wait. What's that behind them?" },
+					{ who = "DR. VASK", text = "There. You see how easy it is? Now you know how I did it." },
+				},
+				rewards = { 0, 2500 },
+			},
+		},
+		{
+			id = "follower",
+			kind = "stalk",
+			when = { id = "tunnel", is = 1 },
+			name = "THE NIGHT SHIFT",
+			time = 45,
+			reward = 3000,
+			music = "hunt",
+			title = "Keep it away from the survivors. SURVIVE",
+			texts = { "What have you done?" },
+			talk = say(A, "Get its attention! Lead it away from them!"),
+			mid = say(B, "They're clear! Six people, {squad1}. Six!"),
+			beats = { { at = 1, beat = "blackout" }, { at = 20, beat = "quake" } },
+		},
+		{
 			id = "sigils",
+			act = "ACT III|THE LAST METER",
+			checkpoint = true,
+			talk = say(A, "Vask. After this, you and me, face to face.", "DR. VASK", "Yes. I would like that."),
+			mid = say(D, "She's not in the control room. The calls are coming from below us."),
+			beats = { { at = 30, beat = "heart" }, { at = 60, beat = "quake" } },
 			kind = "sigils",
 			count = 3,
 			kills = 14,
@@ -348,13 +609,31 @@ local CHAPTER_2: Chapter = {
 			},
 		},
 		{
+			id = "meltdown",
+			kind = "escape",
+			time = 35,
+			reward = 2000,
+			music = "escape",
+			title = "Core meltdown. GET OUT",
+			texts = { "The shielding is gone. Run. I want you to reach me alive." },
+			talk = say(B, "Radiation's climbing! We have to go NOW!", C, "I KNEW I should have stayed in school!"),
+		},
+		{
+			id = "lie",
+			kind = "cutscene",
+			title = "The last name on the list",
+			scenes = { "c2_lie" },
+			texts = {},
+		},
+		{
 			id = "rite",
+			checkpoint = true,
+			music = "boss",
+			talk = say(A, "Thirty-one names. Let's cross out the last one."),
 			kind = "rite",
 			title = "Kill what wears the Abbot's face",
 			texts = {
-				"The heart's open. It's pulling the Abbot back together from whatever was left.",
-				"I lied about my team. There is no team. There's only me, and I'm not in the control room.",
-				"I'm in the Core. Come down. He wants to meet you.",
+				"He's coming through me. I can't hold him. Please. Don't let me wake up again.",
 			},
 		},
 		{
@@ -408,6 +687,18 @@ local CHAPTER_3: Chapter = {
 		},
 		{
 			id = "first_train",
+			act = "ACT I|END OF THE LINE",
+			music = "dread",
+			talk = say(
+				A,
+				"Elias used us. Vask used us. This one gives us orders too.",
+				D,
+				"This one sounds sad.",
+				C,
+				"Great. A sad one."
+			),
+			mid = say(B, "Their clothes. These are from Hollowmere. He dug them all up."),
+			beats = { { at = 20, beat = "heart" }, { at = 55, beat = "whisper", text = "TICKETS PLEASE" } },
 			kind = "round",
 			round = 3,
 			reward = 500,
@@ -422,6 +713,9 @@ local CHAPTER_3: Chapter = {
 		},
 		{
 			id = "switches",
+			talk = say(C, "Dropping a train into a river. Finally, a plan I like."),
+			mid = say(A, "Two more! MOVE!"),
+			beats = { { at = 15, beat = "quake" }, { at = 35, beat = "apparition", rig = "collector" } },
 			kind = "terminals",
 			count = 3,
 			time = 80,
@@ -435,12 +729,21 @@ local CHAPTER_3: Chapter = {
 		},
 		{
 			id = "cores",
+			talk = say(
+				B,
+				"{squad4}. You've been quiet.",
+				D,
+				"The number that calls us. I looked it up. It was disconnected in 1911."
+			),
+			beats = { { at = 35, beat = "apparition", rig = "marta_ghost" } },
 			kind = "items",
 			title = "Find the three Ember Cores",
 			texts = { "The furnace needs fuel hot enough to melt a heart. Ember Cores. Three of them. Find them." },
 		},
 		{
 			id = "stoke",
+			music = "hunt",
+			beats = { { at = 5, beat = "quake" }, { at = 25, beat = "swarm", n = 6 } },
 			kind = "charge",
 			title = "Stoke the Furnace and hold it",
 			texts = { "Feed them to the Furnace and stand close. It takes a while to get that hot." },
@@ -453,7 +756,31 @@ local CHAPTER_3: Chapter = {
 			texts = { "The Furnace made you something. Take it. You will need every bit of it." },
 		},
 		{
+			id = "visit",
+			kind = "stalk",
+			name = "THE COLLECTOR",
+			time = 40,
+			reward = 2000,
+			checkpoint = true,
+			music = "hunt",
+			title = "He came himself. SURVIVE",
+			texts = { "He's there. He's standing right there. RUN!" },
+			talk = say(
+				"THE COLLECTOR",
+				"I thought I would see my collection before it is finished.",
+				A,
+				"That's him! Light him up!",
+				"THE COLLECTOR",
+				"No."
+			),
+			mid = say("THE COLLECTOR", "Such strong hearts. All four of them."),
+			beats = { { at = 1, beat = "blackout" }, { at = 18, beat = "heart" }, { at = 30, beat = "blackout" } },
+		},
+		{
 			id = "cold_core",
+			act = "ACT II|STARVE THE ENGINE",
+			talk = say(A, "He could have killed us. He didn't.", B, "He's not hunting us. He's keeping us fresh."),
+			beats = { { at = 25, beat = "quake" } },
 			kind = "carry",
 			to = "power",
 			reward = 1500,
@@ -465,6 +792,10 @@ local CHAPTER_3: Chapter = {
 		},
 		{
 			id = "signal",
+			music = "hunt",
+			talk = say(C, "If we live, I'm never taking public transport again."),
+			mid = say(A, "Here it comes! STAY IN THE CIRCLE!"),
+			beats = { { at = 30, beat = "quake" }, { at = 50, beat = "swarm", n = 7 } },
 			kind = "hold",
 			time = 75,
 			radius = 18,
@@ -476,7 +807,19 @@ local CHAPTER_3: Chapter = {
 			},
 		},
 		{
+			id = "train_scene",
+			kind = "cutscene",
+			title = "The last train",
+			scenes = { "c3_train" },
+			texts = {},
+		},
+		{
 			id = "conductor",
+			checkpoint = true,
+			music = "boss",
+			talk = say("THE CONDUCTOR", "TICKETS.", C, "I have a season pass! It's called a SHOTGUN!"),
+			mid = say(B, "He's almost down!"),
+			beats = { { at = 5, beat = "roar" }, { at = 25, beat = "swarm", n = 7 } },
 			kind = "hunt",
 			name = "THE CONDUCTOR",
 			health = 20,
@@ -488,7 +831,47 @@ local CHAPTER_3: Chapter = {
 			},
 		},
 		{
+			id = "marta",
+			kind = "cutscene",
+			title = "The voice on the phone",
+			scenes = { "c3_marta" },
+			texts = {},
+		},
+		{
+			id = "marta_choice",
+			kind = "choice",
+			time = 25,
+			title = "Marta's last wish",
+			music = "sad",
+			texts = { "When the Heart burns, I go out with it. Promise me you'll still do it." },
+			choice = {
+				id = "marta",
+				prompt = "If the Heart burns, Marta is gone forever. She is asking you to promise.",
+				options = { "PROMISE HER", "FIND ANOTHER WAY" },
+				replies = {
+					{ who = "MARTA", text = "Thank you. I'm so tired of being awake." },
+					{ who = D, text = "No. We're not losing you too. We'll keep one ember. Just one." },
+				},
+			},
+		},
+		{
 			id = "long_night",
+			act = "ACT III|THE LAST HEARTBEAT",
+			checkpoint = true,
+			music = "dread",
+			talk = say(
+				A,
+				"Last night. One way or the other.",
+				B,
+				"It's been an honor. All of you.",
+				C,
+				"Don't. If you make it sound like the end, it's the end."
+			),
+			beats = {
+				{ at = 30, beat = "heart" },
+				{ at = 70, beat = "blackout" },
+				{ at = 120, beat = "apparition", rig = "marta_ghost" },
+			},
 			kind = "round",
 			round = 14,
 			reward = 2000,
@@ -497,6 +880,9 @@ local CHAPTER_3: Chapter = {
 		},
 		{
 			id = "sigils",
+			checkpoint = true,
+			talk = say(D, "Marta says the well in Hollowmere had the sweetest water. She wanted us to know."),
+			beats = { { at = 20, beat = "heart" }, { at = 45, beat = "quake" } },
 			kind = "sigils",
 			count = 3,
 			kills = 16,
@@ -507,20 +893,47 @@ local CHAPTER_3: Chapter = {
 			},
 		},
 		{
+			id = "blast",
+			kind = "escape",
+			time = 35,
+			reward = 2500,
+			music = "escape",
+			title = "The Engine is blowing up. GET OUT",
+			texts = { "It's going to blow! Get away from the furnace!" },
+			talk = say(A, "GO GO GO!", C, "WHY IS IT ALWAYS RUNNING?"),
+		},
+		{
+			id = "bound",
+			kind = "cutscene",
+			title = "The Heartbound",
+			scenes = { "c3_bound" },
+			texts = {},
+		},
+		{
 			id = "rite",
+			checkpoint = true,
+			music = "boss",
+			talk = say(A, "For Hollowmere.", B, "For Zone-7.", D, "For Marta."),
 			kind = "rite",
 			title = "Kill the Heartbound",
 			texts = {
-				"He did it. He put the Heart inside himself.",
-				"What's coming isn't the Abbot this time. It's the Collector, wearing the Abbot's power.",
-				"End it.",
+				"End it. Whatever happens to me. End it.",
 			},
 		},
 		{
 			id = "aftermath",
 			kind = "cutscene",
 			title = "The last heartbeat",
-			scenes = { "c3_end", "c3_dawn" },
+			scenes = { "c3_end", "c3_goodbye" },
+			when = { id = "marta", is = 1 },
+			texts = {},
+		},
+		{
+			id = "aftermath_ember",
+			kind = "cutscene",
+			title = "The last heartbeat",
+			scenes = { "c3_end", "c3_ember" },
+			when = { id = "marta", is = 2 },
 			texts = {},
 		},
 		{
@@ -532,10 +945,20 @@ local CHAPTER_3: Chapter = {
 	},
 	epilogue = {
 		"The Heart burned in the Ashfall furnace, and every dead thing it held went still.",
-		"The reward for Hollowmere was paid at last, split between the ones who walked out.",
-		"Somewhere a bell rang once, on its own. Nobody was near it.",
+		"In Hollowmere, somebody put fresh flowers on the well. The bell has not rung since.",
+		"The phone still works. Nobody has called it.",
 	},
-	hook = "The bell rang tonight.",
+	hook = "This number is no longer in service.",
+	alt = {
+		id = "marta",
+		is = 2,
+		epilogue = {
+			"The Heart burned in the Ashfall furnace. Almost all of it.",
+			"One ember went home in somebody's pocket. It was warm. It kept time with their pulse.",
+			"Forty nights later, in a town that never had a church, a bell rang.",
+		},
+		hook = "Thank you for keeping me. I'm hungry.",
+	},
 }
 
 local StoryConfig = {
@@ -549,6 +972,13 @@ local StoryConfig = {
 	TERMINAL_CAP = 24, -- hold / hunt extra zombies stop while this many are alive
 	CARRY_SPEED = 0.7, -- carrier walk speed multiplier
 	SQUAD_XP = 0.15, -- chapter XP bonus per extra player (co-op)
+	CHOICE_REMOTE = "Choice", -- C->S (option 1 or 2)
+	ESCAPE_RADIUS = 16, -- studs round the exit that count as out
+	ESCAPE_SPEED = 11, -- studs a second assumed when a longer way out needs more time
+	STALK_HEALTH = 4000, -- health multiplier: far too strong to kill
+	RESUME_BLOOD = 1500, -- Blood each player gets when the squad resumes from a checkpoint, plus ...
+	RESUME_PER_ROUND = 400, -- ... this per round reached
+	RESUME_MAX = 8000,
 	BELL_HOLD = 2, -- s on the bell rope prompt
 	BELL_CAP = 26, -- extra bell zombies stop while this many zombies are alive
 }
@@ -663,6 +1093,61 @@ end
 -- D-128 hunt: the elite's health multiplier for `players` players (more friends, more health).
 function Logic.huntHealth(mult: number, players: number): number
 	return mult * (1 + 0.6 * math.clamp(math.floor(players) - 1, 0, 3))
+end
+
+-- D-130: should this step be played, given the choices made so far ({ [choice id] = option })? A choice nobody made
+-- counts as option 1.
+function Logic.plays(step: Step, choices: { [string]: number }): boolean
+	local w = step.when
+	return w == nil or (choices[w.id] or 1) == w.is
+end
+
+-- The step a wiped squad resumes at: the last checkpoint at or before step `i` (1 = the start of the chapter).
+function Logic.resumeAt(c: Chapter, i: number): number
+	for k = math.min(i, #c.steps), 1, -1 do
+		if c.steps[k].checkpoint then
+			return k
+		end
+	end
+	return 1
+end
+
+-- Blood for every player on a resume.
+function Logic.resumeBlood(round: number): number
+	return math.min(
+		StoryConfig.RESUME_MAX,
+		StoryConfig.RESUME_BLOOD + StoryConfig.RESUME_PER_ROUND * math.max(0, math.floor(round))
+	)
+end
+
+-- The winning option of a vote (votes = option per voter): most votes; a tie or no vote gives `tie` (1 or 2).
+function Logic.voteWinner(votes: { number }, tie: number): number
+	local n = { 0, 0 }
+	for _, v in votes do
+		if v == 1 or v == 2 then
+			n[v] += 1
+		end
+	end
+	return if n[1] > n[2] then 1 elseif n[2] > n[1] then 2 else tie
+end
+
+-- Seconds to get out: the step's time, more when the exit is far.
+function Logic.escapeTime(base: number, dist: number): number
+	return math.max(base, math.ceil(dist / StoryConfig.ESCAPE_SPEED) + 12)
+end
+
+-- How long a spoken line stays up.
+function Logic.lineTime(text: string): number
+	return math.clamp(1.2 + #text * 0.055, 2.2, 6)
+end
+
+-- The epilogue and last text for the choices made.
+function Logic.epilogue(c: Chapter, choices: { [string]: number }): ({ string }, string)
+	local a = c.alt
+	if a and (choices[a.id] or 1) == a.is then
+		return a.epilogue, a.hook
+	end
+	return c.epilogue, c.hook
 end
 
 StoryConfig.logic = table.freeze(Logic)

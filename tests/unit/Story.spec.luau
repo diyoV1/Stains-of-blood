@@ -20,6 +20,9 @@ local KINDS = {
 	sigils = true,
 	rite = true,
 	ending = true,
+	choice = true, -- D-130
+	stalk = true,
+	escape = true,
 }
 
 return function(T: typeof(TestHarness))
@@ -71,6 +74,57 @@ return function(T: typeof(TestHarness))
 			expect(L.sigilFor({ 5, 3, 50 }, { 0, 12, 0 }, 12, 22)).toBe(1)
 			expect(L.sigilFor({ 30, 40, 50 }, { 0, 0, 0 }, 12, 22)).toBe(0)
 			expect(L.sigilsDone({ 12, 3, 20 }, 12)).toBe(2)
+		end)
+		it("D-130: every chapter has acts, spoken lines, a choice, a stalker, an escape and checkpoints", function()
+			for _, ch in C.CHAPTERS do
+				local acts, talk, beats, cps = 0, 0, 0, 0
+				local kinds: { [string]: boolean } = {}
+				local choices: { [string]: boolean } = {}
+				for _, s in ch.steps do
+					kinds[s.kind] = true
+					acts += if s.act then 1 else 0
+					talk += #(s.talk or {}) + #(s.mid or {})
+					beats += #(s.beats or {})
+					cps += if s.checkpoint then 1 else 0
+					for _, l in s.talk or {} do
+						expect(#l.who > 0 and #l.text > 0).toBe(true)
+					end
+					if s.choice then
+						choices[s.choice.id] = true
+						expect(#s.choice.options).toBe(2)
+						expect(#s.choice.replies).toBe(2)
+					end
+					if s.when then
+						expect(choices[s.when.id]).toBe(true) -- the choice comes first
+					end
+				end
+				expect(acts).toBe(3)
+				expect(talk >= 15).toBe(true)
+				expect(beats >= 10).toBe(true)
+				expect(cps >= 4).toBe(true)
+				expect(kinds.choice and kinds.stalk and kinds.escape).toBe(true)
+			end
+		end)
+		it("D-130: choices, checkpoints, votes", function()
+			local s: any = { id = "x", kind = "round", title = "t", texts = {}, when = { id = "a", is = 2 } }
+			expect(L.plays(s, {})).toBe(false)
+			expect(L.plays(s, { a = 2 })).toBe(true)
+			expect(L.plays({ id = "y", kind = "round", title = "t", texts = {} } :: any, {})).toBe(true)
+			local c = C.CHAPTERS[1]
+			expect(L.resumeAt(c, 2)).toBe(1)
+			local k = L.resumeAt(c, #c.steps)
+			expect(c.steps[k].id).toBe("rite")
+			expect(L.voteWinner({ 1, 2, 2 }, 1)).toBe(2)
+			expect(L.voteWinner({ 1, 2 }, 1)).toBe(1)
+			expect(L.voteWinner({}, 2)).toBe(2)
+			expect(L.escapeTime(35, 100)).toBe(35)
+			expect(L.escapeTime(35, 400)).toBe(49)
+			expect(L.resumeBlood(5)).toBe(3500)
+			expect(L.resumeBlood(99)).toBe(8000)
+			local three = C.CHAPTERS[3]
+			local _, good = L.epilogue(three, { marta = 1 })
+			local _, dark = L.epilogue(three, { marta = 2 })
+			expect(good ~= dark).toBe(true)
 		end)
 		it("spread picks far-apart points", function()
 			local pts = { { 0, 0 }, { 1, 0 }, { 100, 0 }, { 50, 80 } }

@@ -80,7 +80,7 @@ local function light(parent: BasePart, color: Color3, range: number, brightness:
 	l.Name = "CamoFx"
 	l.Color = color
 	l.Range = range
-	l.Brightness = brightness
+	l.Brightness = brightness * 0.3 -- they stack (up to three per gun) and sit a stud from your eyes
 	l.Shadows = false
 	l.Parent = parent
 end
@@ -102,7 +102,7 @@ local function addFx(model: Model, list: { BasePart }, fx: string)
 		emitter(body, { -- glints popping on the metal
 			Texture = SPARKLE,
 			Rate = 9,
-			Brightness = 3,
+			Brightness = 1.2,
 			Lifetime = NumberRange.new(0.25, 0.5),
 			Size = NumberSequence.new({
 				NumberSequenceKeypoint.new(0, 0),
@@ -116,7 +116,7 @@ local function addFx(model: Model, list: { BasePart }, fx: string)
 		emitter(body, { -- stars
 			Texture = SPARKLE,
 			Rate = 28,
-			Brightness = 4,
+			Brightness = 1.6,
 			Lifetime = NumberRange.new(0.8, 1.8),
 			Speed = NumberRange.new(0.03 * s, 0.1 * s),
 			Size = NumberSequence.new({
@@ -133,7 +133,7 @@ local function addFx(model: Model, list: { BasePart }, fx: string)
 		emitter(body, { -- nebula haze
 			Texture = SMOKE,
 			Rate = 5,
-			Brightness = 2,
+			Brightness = 0.8,
 			Lifetime = NumberRange.new(1.2, 2),
 			Speed = NumberRange.new(0.03 * s),
 			RotSpeed = NumberRange.new(-25, 25),
@@ -150,7 +150,7 @@ local function addFx(model: Model, list: { BasePart }, fx: string)
 		emitter(body, { -- rising embers
 			Texture = SPARKLE,
 			Rate = 40,
-			Brightness = 5,
+			Brightness = 2,
 			Lifetime = NumberRange.new(0.8, 1.6),
 			Speed = NumberRange.new(0.08 * s, 0.25 * s),
 			Acceleration = Vector3.new(0, 0.9 * s, 0),
@@ -163,7 +163,7 @@ local function addFx(model: Model, list: { BasePart }, fx: string)
 		emitter(body, { -- hellfire licking off the gun
 			Texture = FIRE,
 			Rate = 18,
-			Brightness = 3,
+			Brightness = 1.2,
 			Lifetime = NumberRange.new(0.35, 0.7),
 			Speed = NumberRange.new(0.05 * s, 0.12 * s),
 			Acceleration = Vector3.new(0, 0.8 * s, 0),
@@ -196,7 +196,7 @@ local function addFx(model: Model, list: { BasePart }, fx: string)
 		emitter(body, { -- big gold glints
 			Texture = SPARKLE,
 			Rate = 24,
-			Brightness = 6,
+			Brightness = 2.4,
 			Lifetime = NumberRange.new(0.3, 0.7),
 			Speed = NumberRange.new(0.02 * s, 0.08 * s),
 			Size = NumberSequence.new({
@@ -214,7 +214,7 @@ local function addFx(model: Model, list: { BasePart }, fx: string)
 			Texture = SPARKLE,
 			Rate = 26,
 			LightEmission = 0.2,
-			Brightness = 1,
+			Brightness = 0.8,
 			Lifetime = NumberRange.new(1.5, 3),
 			Speed = NumberRange.new(0.02 * s, 0.06 * s),
 			RotSpeed = NumberRange.new(-60, 60),
@@ -245,7 +245,7 @@ local function addFx(model: Model, list: { BasePart }, fx: string)
 		emitter(body, { -- flames running along the gun
 			Texture = FIRE,
 			Rate = 30,
-			Brightness = 4,
+			Brightness = 1.6,
 			Lifetime = NumberRange.new(0.3, 0.6),
 			Speed = NumberRange.new(0.05 * s, 0.12 * s),
 			Acceleration = Vector3.new(0, 1 * s, 0),
@@ -256,7 +256,7 @@ local function addFx(model: Model, list: { BasePart }, fx: string)
 		emitter(body, { -- sparks
 			Texture = SPARKLE,
 			Rate = 30,
-			Brightness = 5,
+			Brightness = 2,
 			Lifetime = NumberRange.new(0.5, 1.1),
 			Speed = NumberRange.new(0.1 * s, 0.3 * s),
 			Acceleration = Vector3.new(0, 0.8 * s, 0),
@@ -268,7 +268,7 @@ local function addFx(model: Model, list: { BasePart }, fx: string)
 		emitter(body, { -- bubbles rising
 			Texture = SPARKLE,
 			Rate = 18,
-			Brightness = 2,
+			Brightness = 0.8,
 			Lifetime = NumberRange.new(1, 2),
 			Speed = NumberRange.new(0.02 * s, 0.05 * s),
 			Acceleration = Vector3.new(0, 0.3 * s, 0),
@@ -282,7 +282,7 @@ local function addFx(model: Model, list: { BasePart }, fx: string)
 		emitter(body, { -- drips falling off the gun
 			Texture = SPARKLE,
 			Rate = 10,
-			Brightness = 2,
+			Brightness = 0.8,
 			Lifetime = NumberRange.new(0.5, 0.8),
 			Speed = NumberRange.new(0),
 			Acceleration = Vector3.new(0, -2.5 * s, 0),
@@ -307,7 +307,7 @@ local function addFx(model: Model, list: { BasePart }, fx: string)
 		emitter(body, { -- big white-gold glints
 			Texture = SPARKLE,
 			Rate = 30,
-			Brightness = 7,
+			Brightness = 2.8,
 			Lifetime = NumberRange.new(0.4, 0.9),
 			Speed = NumberRange.new(0.03 * s, 0.1 * s),
 			Size = NumberSequence.new({
@@ -320,7 +320,7 @@ local function addFx(model: Model, list: { BasePart }, fx: string)
 		emitter(body, { -- soft halo
 			Texture = SMOKE,
 			Rate = 5,
-			Brightness = 3,
+			Brightness = 1.2,
 			Lifetime = NumberRange.new(1, 1.6),
 			Speed = NumberRange.new(0.02 * s),
 			Size = NumberSequence.new(sz(s, 0.3, 0.6), sz(s, 0.6, 1.2)),
@@ -336,7 +336,7 @@ local function addFx(model: Model, list: { BasePart }, fx: string)
 		emitter(body, { -- electric sparks jumping off the gun
 			Texture = SPARKLE,
 			Rate = 45,
-			Brightness = 6,
+			Brightness = 2.4,
 			Lifetime = NumberRange.new(0.08, 0.2),
 			Speed = NumberRange.new(0.3 * s, 0.7 * s),
 			Size = NumberSequence.new(sz(s, 0.08, 0.18), 0),

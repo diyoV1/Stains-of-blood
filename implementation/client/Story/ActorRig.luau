@@ -125,6 +125,31 @@ local POSES: { [string]: Pose } = {
 	zombie = { armL = 1.5, armR = 1.35, legL = 0, legR = 0, drop = 0.1, lean = 0.2, head = 0.25 },
 	fall = { armL = 2.9, armR = 0.4, legL = 0, legR = 0.2, drop = 0, lean = 0, head = 0, lie = true },
 	sit = { armL = 0.3, armR = 0.4, legL = 1.55, legR = 1.55, drop = 1.15, lean = 0, head = 0.1 },
+	-- D-130
+	stagger = {
+		armL = 0.9,
+		armR = 1.3,
+		armLOut = 0.5,
+		armROut = 0.6,
+		legL = -0.35,
+		legR = 0.3,
+		drop = 0.25,
+		lean = -0.4,
+		head = -0.25,
+	},
+	lunge = { armL = 1.75, armR = 1.65, legL = 0.6, legR = -0.5, drop = 0.35, lean = 0.6, head = -0.2 },
+	bow = { armL = 0.4, armR = 0.4, armLOut = 0.6, armROut = 0.6, legL = 0, legR = 0, drop = 0, lean = 0.7, head = 0.3 },
+	sit_hold = {
+		armL = 1.2,
+		armR = 1.2,
+		armLOut = -0.2,
+		armROut = -0.2,
+		legL = 1.55,
+		legR = 1.55,
+		drop = 1.15,
+		lean = 0.1,
+		head = 0.4,
+	},
 	phone = { armL = 0.05, armR = 2.2, armROut = -0.6, legL = 0, legR = 0, drop = 0, lean = 0, head = 0.15 },
 	cheer = {
 		armL = 2.9,
@@ -220,6 +245,17 @@ local function buildRig(def: any): (Model, { [string]: BasePart })
 		parts.glasses = mk(m, "Glasses", Vector3.new(1.0, 0.22, 0.1), Color3.fromRGB(20, 20, 24), Enum.Material.Glass)
 	end
 	-- eyes: dark, or glowing when the rig has an eye colour (and when an act makes it glow)
+	-- D-130 a mouth: a thin line on people, a wide black one with teeth on anything with glowing eyes
+	local monster = def.eyes ~= nil and def.name ~= "Marta"
+	parts.mouth = mk(
+		m,
+		"Mouth",
+		if monster then Vector3.new(0.5, 0.2, 0.05) else Vector3.new(0.3, 0.05, 0.05),
+		Color3.fromRGB(28, 10, 10)
+	)
+	if monster then
+		parts.teeth = mk(m, "Teeth", Vector3.new(0.4, 0.05, 0.07), Color3.fromRGB(214, 200, 170))
+	end
 	parts.eyeL = mk(m, "EyeL", Vector3.new(0.18, 0.14, 0.05), Color3.fromRGB(20, 16, 14))
 	parts.eyeR = mk(m, "EyeR", Vector3.new(0.18, 0.14, 0.05), Color3.fromRGB(20, 16, 14))
 	for _, p in parts do
@@ -357,6 +393,19 @@ local function placeRig(self: Actor, now: number)
 	local eyeZ = if p.mask then -0.73 else -0.61
 	p.eyeL.CFrame = headCf * CFrame.new(-0.24 * s, 0.12 * s, eyeZ * s)
 	p.eyeR.CFrame = headCf * CFrame.new(0.24 * s, 0.12 * s, eyeZ * s)
+	if s > 1.05 then
+		p.eyeL.Size = Vector3.new(0.24, 0.16, 0.06) * s
+		p.eyeR.Size = p.eyeL.Size
+	end
+	if p.mouth then
+		local monster = p.teeth ~= nil
+		p.mouth.Size = (if monster then Vector3.new(0.52, 0.22, 0.05) else Vector3.new(0.3, 0.05, 0.05)) * s
+		p.mouth.CFrame = headCf * CFrame.new(0, -0.26 * s, eyeZ * s)
+		if monster then
+			p.teeth.Size = Vector3.new(0.42, 0.05, 0.07) * s
+			p.teeth.CFrame = headCf * CFrame.new(0, -0.2 * s, eyeZ * s)
+		end
+	end
 end
 
 ------------------------------------------------------------------------------------------------ player avatars
@@ -736,17 +785,50 @@ function ActorRig.giveProp(self: Actor, prop: string)
 		l.Range = 14
 		l.Brightness = 1.6
 		l.Parent = p
+	elseif prop == "gun" then
+		-- D-130: a rifle along the arm (the hand's -Y points where the arm points)
+		p.Size = Vector3.new(0.32, 2.4, 0.5)
+		p.Color = Color3.fromRGB(34, 34, 38)
+		p.Material = Enum.Material.Metal
+		local stock = p:Clone()
+		stock.Name = "HandPropStock"
+		stock.Size = Vector3.new(0.28, 0.9, 0.7)
+		stock.Color = Color3.fromRGB(70, 48, 32)
+		stock.Material = Enum.Material.Wood
+		stock.CFrame = hand.CFrame * CFrame.new(0, 0.5, 0.15)
+		local sw = Instance.new("WeldConstraint")
+		sw.Part0 = hand
+		sw.Part1 = stock
+		sw.Parent = stock
+		stock.Parent = self.model
+		p.CFrame = hand.CFrame * CFrame.new(0, -1, 0)
 	else
 		p.Size = Vector3.new(0.3, 0.3, 1.2)
 		p.Color = Color3.fromRGB(30, 30, 32)
 		p.Material = Enum.Material.Metal
 	end
-	p.CFrame = hand.CFrame * CFrame.new(0, -0.6, 0)
+	if prop ~= "gun" then
+		p.CFrame = hand.CFrame * CFrame.new(0, -0.6, 0)
+	end
 	local w = Instance.new("WeldConstraint")
 	w.Part0 = hand
 	w.Part1 = p
 	w.Parent = p
 	p.Parent = self.model
+end
+
+-- D-130: where this actor is now (chest height), and where its gun points from.
+function ActorRig.chest(self: Actor): Vector3
+	local t = self.parts.torso or self.parts.core or self.model.PrimaryPart
+	return if t then t.Position else self.root.Position + Vector3.new(0, 3, 0)
+end
+
+function ActorRig.muzzle(self: Actor): CFrame
+	local g = self.model:FindFirstChild("HandProp")
+	if g and g:IsA("BasePart") then
+		return g.CFrame * CFrame.new(0, -1.4, 0)
+	end
+	return self.root * CFrame.new(1, 4, -3)
 end
 
 return ActorRig

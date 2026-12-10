@@ -5,6 +5,12 @@ phone** (D-104); the **first chapter is Hollowmere**. Original story, names and 
 BO3 main quests were not researched for this (they are map scripts and nothing is copied); the shape is a generic
 "guided objectives + finale" mission.
 
+> **Update D-130 (2026-12-10), story v3:** steps in `StoryConfig` may also have `act`, `talk`, `mid`, `beats`, `music`,
+> `checkpoint`, `when`; new kinds `choice`, `stalk`, `escape`. Server: `StoryService` (events `act`, `say`, `beat`,
+> `choice`, `chosen`; remote `Story.Choice`, 1 or 2, one vote per player, only while open). Client: `StoryDirector`.
+> Cutscene shots have `roll`, `hand`, `dof`, `fov2`, `snap`; fx `impact`, `slam`, `shoot`, `burst`, `riser`, `black`, `music`.
+> Studio testing: `ServerStorage.StoryDevSkip:Fire()` finishes the current step.
+
 > **Update D-128 (2026-12-07):** three chapters (Hollowmere, Zone-7, Ashfall Depot), 3D cutscenes (`CutsceneConfig`,
 > `CutsceneService`, `client/Story/*`), new mission kinds (terminals, hold, carry, hunt), Blood rewards per mission, squad
 > XP bonus. The whole arc: 1911 the Abbot finds the Heart under Hollowmere, it splits, one half falls on the hill that

@@ -281,6 +281,16 @@ local function makeState(model: Model, fx: string, atomParent: Instance?): State
 		end
 	end
 	local s = math.max(size.X, size.Y, size.Z, 0.5)
+	-- your own gun sits a stud from your eyes: the full particle show would white out a quarter of the screen
+	local cam = workspace.CurrentCamera
+	if cam and model:IsDescendantOf(cam) then
+		for _, d in model:GetDescendants() do
+			if d:IsA("ParticleEmitter") and d.Name == "CamoFx" then
+				d.Rate *= 0.3
+				d.Brightness *= 0.5
+			end
+		end
+	end
 	local atoms: { Atom } = {}
 	if fx == "hell" or fx == "goat" then
 		for i = 1, ATOMS do
@@ -362,9 +372,9 @@ local function pieceStep(st: State, t: number)
 	local l = st.pieceLight
 	if l then
 		if st.fx == "storm" then
-			l.Brightness = if math.random() < 0.12 then 6 else 1.2
+			l.Brightness = if math.random() < 0.12 then 2 else 0.4
 		elseif st.fx == "fire" then
-			l.Brightness = 2 + math.sin(t * 7) * 0.6 + math.sin(t * 13) * 0.4
+			l.Brightness = 0.6 + math.sin(t * 7) * 0.2 + math.sin(t * 13) * 0.12
 		end
 	end
 end
@@ -463,7 +473,7 @@ local function colorStep(st: State, t: number)
 		end
 		local l = st.light
 		if l then
-			l.Brightness = 2 + 2 * pulse
+			l.Brightness = 0.5 + 0.6 * pulse
 			l.Color = goatColor(t * 0.25)
 		end
 	elseif st.fx == "void" then
@@ -518,7 +528,7 @@ local function colorStep(st: State, t: number)
 		end
 		local l = st.light
 		if l then
-			l.Brightness = 1.2 + 1.6 * pulse
+			l.Brightness = 0.4 + 0.5 * pulse
 		end
 	end
 end

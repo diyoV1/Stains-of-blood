@@ -20,6 +20,8 @@ local Workspace = game:GetService("Workspace")
 local Cutscene = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CutsceneConfig"))
 local ActorRig = require(script.Parent:WaitForChild("ActorRig"))
 local CutsceneSets = require(script.Parent:WaitForChild("CutsceneSets"))
+local MusicController = require(script.Parent.Parent:WaitForChild("MusicController")) -- D-131
+local SoundConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SoundConfig"))
 local C, L = Cutscene.config, Cutscene.logic
 
 local CutscenePlayer = {}
@@ -38,6 +40,8 @@ type Live = {
 	shake: number,
 	shakeUntil: number,
 	alarmUntil: number,
+	punchAt: number, -- D-130: clock of the last impact (the view kicks in)
+	shooters: { { a: string, untilT: number, nextT: number } },
 }
 
 local started = false
@@ -50,9 +54,11 @@ local gui: ScreenGui
 local ui: { [string]: any } = {}
 local saved: { any } = {}
 local hiddenGuis: { ScreenGui } = {}
+local mutedFx: { PostEffect } = {}
 local heldCamera: { Instance } = {}
 local holdStart: number? = nil
 local voted = false
+local fxParts: { [string]: any } = {} -- D-130: the film look (colour grade, soft focus, bloom) while a scene plays
 
 local function v3(a: { number }): Vector3
 	return Vector3.new(a[1], a[2], a[3])
@@ -138,6 +144,20 @@ local function buildGui()
 		Color3.fromRGB(245, 240, 232)
 	)
 	ui.line.ZIndex = 4
+	local maxText = Instance.new("UITextSizeConstraint")
+	maxText.MaxTextSize = 34
+	maxText.Parent = ui.line
+	ui.slam = label(
+		gui,
+		"Slam",
+		UDim2.fromScale(0.9, 0.2),
+		UDim2.fromScale(0.5, 0.5),
+		Enum.Font.GothamBlack,
+		Color3.fromRGB(245, 235, 225)
+	)
+	ui.slam.ZIndex = 6
+	ui.slam.TextTransparency = 1
+	ui.slam.TextStrokeTransparency = 1
 	local titleBox = Instance.new("Frame")
 	titleBox.Name = "Title"
 	titleBox.BackgroundTransparency = 1
@@ -254,12 +274,46 @@ local function takeOver()
 		FogEnd = Lighting.FogEnd,
 		FogStart = Lighting.FogStart,
 		Brightness = Lighting.Brightness,
+		ExposureCompensation = Lighting.ExposureCompensation,
 		atmo = atmo,
 	} :: any
 	if atmo then
 		atmo.Parent = nil
 	end
 	-- the weapon view and anything else held in front of the camera
+	-- the map's own colour grade is made for play: off while a film runs
+	table.clear(mutedFx)
+	for _, e in Lighting:GetChildren() do
+		if e:IsA("PostEffect") and e.Enabled then
+			e.Enabled = false
+			table.insert(mutedFx, e)
+		end
+	end
+	-- the key light: hangs over what the camera looks at, so faces read on every set
+	local key = Instance.new("Part")
+	key.Name = "SoB_CutKey"
+	key.Anchored, key.CanCollide, key.CanQuery, key.CanTouch = true, false, false, false
+	key.Transparency = 1
+	key.Size = Vector3.one * 0.2
+	local keyLight = Instance.new("PointLight")
+	keyLight.Color = Color3.fromRGB(190, 205, 255)
+	keyLight.Range, keyLight.Brightness, keyLight.Shadows = 50, 0.45, false
+	keyLight.Parent = key
+	key.Parent = Workspace
+	local grade = Instance.new("ColorCorrectionEffect")
+	grade.Name = "SoB_CutGrade"
+	grade.Contrast, grade.Saturation = 0.14, -0.08
+	grade.Parent = Lighting
+	local dof = Instance.new("DepthOfFieldEffect")
+	dof.Name = "SoB_CutFocus"
+	dof.Enabled = false
+	dof.InFocusRadius, dof.NearIntensity, dof.FarIntensity = 3.5, 0.25, 0.55
+	dof.Parent = Lighting
+	local bloom = Instance.new("BloomEffect")
+	bloom.Name = "SoB_CutBloom"
+	bloom.Intensity, bloom.Size, bloom.Threshold = 0.35, 20, 1.8
+	bloom.Parent = Lighting
+	fxParts = { grade = grade, dof = dof, bloom = bloom, key = key }
 	local cam = Workspace.CurrentCamera
 	table.clear(heldCamera)
 	if cam then
@@ -304,6 +358,19 @@ local function giveBack()
 	end
 	active = false
 	dropLive()
+	for _, e in fxParts do
+		e:Destroy()
+	end
+	fxParts = {}
+	for _, e in mutedFx do
+		if e.Parent then
+			e.Enabled = true
+		end
+	end
+	table.clear(mutedFx)
+	MusicController.set("cutscene", nil)
+	ui.slam.TextTransparency, ui.slam.TextStrokeTransparency = 1, 1
+	ui.flash.BackgroundTransparency = 1
 	gui.Enabled = false
 	for _, g in hiddenGuis do
 		if g.Parent then
@@ -323,6 +390,7 @@ local function giveBack()
 		Lighting.FogEnd = s.FogEnd
 		Lighting.FogStart = s.FogStart
 		Lighting.Brightness = s.Brightness
+		Lighting.ExposureCompensation = s.ExposureCompensation
 		if s.atmo then
 			s.atmo.Parent = Lighting
 		end
@@ -365,7 +433,13 @@ local function applyLighting(setId: string)
 		return
 	end
 	Lighting.ClockTime = s.clock
-	Lighting.Ambient = Color3.fromRGB(s.ambient[1], s.ambient[2], s.ambient[3])
+	-- film night, not real night: you must always see the faces
+	Lighting.Ambient = Color3.fromRGB(
+		math.min(s.ambient[1] * 1.9, 190),
+		math.min(s.ambient[2] * 1.9, 190),
+		math.min(s.ambient[3] * 1.9, 190)
+	)
+	Lighting.ExposureCompensation = s.exposure or 0.6
 	Lighting.OutdoorAmbient = Lighting.Ambient
 	Lighting.FogColor = Color3.fromRGB(s.fog[1], s.fog[2], s.fog[3])
 	Lighting.FogStart = 10
@@ -387,20 +461,34 @@ local function load(index: number)
 	applyLighting(scene.set)
 	local actors: { [string]: ActorRig.Actor } = {}
 	local squadN = 0
+	-- D-130: if anybody in the squad aims in this scene, they all carry a gun
+	local armed = false
+	for _, act in scene.acts do
+		if act.pose == "aim" and string.sub(act.a, 1, 5) == "squad" then
+			armed = true
+		end
+	end
+	for _, def in scene.actors do
+		if def.rig == "squad" and def.pose == "aim" then
+			armed = true
+		end
+	end
+	if scene.music then
+		MusicController.set("cutscene", scene.music)
+	end
 	for _, def in scene.actors do
 		local idx: number? = nil
 		if def.rig == "squad" then
 			squadN += 1
 			idx = tonumber(string.match(def.id, "%d+")) or squadN
-			-- no player for this seat: no actor (a solo player sees only themself)
-			if idx > #Players:GetPlayers() then
-				continue
-			end
 		end
-		local a = ActorRig.new(def.rig, C.RIGS[def.rig], idx, C.RIGS.survivor)
+		local a = ActorRig.new(def.rig, C.RIGS[def.rig], idx, C.RIGS["survivor" .. (idx or 1)] or C.RIGS.survivor)
 		ActorRig.place(a, STAGE + v3(def.at), def.yaw or 0)
 		if def.pose then
 			a.pose, a.poseFrom = def.pose, def.pose
+		end
+		if def.rig == "squad" and armed then
+			ActorRig.giveProp(a, "gun")
 		end
 		if def.prop then
 			ActorRig.giveProp(a, def.prop)
@@ -425,6 +513,8 @@ local function load(index: number)
 		shake = 0,
 		shakeUntil = 0,
 		alarmUntil = 0,
+		punchAt = -10,
+		shooters = {},
 	}
 	liveIndex = index
 end
@@ -461,6 +551,65 @@ local function sound(speed: number, volume: number)
 	end)
 end
 
+-- D-130 ------------------------------------------------------------------------------------------ hits and gunfire
+
+-- A short burst of dust and sparks at a point.
+local function burst(at: Vector3, parent: Instance)
+	local p = Instance.new("Part")
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+	p.Transparency = 1
+	p.Size = Vector3.new(2, 3, 2)
+	p.Position = at
+	p.Parent = parent
+	for _, look in { { Color3.fromRGB(70, 40, 34), 1.8, 14 }, { Color3.fromRGB(255, 120, 50), 0.35, 30 } } do
+		local e = Instance.new("ParticleEmitter")
+		e.Texture = if look[2] :: number > 1
+			then "rbxasset://textures/particles/smoke_main.dds"
+			else "rbxasset://textures/particles/sparkles_main.dds"
+		e.Color = ColorSequence.new(look[1] :: Color3)
+		e.Size = NumberSequence.new(look[2] :: number, 0)
+		e.Lifetime = NumberRange.new(0.4, 1.1)
+		e.Speed = NumberRange.new(8, look[3] :: number)
+		e.SpreadAngle = Vector2.new(180, 180)
+		e.Acceleration = Vector3.new(0, -26, 0)
+		e.Rate = 0
+		e.Parent = p
+		e:Emit(26)
+	end
+	task.delay(1.5, function()
+		p:Destroy()
+	end)
+end
+
+local function gunshot(lv: Live, a: ActorRig.Actor)
+	local at = ActorRig.muzzle(a)
+	local p = Instance.new("Part")
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+	p.Shape = Enum.PartType.Ball
+	p.Size = Vector3.one * (0.6 + math.random() * 0.5)
+	p.Color = Color3.fromRGB(255, 220, 140)
+	p.Material = Enum.Material.Neon
+	p.CFrame = at
+	local l = Instance.new("PointLight")
+	l.Color, l.Range, l.Brightness = p.Color, 18, 4
+	l.Parent = p
+	p.Parent = lv.set or Workspace
+	task.delay(0.05, function()
+		p:Destroy()
+	end)
+	local s = Instance.new("Sound")
+	s.SoundId = SoundConfig.WEAPON_SETS.rifle.FIRE
+	s.Volume = 0.45
+	s.PlaybackSpeed = 0.95 + math.random() * 0.1
+	s.Parent = gui
+	s:Play()
+	task.delay(2, function()
+		s:Destroy()
+	end)
+	lv.shake = math.max(lv.shake, 0.25)
+	lv.shakeUntil = math.max(lv.shakeUntil, os.clock() + 0.08)
+end
+
 local function runFx(lv: Live, f: Cutscene.Fx, now: number, late: boolean)
 	local d = f.d or 0.5
 	if f.fx == "fade_in" then
@@ -481,13 +630,55 @@ local function runFx(lv: Live, f: Cutscene.Fx, now: number, late: boolean)
 		lv.shakeUntil = math.max(lv.shakeUntil, now + 0.25)
 		ui.tint.BackgroundTransparency = 0.7
 		tween(ui.tint, 0.5, { BackgroundTransparency = 1 })
-		sound(0.25, 0.8)
+		MusicController.sfx("boom", 0.6, 1.25)
+		task.delay(0.22, MusicController.sfx, "boom", 0.4, 1.4)
 	elseif f.fx == "bell" then
-		sound(0.18, 1)
-		task.delay(0.08, sound, 0.36, 0.5)
+		MusicController.sfx("bell", 0.9)
 	elseif f.fx == "ring" then
 		sound(1.3, 0.6)
 		task.delay(0.18, sound, 1.3, 0.6)
+	elseif f.fx == "impact" then
+		ui.flash.BackgroundTransparency = 0.1
+		tween(ui.flash, 0.35, { BackgroundTransparency = 1 })
+		lv.punchAt = now
+		lv.shake = 1.1
+		lv.shakeUntil = math.max(lv.shakeUntil, now + 0.4)
+		if fxParts.grade then
+			fxParts.grade.Contrast, fxParts.grade.Saturation = 0.9, -1
+			tween(fxParts.grade, 0.5, { Contrast = 0.14, Saturation = -0.08 })
+		end
+		MusicController.sfx("slam", 1)
+		MusicController.sfx("boom", 1, 0.7)
+	elseif f.fx == "slam" and f.text then
+		-- the word hits the screen: huge, snaps down to size, holds, fades
+		local w = ui.slam
+		w.Text = f.text
+		w.TextTransparency, w.TextStrokeTransparency = 0, 0.2
+		w.Size = UDim2.fromScale(1.6, 0.5)
+		TweenService:Create(
+			w,
+			TweenInfo.new(0.16, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+			{ Size = UDim2.fromScale(0.86, 0.17) }
+		):Play()
+		task.delay(math.max(0.4, d - 0.5), tween, w, 0.5, { TextTransparency = 1, TextStrokeTransparency = 1 })
+	elseif f.fx == "shoot" and f.a then
+		table.insert(lv.shooters, { a = f.a, untilT = now + d, nextT = now })
+	elseif f.fx == "burst" and f.a then
+		local a = lv.actors[f.a]
+		if a then
+			burst(ActorRig.chest(a), lv.set or Workspace)
+		end
+	elseif f.fx == "riser" or f.fx == "whisper" or f.fx == "roar" or f.fx == "sting" then
+		MusicController.sfx(f.fx, if f.fx == "whisper" then 1 else 0.8)
+	elseif f.fx == "black" then
+		ui.fade.BackgroundTransparency = 0
+		task.delay(d, function()
+			if live == lv then
+				ui.fade.BackgroundTransparency = 1
+			end
+		end)
+	elseif f.fx == "music" and f.text then
+		MusicController.set("cutscene", f.text)
 	elseif f.fx == "alarm" then
 		lv.alarmUntil = now + d
 	elseif f.fx == "title" and f.text then
@@ -587,15 +778,30 @@ local function frame(dt: number)
 	for _, a in lv.actors do
 		a:update(now)
 	end
+	for _, sh in lv.shooters do
+		local a = lv.actors[sh.a]
+		if a and now < sh.untilT and now >= sh.nextT then
+			sh.nextT = now + 0.1 + math.random() * 0.04
+			gunshot(lv, a)
+		end
+	end
 	-- camera
 	local si, alpha = L.shotAt(lv.scene, local_t)
 	local shot = lv.scene.shots[si]
-	local k = L.ease(alpha)
+	local k = if shot.snap then 1 - (1 - alpha) ^ 3 else L.ease(alpha)
 	local pos = v3(shot.from.pos):Lerp(v3(shot.to.pos), k)
 	local look = v3(shot.from.look):Lerp(v3(shot.to.look), k)
 	local cf = CFrame.lookAt(STAGE + pos, STAGE + look)
 	-- a slow handheld drift, plus shakes
-	cf *= CFrame.Angles(math.sin(now * 0.7) * 0.004, math.sin(now * 0.5) * 0.006, 0)
+	local hand = shot.hand or 1
+	if hand > 1 then
+		cf *= CFrame.new(math.noise(now * 2.6, 1) * 0.07 * hand, math.noise(now * 3.1, 2) * 0.09 * hand, 0) * CFrame.Angles(
+			math.noise(now * 3, 3) * 0.012 * hand,
+			math.noise(now * 2.4, 4) * 0.012 * hand,
+			math.noise(now * 2, 5) * 0.012 * hand
+		)
+	end
+	cf *= CFrame.Angles(math.sin(now * 0.7) * 0.004, math.sin(now * 0.5) * 0.006, math.rad(shot.roll or 0))
 	if now < lv.shakeUntil then
 		local s = lv.shake
 		cf *= CFrame.new((math.random() - 0.5) * s, (math.random() - 0.5) * s, 0) * CFrame.Angles(
@@ -605,7 +811,31 @@ local function frame(dt: number)
 		)
 	end
 	cam.CFrame = cf
-	cam.FieldOfView = shot.fov or 62
+	if fxParts.key then
+		fxParts.key.Position = STAGE + look:Lerp(pos, 0.45) + Vector3.new(2, 5, 0)
+		-- soft on close-ups, strong on wide shots
+		local kl = fxParts.key:FindFirstChildOfClass("PointLight")
+		if kl then
+			kl.Brightness = math.clamp((look - pos).Magnitude / 10, 0.2, 2)
+		end
+	end
+	-- some HUD cards switch themselves back on every frame
+	for _, g in player.PlayerGui:GetChildren() do
+		if g:IsA("ScreenGui") and g ~= gui and g.Enabled then
+			g.Enabled = false
+			if not table.find(hiddenGuis, g) then
+				table.insert(hiddenGuis, g)
+			end
+		end
+	end
+	local fov = shot.fov or 62
+	fov += ((shot.fov2 or fov) - fov) * k
+	-- an impact kicks the view in and lets it go
+	cam.FieldOfView = math.clamp(fov - 12 * math.max(0, 1 - (now - lv.punchAt) / 0.35), 15, 100)
+	if fxParts.dof then
+		fxParts.dof.Enabled = shot.dof ~= nil
+		fxParts.dof.FocusDistance = (look - pos).Magnitude
+	end
 	-- alarm: red pulse
 	if now < lv.alarmUntil then
 		ui.tint.BackgroundTransparency = 0.75 + 0.2 * math.cos(now * 6)
@@ -625,7 +855,8 @@ local function frame(dt: number)
 	if line then
 		local who = L.speaker(line.who, squadNames())
 		ui.speaker.Text = who
-		ui.line.Text = line.text
+		ui.line.Text = L.fill(line.text, squadNames())
+		ui.line.MaxVisibleGraphemes = math.floor((local_t - line.t) * 48) + 1
 		ui.line.Font = if who == "" then Enum.Font.SourceSansItalic else Enum.Font.GothamMedium
 		ui.speaker.TextColor3 = if string.find(line.who, "{squad", 1, true)
 			then Color3.fromRGB(120, 200, 255)
