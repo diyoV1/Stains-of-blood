@@ -775,7 +775,7 @@ function MenuController.start()
 			},
 			{
 				title = "Story",
-				body = "Three chapters. Your squad, your choices, and the thing that rings the bell.",
+				body = "Four chapters. Your squad, your choices, and the thing that rings the bell.",
 				color = Color3.fromRGB(150, 10, 10),
 			},
 		},
@@ -828,7 +828,11 @@ function MenuController.start()
 					local remote = select and select:FindFirstChild("Choose")
 					local chapter = StoryConfig.CHAPTERS[storyChapter] or StoryConfig.CHAPTERS[1]
 					if remote and remote:IsA("RemoteEvent") then
-						remote:FireServer(chapter.map, chosenDifficulty, StoryConfig.MODE_ID)
+						remote:FireServer(
+							StoryConfig.logic.mapKey(chapter.number),
+							chosenDifficulty,
+							StoryConfig.MODE_ID
+						)
 					end
 					startWhenReady(string.format("Chapter %d: %s...", chapter.number, chapter.name))
 					return
@@ -846,6 +850,7 @@ function MenuController.start()
 
 	-- D-107 STORY: chapter cards, then the difficulty
 	local storyPanel: CardPanel.Panel? = nil
+	local storyProgress = ""
 	openStory = function()
 		player:SetAttribute("ChosenMode", "story")
 		local select = ReplicatedStorage:FindFirstChild("MapSelect")
@@ -853,19 +858,44 @@ function MenuController.start()
 			startWhenReady(nil) -- this server already plays a map: join it
 			return
 		end
+		-- D-139: chapters open one after another; built again when the saved progress arrives or changes
+		local done = StoryConfig.logic.doneFor(player)
+		local progress = ""
+		for n in StoryConfig.CHAPTERS do
+			progress ..= if StoryConfig.logic.unlocked(n, done) then "1" else "0"
+		end
+		if storyPanel and storyProgress ~= progress then
+			(storyPanel :: CardPanel.Panel).destroy()
+			storyPanel = nil
+		end
+		storyProgress = progress
 		if storyPanel == nil then
 			local cards: { CardPanel.Card } = {}
-			local chapterColors =
-				{ Color3.fromRGB(170, 20, 20), Color3.fromRGB(40, 150, 60), Color3.fromRGB(220, 90, 30) }
+			local chapterColors = {
+				Color3.fromRGB(170, 20, 20),
+				Color3.fromRGB(40, 150, 60),
+				Color3.fromRGB(220, 90, 30),
+				Color3.fromRGB(150, 180, 220),
+			}
 			for n, c in StoryConfig.CHAPTERS do
-				local done = player:GetAttribute("Life_Story" .. n)
+				local finished = player:GetAttribute("Life_Story" .. n)
+				local open = StoryConfig.logic.unlocked(n, done)
+				-- the owner may play any chapter (D-111), but still sees which ones are locked for players
+				local before = player:GetAttribute("Life_Story" .. (n - 1))
+				local lockedForPlayers = n > 1 and not (type(before) == "number" and before >= 1)
 				table.insert(cards, {
 					title = string.format("Chapter %d: %s", n, c.name),
-					body = c.blurb .. (if type(done) == "number" and done >= 1 then "  (COMPLETED)" else ""),
+					body = if open then c.blurb else string.format("Finish chapter %d to open this one.", n - 1),
+					disabled = not open,
+					tag = if not open
+						then "LOCKED"
+						elseif lockedForPlayers then "LOCKED (OWNER: OPEN)"
+						elseif type(finished) == "number" and finished >= 1 then "COMPLETED"
+						else nil,
 					color = chapterColors[n] or Color3.fromRGB(120, 30, 30),
 				})
 			end
-			storyPanel = CardPanel.new(scaled, deps, "STORY", cards, #cards, function(k: number)
+			storyPanel = CardPanel.new(scaled, deps, "STORY", cards, 2, function(k: number)
 				if StoryConfig.CHAPTERS[k] == nil then
 					return
 				end

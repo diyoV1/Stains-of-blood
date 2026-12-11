@@ -17,6 +17,7 @@ export type Profile = {
 	Story1: number, -- D-107: 1 = STORY chapter 1 finished
 	Story2: number, -- D-126: 1 = STORY chapter 2 finished
 	Story3: number, -- D-128: 1 = STORY chapter 3 finished
+	Story4: number, -- D-139: 1 = STORY chapter 4 finished
 	Banner: number, -- D-109: equipped banner id (BannerConfig; 0 = default)
 	SoulSeals: number, -- 2026-12-06: 1 = the Soul Seals mission finished (GOAT camo, with rank 60)
 	Prestige: number, -- D-134: times the rank was started over
@@ -39,6 +40,7 @@ local FIELDS = {
 	"Story1",
 	"Story2",
 	"Story3",
+	"Story4",
 	"Banner",
 	"SoulSeals",
 	"Lore",
@@ -68,6 +70,7 @@ local ProfileConfig = {
 		{ key = "story_1", name = "The Hollow Bell", id = 0, stat = "Story1", atLeast = 1 }, -- D-107
 		{ key = "story_2", name = "The Beating Core", id = 0, stat = "Story2", atLeast = 1 }, -- D-128
 		{ key = "story_3", name = "The Last Heartbeat", id = 0, stat = "Story3", atLeast = 1 }, -- D-128
+		{ key = "story_4", name = "Zero", id = 0, stat = "Story4", atLeast = 1 }, -- D-139
 	} :: { Badge },
 	-- D-098 XP and ranks (20-step list item 7). XP is saved with the profile. Sources: 1 XP per POINTS_PER_XP points
 	-- earned in a game (kills, repairs, revives, bosses, secrets... anything that pays points; spending and penalties
@@ -102,6 +105,7 @@ function Logic.defaults(): Profile
 		Story1 = 0,
 		Story2 = 0,
 		Story3 = 0,
+		Story4 = 0,
 		SoulSeals = 0,
 		Banner = 0,
 		Lore = 0,

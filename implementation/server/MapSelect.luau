@@ -118,9 +118,22 @@ function MapSelect.resolve(): string?
 	local difficulty = DifficultyConfig.DEFAULT
 	local storyChapter: number? = nil
 	-- One choice, from the menu remote or from a lobby ticket (D-117). Returns whether it was taken.
-	local function tryChoose(id: any, wanted: any, mode: any): boolean
-		if chosen ~= nil or type(id) ~= "string" or #id > 64 then
+	-- `who` picked it: a locked story chapter is refused, or swapped for their furthest one (`swap`, lobby tickets).
+	local function tryChoose(key: any, wanted: any, mode: any, who: Player?, swap: boolean?): boolean
+		if chosen ~= nil or type(key) ~= "string" or #key > 64 then
 			return false
+		end
+		local id: string, wantChapter: number? = StoryConfig.logic.splitKey(key) -- D-139 "Hollowmere#4"
+		local chapter = StoryConfig.logic.chapterFor(id, mode, wantChapter)
+		if chapter and who then
+			local open = StoryConfig.logic.allowed(chapter, StoryConfig.logic.doneFor(who))
+			if open ~= chapter then
+				if not swap then
+					return false
+				end
+				chapter = open
+				id = StoryConfig.CHAPTERS[open].map
+			end
 		end
 		local entry = maps:FindFirstChild(id)
 		if entry == nil or entry:FindFirstChild("Map") == nil then
@@ -136,7 +149,7 @@ function MapSelect.resolve(): string?
 			ReplicatedStorage:SetAttribute(DeathmatchConfig.RULES_ATTRIBUTE, wanted)
 		end
 		-- D-107: STORY mode (3rd argument "story"); only for the chapter's own map, anything else plays normal rounds
-		storyChapter = StoryConfig.logic.chapterFor(id, mode, nil)
+		storyChapter = chapter
 		signal:Fire()
 		return true
 	end
@@ -161,8 +174,14 @@ function MapSelect.resolve(): string?
 			end
 			local parts = {}
 			for _, e in list do
-				if count[e.id] then
-					table.insert(parts, e.name .. " " .. count[e.id])
+				local votes = 0
+				for key, k in count do
+					if (StoryConfig.logic.splitKey(key)) == e.id then
+						votes += k
+					end
+				end
+				if votes > 0 then
+					table.insert(parts, e.name .. " " .. votes)
 				end
 			end
 			local left = math.ceil((voteEnds :: number) - os.clock())
@@ -182,7 +201,7 @@ function MapSelect.resolve(): string?
 		local winner = LiveConfig.logic.mapWinner(voted, first)
 		for _, b in ballots do
 			if b.id == winner then
-				tryChoose(b.id, b.wanted, b.mode)
+				tryChoose(b.id, b.wanted, b.mode) -- the chapter was checked when the ballot was cast
 				return
 			end
 		end
@@ -195,12 +214,20 @@ function MapSelect.resolve(): string?
 		end
 		lastTry[player] = now
 		if #Players:GetPlayers() < 2 then
-			tryChoose(id, wanted, mode)
+			tryChoose(id, wanted, mode, player)
 			return
 		end
-		local entry = if type(id) == "string" and #id <= 64 then maps:FindFirstChild(id) else nil
-		if chosen ~= nil or entry == nil or entry:FindFirstChild("Map") == nil then
+		if chosen ~= nil or type(id) ~= "string" or #id > 64 then
 			return
+		end
+		local mapId, wantChapter = StoryConfig.logic.splitKey(id)
+		local entry = maps:FindFirstChild(mapId)
+		if entry == nil or entry:FindFirstChild("Map") == nil then
+			return
+		end
+		local chapter = StoryConfig.logic.chapterFor(mapId, mode, wantChapter)
+		if chapter and not StoryConfig.logic.unlocked(chapter, StoryConfig.logic.doneFor(player)) then
+			return -- D-139
 		end
 		ballots[player] = { id = id, wanted = wanted, mode = mode }
 		if voteEnds == nil then
@@ -214,11 +241,17 @@ function MapSelect.resolve(): string?
 		isDifficulty = DifficultyConfig.logic.isValid,
 		isRules = DeathmatchConfig.logic.isRules,
 		isStoryMap = function(m: string): boolean
-			return StoryConfig.logic.chapterFor(m, StoryConfig.MODE_ID, nil) ~= nil
+			local map, n = StoryConfig.logic.splitKey(m)
+			return StoryConfig.logic.chapterFor(map, StoryConfig.MODE_ID, n) ~= nil
 		end,
 	}
 	for _, e in list do
 		known.mapMode[e.id] = if (e :: any).mode == "Deathmatch" then "Deathmatch" else "Zombies"
+	end
+	for n, c in StoryConfig.CHAPTERS do -- D-139: chapters that share a map ("Hollowmere#4")
+		if known.mapMode[c.map] then
+			known.mapMode[StoryConfig.logic.mapKey(n)] = known.mapMode[c.map]
+		end
 	end
 	local function readTicket(player: Player)
 		if chosen ~= nil then
@@ -231,7 +264,17 @@ function MapSelect.resolve(): string?
 			return
 		end
 		local ticket = MatchTicket.validate((data :: any)[LobbyConfig.TICKET_KEY], known)
-		if ticket and tryChoose(MatchTicket.toChoice(ticket, StoryConfig.MODE_ID)) then
+		if ticket == nil then
+			return
+		end
+		if ticket.mode == "Story" then -- the saved progress decides which chapters are open
+			local giveUp = os.clock() + 10
+			while player.Parent and player:GetAttribute("Life_Story1") == nil and os.clock() < giveUp do
+				task.wait(0.25)
+			end
+		end
+		local key, opt, modeArg = MatchTicket.toChoice(ticket, StoryConfig.MODE_ID)
+		if tryChoose(key, opt, modeArg, player, true) then
 			folder:SetAttribute("FromLobby", true)
 			if ticket.p then
 				ReplicatedStorage:SetAttribute("PartyId", ticket.p) -- ReturnService sends the party back together

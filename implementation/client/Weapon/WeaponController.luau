@@ -189,6 +189,10 @@ local function attrNumber(name: string): number?
 end
 
 local function isAlive(): boolean
+	local turned = player:GetAttribute("Turned")
+	if turned == "husk" or turned == "boss" then -- D-139: claws, not guns
+		return false
+	end
 	local life = player:GetAttribute("LifeState")
 	if life ~= nil and life ~= "Alive" and life ~= "Downed" then -- 2026-12-05: downed players shoot their pistol
 		return false

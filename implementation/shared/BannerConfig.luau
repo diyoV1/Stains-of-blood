@@ -259,7 +259,7 @@ local B: { Banner } = {
 		name = "The Last Heartbeat",
 		legendary = true,
 		need = { fact = "Story3", atLeast = 1 },
-		hint = "Finish the whole story (chapter 3)",
+		hint = "Finish story chapter 3",
 		colors = { { 255, 120, 40 }, { 140, 10, 14 }, { 20, 4, 4 } },
 		rotation = 0,
 		motif = "♥",
@@ -316,7 +316,18 @@ local BannerConfig = {
 	REMOTE = "BannerEquip", -- C->S (id: number), ReplicatedStorage
 	BANNERS = B,
 	-- facts the server / client read from Player attributes: Life_<stat> (ProfileService) and Rank
-	STAT_FACTS = { "Kills", "Headshots", "Revives", "Games", "Victories", "HighestRound", "Story1", "Story2", "Story3" },
+	STAT_FACTS = {
+		"Kills",
+		"Headshots",
+		"Revives",
+		"Games",
+		"Victories",
+		"HighestRound",
+		"Story1",
+		"Story2",
+		"Story3",
+		"Story4",
+	},
 }
 
 local Logic = {}

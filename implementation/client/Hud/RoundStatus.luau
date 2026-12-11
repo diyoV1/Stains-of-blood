@@ -28,6 +28,9 @@ local function text(folder: Instance): string
 	if state == "Starting" then
 		return string.format("FIRST ROUND IN %d", left)
 	elseif state == "Active" then
+		if ReplicatedStorage:GetAttribute("StoryQuiet") == true then
+			return "" -- D-139: there is nothing left to count
+		end
 		local zombies = folder:GetAttribute("ZombiesLeft")
 		return if type(zombies) == "number" then string.format("ZOMBIES LEFT %d", zombies) else ""
 	elseif state == "Intermission" then

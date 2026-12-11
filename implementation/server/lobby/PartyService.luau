@@ -43,11 +43,15 @@ local known: MatchTicket.Known = {
 	isDifficulty = DifficultyConfig.logic.isValid,
 	isRules = DeathmatchConfig.logic.isRules,
 	isStoryMap = function(m: string): boolean
-		return StoryConfig.logic.chapterFor(m, StoryConfig.MODE_ID, nil) ~= nil
+		local map, n = StoryConfig.logic.splitKey(m)
+		return StoryConfig.logic.chapterFor(map, StoryConfig.MODE_ID, n) ~= nil
 	end,
 }
 for _, m in LobbyConfig.MAPS do
 	known.mapMode[m.id] = m.mapMode
+end
+for n in StoryConfig.CHAPTERS do -- D-139: chapters that share a map
+	known.mapMode[StoryConfig.logic.mapKey(n)] = "Zombies"
 end
 PartyService.known = known
 
@@ -252,6 +256,14 @@ local function handle(player: Player, action: any, a: any, b: any, c: any)
 			if ticket == nil then
 				tell(player, "That map does not fit that mode.")
 				return
+			end
+			if a == "Story" then -- D-139
+				local map, n = StoryConfig.logic.splitKey(ticket.map)
+				local chapter = StoryConfig.logic.chapterFor(map, StoryConfig.MODE_ID, n)
+				if chapter and not StoryConfig.logic.unlocked(chapter, StoryConfig.logic.doneFor(player)) then
+					tell(player, "Finish chapter " .. (chapter - 1) .. " first.")
+					return
+				end
 			end
 			pick.map, pick.opt = ticket.map, ticket.opt
 		end

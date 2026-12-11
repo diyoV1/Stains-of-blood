@@ -283,6 +283,10 @@ local function makeThrower(spec: Spec)
 
 	local function alive(): boolean
 		local life = player:GetAttribute("LifeState")
+		local turned = player:GetAttribute("Turned")
+		if turned == "husk" or turned == "boss" then -- D-139
+			return false
+		end
 		return (life == nil or life == "Alive") and player:GetAttribute("MenuOpen") ~= true
 	end
 

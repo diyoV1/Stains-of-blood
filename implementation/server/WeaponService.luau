@@ -132,6 +132,10 @@ local function isAlive(player: Player): (boolean, Humanoid?)
 	if humanoid == nil or humanoid.Health <= 0 then
 		return false, nil
 	end
+	local turned = player:GetAttribute("Turned")
+	if turned == "husk" or turned == "boss" then -- D-139: claws, not guns
+		return false, nil
+	end
 	local life = player:GetAttribute("LifeState")
 	if life ~= nil and life ~= "Alive" and life ~= "Downed" then -- 2026-12-05: downed players shoot their pistol
 		return false, nil

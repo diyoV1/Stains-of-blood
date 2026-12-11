@@ -227,7 +227,7 @@ local ITEMS: { Item } = {
 		rarity = "LEGENDARY",
 		blurb = "Burned the Heart in the Ashfall furnace.",
 		need = { fact = "Story3", atLeast = 1 },
-		hint = "Finish the whole story",
+		hint = "Finish story chapter 3",
 	},
 	{
 		id = "title_bellringer",

@@ -28,6 +28,11 @@
 --   escape      the place is coming down: reach the exit (an open zone) within `time` s or go down
 --   Any step may also carry: `act` (big act card), `talk` / `mid` (spoken lines at the start / half way through),
 --   `beats` (things that happen in the world: blackout, quake, whisper, apparition, lightning, roar, heart, swarm),
+--   D-139 (owner 2026-12-11, Chapter 4):
+--   memory      `spots` quiet things to find and hold F on; each one says its lines
+--   turned      the players are the monster: fight `fight` ("husk" | "boss"), TurnedService / TurnedConfig
+--   Any step may carry `quiet` (no zombies at all) and `turned` ("fever" | "husk" | "boss": what the players are);
+--   hunt may carry `lone` (one weak, slow, plain zombie).
 --   `checkpoint` (a wipe resumes here), `when` (only played if that choice was made), `music` (MusicConfig key).
 -- Each step: id, kind, title (the goal line + phone), texts (sent by the contact when the step starts).
 -- Pure data + rules, no Roblox APIs (Lune: Story.spec).
@@ -41,6 +46,7 @@ export type Choice = {
 	replies: { Talk }, -- what is said after each
 	rewards: { number }?, -- Blood to everyone for each
 }
+export type Spot = { label: string, action: string, look: string, say: { Talk } } -- look: candle | can | radio | map | letter
 export type Step = {
 	id: string,
 	kind: string,
@@ -66,6 +72,12 @@ export type Step = {
 	checkpoint: boolean?,
 	when: { id: string, is: number }?,
 	choice: Choice?,
+	spots: { Spot }?, -- memory
+	fight: string?, -- turned
+	quiet: boolean?,
+	light: string?, -- "dusk" | "dawn"
+	turned: string?,
+	lone: boolean?, -- hunt
 	music: string?,
 }
 export type Chapter = {
@@ -961,6 +973,364 @@ local CHAPTER_3: Chapter = {
 	},
 }
 
+local CHAPTER_4: Chapter = {
+	number = 4,
+	name = "The Last One",
+	map = "Hollowmere",
+	contact = "WREN",
+	blurb = "The Heart is ash. The dead are almost gone. Go home, light the candles, count to zero. The last chapter.",
+	xp = 12000,
+	sigilGroups = {},
+	steps = {
+		{
+			id = "prologue",
+			kind = "cutscene",
+			title = "The last two hundred",
+			scenes = { "c4_count" },
+			texts = {},
+		},
+		{
+			id = "arrival",
+			kind = "intro",
+			title = "Answer the phone",
+			wait = 12,
+			texts = {
+				"It's Wren. I'm in the bell tower with the radio.",
+				"They're counting down. Two hundred and six of them left. In the whole world.",
+				"And they're ALL walking here. Last time. Let's finish it.",
+			},
+		},
+		{
+			id = "last_horde",
+			act = "ACT I|THE LAST TWO HUNDRED",
+			music = "hunt",
+			talk = say(
+				"DIEGO",
+				"Two hundred. We used to do two hundred before breakfast.",
+				"RUTH",
+				"Then let's not be late for it.",
+				A,
+				"Stay close. Nobody dies on the last night."
+			),
+			mid = say("WREN", "Radio says forty. FORTY left on the whole planet!"),
+			beats = { { at = 30, beat = "roar" }, { at = 60, beat = "swarm", n = 8 } },
+			kind = "round",
+			round = 5,
+			reward = 2500,
+			title = "Break the last horde (reach round 5)",
+			texts = { "Here they come. Every one that's left." },
+		},
+		{
+			id = "quiet",
+			light = "dusk",
+			kind = "cutscene",
+			title = "Ninety days later",
+			scenes = { "c4_quiet" },
+			quiet = true,
+			texts = {},
+		},
+		{
+			id = "candles",
+			light = "dusk",
+			act = "ACT II|ZERO",
+			checkpoint = true,
+			quiet = true,
+			music = "sad",
+			kind = "memory",
+			reward = 1500,
+			title = "Light a candle for each of the lost",
+			texts = {
+				"The radio has said zero for nine days. Come outside. You won't need the gun.",
+				"We never buried anybody. We never had time. We have time now.",
+			},
+			spots = {
+				{
+					label = "A candle for Elias",
+					action = "Light it",
+					look = "candle",
+					say = say(
+						"RUTH",
+						"Elias Crane. Thirty years he rang that bell, so nobody would hear it ring by itself."
+					),
+				},
+				{
+					label = "A candle for Doctor Vask",
+					action = "Light it",
+					look = "candle",
+					say = say(
+						"DIEGO",
+						"Vask. He fed people to a machine. Light it anyway. That's the difference between him and us."
+					),
+				},
+				{
+					label = "A candle for Marta",
+					action = "Light it",
+					look = "candle",
+					say = say(
+						"WREN",
+						"Marta. She stayed on the line for a hundred years so that somebody would pick up."
+					),
+				},
+				{
+					label = "A candle for the last train",
+					action = "Light it",
+					look = "candle",
+					say = say(
+						"RUTH",
+						"Everybody on that train. We never learned their names. So we'll just say: we saw you."
+					),
+				},
+				{
+					label = "A candle for the first one",
+					action = "Light it",
+					look = "candle",
+					say = say(A, "And the first one I ever shot. I looked at the face. I still see the face."),
+				},
+			},
+		},
+		{
+			id = "supper",
+			light = "dusk",
+			quiet = true,
+			music = "calm",
+			kind = "memory",
+			reward = 1500,
+			title = "Bring something to the last supper",
+			texts = { "Diego's making dinner. He says everyone brings one thing. He's very serious about it." },
+			spots = {
+				{
+					label = "The last can of peaches",
+					action = "Take it",
+					look = "can",
+					say = say(
+						"DIEGO",
+						"PEACHES! The last can in the valley! I would have died for that can. I nearly did. Twice."
+					),
+				},
+				{
+					label = "Ruth's radio",
+					action = "Take it",
+					look = "radio",
+					say = say("RUTH", "It only plays one song now. Leave it on. I like the song."),
+				},
+				{
+					label = "Wren's map",
+					action = "Take it",
+					look = "map",
+					say = say(
+						"WREN",
+						"Four hundred miles to the sea. I drew the line myself. There's nothing in the way any more."
+					),
+				},
+			},
+		},
+		{
+			id = "after_choice",
+			light = "dusk",
+			quiet = true,
+			kind = "choice",
+			time = 25,
+			title = "What comes after",
+			music = "calm",
+			texts = {},
+			talk = say("WREN", "Hey. When you wake up tomorrow, and there's nothing left to kill. What do you want?"),
+			choice = {
+				id = "after",
+				prompt = "Wren is asking what you want, now that it's over.",
+				options = { "TO SEE THE SEA", "TO SLEEP" },
+				replies = {
+					{ who = "WREN", text = "Then that's where we're going. First light. I'm holding you to it." },
+					{ who = "WREN", text = "Then sleep. I'll keep watch. I always keep watch." },
+				},
+			},
+		},
+		{
+			id = "one_scene",
+			light = "dusk",
+			quiet = true,
+			kind = "cutscene",
+			title = "The count",
+			scenes = { "c4_one" },
+			texts = {},
+		},
+		{
+			id = "last_one",
+			act = "ACT III|ONE",
+			checkpoint = true,
+			quiet = true,
+			music = "dread",
+			kind = "hunt",
+			name = "THE LAST ONE",
+			lone = true,
+			health = 2,
+			reward = 3000,
+			title = "Find the last one",
+			talk = say(
+				"RUTH",
+				"One left. On the whole Earth. And it's HERE?",
+				"DIEGO",
+				"It walked home. They all walk home.",
+				"WREN",
+				"...Make it quick. Whoever it was, make it quick."
+			),
+			texts = { "It's close. I can hear it dragging its feet." },
+		},
+		{
+			id = "bite_scene",
+			quiet = true,
+			kind = "cutscene",
+			title = "The last bite on Earth",
+			scenes = { "c4_bite" },
+			texts = {},
+		},
+		{
+			id = "letters",
+			quiet = true,
+			turned = "fever",
+			music = "sad",
+			kind = "memory",
+			reward = 1000,
+			title = "Say goodbye while you still can",
+			texts = {
+				"You went quiet. Are you coming to the fire?",
+				"Diego saved you the last peach. He's being weird about it. Come on.",
+			},
+			beats = {
+				{ at = 8, beat = "heart" },
+				{ at = 22, beat = "whisper", text = "HUNGRY" },
+				{ at = 40, beat = "heart" },
+				{ at = 55, beat = "blackout" },
+			},
+			spots = {
+				{
+					label = "A letter to Diego",
+					action = "Write it",
+					look = "letter",
+					say = say(A, "Diego. Open the diner. Put peaches on the menu. Keep me the corner table."),
+				},
+				{
+					label = "A letter to Ruth",
+					action = "Write it",
+					look = "letter",
+					say = say(
+						A,
+						"Ruth. When the children ask what the monsters were, tell them the truth. They were people first."
+					),
+				},
+				{
+					label = "A letter to Wren",
+					action = "Write it",
+					look = "letter",
+					say = say(
+						A,
+						"Wren. Go and see the sea. And if I'm the one standing in your way... you know what to do. I forgive you already."
+					),
+				},
+			},
+		},
+		{
+			id = "turn_scene",
+			quiet = true,
+			kind = "cutscene",
+			title = "The letters",
+			scenes = { "c4_turn" },
+			texts = {},
+		},
+		{
+			id = "husk",
+			act = "ACT IV|WHAT YOU BECAME",
+			quiet = true,
+			turned = "husk",
+			music = "dread",
+			kind = "turned",
+			fight = "husk",
+			title = "FEED",
+			talk = say(
+				"DIEGO",
+				"Put your hands down. Please. Put your hands down, buddy.",
+				"RUTH",
+				"I can't. I can't shoot them. I CAN'T.",
+				"(INSIDE)",
+				"Run. All of you. Please, please run."
+			),
+			texts = {},
+		},
+		{
+			id = "rise_scene",
+			quiet = true,
+			kind = "cutscene",
+			title = "The last heart",
+			scenes = { "c4_rise" },
+			texts = {},
+		},
+		{
+			id = "boss",
+			act = "ACT V|THE LAST HEART",
+			quiet = true,
+			turned = "boss",
+			music = "boss",
+			kind = "turned",
+			fight = "boss",
+			title = "KILL EVERYTHING THAT IS LEFT",
+			talk = say("WREN", "Everyone who can hold a gun. Everyone. This is the last one. I'm so sorry. FIRE!"),
+			texts = {},
+		},
+		{
+			id = "last_choice",
+			quiet = true,
+			turned = "boss",
+			music = "sad",
+			kind = "choice",
+			time = 25,
+			title = "Your name",
+			texts = {},
+			talk = say("WREN", "I know you're in there. I read the letter. I read it every night."),
+			choice = {
+				id = "last",
+				prompt = "Wren is standing in front of you. She is shaking. Under all of it, you can still hear your own name.",
+				options = { "LET HER", "FIGHT IT" },
+				replies = {
+					{ who = "WREN", text = "...There you are. There you are." },
+					{ who = "WREN", text = "No. No, no. Come back. COME BACK!" },
+				},
+			},
+		},
+		{
+			id = "mercy_scene",
+			quiet = true,
+			kind = "cutscene",
+			title = "The last shot",
+			scenes = { "c4_mercy", "c4_sea" },
+			when = { id = "last", is = 1 },
+			texts = {},
+		},
+		{
+			id = "fight_scene",
+			quiet = true,
+			kind = "cutscene",
+			title = "The last shot",
+			scenes = { "c4_fight", "c4_sea" },
+			when = { id = "last", is = 2 },
+			texts = {},
+		},
+		{
+			id = "ending",
+			light = "dawn",
+			quiet = true,
+			music = "hope",
+			kind = "ending",
+			title = "Zero",
+			texts = {},
+		},
+	},
+	epilogue = {
+		"The last dead thing on Earth fell at first light, in the village where the first one rose.",
+		"There are eleven children in the valley. They know what the monsters were. They were people first.",
+		"There is a diner by the sea called Diego's. It serves peaches. The corner table is always empty, and always set.",
+	},
+	hook = "Tonight's count is zero. Goodnight, wherever you are. -W",
+}
+
 local StoryConfig = {
 	ATTRIBUTE = "StoryChapter", -- ReplicatedStorage attribute: chapter number while STORY mode runs (nil = not story)
 	FINAL_ATTRIBUTE = "StoryFinalRound", -- ReplicatedStorage attribute: the round the Abbot comes (set by the rite step)
@@ -968,7 +1338,7 @@ local StoryConfig = {
 	DONE_PREFIX = "StoryDone_", -- profile flag per chapter
 	MODE_ID = "story", -- MapSelect.Choose 3rd argument
 	OBJECTIVE_PRIORITY = -1, -- the story target goes before every other phone objective
-	CHAPTERS = { CHAPTER_1, CHAPTER_2, CHAPTER_3 } :: { Chapter },
+	CHAPTERS = { CHAPTER_1, CHAPTER_2, CHAPTER_3, CHAPTER_4 } :: { Chapter },
 	TERMINAL_CAP = 24, -- hold / hunt extra zombies stop while this many are alive
 	CARRY_SPEED = 0.7, -- carrier walk speed multiplier
 	SQUAD_XP = 0.15, -- chapter XP bonus per extra player (co-op)
@@ -990,6 +1360,47 @@ function Logic.chapter(n: any): Chapter?
 		return nil
 	end
 	return StoryConfig.CHAPTERS[n]
+end
+
+-- D-139: chapters open one after another. `done(n)` = has this player finished chapter n?
+function Logic.unlocked(n: number, done: (number) -> boolean): boolean
+	return n == 1 or (StoryConfig.CHAPTERS[n] ~= nil and done(n - 1))
+end
+
+-- D-139: the chapter a player may really play when they ask for `n`: n, or the highest one open to them.
+function Logic.allowed(n: number, done: (number) -> boolean): number
+	local best = 1
+	for i = 1, #StoryConfig.CHAPTERS do
+		if Logic.unlocked(i, done) then
+			best = i
+		else
+			break
+		end
+	end
+	return if n <= best then n else best
+end
+
+-- D-139: the `done` test for a player (Life_Story<n>, saved profile). The owner has every chapter open (D-111).
+function Logic.doneFor(player: any): (number) -> boolean
+	return function(n: number): boolean
+		local v = player:GetAttribute("Life_Story" .. n)
+		return player:GetAttribute("IsOwner") == true or (type(v) == "number" and v >= 1)
+	end
+end
+
+-- D-139: the id of a chapter in a list of maps (two chapters can share a map): "Hollowmere" or "Hollowmere#4".
+function Logic.mapKey(n: number): string
+	local c = StoryConfig.CHAPTERS[n]
+	return if Logic.chapterFor(c.map, StoryConfig.MODE_ID, nil) == n then c.map else c.map .. "#" .. n
+end
+
+-- The other way: (map id, chapter or nil).
+function Logic.splitKey(key: string): (string, number?)
+	local map, n = string.match(key, "^(.-)#(%d+)$")
+	if map and n then
+		return map, tonumber(n)
+	end
+	return key, nil
 end
 
 -- The chapter number for a map + mode choice (nil = no story): the mode must be MODE_ID and the map the chapter's.

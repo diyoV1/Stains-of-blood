@@ -1222,7 +1222,7 @@ end
 -- Plays the attack swing on a living zombie (no-op for unknown/dead ids). Called by ZombieAIService on the melee windup.
 function NPCService.playAttack(id: number)
 	local record = records[id]
-	if record == nil or not record.alive then
+	if record == nil or not record.alive or record.handle.model:GetAttribute("Human") then -- D-139 people do not snarl
 		return
 	end
 	local tracks = record.pooled.tracks

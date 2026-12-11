@@ -56,13 +56,20 @@ local function act(action: string, a: any?, b: any?, c: any?)
 end
 
 ---------------------------------------------------------------- choices per mode
-local function mapsFor(mode: string): { Choice }
+-- D-139: STORY lists chapters (`open` = only the ones this player has unlocked)
+local function mapsFor(mode: string, open: boolean?): { Choice }
 	local out: { Choice } = {}
+	if mode == "Story" then
+		local done = StoryConfig.logic.doneFor(Players.LocalPlayer)
+		for n, c in StoryConfig.CHAPTERS do
+			if not open or StoryConfig.logic.unlocked(n, done) then
+				table.insert(out, { id = StoryConfig.logic.mapKey(n), name = string.format("%d. %s", n, c.name) })
+			end
+		end
+		return out
+	end
 	for _, m in LobbyConfig.MAPS do
-		local fits = if mode == "Versus"
-			then m.mapMode == "Deathmatch"
-			elseif mode == "Story" then StoryConfig.logic.chapterFor(m.id, StoryConfig.MODE_ID, nil) ~= nil
-			else m.mapMode ~= "Deathmatch"
+		local fits = if mode == "Versus" then m.mapMode == "Deathmatch" else m.mapMode ~= "Deathmatch"
 		if fits then
 			table.insert(out, { id = m.id, name = m.name })
 		end
@@ -321,7 +328,7 @@ local function buildServer()
 						local first = mapsFor(newMode)[1]
 						act("pick", newMode, first and first.id, nil)
 					elseif i == 2 then
-						act("pick", mode, cycle(mapsFor(mode), map, step), opt)
+						act("pick", mode, cycle(mapsFor(mode, true), map, step), opt)
 					else
 						act("pick", mode, map or (mapsFor(mode)[1] or {}).id, cycle(optsFor(mode), opt, step))
 					end

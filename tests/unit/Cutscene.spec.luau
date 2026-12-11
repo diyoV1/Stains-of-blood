@@ -69,8 +69,9 @@ return function(T: typeof(TestHarness))
 	end)
 
 	describe("Story D-128 steps", function()
-		it("three chapters, one per map; chapter 3 is Ashfall", function()
-			expect(#Story.CHAPTERS).toBe(3)
+		it("four chapters; chapter 3 is Ashfall, chapter 4 goes home", function()
+			expect(#Story.CHAPTERS).toBe(4)
+			expect(SL.chapterFor("Hollowmere", Story.MODE_ID, 4)).toBe(4)
 			expect(SL.chapterFor("Ashfall", Story.MODE_ID, nil)).toBe(3)
 			expect(SL.chapterFor("Ashfall", Story.MODE_ID, 1)).toBeNil()
 		end)
@@ -95,7 +96,11 @@ return function(T: typeof(TestHarness))
 					paid += step.reward or 0
 				end
 				expect(#ch.steps >= 12).toBe(true)
-				expect(kinds.hunt and kinds.terminals and kinds.cutscene and kinds.rite).toBe(true)
+				if ch.number == 4 then -- D-139: the finale is its own thing
+					expect(kinds.hunt and kinds.memory and kinds.cutscene and kinds.turned).toBe(true)
+				else
+					expect(kinds.hunt and kinds.terminals and kinds.cutscene and kinds.rite).toBe(true)
+				end
 				expect(paid >= 5000).toBe(true)
 			end
 		end)

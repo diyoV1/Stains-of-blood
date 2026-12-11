@@ -64,6 +64,8 @@ type Deps = {
 	setNextRound: ((number) -> ())?,
 	openDoors: (() -> ())?,
 	powerOn: (() -> ())?,
+	turned: any?, -- D-139 TurnedService
+	getAlive: (() -> { any })?,
 }
 
 local deps: Deps? = nil
@@ -85,6 +87,8 @@ local bellUntil = 0
 local sigils: { { pad: BasePart, at: Vector3, count: number } } = {}
 -- D-128 steps
 local cutsceneDone = false
+-- D-139 memory step
+local memories: { { pad: BasePart, done: boolean } } = {}
 type Terminal = { pad: BasePart, at: number? }
 local terminals: { Terminal } = {}
 local holdPoint: Vector3? = nil
@@ -132,6 +136,7 @@ local function clearWorld()
 	end
 	table.clear(sigils)
 	table.clear(terminals)
+	table.clear(memories)
 	holdPoint = nil
 	if carry.by then
 		carry.by:SetAttribute("StoryCarryMult", nil)
@@ -885,6 +890,16 @@ local function tryHunt(step: StoryConfig.Step, round: number)
 	if h == nil then
 		return
 	end
+	if step.lone then -- D-139: nothing special about it. That is the point.
+		d.applyVariant(h.id, "elite", step.health or 1, 1, Color3.fromRGB(150, 150, 140), {
+			EliteName = step.name or "ONE",
+			SpeedMult = 0.55,
+			DamageMult = 0.5,
+		})
+		hunt.id = h.id
+		markElite(h, step.name or "One")
+		return
+	end
 	local mult = L.huntHealth(step.health or 12, #Players:GetPlayers())
 	d.applyVariant(h.id, "elite", mult, 1.5, Color3.fromRGB(255, 170, 40), {
 		EliteName = step.name or "ELITE",
@@ -904,9 +919,9 @@ end
 
 local function pauseSpawns(on: boolean)
 	local d = deps :: Deps
-	if pausedSpawns ~= on and d.setPaused then
+	if d.setPaused and (on or pausedSpawns) then
 		pausedSpawns = on
-		d.setPaused(on)
+		d.setPaused(on) -- every time: a cutscene switches it back on by itself
 	end
 end
 
@@ -966,7 +981,7 @@ local function tickChoice(step: StoryConfig.Step): boolean
 		end
 		toastAll(string.format("+%d BLOOD", blood))
 	end
-	pauseSpawns(false)
+	pauseSpawns(step.quiet == true)
 	return true
 end
 
@@ -1125,6 +1140,166 @@ local function tickEscape(step: StoryConfig.Step, round: number): boolean
 	return false
 end
 
+-- D-139 memory: quiet things to find. Each is a small object with a prompt; using it says its lines.
+local LOOKS: { [string]: { size: Vector3, color: Color3, material: Enum.Material, light: Color3? } } = {
+	candle = {
+		size = Vector3.new(0.5, 1.4, 0.5),
+		color = Color3.fromRGB(236, 226, 200),
+		material = Enum.Material.SmoothPlastic,
+	},
+	can = {
+		size = Vector3.new(0.9, 1.1, 0.9),
+		color = Color3.fromRGB(230, 140, 50),
+		material = Enum.Material.Metal,
+		light = Color3.fromRGB(255, 190, 110),
+	},
+	radio = {
+		size = Vector3.new(1.8, 1.1, 0.7),
+		color = Color3.fromRGB(90, 60, 40),
+		material = Enum.Material.Wood,
+		light = Color3.fromRGB(255, 210, 120),
+	},
+	map = {
+		size = Vector3.new(2.2, 0.1, 1.6),
+		color = Color3.fromRGB(220, 205, 165),
+		material = Enum.Material.Fabric,
+		light = Color3.fromRGB(150, 210, 255),
+	},
+	letter = {
+		size = Vector3.new(1.2, 0.1, 0.8),
+		color = Color3.fromRGB(240, 235, 220),
+		material = Enum.Material.SmoothPlastic,
+		light = Color3.fromRGB(255, 240, 210),
+	},
+}
+
+local function startMemory(step: StoryConfig.Step)
+	local list = step.spots or {}
+	-- the closest zones to where the players start: this is a walk, not a hunt
+	local places = zoneSpots(99, true)
+	local from = startPoint() or Vector3.zero
+	table.sort(places, function(a, b)
+		return (a - from).Magnitude < (b - from).Magnitude
+	end)
+	while #places > #list do
+		table.remove(places)
+	end
+	for i, spot in list do
+		local base = places[(i - 1) % math.max(1, #places) + 1]
+		if base == nil then
+			break
+		end
+		-- several in one zone stand side by side
+		local at = base + Vector3.new(math.floor((i - 1) / math.max(1, #places)) * 4, 0, 0)
+		local look = LOOKS[spot.look] or LOOKS.letter
+		local stand = part(
+			"MemoryStand",
+			Vector3.new(2.6, 1.6, 2),
+			Color3.fromRGB(70, 52, 38),
+			Enum.Material.WoodPlanks,
+			CFrame.new(at + Vector3.new(0, 0.8, 0))
+		)
+		local pad = part(
+			"Memory_" .. i,
+			look.size,
+			look.color,
+			look.material,
+			CFrame.new(stand.Position + Vector3.new(0, 0.8 + look.size.Y / 2, 0))
+		)
+		local glow = Instance.new("PointLight")
+		glow.Range = 14
+		glow.Brightness = if look.light then 1.4 else 0
+		glow.Color = look.light or Color3.fromRGB(255, 190, 110)
+		glow.Parent = pad
+		trackable(pad, spot.label)
+		local entry = { pad = pad, done = false }
+		table.insert(memories, entry)
+		local pp = prompt(pad, spot.action, spot.label, 1)
+		pp.Triggered:Connect(function(player: Player)
+			if entry.done or not near(player, pad.Position, 4) then
+				return
+			end
+			entry.done = true
+			pp.Enabled = false
+			pad:SetAttribute(PhoneConfig.ACTIVE_ATTR, false)
+			if spot.look == "candle" then
+				local flame = part(
+					"Flame",
+					Vector3.new(0.3, 0.5, 0.3),
+					Color3.fromRGB(255, 190, 90),
+					Enum.Material.Neon,
+					CFrame.new(pad.Position + Vector3.new(0, look.size.Y / 2 + 0.3, 0))
+				)
+				flame.Shape = Enum.PartType.Ball
+				glow.Brightness = 2.4
+			else
+				pad.Transparency = 1
+				glow.Enabled = false
+			end
+			speak(spot.say)
+		end)
+	end
+end
+
+local function tickMemory(): boolean
+	local n = 0
+	for _, m in memories do
+		if m.done then
+			n += 1
+		end
+	end
+	setGoal(n, #memories)
+	-- the last line is heard before the story moves on
+	return n >= #memories and #textQueue == 0 and os.clock() > nextTextAt + 0.5
+end
+
+-- D-139: the sky of a step (`light` = "dusk" | "dawn"; nil = the map's own). Set once, put back after.
+local Lighting = game:GetService("Lighting")
+local LIGHTS: { [string]: { [string]: any } } = {
+	dusk = {
+		ClockTime = 17.6,
+		Brightness = 2,
+		Ambient = Color3.fromRGB(120, 92, 84),
+		OutdoorAmbient = Color3.fromRGB(150, 112, 96),
+	},
+	dawn = {
+		ClockTime = 6.4,
+		Brightness = 2.4,
+		Ambient = Color3.fromRGB(140, 120, 116),
+		OutdoorAmbient = Color3.fromRGB(170, 140, 126),
+	},
+}
+local ownLight: { [string]: any }? = nil
+local function setLight(name: string?)
+	local want = if name then LIGHTS[name] else nil
+	if ownLight == nil then
+		if want == nil then
+			return
+		end
+		local own: { [string]: any } = {}
+		for k in LIGHTS.dusk do
+			own[k] = (Lighting :: any)[k]
+		end
+		ownLight = own
+	end
+	for k, v in want or (ownLight :: any) do
+		(Lighting :: any)[k] = v
+	end
+end
+
+-- D-139: no zombies in this step: whatever is alive goes
+local function hush()
+	local d = deps :: Deps
+	if d.getAlive and d.despawn then
+		for _, h in d.getAlive() do
+			-- not the people of a turned fight, and not the one being hunted
+			if h.id ~= hunt.id and h.model:GetAttribute("Human") ~= true then
+				d.despawn(h.id)
+			end
+		end
+	end
+end
+
 -- Is the step about half way through (its `mid` lines are said then)?
 local function halfWay(step: StoryConfig.Step, round: number): boolean
 	local elapsed = os.clock() - stepStart
@@ -1227,7 +1402,6 @@ end
 enterStep = function(i: number)
 	local c = chapter :: StoryConfig.Chapter
 	clearWorld()
-	pauseSpawns(false)
 	while c.steps[i] and not L.plays(c.steps[i], choices) do
 		i += 1 -- the squad's choices skip this one
 	end
@@ -1236,7 +1410,34 @@ enterStep = function(i: number)
 	bellPhase = ""
 	local step = c.steps[i]
 	if step == nil then
+		pauseSpawns(false)
 		return
+	end
+	pauseSpawns(step.quiet == true)
+	local turned = (deps :: Deps).turned
+	if turned then -- D-139
+		turned.stop()
+		turned.set(nil)
+		turned.set(step.turned)
+	end
+	hunt.id = nil -- the hunted one of an earlier step is nobody now
+	ReplicatedStorage:SetAttribute("StoryQuiet", step.quiet == true)
+	-- a cutscene puts the sky back when it ends, so the next step waits for that
+	if step.kind == "cutscene" then
+		setLight(step.light)
+	else
+		task.delay(2, function()
+			if folder:GetAttribute("Step") == i then
+				setLight(step.light)
+			end
+		end)
+	end
+	if step.quiet then
+		hush()
+		local open = (deps :: Deps).openDoors
+		if open then
+			open()
+		end
 	end
 	folder:SetAttribute("Step", i)
 	folder:SetAttribute("StepId", step.id)
@@ -1313,6 +1514,17 @@ enterStep = function(i: number)
 		hunt = { dead = false, tries = 0 }
 	elseif step.kind == "choice" then
 		startChoice(step)
+	elseif step.kind == "memory" then
+		startMemory(step)
+	elseif step.kind == "turned" then
+		local t = (deps :: Deps).turned
+		if t then
+			t.begin(step.fight, function()
+				return zoneSpots(12, true)
+			end, function(who: string, text: string)
+				speak({ { who = who, text = text } })
+			end)
+		end
 	elseif step.kind == "stalk" then
 		stalk = { untilT = 0, tries = 0 }
 	elseif step.kind == "escape" then
@@ -1322,6 +1534,10 @@ end
 
 -- True when the current step is complete (or cannot run on this map).
 local function stepDone(step: StoryConfig.Step): boolean
+	if step.quiet then -- D-139: whatever else wants to spawn, not in this step
+		pauseSpawns(true)
+		hush()
+	end
 	local gs = gameState()
 	local round = (gs and gs:GetAttribute("Round") :: number?) or 0
 	local stage = gs and gs:GetAttribute("QuestStage")
@@ -1391,6 +1607,11 @@ local function stepDone(step: StoryConfig.Step): boolean
 		return hunt.dead or hunt.tries > 200
 	elseif step.kind == "choice" then
 		return tickChoice(step)
+	elseif step.kind == "memory" then
+		return tickMemory()
+	elseif step.kind == "turned" then
+		local t = (deps :: Deps).turned
+		return t == nil or t.tick()
 	elseif step.kind == "stalk" then
 		return tickStalk(step, math.max(round, 1))
 	elseif step.kind == "escape" then
@@ -1406,6 +1627,10 @@ local function beginChapter()
 	end
 	token += 1
 	local d = deps
+	if d and d.turned then
+		d.turned.stop()
+		d.turned.set(nil)
+	end
 	if d and d.cancelCutscene then
 		d.cancelCutscene()
 	end

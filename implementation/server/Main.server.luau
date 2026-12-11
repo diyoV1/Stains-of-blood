@@ -112,6 +112,7 @@ local BarricadeService, PerkService, BossService, ArmoryService, VariantService,
 local HoundService: any = nil -- gap step 7
 local StoryService: any = nil -- D-107
 local CutsceneService: any = nil -- D-128
+local TurnedService: any = nil -- D-139
 if hasMap then
 	ZoneService = require(script.Parent:WaitForChild("ZoneService"))
 	table.insert(SERVICES, { name = "ZoneService", service = ZoneService })
@@ -292,6 +293,9 @@ if hasMap then
 	-- D-107 STORY mode (inactive unless MapSelect set ReplicatedStorage.StoryChapter)
 	StoryService = require(script.Parent:WaitForChild("StoryService"))
 	table.insert(SERVICES, { name = "StoryService", service = StoryService })
+	-- D-139 the players as the monster (idle until StoryService starts a fight)
+	TurnedService = require(script.Parent:WaitForChild("TurnedService"))
+	table.insert(SERVICES, { name = "TurnedService", service = TurnedService })
 	-- D-128 story cutscenes (idle until StoryService plays one)
 	CutsceneService = require(script.Parent:WaitForChild("CutsceneService"))
 	table.insert(SERVICES, { name = "CutsceneService", service = CutsceneService })
@@ -505,6 +509,19 @@ if RoundService and BossService and SpawnService then
 				setNextRound = RoundService.devSetNextRound,
 				openDoors = InteractionService.devOpenAll,
 				powerOn = InteractionService.devPowerOn,
+				turned = TurnedService,
+				getAlive = NPCService.getAlive,
+			})
+			TurnedService.setDeps({ -- D-139 Chapter 4
+				spawnAt = SpawnService.spawnAt,
+				applyVariant = NPCService.applyVariant,
+				damageNpc = NPCService.damage,
+				despawn = NPCService.despawn,
+				getAlive = NPCService.getAlive,
+				npcDied = NPCService.Died,
+				damagePlayer = PlayerStateService.damage,
+				addDamageFilter = PlayerStateService.addDamageFilter,
+				excuse = MovementGuard.excuse,
 			})
 			if CutsceneService and PlayerStateService then
 				CutsceneService.setDeps({

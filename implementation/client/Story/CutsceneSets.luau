@@ -720,6 +720,131 @@ SETS.dawn = function(root)
 	)
 end
 
+-- D-139: the village at peace: a fire in the square, logs to sit on, lights between the houses
+SETS.camp = function(root)
+	SETS.village(root)
+	local coals =
+		box(root, "Coals", Vector3.new(0, 0.3, 18), Vector3.new(2, 0.6, 2), rgb(60, 30, 20), Enum.Material.Slate)
+	fire(coals, 6)
+	light(coals, rgb(255, 150, 70), 34, 1.1, true)
+	for k = 0, 2 do
+		box(
+			root,
+			"FireLog",
+			Vector3.new(0, 0.6, 18),
+			Vector3.new(0.5, 0.5, 3),
+			rgb(50, 34, 24),
+			Enum.Material.Wood,
+			CFrame.Angles(math.rad(18), k * math.pi / 3, 0)
+		)
+	end
+	for _, at in { { -5.6, 18, 0 }, { 5.6, 18, 0 }, { 0, 12.4, 90 }, { 0, 23.6, 90 } } do
+		box(
+			root,
+			"SitLog",
+			Vector3.new(at[1], 0.6, at[2]),
+			Vector3.new(1.2, 1.2, 5),
+			rgb(74, 52, 36),
+			Enum.Material.Wood,
+			CFrame.Angles(0, math.rad(at[3]), 0)
+		)
+	end
+	-- a string of bulbs across the square
+	for i = -8, 8 do
+		local sag = 9.4 - (64 - i * i) * 0.03
+		local b = box(
+			root,
+			"Bulb",
+			Vector3.new(i * 2.2, sag, 10),
+			Vector3.new(0.35, 0.35, 0.35),
+			rgb(255, 214, 140),
+			Enum.Material.Neon
+		)
+		b.Shape = Enum.PartType.Ball
+		if i % 4 == 0 then
+			light(b, rgb(255, 200, 120), 12, 0.7)
+		end
+	end
+	-- the candles for the lost, along the chapel step
+	for i = -2, 2 do
+		local x = i * 1.6
+		box(root, "Candle", Vector3.new(x, 0.5, -26.4), Vector3.new(0.4, 1, 0.4), rgb(236, 226, 200))
+		local flame = box(
+			root,
+			"CandleFlame",
+			Vector3.new(x, 1.3, -26.4),
+			Vector3.new(0.25, 0.45, 0.25),
+			rgb(255, 190, 90),
+			Enum.Material.Neon
+		)
+		light(flame, rgb(255, 170, 80), 8, 0.8)
+	end
+end
+
+-- the village with a soft light over the square, so faces can be read
+local function lit(color: Color3, brightness: number): Builder
+	return function(root)
+		SETS.village(root)
+		for _, at in { Vector3.new(-7, 11, 3), Vector3.new(8, 11, -10) } do
+			local p = box(root, "Fill", at, Vector3.new(0.2, 0.2, 0.2), color)
+			p.Transparency = 1
+			light(p, color, 34, brightness)
+		end
+	end
+end
+SETS.village_dusk = lit(rgb(255, 200, 160), 1.1)
+SETS.village_red = lit(rgb(255, 110, 100), 1.2)
+
+-- D-139: the sea at sunrise, and four markers in the sand
+SETS.sea = function(root)
+	ground(root, 400, rgb(214, 186, 140), Enum.Material.Sand)
+	local water = box(
+		root,
+		"Sea",
+		Vector3.new(0, 0.15, -518),
+		Vector3.new(2000, 0.4, 1000),
+		rgb(70, 110, 140),
+		Enum.Material.Glass
+	)
+	water.Reflectance = 0.25
+	for i = 0, 5 do
+		local foam = box(
+			root,
+			"Foam",
+			Vector3.new((i - 2.5) * 60, 0.36, -18 - (i % 3) * 7),
+			Vector3.new(70, 0.1, 1.2),
+			rgb(250, 246, 240),
+			Enum.Material.SmoothPlastic,
+			CFrame.Angles(0, math.rad((i % 2) * 4 - 2), 0)
+		)
+		foam.Transparency = 0.35
+	end
+	local sun =
+		box(root, "Sun", Vector3.new(0, 60, -800), Vector3.new(120, 120, 120), rgb(255, 190, 120), Enum.Material.Neon)
+	sun.Shape = Enum.PartType.Ball
+	local path = box(
+		root,
+		"SunPath",
+		Vector3.new(0, 0.4, -330),
+		Vector3.new(16, 0.1, 600),
+		rgb(255, 210, 150),
+		Enum.Material.Neon
+	)
+	path.Transparency = 0.6
+	local wood = rgb(120, 92, 66)
+	for k, x in { -4.5, -1.5, 1.5, 4.5 } do
+		local tilt = CFrame.Angles(0, 0, math.rad((k % 2) * 8 - 4))
+		box(root, "Marker", Vector3.new(x, 1.4, 3), Vector3.new(0.35, 2.8, 0.35), wood, Enum.Material.Wood, tilt)
+		box(root, "MarkerArm", Vector3.new(x, 2.1, 3), Vector3.new(1.6, 0.3, 0.3), wood, Enum.Material.Wood, tilt)
+	end
+	-- what each of them loved: the book, the peaches, the music box, the letter
+	local smooth = Enum.Material.SmoothPlastic
+	box(root, "Book", Vector3.new(-4.5, 0.15, 4), Vector3.new(1, 0.25, 0.8), rgb(150, 40, 40), smooth)
+	cyl(root, "Peaches", Vector3.new(-1.5, 0.4, 4), 0.8, 0.6, rgb(230, 140, 50), Enum.Material.Metal)
+	box(root, "MusicBox", Vector3.new(1.5, 0.3, 4), Vector3.new(0.8, 0.6, 0.6), rgb(170, 130, 60), Enum.Material.Wood)
+	box(root, "Letter", Vector3.new(4.5, 0.1, 4), Vector3.new(0.9, 0.05, 0.6), rgb(245, 240, 226), smooth)
+end
+
 -- Builds a set under a new Model at `origin`; returns it (nil for an unknown set).
 function CutsceneSets.build(id: string, origin: Vector3): Model?
 	local b = SETS[id]

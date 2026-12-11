@@ -311,6 +311,10 @@ function MeleeController.start()
 			if state ~= Enum.UserInputState.Begin or player:GetAttribute("MenuOpen") == true then
 				return Enum.ContextActionResult.Pass
 			end
+			local turned = player:GetAttribute("Turned")
+			if turned == "husk" or turned == "boss" then -- D-139: TurnedController has the claws
+				return Enum.ContextActionResult.Pass
+			end
 			local life = player:GetAttribute("LifeState")
 			if life ~= nil and life ~= "Alive" then
 				return Enum.ContextActionResult.Sink

@@ -52,6 +52,19 @@ function ZombieGait.apply(model: Model)
 	if torso == nil or root == nil then
 		return -- R15 or still streaming: nothing to do
 	end
+	if model:GetAttribute("Human") == true then
+		-- D-139: a person holding a gun: both arms level, back straight
+		for side, sign in { Right = 1, Left = -1 } do
+			local m = motor(torso, side .. " Shoulder")
+			if m then
+				m.C0 = rotateInParent(base(m), math.rad(88), 0, math.rad(if sign > 0 then -4 else 24))
+				if sign > 0 then
+					expected[m] = m.C0
+				end
+			end
+		end
+		return
+	end
 	local id = model:GetAttribute("ZombieId")
 	local rng = Random.new(if type(id) == "number" then id * 7919 else 1)
 

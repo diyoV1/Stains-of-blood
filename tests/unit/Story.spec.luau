@@ -98,12 +98,62 @@ return function(T: typeof(TestHarness))
 						expect(choices[s.when.id]).toBe(true) -- the choice comes first
 					end
 				end
+				if ch.number == 4 then -- D-139: the finale has five acts and almost no shooting
+					expect(acts).toBe(5)
+					expect(cps >= 2).toBe(true)
+					expect(kinds.choice and kinds.memory and kinds.turned).toBe(true)
+					continue
+				end
 				expect(acts).toBe(3)
 				expect(talk >= 15).toBe(true)
 				expect(beats >= 10).toBe(true)
 				expect(cps >= 4).toBe(true)
 				expect(kinds.choice and kinds.stalk and kinds.escape).toBe(true)
 			end
+		end)
+		it("D-139: chapters open one after another", function()
+			local done: { [number]: boolean } = {}
+			local function has(n: number): boolean
+				return done[n] == true
+			end
+			expect(L.unlocked(1, has)).toBe(true)
+			expect(L.unlocked(2, has)).toBe(false)
+			expect(L.allowed(4, has)).toBe(1)
+			done[1] = true
+			expect(L.unlocked(2, has)).toBe(true)
+			expect(L.unlocked(3, has)).toBe(false)
+			expect(L.allowed(4, has)).toBe(2)
+			done[2], done[3] = true, true
+			expect(L.unlocked(4, has)).toBe(true)
+			expect(L.allowed(4, has)).toBe(4)
+			expect(L.unlocked(5, has)).toBe(false)
+		end)
+		it("D-139: two chapters can share a map", function()
+			expect(L.mapKey(1)).toBe("Hollowmere")
+			expect(L.mapKey(4)).toBe("Hollowmere#4")
+			for n, ch in C.CHAPTERS do
+				local map, k = L.splitKey(L.mapKey(n))
+				expect(map).toBe(ch.map)
+				expect(L.chapterFor(map, C.MODE_ID, k)).toBe(n)
+			end
+			local plain, none = L.splitKey("Zone7")
+			expect(plain).toBe("Zone7")
+			expect(none).toBeNil()
+		end)
+		it("D-139 chapter 4: memory spots speak, fights are known, the ending comes last", function()
+			local ch = C.CHAPTERS[4]
+			for _, s in ch.steps do
+				if s.kind == "memory" then
+					expect(#(s.spots or {}) >= 3).toBe(true)
+					for _, spot in s.spots or {} do
+						expect(#spot.say > 0 and #spot.label > 0).toBe(true)
+					end
+				elseif s.kind == "turned" then
+					expect(s.fight == "husk" or s.fight == "boss").toBe(true)
+					expect(s.turned).toBe(s.fight)
+				end
+			end
+			expect(ch.steps[#ch.steps].kind).toBe("ending")
 		end)
 		it("D-130: choices, checkpoints, votes", function()
 			local s: any = { id = "x", kind = "round", title = "t", texts = {}, when = { id = "a", is = 2 } }
