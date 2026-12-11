@@ -48,6 +48,30 @@ return function(T: typeof(TestHarness))
 			expect(keys.thousand).toBe(nil)
 		end)
 	end)
+	describe("D-140 achievements", function()
+		local C = Profile.config
+		it("unique keys, real stats, sane numbers", function()
+			local seen: { [string]: boolean } = {}
+			local blank = L.defaults() :: any
+			for _, b in C.BADGES do
+				expect(seen[b.key]).toBe(nil)
+				seen[b.key] = true
+				expect(blank[b.stat] ~= nil or b.stat == "LoreFound" or b.stat == "Level").toBe(true)
+				expect(b.atLeast > 0 and b.xp > 0 and #b.text > 0).toBe(true)
+			end
+		end)
+		it("works out ranks and lore", function()
+			local p = L.defaults()
+			p.Lore = 21 -- 10101
+			p.Prestige = 1
+			local function get(n: string): number
+				return (p :: any)[n]
+			end
+			expect(L.stat(get, "LoreFound")).toBe(3)
+			expect(L.stat(get, "Level")).toBe(C.XP.MAX_LEVEL)
+			expect(L.stat(get, "Kills")).toBe(0)
+		end)
+	end)
 	describe("D-098 XP and ranks", function()
 		local C = Profile.config
 		it("level 1 at 0 XP, level 2 at LEVEL_BASE", function()

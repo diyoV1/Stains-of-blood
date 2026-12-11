@@ -148,6 +148,7 @@ end -- 2026-12-05 gap step 7
 if not PVP then
 	require(script.Parent:WaitForChild("Hud"):WaitForChild("HexballKey")).start()
 end -- 2026-12-05 gap step 16
+require(script.Parent:WaitForChild("Hud"):WaitForChild("AchievementToast")).start() -- D-140
 require(script.Parent:WaitForChild("Hud"):WaitForChild("NoticeToast")).start() -- 2026-12-05 one-line notices
 require(script.Parent:WaitForChild("Hud"):WaitForChild("GameSounds")).start() -- 2026-12-06 groans, hurt, buys, stings
 if not PVP then

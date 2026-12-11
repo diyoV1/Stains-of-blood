@@ -18,6 +18,10 @@ export type Profile = {
 	Story2: number, -- D-126: 1 = STORY chapter 2 finished
 	Story3: number, -- D-128: 1 = STORY chapter 3 finished
 	Story4: number, -- D-139: 1 = STORY chapter 4 finished
+	Knife: number, -- D-140 achievements: knife kills
+	Bosses: number, -- bosses it was there for
+	Boards: number, -- window boards repaired
+	StoryCoop: number, -- story chapters finished with at least one other player
 	Save1: number, -- D-140: where the squad stopped in each story chapter (StoryConfig.logic.packSave; 0 = nothing)
 	Save2: number,
 	Save3: number,
@@ -30,7 +34,7 @@ export type Profile = {
 	Lore: number, -- D-125: bit mask of lore pieces found (LoreConfig entry.bit)
 }
 
-export type Badge = { key: string, name: string, id: number, stat: string, atLeast: number }
+export type Badge = { key: string, name: string, text: string, id: number, stat: string, atLeast: number, xp: number }
 
 local FIELDS = {
 	"Kills",
@@ -45,6 +49,10 @@ local FIELDS = {
 	"Story2",
 	"Story3",
 	"Story4",
+	"Knife",
+	"Bosses",
+	"Boards",
+	"StoryCoop",
 	"Save1",
 	"Save2",
 	"Save3",
@@ -64,21 +72,293 @@ local ProfileConfig = {
 	LEADERBOARD_REFRESH = 120, -- s
 	LEADERBOARD_ATTRIBUTE = "Leaderboard", -- ReplicatedStorage attribute: JSON { {name, round} }
 	SAVE_INTERVAL = 60, -- s
+	ACHIEVEMENT_ATTRIBUTE = "Achievement", -- Player: "<badge key>|<clock>" when one is earned (D-140)
 	FIELDS = FIELDS,
 	-- Player attributes for the menu's records panel (lifetime numbers; the per-game ones are StatsService's Stat_<name>)
 	ATTRIBUTE_PREFIX = "Life_", -- Life_Kills, Life_HighestRound, ...
+	-- D-140: achievements and badges are one list. `id` = the Roblox badge id (0 until the owner makes it); an
+	-- achievement works without one. `xp` is paid once. `stat` = a saved field, or a name Logic.stat works out.
 	BADGES = {
-		{ key = "first_blood", name = "First Blood", id = 0, stat = "Kills", atLeast = 1 },
-		{ key = "hundred", name = "A Hundred Graves", id = 0, stat = "Kills", atLeast = 100 },
-		{ key = "thousand", name = "Gravedigger", id = 0, stat = "Kills", atLeast = 1000 },
-		{ key = "round_10", name = "Still Standing (round 10)", id = 0, stat = "HighestRound", atLeast = 10 },
-		{ key = "round_20", name = "Night Without End (round 20)", id = 0, stat = "HighestRound", atLeast = 20 },
-		{ key = "medic", name = "Field Medic", id = 0, stat = "Revives", atLeast = 1 },
-		{ key = "victory", name = "The Last Light", id = 0, stat = "Victories", atLeast = 1 },
-		{ key = "story_1", name = "The Hollow Bell", id = 0, stat = "Story1", atLeast = 1 }, -- D-107
-		{ key = "story_2", name = "The Beating Core", id = 0, stat = "Story2", atLeast = 1 }, -- D-128
-		{ key = "story_3", name = "The Last Heartbeat", id = 0, stat = "Story3", atLeast = 1 }, -- D-128
-		{ key = "story_4", name = "Zero", id = 0, stat = "Story4", atLeast = 1 }, -- D-139
+		{
+			key = "first_blood",
+			name = "First Blood",
+			text = "Kill a zombie",
+			id = 0,
+			stat = "Kills",
+			atLeast = 1,
+			xp = 50,
+		},
+		{
+			key = "hundred",
+			name = "A Hundred Graves",
+			text = "Kill 100 zombies",
+			id = 0,
+			stat = "Kills",
+			atLeast = 100,
+			xp = 150,
+		},
+		{
+			key = "thousand",
+			name = "Gravedigger",
+			text = "Kill 1,000 zombies",
+			id = 0,
+			stat = "Kills",
+			atLeast = 1000,
+			xp = 500,
+		},
+		{
+			key = "ten_thousand",
+			name = "Mass Grave",
+			text = "Kill 10,000 zombies",
+			id = 0,
+			stat = "Kills",
+			atLeast = 10000,
+			xp = 2500,
+		},
+		{
+			key = "headshots_100",
+			name = "Right Between The Eyes",
+			text = "100 headshots",
+			id = 0,
+			stat = "Headshots",
+			atLeast = 100,
+			xp = 200,
+		},
+		{
+			key = "headshots_2500",
+			name = "No Heads Left",
+			text = "2,500 headshots",
+			id = 0,
+			stat = "Headshots",
+			atLeast = 2500,
+			xp = 1500,
+		},
+		{
+			key = "knife_50",
+			name = "Up Close",
+			text = "50 knife kills",
+			id = 0,
+			stat = "Knife",
+			atLeast = 50,
+			xp = 200,
+		},
+		{
+			key = "knife_500",
+			name = "The Butcher",
+			text = "500 knife kills",
+			id = 0,
+			stat = "Knife",
+			atLeast = 500,
+			xp = 1000,
+		},
+		{
+			key = "boards_100",
+			name = "Carpenter Of The Damned",
+			text = "Repair 100 window boards",
+			id = 0,
+			stat = "Boards",
+			atLeast = 100,
+			xp = 200,
+		},
+		{
+			key = "round_5",
+			name = "It Gets Worse",
+			text = "Reach round 5",
+			id = 0,
+			stat = "HighestRound",
+			atLeast = 5,
+			xp = 100,
+		},
+		{
+			key = "round_10",
+			name = "Still Standing",
+			text = "Reach round 10",
+			id = 0,
+			stat = "HighestRound",
+			atLeast = 10,
+			xp = 250,
+		},
+		{
+			key = "round_20",
+			name = "Night Without End",
+			text = "Reach round 20",
+			id = 0,
+			stat = "HighestRound",
+			atLeast = 20,
+			xp = 1000,
+		},
+		{
+			key = "round_30",
+			name = "They Fear You Now",
+			text = "Reach round 30",
+			id = 0,
+			stat = "HighestRound",
+			atLeast = 30,
+			xp = 2500,
+		},
+		{
+			key = "boss_1",
+			name = "Bigger They Are",
+			text = "Help kill a boss",
+			id = 0,
+			stat = "Bosses",
+			atLeast = 1,
+			xp = 300,
+		},
+		{
+			key = "boss_25",
+			name = "Boss Of Bosses",
+			text = "Help kill 25 bosses",
+			id = 0,
+			stat = "Bosses",
+			atLeast = 25,
+			xp = 1500,
+		},
+		{
+			key = "medic",
+			name = "Field Medic",
+			text = "Revive a teammate",
+			id = 0,
+			stat = "Revives",
+			atLeast = 1,
+			xp = 100,
+		},
+		{
+			key = "medic_50",
+			name = "Nobody Dies Tonight",
+			text = "Revive 50 times",
+			id = 0,
+			stat = "Revives",
+			atLeast = 50,
+			xp = 1000,
+		},
+		{
+			key = "downs_50",
+			name = "Still Getting Up",
+			text = "Get knocked down 50 times",
+			id = 0,
+			stat = "Downs",
+			atLeast = 50,
+			xp = 200,
+		},
+		{
+			key = "victory",
+			name = "The Last Light",
+			text = "Beat the final boss",
+			id = 0,
+			stat = "Victories",
+			atLeast = 1,
+			xp = 500,
+		},
+		{
+			key = "games_50",
+			name = "Regular Customer",
+			text = "Finish 50 games",
+			id = 0,
+			stat = "Games",
+			atLeast = 50,
+			xp = 500,
+		},
+		{
+			key = "story_1",
+			name = "The Hollow Bell",
+			text = "Finish story chapter 1",
+			id = 0,
+			stat = "Story1",
+			atLeast = 1,
+			xp = 500,
+		},
+		{
+			key = "story_2",
+			name = "The Beating Core",
+			text = "Finish story chapter 2",
+			id = 0,
+			stat = "Story2",
+			atLeast = 1,
+			xp = 750,
+		},
+		{
+			key = "story_3",
+			name = "The Last Heartbeat",
+			text = "Finish story chapter 3",
+			id = 0,
+			stat = "Story3",
+			atLeast = 1,
+			xp = 1000,
+		},
+		{
+			key = "story_4",
+			name = "Zero",
+			text = "Finish story chapter 4",
+			id = 0,
+			stat = "Story4",
+			atLeast = 1,
+			xp = 2000,
+		},
+		{
+			key = "story_coop",
+			name = "Nobody Left Behind",
+			text = "Finish a story chapter with a friend",
+			id = 0,
+			stat = "StoryCoop",
+			atLeast = 1,
+			xp = 750,
+		},
+		{
+			key = "story_coop_4",
+			name = "All Of Us",
+			text = "Finish 4 story chapters with friends",
+			id = 0,
+			stat = "StoryCoop",
+			atLeast = 4,
+			xp = 2000,
+		},
+		{
+			key = "lore_5",
+			name = "Curious",
+			text = "Find 5 lore pieces",
+			id = 0,
+			stat = "LoreFound",
+			atLeast = 5,
+			xp = 200,
+		},
+		{
+			key = "lore_15",
+			name = "The Archivist",
+			text = "Find 15 lore pieces",
+			id = 0,
+			stat = "LoreFound",
+			atLeast = 15,
+			xp = 1000,
+		},
+		{
+			key = "seals",
+			name = "Seven Seals Broken",
+			text = "Finish the Soul Seals mission",
+			id = 0,
+			stat = "SoulSeals",
+			atLeast = 1,
+			xp = 1000,
+		},
+		{
+			key = "rank_20",
+			name = "Night Watch",
+			text = "Reach rank 20",
+			id = 0,
+			stat = "Level",
+			atLeast = 20,
+			xp = 500,
+		},
+		{ key = "rank_60", name = "Undying", text = "Reach rank 60", id = 0, stat = "Level", atLeast = 60, xp = 2500 },
+		{
+			key = "prestige",
+			name = "Born Again",
+			text = "Prestige once",
+			id = 0,
+			stat = "Prestige",
+			atLeast = 1,
+			xp = 1000,
+		},
 	} :: { Badge },
 	-- D-098 XP and ranks (20-step list item 7). XP is saved with the profile. Sources: 1 XP per POINTS_PER_XP points
 	-- earned in a game (kills, repairs, revives, bosses, secrets... anything that pays points; spending and penalties
@@ -114,6 +394,10 @@ function Logic.defaults(): Profile
 		Story2 = 0,
 		Story3 = 0,
 		Story4 = 0,
+		Knife = 0,
+		Bosses = 0,
+		Boards = 0,
+		StoryCoop = 0,
 		Save1 = 0,
 		Save2 = 0,
 		Save3 = 0,
@@ -174,11 +458,29 @@ function Logic.endGame(p: Profile, round: number, victory: boolean): boolean
 	return false
 end
 
+-- D-140: the number an achievement counts. `get` reads a saved field.
+function Logic.stat(get: (string) -> number, name: string): number
+	if name == "LoreFound" then -- one bit per piece found
+		local mask, n = math.floor(get("Lore")), 0
+		while mask > 0 do
+			n += mask % 2
+			mask = math.floor(mask / 2)
+		end
+		return n
+	elseif name == "Level" then
+		return if get("Prestige") > 0 then ProfileConfig.XP.MAX_LEVEL else (Logic.level(get("XP")))
+	end
+	return get(name)
+end
+
 -- Badges this profile qualifies for (whether or not they have an id yet).
 function Logic.earned(p: Profile): { Badge }
 	local out = {}
+	local function get(name: string): number
+		return (p :: any)[name] or 0
+	end
 	for _, b in ProfileConfig.BADGES do
-		if ((p :: any)[b.stat] or 0) >= b.atLeast then
+		if Logic.stat(get, b.stat) >= b.atLeast then
 			table.insert(out, b)
 		end
 	end

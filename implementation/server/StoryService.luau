@@ -1429,6 +1429,9 @@ local function finishChapter()
 		if d.saveStory then
 			d.saveStory(p, c.number, 0) -- D-140: done: the next visit starts from the beginning
 		end
+		if #Players:GetPlayers() > 1 and not paid[p.UserId] then
+			d.addStat(p, "StoryCoop", 1) -- D-140
+		end
 		if not paid[p.UserId] then
 			paid[p.UserId] = true
 			local done = p:GetAttribute("Life_" .. key)

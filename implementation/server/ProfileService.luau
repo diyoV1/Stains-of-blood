@@ -47,6 +47,7 @@ type Entry = {
 	handle: SafeStore.Handle?,
 	dirty: boolean,
 	awarded: { [number]: boolean },
+	achieved: { [string]: boolean }?, -- D-140: already earned (nil until the profile loaded)
 }
 
 local entries: { [Player]: Entry } = {}
@@ -139,7 +140,22 @@ local function mirror(player: Player, p: Profile.Profile)
 end
 
 local function checkBadges(player: Player, entry: Entry)
+	if not entry.loaded then
+		return
+	end
+	-- D-140: what was earned before this session is not news; anything after that is a toast and its XP, once
+	local known = entry.achieved
+	local first = known == nil
+	local have: { [string]: boolean } = known or {}
+	entry.achieved = have
 	for _, b in L.earned(entry.profile) do
+		if not have[b.key] then
+			have[b.key] = true
+			if not first then
+				player:SetAttribute(C.ACHIEVEMENT_ATTRIBUTE, b.key .. "|" .. os.clock())
+				task.defer(ProfileService.addXp, player, b.xp)
+			end
+		end
 		if b.id ~= 0 and not entry.awarded[b.id] then
 			entry.awarded[b.id] = true
 			task.spawn(function()
@@ -304,6 +320,9 @@ function ProfileService.addXp(player: Player, amount: number)
 	if after > before and r then
 		r:FireClient(player, after, L.title(after))
 	end
+	if after > before then
+		checkBadges(player, entry)
+	end
 	for _ = before + 1, after do
 		sigils(player, "rank")
 	end
@@ -324,6 +343,7 @@ function ProfileService.markLore(player: Player, bit: number): boolean
 	entry.profile.Lore = after
 	entry.dirty = true
 	mirror(player, entry.profile)
+	checkBadges(player, entry)
 	return true
 end
 
@@ -365,6 +385,7 @@ function ProfileService.changed(player: Player)
 	if entry then
 		entry.dirty = true
 		mirror(player, entry.profile)
+		checkBadges(player, entry)
 	end
 end
 

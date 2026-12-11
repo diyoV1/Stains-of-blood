@@ -345,6 +345,11 @@ function MenuController.start()
 			end
 		end
 	end)
+	-- D-140: ACHIEVEMENTS, under INVITE
+	local achButton =
+		ButtonFx.create(scaled, "ACHIEVEMENTS", UDim2.fromScale(settingsSize.X * 0.75, settingsSize.Y * 0.75), 9, deps)
+	achButton.AnchorPoint = Vector2.new(1, 0)
+	achButton.Position = UDim2.fromScale(0.98, 0.04 + settingsSize.Y * 0.75)
 	-- D-105 camos (D-116: named GUNSMITH, in the left column)
 	local camosButton = ButtonFx.create(scaled, "GUNSMITH", UDim2.fromScale(settingsSize.X, settingsSize.Y), 6, deps)
 	camosButton.AnchorPoint = Vector2.new(0, 0.5)
@@ -366,6 +371,7 @@ function MenuController.start()
 		camosButton,
 		profileButton,
 		lockerButton,
+		achButton,
 	}
 	-- gap step 20 (2026-12-05): saved records + highest-round top 10 on the left
 	local records = require(script.Parent:WaitForChild("RecordsPanel")).new(scaled)
@@ -497,6 +503,22 @@ function MenuController.start()
 		end
 		setMainSelectable(false)
 		locker.open()
+	end)
+	-- D-140
+	local achievements: any
+	achievements = require(script.Parent:WaitForChild("AchievementPanel")).new(scaled, deps, function()
+		achievements.close()
+		setMainSelectable(true)
+		if UserInputService.GamepadEnabled and not leaving then
+			GuiService.SelectedObject = achButton
+		end
+	end)
+	achButton.Activated:Connect(function()
+		if leaving or panel.isOpen() or credits.isOpen() or camos.isOpen() or profile.isOpen() or locker.isOpen() then
+			return
+		end
+		setMainSelectable(false)
+		achievements.open()
 	end)
 
 	---------------------------------------------------------------- 2026-12-04 LOADOUT: pick your hexball pack
@@ -965,6 +987,7 @@ function MenuController.start()
 			or camos.isOpen()
 			or profile.isOpen()
 			or locker.isOpen()
+			or achievements.isOpen()
 		then
 			return
 		end
@@ -1042,6 +1065,7 @@ function MenuController.start()
 		credits.destroy()
 		camos.destroy()
 		locker.destroy()
+		achievements.destroy()
 		loadout.destroy()
 		modes.destroy()
 		if difficultyPanel then

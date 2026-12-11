@@ -173,6 +173,19 @@ EconomyService.Changed.connect(function(player: Player, _value: number, delta: n
 end)
 EconomyService.Changed.connect(DailyService.onPoints)
 DamageService.ZombieDamaged.connect(DailyService.onZombieDamaged)
+DamageService.ZombieDamaged.connect(function(info: any) -- D-140 achievements
+	local who = info.attacker
+	if info.killed and info.damageType == "melee" and typeof(who) == "Instance" and who:IsA("Player") then
+		ProfileService.addStat(who, "Knife", 1)
+	end
+end)
+EconomyService.Changed.connect(function(player: Player, _value: number, delta: number, reason: string?)
+	if delta > 0 and reason == "rebuild_board" then
+		ProfileService.addStat(player, "Boards", 1)
+	elseif delta > 0 and reason == "boss" then
+		ProfileService.addStat(player, "Bosses", 1)
+	end
+end)
 -- D-134 Roblox analytics (funnel, game overs, spending)
 local AnalyticsHooks = require(script.Parent:WaitForChild("AnalyticsHooks"))
 table.insert(SERVICES, { name = "AnalyticsHooks", service = AnalyticsHooks })
