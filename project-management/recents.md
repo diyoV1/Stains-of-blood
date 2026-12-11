@@ -5,6 +5,24 @@ Claude adds an entry at the end of every session (before the last commit). Keep 
 
 ---
 
+## 2026-12-11 — main PC: sound, Satan's Blood, zombies, story co-op + saves, achievements, spectate (D-140)
+
+**Done (all committed, NOT pushed):** cutscene sounds and spoken voices (`FoleyConfig`, `CutsceneSound`); Satan's Blood
+skin; zombie wounds (`ZombieLookConfig.wounds`, `NPCService.applyWounds`, ribs mesh 110871136866169); story save points
+per player (`StoryConfig.packSave`, profile Save1..4, menu CONTINUE / START OVER / INVITE, `#4n` = start over);
+32 achievements (`ProfileConfig.BADGES`, `AchievementPanel`, `AchievementToast`); spectate views (`SpectateConfig`).
+
+**Next:**
+1. Owner: 2-player test of story co-op: save, quit, come back, continue; watch a friend with the new spectate views (F / Q / E).
+2. Listen to the cutscene voices; say which characters need a different voice (`FoleyConfig.VOICES`).
+3. Make the badges on the Creator Dashboard and put their ids in `ProfileConfig.BADGES` (`id = 0` now).
+4. Leftovers: translate Chapter 4 strings, 24-zombie performance with wounds, phone / controller check.
+
+**Notes:** voices use the engine's text-to-speech quota (about 6 lines a minute per player); a line without a voice
+still shows as text. Saves only work in the published game (no DataStore in local Studio files).
+
+---
+
 ## 2026-12-11 — main PC: chapter locks + final Chapter 4 (D-138, D-139)
 
 **Done (all committed, NOT pushed):** D-138 (arcade mode, third person, secret song, gunsmith by class, translations,

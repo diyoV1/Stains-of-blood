@@ -1,5 +1,15 @@
 # Progress log
 
+## 2026-12-11: D-140
+- Cutscenes have sound: background per set, footsteps, body falls, growls, phone, alarms, and every line is spoken by a
+  Roblox text-to-speech voice (radio and demon voices filtered). Checked in Studio: voices load and play.
+- Satan's Blood skin (finish chapter 4). Zombies get wounds: torn mouth, open rib cage, dead eye, bare bone, claw marks,
+  spikes, blood grime. Checked in Studio (screenshot).
+- Story: progress saves at every checkpoint for each player (profile Save1..4); menu shows CONTINUE / START OVER / INVITE;
+  dead teammates come back at a checkpoint; late friends get Blood. Checked: resumes at the saved step and round.
+- 32 achievements with XP, a card when earned and an ACHIEVEMENTS page (checked). Spectate: 4 views + teammate card
+  (unit-tested; not yet seen with 2 players).
+
 ## 2026-12-10 and 12-11: D-129 to D-139
 - Everything in the 2026-12-10 audit that needed no owner input is built (see `decisions.md` D-129 to D-139).
 - D-139: chapters unlock in order; final Chapter 4 "The Last One" on Hollowmere (`TurnedConfig`, `TurnedService`,
