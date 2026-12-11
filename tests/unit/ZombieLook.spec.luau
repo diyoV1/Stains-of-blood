@@ -36,6 +36,22 @@ return function(T: typeof(TestHarness))
 			end
 			expect(comboCount >= 40).toBeTruthy()
 		end)
+		it("wounds: same id same wounds, never too many, gear covers some, every kind shows up (D-140)", function()
+			local seen: { [string]: boolean } = {}
+			for id = 1, 400 do
+				local w = ZombieLookConfig.wounds(id, {})
+				expect(table.concat(w, ",")).toBe(table.concat(ZombieLookConfig.wounds(id, {}), ","))
+				expect(#w <= ZombieLookConfig.WOUND_MAX).toBe(true)
+				for _, k in w do
+					seen[k] = true
+				end
+				expect(table.find(ZombieLookConfig.wounds(id, { "vest" }), "ribs")).toBe(nil)
+				expect(table.find(ZombieLookConfig.wounds(id, { "gasmask" }), "maw")).toBe(nil)
+			end
+			for _, w in ZombieLookConfig.WOUNDS do
+				expect(seen[w.id]).toBe(true)
+			end
+		end)
 		it("only uses colours in the 0-255 range", function()
 			for id = 1, 100 do
 				local l = ZombieLookConfig.pick(id)

@@ -91,7 +91,9 @@ local function dress(model: Model, def: Turned.Fighter)
 		return Color3.fromRGB(c[1], c[2], c[3])
 	end
 	for _, d in model:GetDescendants() do
-		if d:IsA("Shirt") or d:IsA("Pants") or d:IsA("ShirtGraphic") or d:IsA("Accessory") then
+		local clothes = d:IsA("Shirt") or d:IsA("Pants") or d:IsA("ShirtGraphic") or d:IsA("Accessory")
+		local wound = d:GetAttribute("Wound") or (d:IsA("Texture") and string.sub(d.Name, 1, 5) == "Grime") -- D-140
+		if clothes or wound then
 			d:Destroy()
 		elseif d:IsA("BasePart") then
 			if d.Name == "ZombieEye" then

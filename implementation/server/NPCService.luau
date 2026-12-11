@@ -41,6 +41,7 @@
 --     after ZombieFxConfig.DEATH_HANDOFF_TIME; every client copies it into its own ragdoll (ZombieFxController). Frozen
 --     models ARE pooled: spawn() undoes the freeze. The server ragdoll above stays as the fallback (flag false).
 
+local InsertService = game:GetService("InsertService")
 local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -297,7 +298,14 @@ local GEAR_NAME = "LookGear"
 local function rgb(c: { number }): Color3
 	return Color3.fromRGB(c[1], c[2], c[3])
 end
-local function gearPart(model: Model, attach: BasePart, size: Vector3, cf: CFrame, color: Color3, shape: Enum.PartType?)
+local function gearPart(
+	model: Model,
+	attach: BasePart,
+	size: Vector3,
+	cf: CFrame,
+	color: Color3,
+	shape: Enum.PartType?
+): Part
 	local p = Instance.new("Part")
 	p.Name = GEAR_NAME
 	p.Size = size
@@ -316,8 +324,190 @@ local function gearPart(model: Model, attach: BasePart, size: Vector3, cf: CFram
 	w.Part1 = p
 	w.Parent = p
 	p.Parent = model
+	return p
 end
 local UPRIGHT = CFrame.Angles(0, 0, math.rad(90)) -- cylinder axis (X) pointing up
+
+-- D-140 wounds ------------------------------------------------------------------------------------------------------
+
+local MEAT = Color3.fromRGB(74, 10, 10)
+local BONE = Color3.fromRGB(176, 160, 124)
+local TOOTH = Color3.fromRGB(150, 130, 84)
+local ribsMesh: MeshPart? = nil
+
+-- Fetches the open chest once; zombies spawned before it arrives simply have none.
+local function loadRibs()
+	local ok, got = pcall(InsertService.LoadAsset, InsertService, ZombieLookConfig.RIBS_ASSET)
+	if not ok then
+		warn("[NPCService] ribs mesh did not load: " .. tostring(got))
+		return
+	end
+	local mesh = (got :: Instance):FindFirstChildWhichIsA("MeshPart", true)
+	if mesh then
+		mesh:ClearAllChildren()
+		mesh.Name = GEAR_NAME
+		mesh.Color, mesh.Material = BONE, Enum.Material.SmoothPlastic
+		mesh.Anchored, mesh.CanCollide, mesh.CanQuery, mesh.CanTouch = false, false, false, false
+		mesh.Massless, mesh.CastShadow = true, false
+		mesh.Parent = nil
+		ribsMesh = mesh
+	end
+	(got :: Instance):Destroy()
+end
+
+local function applyWounds(model: Model, head: BasePart, torso: BasePart, u: number, id: number, gear: { any })
+	local h, t = head.CFrame, torso.CFrame
+	local rng = Random.new(id)
+	local function quiet(p: BasePart)
+		p.CastShadow = false
+		p:SetAttribute("Wound", true) -- chapter 4's human fighters take these off again
+	end
+	-- grime on the chest and the legs: one texture object per part that shows it
+	local tex = ZombieLookConfig.GRIME[id % #ZombieLookConfig.GRIME + 1]
+	for _, name in { "Torso", "Left Arm", "Right Leg" } do
+		local part = model:FindFirstChild(name)
+		if part and part:IsA("BasePart") then
+			for _, face in { Enum.NormalId.Front, Enum.NormalId.Back } do
+				local grime = part:FindFirstChild("Grime" .. face.Name) :: Texture?
+				if grime == nil then
+					local fresh = Instance.new("Texture")
+					fresh.Name = "Grime" .. face.Name
+					fresh.Face = face
+					fresh.StudsPerTileU, fresh.StudsPerTileV = 2.4 * u, 2.4 * u
+					fresh.Parent = part
+					grime = fresh
+				end
+				local g = grime :: Texture
+				g.Texture = "rbxassetid://" .. string.format("%d", tex)
+				g.Transparency = 0.35 + (id % 4) * 0.1
+				g.OffsetStudsU, g.OffsetStudsV = rng:NextNumber(0, 2), rng:NextNumber(0, 2)
+			end
+		end
+	end
+	for _, w in ZombieLookConfig.wounds(id, gear) do
+		if w == "maw" then
+			quiet(
+				gearPart(
+					model,
+					head,
+					Vector3.new(0.56, 0.36, 0.06) * u,
+					h * CFrame.new(0, -0.26 * u, -0.59 * u),
+					Color3.fromRGB(30, 2, 2)
+				)
+			)
+			for i = -1.5, 1.5 do
+				for _, row in { 1, -1 } do
+					local tooth = gearPart(
+						model,
+						head,
+						Vector3.new(0.09, rng:NextNumber(0.08, 0.15), 0.05) * u,
+						h
+							* CFrame.new(i * 0.13 * u, (-0.26 + row * 0.12) * u, -0.63 * u)
+							* CFrame.Angles(0, 0, rng:NextNumber(-0.25, 0.25)),
+						TOOTH
+					)
+					quiet(tooth)
+				end
+			end
+		elseif w == "ribs" and ribsMesh then
+			quiet(
+				gearPart(
+					model,
+					torso,
+					Vector3.new(1.35, 1.4, 0.06) * u,
+					t * CFrame.new(0, 0.15 * u, -torso.Size.Z / 2 - 0.01 * u),
+					MEAT
+				)
+			)
+			local ribs = (ribsMesh :: MeshPart):Clone()
+			ribs.Size = Vector3.new(1.3, 0.75, 1.35) * u
+			ribs.CFrame = t
+				* CFrame.new(0, 0.15 * u, -torso.Size.Z / 2 - 0.1 * u)
+				* CFrame.Angles(0, 0, math.rad(90))
+				* CFrame.Angles(math.rad(90), 0, 0)
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0, weld.Part1 = torso, ribs
+			weld.Parent = ribs
+			ribs.Parent = model
+			quiet(ribs)
+		elseif w == "deadeye" then
+			local side = if id % 2 == 0 then 1 else -1
+			quiet(
+				gearPart(
+					model,
+					head,
+					Vector3.new(0.3, 0.3, 0.12) * u,
+					h * CFrame.new(side * 0.22 * u, 0.12 * u, -0.6 * u),
+					Color3.fromRGB(20, 0, 0),
+					Enum.PartType.Ball
+				)
+			)
+			quiet(
+				gearPart(
+					model,
+					head,
+					Vector3.new(0.12, 0.42, 0.04) * u,
+					h * CFrame.new(side * 0.24 * u, -0.16 * u, -0.6 * u),
+					MEAT
+				)
+			)
+		elseif w == "bone" then
+			local arm = model:FindFirstChild(if id % 2 == 0 then "Left Arm" else "Right Arm")
+			if arm and arm:IsA("BasePart") then
+				local c = arm.CFrame
+				quiet(
+					gearPart(
+						model,
+						arm,
+						Vector3.new(arm.Size.X + 0.06 * u, 0.5 * u, arm.Size.Z + 0.06 * u),
+						c * CFrame.new(0, -0.1 * u, 0),
+						MEAT
+					)
+				)
+				for _, x in { -0.16, 0.16 } do
+					quiet(
+						gearPart(
+							model,
+							arm,
+							Vector3.new(0.9, 0.16, 0.16) * u,
+							c * CFrame.new(x * u, -0.25 * u, -arm.Size.Z / 2 - 0.06 * u) * UPRIGHT,
+							BONE,
+							Enum.PartType.Cylinder
+						)
+					)
+				end
+			end
+		elseif w == "gash" then
+			for i = -1, 1 do
+				quiet(
+					gearPart(
+						model,
+						torso,
+						Vector3.new(0.1, rng:NextNumber(0.9, 1.4), 0.04) * u,
+						t
+							* CFrame.new(i * 0.32 * u, 0.1 * u, -torso.Size.Z / 2 - 0.02 * u)
+							* CFrame.Angles(0, 0, math.rad(24)),
+						MEAT
+					)
+				)
+			end
+		elseif w == "spike" then
+			local rod = gearPart(
+				model,
+				torso,
+				Vector3.new(3, 0.14, 0.14) * u,
+				t
+					* CFrame.new(rng:NextNumber(-0.5, 0.5) * u, 0.3 * u, 0)
+					* CFrame.Angles(0, math.rad(90 + rng:NextNumber(-25, 25)), math.rad(rng:NextNumber(-25, 25))),
+				Color3.fromRGB(92, 60, 44),
+				Enum.PartType.Cylinder
+			)
+			quiet(rod)
+			rod.Material = Enum.Material.CorrodedMetal
+		end
+	end
+end
+
 local function applyLook(model: Model, id: number)
 	for _, d in model:GetChildren() do
 		if d.Name == GEAR_NAME then
@@ -426,6 +616,7 @@ local function applyLook(model: Model, id: number)
 			)
 		end
 	end
+	applyWounds(model, head, torso, u, id, look.gear)
 end
 
 local function dressFace(model: Model)
@@ -935,6 +1126,7 @@ function NPCService.prepareTemplate()
 	end
 	preparing = true
 	local ok, err = pcall(function()
+		task.spawn(loadRibs)
 		local model, source = buildTemplate()
 		template = model
 		templateSource = source

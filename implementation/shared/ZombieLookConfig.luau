@@ -172,6 +172,43 @@ function ZombieLookConfig.pick(seed: number): Look
 	}
 end
 
+-- D-140: what has been done to the body. Chance per zombie; at most WOUND_MAX of them (cheap: 24 zombies at once).
+--   maw a torn open mouth full of teeth · ribs an open chest · deadeye one eye gone · bone a forearm down to the bone
+--   gash claw marks · spike something still stuck in it
+ZombieLookConfig.WOUNDS = {
+	{ id = "maw", chance = 0.45 },
+	{ id = "ribs", chance = 0.22 },
+	{ id = "deadeye", chance = 0.25 },
+	{ id = "bone", chance = 0.3 },
+	{ id = "gash", chance = 0.4 },
+	{ id = "spike", chance = 0.14 },
+} :: { { id: string, chance: number } }
+ZombieLookConfig.WOUND_MAX = 3
+ZombieLookConfig.RIBS_ASSET = 110871136866169 -- Sketchfab, credited (content/asset-register.md 6k)
+-- Grime over the body, our own textures (content/asset-register.md): blood and scab.
+ZombieLookConfig.GRIME = { 126946313747896, 140630783824036 }
+
+-- The wounds of a zombie (same id, same wounds). Gear hides some: no open chest under a vest, no mouth behind a mask.
+function ZombieLookConfig.wounds(seed: number, gear: { Gear }): { string }
+	local rng = newRng(seed * 7919 + 911)
+	rng.next()
+	local out = {}
+	local covered: { [string]: boolean } = {}
+	for _, g in gear do
+		if g == "vest" then
+			covered.ribs, covered.gash = true, true
+		elseif g == "gasmask" then
+			covered.maw = true
+		end
+	end
+	for _, w in ZombieLookConfig.WOUNDS do
+		if rng.next() < w.chance and not covered[w.id] and #out < ZombieLookConfig.WOUND_MAX then
+			table.insert(out, w.id)
+		end
+	end
+	return out
+end
+
 local function deepFreeze(t: any)
 	if type(t) == "table" and not table.isfrozen(t) then
 		for _, v in t do
@@ -183,5 +220,6 @@ end
 deepFreeze(ZombieLookConfig.SKINS)
 deepFreeze(ZombieLookConfig.OUTFITS)
 deepFreeze(ZombieLookConfig.GEAR_COLORS)
+deepFreeze(ZombieLookConfig.WOUNDS)
 
 return ZombieLookConfig
