@@ -381,6 +381,11 @@ end
 
 -- Returns the verdict of the stuck detector and acts on it. true when the zombie was despawned.
 local function applyStuck(state: ZombieState, pos: Vector3, now: number): boolean
+	if state.handle.root.Anchored then
+		-- D-138: held still on purpose (a cutscene), not lost: it used to be despawned after 12 s
+		Logic.resetStuck(state.stuck, pos.X, pos.Z, now)
+		return false
+	end
 	local status = Logic.stepStuck(state.stuck, pos.X, pos.Z, now, stuckParams)
 	if status == "repath" then
 		stats.stuckRepaths += 1
