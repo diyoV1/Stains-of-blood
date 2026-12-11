@@ -250,8 +250,11 @@ local function tickBodies(now: number)
 	local chance = if isBoss then C.BOSS.hitChance else C.HUSK.hitChance
 	local mercy = if isBoss then 2 else C.HUSK.mercy
 	for id, b in bodies do
-		if b.model.Parent == nil then
-			bodies[id] = nil
+		if b.model.Parent == nil or b.root.Parent == nil or b.root.Position.Y < -60 then
+			bodies[id] = nil -- gone, or fell out of the world: another one comes in
+			if deps then
+				deps.despawn(id)
+			end
 			continue
 		end
 		if b.model:GetAttribute("Dead") == true then

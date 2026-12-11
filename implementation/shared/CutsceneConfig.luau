@@ -307,24 +307,25 @@ CutsceneConfig.RIGS = {
 } :: { [string]: Rig }
 
 -- Sets the client knows how to build (CutsceneSets), with their lighting.
-CutsceneConfig.SETS =
-	{
-		village = { clock = 0.5, ambient = { 40, 46, 70 }, fog = { 40, 46, 64 }, fogEnd = 260, exposure = 0.4 },
-		ossuary = { clock = 0, ambient = { 30, 16, 14 }, fog = { 10, 4, 4 }, fogEnd = 120, exposure = 0.4 },
-		road = { clock = 23, ambient = { 30, 34, 50 }, fog = { 22, 24, 34 }, fogEnd = 220, exposure = 0.45 },
-		lab = { clock = 12, ambient = { 70, 80, 76 }, fog = { 20, 26, 24 }, fogEnd = 300, exposure = 0.05 },
-		gate = { clock = 22, ambient = { 36, 44, 40 }, fog = { 30, 40, 34 }, fogEnd = 280, exposure = 0.45 },
-		pit = { clock = 0, ambient = { 60, 10, 10 }, fog = { 30, 4, 4 }, fogEnd = 160, exposure = 0.4 },
-		core = { clock = 0, ambient = { 24, 50, 30 }, fog = { 8, 20, 10 }, fogEnd = 160, exposure = 0.35 },
-		depot = { clock = 18.2, ambient = { 90, 40, 30 }, fog = { 120, 40, 24 }, fogEnd = 360, exposure = 0.15 },
-		foundry = { clock = 0, ambient = { 80, 36, 20 }, fog = { 50, 16, 8 }, fogEnd = 200, exposure = 0.15 },
-		yard = { clock = 0.3, ambient = { 46, 22, 24 }, fog = { 46, 12, 12 }, fogEnd = 190, exposure = 0.45 }, -- D-130
-		camp = { clock = 18.1, ambient = { 96, 70, 70 }, fog = { 120, 70, 60 }, fogEnd = 420, exposure = 0.2 }, -- D-139
-		village_dusk = { clock = 18, ambient = { 110, 80, 76 }, fog = { 120, 70, 60 }, fogEnd = 380, exposure = 0.35 },
-		village_red = { clock = 0.5, ambient = { 110, 44, 44 }, fog = { 60, 12, 14 }, fogEnd = 260, exposure = 0.45 },
-		sea = { clock = 6.2, ambient = { 150, 130, 130 }, fog = { 240, 190, 160 }, fogEnd = 900, exposure = 0.05 },
-		dawn = { clock = 6.3, ambient = { 140, 110, 100 }, fog = { 230, 170, 130 }, fogEnd = 500, exposure = 0 },
-	} :: { [string]: { clock: number, ambient: { number }, fog: { number }, fogEnd: number, exposure: number } }
+CutsceneConfig.SETS = {
+	village = { clock = 0.5, ambient = { 40, 46, 70 }, fog = { 40, 46, 64 }, fogEnd = 260, exposure = 0.4 },
+	ossuary = { clock = 0, ambient = { 30, 16, 14 }, fog = { 10, 4, 4 }, fogEnd = 120, exposure = 0.4 },
+	road = { clock = 23, ambient = { 30, 34, 50 }, fog = { 22, 24, 34 }, fogEnd = 220, exposure = 0.45 },
+	lab = { clock = 12, ambient = { 70, 80, 76 }, fog = { 20, 26, 24 }, fogEnd = 300, exposure = 0.05 },
+	gate = { clock = 22, ambient = { 36, 44, 40 }, fog = { 30, 40, 34 }, fogEnd = 280, exposure = 0.45 },
+	pit = { clock = 0, ambient = { 60, 10, 10 }, fog = { 30, 4, 4 }, fogEnd = 160, exposure = 0.4 },
+	core = { clock = 0, ambient = { 24, 50, 30 }, fog = { 8, 20, 10 }, fogEnd = 160, exposure = 0.35 },
+	depot = { clock = 18.2, ambient = { 90, 40, 30 }, fog = { 120, 40, 24 }, fogEnd = 360, exposure = 0.15 },
+	foundry = { clock = 0, ambient = { 80, 36, 20 }, fog = { 50, 16, 8 }, fogEnd = 200, exposure = 0.15 },
+	yard = { clock = 0.3, ambient = { 46, 22, 24 }, fog = { 46, 12, 12 }, fogEnd = 190, exposure = 0.45 }, -- D-130
+	camp = { clock = 18.05, ambient = { 136, 100, 94 }, fog = { 120, 70, 60 }, fogEnd = 420, exposure = 0.2 }, -- D-139
+	village_dusk = { clock = 17.9, ambient = { 138, 102, 94 }, fog = { 120, 70, 60 }, fogEnd = 380, exposure = 0.25 },
+	village_red = { clock = 0.5, ambient = { 110, 44, 44 }, fog = { 60, 12, 14 }, fogEnd = 260, exposure = 0.45 },
+	sea = { clock = 6.2, ambient = { 150, 130, 130 }, fog = { 240, 190, 160 }, fogEnd = 900, exposure = 0.05 },
+	dawn = { clock = 6.3, ambient = { 140, 110, 100 }, fog = { 230, 170, 130 }, fogEnd = 500, exposure = 0 },
+} :: {
+	[string]: { clock: number, ambient: { number }, fog: { number }, fogEnd: number, exposure: number },
+}
 
 local function cam(px: number, py: number, pz: number, lx: number, ly: number, lz: number): Cam
 	return { pos = { px, py, pz }, look = { lx, ly, lz } }
@@ -2363,14 +2364,14 @@ CutsceneConfig.SCENES = {
 		shots = {
 			{ t = 0, d = 5, from = cam(6, 2, -6, 0, 6, 0), to = cam(5, 2, -5, 0, 6, 0), hand = 3, roll = 6 },
 			{ t = 5, d = 4, from = cam(0, 3, -15, 0, 5, 0), to = cam(0, 3, -13, 0, 5, -2), hand = 4 },
-			{ t = 9, d = 7, from = cam(5, 4, -8, 0, 4, -5), to = cam(4.4, 4, -7.4, 0, 4, -5), fov = 48, dof = 5 },
-			{ t = 16, d = 10, from = cam(-5, 4, -8, 0, 4, -5), to = cam(-4.6, 3.8, -6, 0, 3.8, -5), fov = 44 },
+			{ t = 9, d = 7, from = cam(13, 5.4, -7, 0, 5, -6.4), to = cam(10, 5.2, -7, 0, 5, -6.4), fov = 48, dof = 5 },
+			{ t = 16, d = 10, from = cam(-11, 5.6, -11, 0, 5, -6), to = cam(-9, 5.2, -10, 0, 5, -6.4), fov = 44 },
 			{ t = 26, d = 10, from = cam(0, 12, -22, 0, 2, -4), to = cam(0, 34, -34, 0, 2, -4) },
 		},
 		acts = {
 			{ t = 0.4, a = "beast", act = "pose", pose = "cheer" },
 			{ t = 5, a = "beast", act = "pose", pose = "lunge" },
-			{ t = 5, a = "beast", act = "walk", to = { 0, 0, -4.6 }, d = 2 },
+			{ t = 5, a = "beast", act = "walk", to = { 0, 0, -3 }, d = 2 },
 			{ t = 7.2, a = "wren", act = "pose", pose = "cower" },
 			{ t = 9, a = "beast", act = "pose", pose = "hold" },
 			{ t = 17, a = "wren", act = "pose", pose = "idle" },

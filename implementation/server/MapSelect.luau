@@ -29,6 +29,26 @@ local MapSelect = {}
 
 type Entry = { id: string, name: string, blurb: string, order: number }
 
+-- D-139: the ground floors are 0.2 studs thick, so on a slow frame a body could drop through them and out of the
+-- world. They grow downwards (same top). Upper storeys are left alone: it would lower the ceiling below.
+local function thickenFloors(map: Instance)
+	local floors: { BasePart } = {}
+	local lowest = math.huge
+	for _, d in map:GetDescendants() do
+		if d:IsA("Part") and d.Name:sub(1, 6) == "Floor_" and d.Size.Y < 1 and d.CFrame.UpVector.Y > 0.99 then
+			table.insert(floors, d)
+			lowest = math.min(lowest, d.Position.Y + d.Size.Y / 2)
+		end
+	end
+	for _, d in floors do
+		if d.Position.Y + d.Size.Y / 2 < lowest + 1 then
+			local top = d.CFrame * CFrame.new(0, d.Size.Y / 2, 0)
+			d.Size = Vector3.new(d.Size.X, 4, d.Size.Z)
+			d.CFrame = top * CFrame.new(0, -2, 0)
+		end
+	end
+end
+
 local function entries(maps: Instance): { Entry }
 	local list: { Entry } = {}
 	for _, f in maps:GetChildren() do
@@ -297,6 +317,7 @@ function MapSelect.resolve(): string?
 	local id = chosen :: string
 	local entry = maps:FindFirstChild(id) :: Instance
 	local map = entry:FindFirstChild("Map") :: Instance
+	thickenFloors(map)
 	map.Parent = Workspace
 	applyLighting(entry)
 	maps:Destroy() -- the other maps' tagged markers must not reach MapMarkers

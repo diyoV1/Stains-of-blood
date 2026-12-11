@@ -726,7 +726,7 @@ SETS.camp = function(root)
 	local coals =
 		box(root, "Coals", Vector3.new(0, 0.3, 18), Vector3.new(2, 0.6, 2), rgb(60, 30, 20), Enum.Material.Slate)
 	fire(coals, 6)
-	light(coals, rgb(255, 150, 70), 34, 1.1, true)
+	light(coals, rgb(255, 150, 70), 34, 1.6, true)
 	for k = 0, 2 do
 		box(
 			root,
@@ -792,8 +792,8 @@ local function lit(color: Color3, brightness: number): Builder
 		end
 	end
 end
-SETS.village_dusk = lit(rgb(255, 200, 160), 1.1)
-SETS.village_red = lit(rgb(255, 110, 100), 1.2)
+SETS.village_dusk = lit(rgb(255, 205, 170), 1)
+SETS.village_red = lit(rgb(255, 130, 115), 2)
 
 -- D-139: the sea at sunrise, and four markers in the sand
 SETS.sea = function(root)
@@ -820,7 +820,7 @@ SETS.sea = function(root)
 		foam.Transparency = 0.35
 	end
 	local sun =
-		box(root, "Sun", Vector3.new(0, 60, -800), Vector3.new(120, 120, 120), rgb(255, 190, 120), Enum.Material.Neon)
+		box(root, "Sun", Vector3.new(0, 30, -800), Vector3.new(120, 120, 120), rgb(255, 190, 120), Enum.Material.Neon)
 	sun.Shape = Enum.PartType.Ball
 	local path = box(
 		root,

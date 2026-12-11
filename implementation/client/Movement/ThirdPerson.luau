@@ -58,6 +58,7 @@ local function stop()
 		showing = false
 		back = 0
 		ViewmodelHide.set("third", false)
+		me:SetAttribute("ThirdPerson", nil)
 		body(false)
 	end
 end
@@ -70,6 +71,7 @@ local function onFrame(dt: number)
 	end
 	showing = true
 	ViewmodelHide.set("third", true)
+	me:SetAttribute("ThirdPerson", true) -- read by TurnedController (its hands hide)
 	body(true)
 	local cam = Workspace.CurrentCamera :: Camera
 	local from = cam.CFrame

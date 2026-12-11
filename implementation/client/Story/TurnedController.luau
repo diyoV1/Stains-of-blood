@@ -45,7 +45,19 @@ local KEYS: { [Enum.KeyCode]: string } = {
 	[Enum.KeyCode.ButtonY] = "heart",
 }
 -- what a monster has no use for
-local HIDDEN_GUIS = { "WeaponHud", "InventoryHud", "GunPanel", "Crosshair" }
+local HIDDEN_GUIS = {
+	"AdrenalineHud",
+	"SoB_Daily",
+	"SoB_Wrath",
+	"SoB_Rank",
+	"SoB_LightCard",
+	"SoB_Grenade_Cook",
+	"PerkHud",
+	"FunHud",
+	"RoundStatus",
+	"GunPanel",
+	"ItemCards",
+}
 
 local function busy(): boolean
 	return player:GetAttribute("MenuOpen") == true
@@ -116,8 +128,8 @@ local function buildHand(side: number, boss: boolean): Hand
 	if boss then
 		local l = Instance.new("PointLight")
 		l.Color = Color3.fromRGB(255, 50, 30)
-		l.Range = 9
-		l.Brightness = 1.2
+		l.Range = 26
+		l.Brightness = 1.6
 		l.Parent = arm
 	end
 	m.PrimaryPart = arm
@@ -169,14 +181,17 @@ local function tickGrade(now: number)
 		g.TintColor = Color3.fromRGB(255, 226, 220):Lerp(Color3.fromRGB(255, 150, 140), beat * 0.7)
 		g.Saturation = -0.25
 		g.Contrast = 0.08 + beat * 0.06
+		g.Brightness = 0
 	elseif state == "husk" then
 		g.TintColor = Color3.fromRGB(226, 160, 150):Lerp(Color3.fromRGB(255, 110, 100), beat * 0.5)
 		g.Saturation = -0.55
-		g.Contrast = 0.25
+		g.Contrast = 0.18
+		g.Brightness = 0.1
 	else
 		g.TintColor = Color3.fromRGB(255, 120, 105):Lerp(Color3.fromRGB(255, 70, 60), beat * 0.6)
 		g.Saturation = -0.2
-		g.Contrast = 0.32 + beat * 0.08
+		g.Contrast = 0.12 + beat * 0.06
+		g.Brightness = 0.1
 	end
 end
 
@@ -294,7 +309,7 @@ local function buildGui(use: (string) -> (), swipe: () -> ())
 end
 
 local function tickGui(now: number, folder: Instance)
-	local boss = state == "boss"
+	local boss = state == "boss" and folder:GetAttribute("Active") == true -- not while the last choice is up
 	gui.Enabled = L.clawed(state) and not busy()
 	bar.Visible = boss
 	row.Visible = boss
@@ -308,23 +323,30 @@ local function tickGui(now: number, folder: Instance)
 	end
 end
 
-local shown: { [ScreenGui]: boolean } = {}
-local function hideGuns(hide: boolean)
+local hud: { Instance } = {}
+local shown: { [Instance]: string } = {}
+local function findHud()
+	table.clear(hud)
 	local pg = player:FindFirstChild("PlayerGui")
-	if pg == nil then
-		return
+	for _, name in HIDDEN_GUIS do
+		local g = pg and pg:FindFirstChild(name, true)
+		if g then
+			table.insert(hud, g)
+		end
 	end
+end
+local function hideGuns(hide: boolean)
 	if hide then
-		for _, name in HIDDEN_GUIS do
-			local g = pg:FindFirstChild(name)
-			if g and g:IsA("ScreenGui") and g.Enabled then
-				shown[g] = true
-				g.Enabled = false
+		for _, g in hud do
+			local prop = if g:IsA("ScreenGui") then "Enabled" else "Visible"
+			if (g :: any)[prop] == true then
+				shown[g] = prop;
+				(g :: any)[prop] = false
 			end
 		end
 	else
-		for g in shown do
-			g.Enabled = true
+		for g, prop in shown do
+			(g :: any)[prop] = true
 		end
 		table.clear(shown)
 	end
@@ -455,6 +477,10 @@ end
 
 local function use(id: string)
 	local now = os.clock()
+	local folder = ReplicatedStorage:FindFirstChild(C.FOLDER)
+	if folder == nil or folder:GetAttribute("Active") ~= true then
+		return
+	end
 	if state ~= "boss" or busy() or not L.ready(id, now, lastPower[id]) then
 		return
 	end
@@ -486,6 +512,7 @@ local function onState()
 	local clawed = L.clawed(state)
 	ViewmodelHide.set("turned", clawed)
 	if clawed then
+		findHud()
 		for _, side in { -1, 1 } do
 			table.insert(hands, buildHand(side, state == "boss"))
 		end
