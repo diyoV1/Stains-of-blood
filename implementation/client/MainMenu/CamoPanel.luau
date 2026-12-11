@@ -86,6 +86,12 @@ local function corner(parent: Instance, px: number)
 end
 
 -- the guns that wear camos, by rarity then name
+-- D-138: the gun list is grouped by class, in this order (an unknown class goes last).
+local CLASSES = { "pistol", "smg", "rifle", "shotgun", "marksman", "lmg", "heavy", "launcher", "energy", "melee" }
+local function classOrder(class: string): number
+	return table.find(CLASSES, class) or #CLASSES + 1
+end
+
 local function gunList(): { string }
 	local out = {}
 	for _, id in WeaponConfig.ids() do
@@ -96,6 +102,10 @@ local function gunList(): { string }
 	end
 	table.sort(out, function(a: string, b: string)
 		local da, db = WeaponConfig.get(a) :: any, WeaponConfig.get(b) :: any
+		local ca, cb = classOrder(da.CLASS), classOrder(db.CLASS)
+		if ca ~= cb then
+			return ca < cb
+		end
 		return da.displayName < db.displayName
 	end)
 	return out
@@ -117,7 +127,9 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 	local panel = Instance.new("Frame")
 	panel.Name = "CamoPanel"
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
-	panel.Size = UDim2.fromScale(0.9, 0.92)
+	-- D-138: the whole screen on a phone
+	local phone = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	panel.Size = if phone then UDim2.fromScale(1, 1) else UDim2.fromScale(0.9, 0.92)
 	panel.Position = HIDDEN
 	panel.BackgroundTransparency = 1 -- D-108: the right side shows the 3D gunsmith scene behind the menu
 	panel.BorderSizePixel = 0
@@ -546,12 +558,21 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 	end
 
 	-- build the gun buttons
+	local lastClass = ""
 	for order, id in gunIds do
 		local def = WeaponConfig.get(id) :: any
+		if def.CLASS ~= lastClass then
+			lastClass = def.CLASS
+			local head = text(guns, UDim2.new(1, -8, 0, 20), UDim2.new(), MenuConfig.COLOR_EMBER, FONT_TITLE)
+			head.Name = "Class_" .. lastClass
+			head.LayoutOrder = order * 2 - 1
+			head.Text = string.upper(lastClass)
+			head.ZIndex = 22
+		end
 		local b = Instance.new("TextButton")
 		b.Name = id
-		b.LayoutOrder = order
-		b.Size = UDim2.new(1, -8, 0, 34)
+		b.LayoutOrder = order * 2
+		b.Size = UDim2.new(1, -8, 0, if phone then 44 else 34)
 		b.BackgroundColor3 = Color3.fromRGB(28, 22, 22)
 		b.BorderSizePixel = 0
 		b.AutoButtonColor = true

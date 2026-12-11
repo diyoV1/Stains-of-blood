@@ -91,6 +91,9 @@ local function base()
 	wants.boss = (
 		if inGame and state and state:GetAttribute("BossActive") == true and round ~= "GameOver" then "boss" else nil
 	) :: any
+	local song = ReplicatedStorage:GetAttribute(C.SECRET_ATTRIBUTE) -- D-138
+	local on = type(song) == "number" and workspace:GetServerTimeNow() - song < C.SECRET_TIME
+	wants.secret = (if on and inGame and round ~= "GameOver" then "secret" else nil) :: any
 	refresh()
 end
 

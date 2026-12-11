@@ -53,6 +53,16 @@ local PRESETS: { Preset } = {
 		START_POINTS = 500,
 		SPEED_ROUNDS = 3,
 	},
+	{
+		id = "arcade", -- D-138: for fun; does not count for the highest round
+		name = "Arcade",
+		blurb = "Every door open, power on, 5000 Blood. A fast, crowded night. Rounds don't count for your record.",
+		HEALTH = 0.9,
+		COUNT = 1.5,
+		DAMAGE = 0.8,
+		START_POINTS = 5000,
+		SPEED_ROUNDS = 3,
+	},
 }
 
 local DifficultyConfig = {

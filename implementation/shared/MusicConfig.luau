@@ -17,7 +17,10 @@ local MusicConfig = {
 		escape = { id = "rbxassetid://1842754581", volume = 0.45 }, -- Enemy Escape
 		sad = { id = "rbxassetid://9042833937", volume = 0.4 }, -- When I Am Laid in Earth
 		hope = { id = "rbxassetid://9042589035", volume = 0.4 }, -- Summer Dawn
+		secret = { id = "rbxassetid://1837247508", volume = 0.5 }, -- Adrenaline Rush (D-138 secret song)
 	} :: { [string]: Track },
+	SECRET_TIME = 120, -- s the secret song plays
+	SECRET_ATTRIBUTE = "SecretSong", -- on ReplicatedStorage: server time it started
 	-- one-shot cinematic sounds
 	SFX = {
 		boom = "rbxassetid://1837830314",
@@ -30,7 +33,7 @@ local MusicConfig = {
 	} :: { [string]: string },
 	FADE = 1.6, -- s to fade between tracks
 	-- who decides when several want music (highest wins)
-	LAYERS = { "base", "boss", "story", "cutscene" },
+	LAYERS = { "base", "boss", "story", "secret", "cutscene" },
 }
 
 local Logic = {}

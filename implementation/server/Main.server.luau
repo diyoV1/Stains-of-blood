@@ -395,6 +395,15 @@ if RoundService then
 		if MineService then
 			MineService.resetGame() -- D-091
 		end
+		-- D-138 Arcade: the whole map is open from the first second (never in the story, where doors are the mission)
+		if
+			interaction
+			and ReplicatedStorage:GetAttribute("Difficulty") == "arcade"
+			and ReplicatedStorage:GetAttribute("StoryChapter") == nil
+		then
+			interaction.devOpenAll()
+			interaction.devPowerOn()
+		end
 	end)
 	if HoundService then
 		local HoundConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("HoundConfig"))

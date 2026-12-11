@@ -248,7 +248,12 @@ end
 function ProfileService.endGame(round: number, victory: boolean)
 	for player, entry in entries do
 		if player.Parent then
+			local best = entry.profile.HighestRound
 			local record = L.endGame(entry.profile, round, victory)
+			if ReplicatedStorage:GetAttribute("Difficulty") == "arcade" then -- D-138: no records in Arcade
+				entry.profile.HighestRound = best
+				record = false
+			end
 			if victory then
 				sigils(player, "victory")
 				entry.profile.XP += C.XP.VICTORY -- D-098 (mirrored just below)

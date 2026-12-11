@@ -35,6 +35,7 @@ local function startMovement()
 	cameraFeel.start()
 	-- D-048: send my peek, show other players' leans
 	task.spawn(require(movement:WaitForChild("LeanReplicator")).start, cameraFeel.getPeek)
+	require(movement:WaitForChild("ThirdPerson")).start() -- D-138
 	-- The weapon system reads movement state and drives the camera zoom, so it starts after both (architecture/weapons.md).
 	require(script.Parent:WaitForChild("Weapon"):WaitForChild("WeaponController")).start()
 	-- Adrenaline Shot (D-021) drives the weapon holster, camera FOV and stamina, so it starts last.

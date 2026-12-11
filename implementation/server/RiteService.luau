@@ -270,7 +270,13 @@ local function onDamaged(info: any)
 	elseif rite.id == "spirit" then
 		spirit(player, rite, at)
 	elseif rite.id == "thrall" then
-		thrall(player, rite, info.zombieId)
+		-- the hit often kills: then the nearest one still standing turns instead
+		local id = info.zombieId
+		if not NPCService.isAlive(id) then
+			local other = zombiesNear(at, rite.radius * 2)[1]
+			id = if other then other.id else id
+		end
+		thrall(player, rite, id)
 	end
 end
 

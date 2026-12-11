@@ -27,6 +27,7 @@ local ACTIONS: { Action } = {
 	{ id = "peekLeft", label = "Peek left", default = "Q" },
 	{ id = "peekRight", label = "Peek right", default = "E" },
 	{ id = "sightSwap", label = "Switch sight", default = "N" }, -- D-122 Ironwork / Flip Glass
+	{ id = "thirdPerson", label = "Third person view", default = "K" }, -- D-138
 	{ id = "ping", label = "Ping (hold = help)", default = "J" }, -- 2026-12-07 ping to mark
 }
 

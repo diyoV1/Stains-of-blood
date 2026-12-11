@@ -15,6 +15,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local C = require(Shared:WaitForChild("MapExtrasConfig"))
 local EconomyConfig = require(Shared:WaitForChild("EconomyConfig"))
 local SoundConfig = require(Shared:WaitForChild("SoundConfig"))
+local Music = require(Shared:WaitForChild("MusicConfig")).config
 local EconomyService = require(script.Parent:WaitForChild("EconomyService"))
 local InteractionService = require(script.Parent:WaitForChild("InteractionService"))
 local MapMarkers = require(script.Parent:WaitForChild("MapMarkers"))
@@ -432,6 +433,46 @@ local function watchSprings()
 	end
 end
 
+-- The secret song (D-138): three broken music boxes in three rooms. Wind all three and the dead get a concert.
+local boxes: { { part: BasePart, prompt: ProximityPrompt } } = {}
+local wound = 0
+
+local function say(text: string)
+	for _, p in Players:GetPlayers() do
+		p:SetAttribute("NoticeToast", text .. "|" .. os.clock())
+	end
+end
+
+local function buildMusicBox(at: Vector3)
+	local box = part(
+		"MusicBox",
+		Vector3.new(0.9, 0.6, 0.6),
+		CFrame.new(at + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, math.random() * 6, 0),
+		Color3.fromRGB(72, 40, 24),
+		Enum.Material.Wood
+	)
+	local prompt = makePrompt(box, "Wind it", "Broken music box")
+	prompt.HoldDuration = 1
+	prompt.MaxActivationDistance = 5 -- you have to find it
+	local entry = { part = box, prompt = prompt }
+	table.insert(boxes, entry)
+	prompt.Triggered:Connect(function(player: Player)
+		local root = alive(player)
+		if not prompt.Enabled or root == nil or (root.Position - box.Position).Magnitude > 12 then
+			return
+		end
+		prompt.Enabled = false
+		wound += 1
+		sound(box, SoundConfig.MISC.DOLL_WAIL, 1.2, 0.8)
+		if wound >= #boxes then
+			say("The music boxes remember the song")
+			ReplicatedStorage:SetAttribute(Music.SECRET_ATTRIBUTE, Workspace:GetServerTimeNow())
+		else
+			say(string.format("A music box plays one broken note... (%d/%d)", wound, #boxes))
+		end
+	end)
+end
+
 function MapExtrasService.init() end
 
 function MapExtrasService.start()
@@ -495,6 +536,17 @@ function MapExtrasService.start()
 			table.insert(used, at)
 		end
 	end
+	for i = #sorted, 1, -1 do -- the smallest rooms first
+		if #boxes >= 3 then
+			break
+		end
+		local z = sorted[i]
+		local at = if not z.start then findSpot(z.part, Vector3.new(2, 2, 2), used) else nil
+		if at then
+			buildMusicBox(at)
+			table.insert(used, at)
+		end
+	end
 	print(
 		string.format(
 			"[MapExtrasService] %d gate(s), %d spring(s), gun %s",
@@ -525,6 +577,11 @@ function MapExtrasService.resetGame()
 		refreshTurret(t)
 	end
 	refreshGates()
+	wound = 0
+	ReplicatedStorage:SetAttribute(Music.SECRET_ATTRIBUTE, nil)
+	for _, b in boxes do
+		b.prompt.Enabled = true
+	end
 end
 
 return MapExtrasService

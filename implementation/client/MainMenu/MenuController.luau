@@ -810,6 +810,7 @@ function MenuController.start()
 				Color3.fromRGB(70, 150, 90),
 				Color3.fromRGB(200, 140, 40),
 				Color3.fromRGB(190, 30, 30),
+				Color3.fromRGB(120, 70, 190),
 			}
 			local cards: { CardPanel.Card } = {}
 			for k, preset in DifficultyConfig.PRESETS do
