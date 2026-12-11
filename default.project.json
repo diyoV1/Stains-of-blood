@@ -6,6 +6,9 @@
     "ServerScriptService": {
       "Server": { "$path": "implementation/server" }
     },
+    "LocalizationService": {
+      "Translations": { "$path": "implementation/localization/Translations.csv" }
+    },
     "ReplicatedStorage": {
       "Shared": { "$path": "implementation/shared" }
     },
