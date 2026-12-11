@@ -17,6 +17,35 @@ local CreditsConfig = {
 	},
 	SECTIONS = {
 		{
+			heading = "Satan's Blood and zombies (Sketchfab, modified)",
+			lines = {
+				{
+					title = "ONI",
+					author = "juanjose34251",
+					licence = CC_BY_4,
+					source = "sketchfab.com/3d-models/074f012279f946a5a8144878d4a0e601",
+				},
+				{
+					title = "Demon Mask",
+					author = "silentegor",
+					licence = CC_BY_4,
+					source = "sketchfab.com/3d-models/e8f1ddf1cd344a50bdb4a30beaff8333",
+				},
+				{
+					title = "Red Vile Hatred eyeball - blender file",
+					author = "ewapodermanska",
+					licence = CC_BY_4,
+					source = "sketchfab.com/3d-models/240ed45f64ca43bf9bf0d700d365a013",
+				},
+				{
+					title = "Rib-cage bones low poly prop",
+					author = "Eirik_Sundby",
+					licence = CC_BY_4,
+					source = "sketchfab.com/3d-models/0390dbf638c94cefa14b2d608b015e48",
+				},
+			},
+		},
+		{
 			heading = "Attachment models (Sketchfab)",
 			lines = {
 				{

@@ -108,6 +108,32 @@ local function grantGoat(player: Player, entry: Entry)
 	end
 end
 
+-- D-140 Satan's Blood: the same, for accounts that finished the last story chapter. Returns true when newly granted.
+local function grantSatan(player: Player, entry: Entry)
+	if not L.satanEarned(player:GetAttribute("Life_Story4"), OwnerService.isOwner(player)) then
+		return
+	end
+	local changed = false
+	for _, id in WeaponConfig.ids() do
+		local def = WeaponConfig.get(id) :: any
+		if def and not def.FORGED and string.sub(id, 1, 5) ~= "test_" then
+			local stats = entry.guns[id] or {}
+			entry.guns[id] = stats
+			if (stats.B or 0) < 1 then
+				stats.B = 1
+				stats.eq = 0
+				changed = true
+			end
+		end
+	end
+	if changed then
+		entry.dirty = true
+		publishWorn(player, entry)
+		publishProgress(player, entry)
+		unlocked:FireClient(player, "Every gun", CamoConfig.CAMOS[CamoConfig.SATAN].name, CamoConfig.SATAN)
+	end
+end
+
 local function isSpecial(zombieId: number): boolean
 	local handle = NPCService.getHandle(zombieId)
 	return handle ~= nil and type(handle.model:GetAttribute("Variant")) == "string"
@@ -239,10 +265,12 @@ local function load(player: Player)
 		publishWorn(player, entry)
 		publishProgress(player, entry)
 		grantGoat(player, entry)
-		for _, attr in { "Rank", "Life_SoulSeals", "IsOwner" } do
+		grantSatan(player, entry)
+		for _, attr in { "Rank", "Life_SoulSeals", "Life_Story4", "IsOwner" } do
 			player:GetAttributeChangedSignal(attr):Connect(function()
 				if entries[player] == entry then
 					grantGoat(player, entry)
+					grantSatan(player, entry)
 				end
 			end)
 		end

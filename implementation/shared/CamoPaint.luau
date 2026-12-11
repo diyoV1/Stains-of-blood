@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CollectionService = game:GetService("CollectionService")
 
 local CamoConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CamoConfig"))
+local SatanKit = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SatanKit")) -- D-140
 local CamoTextures = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CamoTextures")) -- D-108
 
 local CamoPaint = {}
@@ -39,7 +40,13 @@ end
 function CamoPaint.parts(model: Model): { BasePart }
 	local list = {}
 	for _, d in model:GetDescendants() do
-		if d:IsA("BasePart") and d.Material ~= Enum.Material.Neon and d.Transparency < 0.95 and not SKIP[d.Name] then
+		if
+			d:IsA("BasePart")
+			and d.Material ~= Enum.Material.Neon
+			and d.Transparency < 0.95
+			and not SKIP[d.Name]
+			and not SatanKit.owns(d.Name)
+		then
 			table.insert(list, d)
 		end
 	end
@@ -358,6 +365,86 @@ local function addFx(model: Model, list: { BasePart }, fx: string)
 		})
 		light(body, Color3.fromRGB(150, 170, 255), 1.2 * s + 4, 2)
 	end
+	if fx == "satan" then -- D-140: blood pours off it, hellfire and souls rise from it
+		emitter(body, { -- blood dripping
+			Texture = SPARKLE,
+			Rate = 34,
+			LightEmission = 0.1,
+			Brightness = 0.9,
+			Lifetime = NumberRange.new(0.6, 1),
+			Speed = NumberRange.new(0),
+			Acceleration = Vector3.new(0, -3 * s, 0),
+			Size = NumberSequence.new(sz(s, 0.06, 0.14), sz(s, 0.02, 0.05)),
+			Squash = NumberSequence.new(1, 2),
+			Color = ColorSequence.new(Color3.fromRGB(190, 0, 6), Color3.fromRGB(70, 0, 0)),
+		})
+		emitter(body, { -- hellfire
+			Texture = FIRE,
+			Rate = 22,
+			Brightness = 1.4,
+			Lifetime = NumberRange.new(0.35, 0.8),
+			Speed = NumberRange.new(0.05 * s, 0.14 * s),
+			Acceleration = Vector3.new(0, 1 * s, 0),
+			Size = NumberSequence.new(sz(s, 0.2, 0.4), 0),
+			Transparency = NumberSequence.new(0.35, 1),
+			Color = ColorSequence.new(Color3.fromRGB(255, 50, 10), Color3.fromRGB(90, 0, 0)),
+		})
+		emitter(body, { -- embers
+			Texture = SPARKLE,
+			Rate = 36,
+			Brightness = 2.4,
+			Lifetime = NumberRange.new(0.9, 1.8),
+			Speed = NumberRange.new(0.1 * s, 0.3 * s),
+			Acceleration = Vector3.new(0, 1 * s, 0),
+			Size = NumberSequence.new(sz(s, 0.06, 0.14), 0),
+			Color = ColorSequence.new(Color3.fromRGB(255, 150, 40), Color3.fromRGB(220, 0, 0)),
+		})
+		emitter(body, { -- souls: pale red wisps that twist upward and vanish
+			Texture = SMOKE,
+			Rate = 5,
+			LightEmission = 0.6,
+			Brightness = 1.2,
+			Lifetime = NumberRange.new(1.2, 2),
+			Speed = NumberRange.new(0.1 * s),
+			Acceleration = Vector3.new(0, 0.7 * s, 0),
+			RotSpeed = NumberRange.new(-160, 160),
+			Size = NumberSequence.new(sz(s, 0.1, 0.2), sz(s, 0.4, 0.8)),
+			Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.3, 0.55),
+				NumberSequenceKeypoint.new(1, 1),
+			}),
+			Color = ColorSequence.new(Color3.fromRGB(255, 70, 50), Color3.fromRGB(40, 0, 0)),
+		})
+		emitter(body, { -- black smoke
+			Texture = SMOKE,
+			Rate = 4,
+			LightEmission = 0,
+			Lifetime = NumberRange.new(1, 1.8),
+			Speed = NumberRange.new(0.05 * s),
+			Acceleration = Vector3.new(0, 0.5 * s, 0),
+			Size = NumberSequence.new(sz(s, 0.2, 0.4), sz(s, 0.5, 1)),
+			Transparency = NumberSequence.new(0.6, 1),
+			Color = ColorSequence.new(Color3.fromRGB(18, 0, 0)),
+		})
+		light(body, Color3.fromRGB(255, 10, 5), 1.6 * s + 5, 3.5)
+		SatanKit.build(model)
+		local head = model:FindFirstChild(SatanKit.HEAD)
+		if head and head:IsA("BasePart") then -- the demon's burning breath
+			emitter(head, {
+				Texture = FIRE,
+				Rate = 14,
+				Brightness = 1.6,
+				Lifetime = NumberRange.new(0.3, 0.6),
+				Speed = NumberRange.new(0.2 * s, 0.4 * s),
+				EmissionDirection = Enum.NormalId.Front,
+				SpreadAngle = Vector2.new(25, 25),
+				Size = NumberSequence.new(sz(s, 0.06, 0.12), 0),
+				Transparency = NumberSequence.new(0.3, 1),
+				Color = ColorSequence.new(Color3.fromRGB(255, 140, 30), Color3.fromRGB(160, 0, 0)),
+			})
+		end
+	end
 	-- a glowing outline for the top ones (Roblox Highlight; at most 31 are drawn per screen)
 	local ELEMENT_OUTLINE: { [string]: Color3 } = {
 		void = Color3.fromRGB(130, 70, 255),
@@ -377,15 +464,15 @@ local function addFx(model: Model, list: { BasePart }, fx: string)
 		h.Adornee = model
 		h.Parent = model
 	end
-	if fx == "galaxy" or fx == "hell" or fx == "goat" then
+	if fx == "galaxy" or fx == "hell" or fx == "goat" or fx == "satan" then
 		local h = Instance.new("Highlight")
 		h.Name = "CamoFx"
 		h.DepthMode = Enum.HighlightDepthMode.Occluded
-		h.FillColor = if fx == "hell"
+		h.FillColor = if fx == "hell" or fx == "satan"
 			then Color3.fromRGB(255, 20, 10)
 			elseif fx == "goat" then Color3.fromRGB(255, 190, 50)
 			else Color3.fromRGB(150, 80, 255)
-		h.OutlineColor = if fx == "hell"
+		h.OutlineColor = if fx == "hell" or fx == "satan"
 			then Color3.fromRGB(255, 60, 30)
 			elseif fx == "goat" then Color3.fromRGB(255, 235, 150)
 			else Color3.fromRGB(200, 150, 255)

@@ -7,6 +7,7 @@
 --   gold   (Gold)   a fountain of golden sparks and a gold flash;
 --   violet (Ultra)  a violet energy pop: an expanding ring and a shell of light;
 --   hell   (Devil)  a gout of hellfire, rising embers and black smoke;
+--   satan  (Satan's Blood, D-140) hellfire, a pillar of blood and the demon's ghost rising out of the corpse;
 --   goat   (GOAT)   all of the above in gold, violet and crimson, bigger.
 -- Every client draws it from the replicated attribute (ZombieFxController calls play). Presentation only; numbers
 -- [HYPOTHESIS], scaled by the player's effects setting (FxSettings).
@@ -18,6 +19,7 @@ local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CamoStyle = require(Shared:WaitForChild("CamoStyle"))
+local SatanKit = require(Shared:WaitForChild("SatanKit"))
 local FxSettings = require(Shared:WaitForChild("FxSettings"))
 
 local CamoKillFx = {}
@@ -145,6 +147,38 @@ local function shards(parent: Instance, at: Vector3, color: Color3, n: number)
 	end
 end
 
+-- D-140: the demon's burning ghost climbs out of the corpse, swells and fades.
+local function demonGhost(parent: Instance, at: Vector3)
+	local ghost = SatanKit.mesh("devil_head")
+	if ghost == nil then
+		return
+	end
+	ghost.Anchored = true
+	ghost.CanCollide = false
+	ghost.CanQuery = false
+	ghost.CanTouch = false
+	ghost.CastShadow = false
+	ghost.TextureID = ""
+	ghost.Material = Enum.Material.Neon
+	ghost.Color = Color3.fromRGB(255, 25, 10)
+	ghost.Transparency = 0.45
+	local k = 3 / ghost.Size.Y
+	local size = ghost.Size * k
+	local camera = workspace.CurrentCamera
+	local eye = if camera then camera.CFrame.Position else at + Vector3.zAxis
+	local flat = Vector3.new(eye.X - at.X, 0, eye.Z - at.Z)
+	local face = if flat.Magnitude > 0.1 then CFrame.lookAt(at, at + flat) else CFrame.new(at)
+	ghost.Size = size * 0.4
+	ghost.CFrame = face
+	ghost.Parent = parent
+	TweenService:Create(ghost, TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size = size,
+		CFrame = face + Vector3.new(0, 4.5, 0),
+		Transparency = 1,
+	}):Play()
+	Debris:AddItem(ghost, 1.1)
+end
+
 local function burst(parent: Instance, at: Vector3, style: CamoStyle.Style)
 	local kind = style.kind
 	local big = kind == "goat"
@@ -193,7 +227,7 @@ local function burst(parent: Instance, at: Vector3, style: CamoStyle.Style)
 			Color = seq({ Color3.fromRGB(200, 140, 255), Color3.fromRGB(255, 120, 230) }),
 		})
 	end
-	if kind == "hell" or big then
+	if kind == "hell" or kind == "satan" or big then
 		emit(core, 30, { -- hellfire gout
 			Texture = FIRE,
 			Brightness = 4,
@@ -222,6 +256,22 @@ local function burst(parent: Instance, at: Vector3, style: CamoStyle.Style)
 			Size = NumberSequence.new(1.5, 4),
 			Transparency = NumberSequence.new(0.5, 1),
 			Color = ColorSequence.new(Color3.fromRGB(25, 5, 5)),
+		})
+	end
+	if kind == "satan" then
+		demonGhost(parent, at)
+		shell(parent, at, c2, 1, 14, 0.5, true)
+		shell(parent, at - Vector3.new(0, 1, 0), c1, 1, 10, 0.7, true)
+		emit(core, 60, { -- a fountain of blood
+			Texture = SPARKLE,
+			LightEmission = 0.1,
+			Lifetime = NumberRange.new(0.7, 1.2),
+			Speed = NumberRange.new(14, 26),
+			SpreadAngle = Vector2.new(18, 18),
+			EmissionDirection = Enum.NormalId.Top,
+			Acceleration = Vector3.new(0, -45, 0),
+			Size = NumberSequence.new(0.6, 0.2),
+			Color = seq({ Color3.fromRGB(200, 0, 6), Color3.fromRGB(70, 0, 0) }),
 		})
 	end
 	if big then

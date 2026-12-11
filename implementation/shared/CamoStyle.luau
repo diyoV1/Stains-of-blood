@@ -4,7 +4,7 @@
 --   * its bullets leave a tracer in the camo's colours (WeaponFxClient; GOAT cycles through its palette with sparks);
 --   * a zombie it kills freezes for a moment, then bursts in the camo's theme (CamoKillFx, every client):
 --     Silver = frost-white shatter, Gold = golden sparks, Ultra = violet energy pop, Devil = hellfire and embers,
---     GOAT = the biggest, mixing all of them.
+--     GOAT = the biggest, mixing all of them; Satan's Blood (D-140) = a pillar of blood and the demon's ghost.
 -- The server tags the zombie with the shooter's camo before the damage (DamageService: attribute HitCamo), so the
 -- burst needs no extra remote. Every number is our own [HYPOTHESIS], cosmetic only.
 
@@ -20,7 +20,7 @@ export type Style = {
 	trail: number, -- tracer streak length multiplier
 	cycle: { Color3 }?,
 	burst: { Color3 }, -- kill burst colours
-	kind: string, -- "frost" | "gold" | "violet" | "hell" | "goat"
+	kind: string, -- "frost" | "gold" | "violet" | "hell" | "goat" | "satan"
 	freeze: number, -- s the body holds still before it bursts
 }
 
@@ -120,6 +120,17 @@ local STYLES: { [string]: Style } = {
 		burst = { rgb(160, 180, 255), rgb(240, 245, 255) },
 		kind = "violet",
 		freeze = 0.4,
+	},
+	-- D-140: the story skin
+	satan = {
+		tracer = rgb(255, 20, 10),
+		tracer2 = rgb(90, 0, 0),
+		width = 3.4,
+		trail = 2.6,
+		cycle = { rgb(255, 30, 10), rgb(110, 0, 4), rgb(255, 110, 20), rgb(60, 0, 2) },
+		burst = { rgb(255, 20, 10), rgb(120, 0, 4), rgb(255, 120, 30) },
+		kind = "satan",
+		freeze = 0.7,
 	},
 }
 

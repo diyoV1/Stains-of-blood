@@ -7,9 +7,9 @@
 local CamoTextures = {
 	-- studs per texture tile on the gun (smaller = finer pattern). Mastery camos may override below.
 	STUDS_PER_TILE = 1.4,
-	TILE = { [57] = 2.2, [58] = 1.8 } :: { [number]: number }, -- Ultra, Devil: bigger features
+	TILE = { [57] = 2.2, [58] = 1.8, [65] = 1.1 } :: { [number]: number }, -- Ultra, Devil: bigger features
 	-- texture scroll speed in studs per second (animated camos; CamoFx moves the Texture offset)
-	SCROLL = { [57] = 0.12, [58] = 0.08 } :: { [number]: number },
+	SCROLL = { [57] = 0.12, [58] = 0.08, [65] = 0.1 } :: { [number]: number },
 	-- uploaded 2026-12-06 as Image assets (Open Cloud), all moderation Approved
 	IDS = {
 		[1] = "rbxassetid://106034270965129", -- 01_rust
@@ -70,6 +70,7 @@ local CamoTextures = {
 		[56] = "rbxassetid://115035647491816", -- 56_gold
 		[57] = "rbxassetid://70373027698873", -- 57_ultra
 		[58] = "rbxassetid://140196532666011", -- 58_devil
+		[65] = "rbxassetid://93127474583919", -- 65_satans_blood (D-140)
 	} :: { [number]: string },
 }
 

@@ -163,7 +163,7 @@ local CamoConfig = {
 	ULTRA = 0,
 	DEVIL = 0,
 	-- G = 1: this gun may wear the GOAT camo (the server sets it on every gun once the account qualifies)
-	STAT_KEYS = { "k", "h", "s", "m", "c", "l", "g", "u", "d", "G" },
+	STAT_KEYS = { "k", "h", "s", "m", "c", "l", "g", "u", "d", "G", "B" },
 	GOAT = 0,
 	GOAT_RANK = 60, -- 2026-12-06 owner pick: the GOAT camo = Soul Seals mission finished + top rank (60)
 	GOAT_TEXT = "Finish the Soul Seals mission and reach rank 60",
@@ -171,6 +171,9 @@ local CamoConfig = {
 	-- water and light ... with a 3d model"): the ELEMENTAL camos, after Devil, each needs the one before and more kills
 	-- after Ultra (the Devil counter keeps running). Each has a 3D piece floating around the gun (CamoFx) and particles.
 	ELEMENT_NEED = { 800, 1000, 1250, 1500, 2000 } :: { number },
+	-- D-140 Satan's Blood: the best skin in the game. B = 1 on every gun once the account finished STORY chapter 4.
+	SATAN = 0,
+	SATAN_TEXT = "Finish the last story chapter: The Last One",
 	ELEMENTS = {} :: { number }, -- camo indices, in unlock order
 	-- Sketchfab models (CC BY 4.0, uploaded 2026-12-06, see content/asset-register.md 6g); void is built from parts
 	ELEMENT_MODELS = {
@@ -178,6 +181,7 @@ local CamoConfig = {
 		water = 103394013953717,
 		light = 80921931041838,
 		storm = 95684403584852,
+		satan = 73804959714745, -- D-140: the hell kit (SatanKit)
 	} :: { [string]: number },
 }
 
@@ -296,6 +300,21 @@ for i, e in ELEMENTS do
 	table.insert(CamoConfig.CAMOS, camo)
 	table.insert(CamoConfig.ELEMENTS, camo.index)
 end
+do -- D-140: last on purpose, so "wear the best" always picks it
+	local camo: any = {
+		name = "Satan's Blood",
+		mastery = "satan",
+		material = "Glass",
+		material2 = "CrackedLava",
+		color = { 60, 0, 2 },
+		color2 = { 16, 2, 4 },
+		reflectance = 0.3,
+		fx = "satan",
+		index = #CamoConfig.CAMOS + 1,
+	}
+	table.insert(CamoConfig.CAMOS, camo)
+	CamoConfig.SATAN = camo.index
+end
 
 local Logic = {}
 
@@ -336,6 +355,8 @@ function Logic.unlocked(stats: Stats, index: number): boolean
 		return Logic.unlocked(stats, CamoConfig.ULTRA) and n(stats, "d") >= CamoConfig.DEVIL_NEED
 	elseif index == CamoConfig.GOAT then
 		return n(stats, "G") >= 1
+	elseif index == CamoConfig.SATAN then
+		return n(stats, "B") >= 1
 	elseif camo.element then
 		local before = if camo.element == 1 then CamoConfig.DEVIL else CamoConfig.ELEMENTS[camo.element - 1]
 		return Logic.unlocked(stats, before) and n(stats, "d") >= CamoConfig.ELEMENT_NEED[camo.element]
@@ -365,6 +386,9 @@ function Logic.progress(stats: Stats, index: number): (number, number, string)
 	end
 	if index == CamoConfig.GOAT then
 		return math.min(n(stats, "G"), 1), 1, CamoConfig.GOAT_TEXT
+	end
+	if index == CamoConfig.SATAN then
+		return math.min(n(stats, "B"), 1), 1, CamoConfig.SATAN_TEXT
 	end
 	if camo.element then
 		local e = camo.element :: number
@@ -419,6 +443,11 @@ function Logic.goatEarned(soulSeals: any, rank: any, owner: boolean): boolean
 		return true
 	end
 	return type(soulSeals) == "number" and soulSeals >= 1 and type(rank) == "number" and rank >= CamoConfig.GOAT_RANK
+end
+
+-- D-140: Satan's Blood is for accounts that finished the last story chapter (Life_Story4), and the owner.
+function Logic.satanEarned(story4: any, owner: boolean): boolean
+	return owner or (type(story4) == "number" and story4 >= 1)
 end
 
 export type Kill = { head: boolean, special: boolean, multi: boolean, distance: number }

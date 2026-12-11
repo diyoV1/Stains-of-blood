@@ -29,6 +29,16 @@ local function brokenAppearance(sa: SurfaceAppearance): boolean
 			end
 		end
 	end
+	-- D-140: the emissive slot has its own name and type on this engine (EmissiveMaskContent)
+	local ok, uri = pcall(function()
+		return (sa :: any).EmissiveMaskContent.Uri
+	end)
+	if ok and type(uri) == "string" then
+		local id = tonumber(string.match(uri, "^rbxassetid://(%d+)$") or "")
+		if id and id < 100000 then
+			return true
+		end
+	end
 	return false
 end
 

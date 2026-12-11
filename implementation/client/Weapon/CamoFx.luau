@@ -14,6 +14,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local CamoPaint = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CamoPaint"))
+local SatanKit = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SatanKit")) -- D-140
 local CamoTextures = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CamoTextures")) -- D-108
 
 local CamoFx = {}
@@ -37,6 +38,7 @@ type State = {
 	highlight: Highlight?,
 	piece: Model?, -- 2026-12-06 elemental camos: the floating 3D piece beside the gun
 	pieceLight: PointLight?,
+	glow: { BasePart }, -- D-140 Satan's Blood: the neon bits that pulse
 }
 
 local states: { [Model]: State } = {}
@@ -293,11 +295,22 @@ local function makeState(model: Model, fx: string, atomParent: Instance?): State
 	end
 	local own = cam ~= nil and model:IsDescendantOf(cam)
 	local atoms: { Atom } = {}
-	if fx == "hell" or fx == "goat" then
+	if fx == "hell" or fx == "goat" or fx == "satan" then
 		for i = 1, ATOMS do
 			local atom = makeAtom(s, i, atomParent)
 			if fx == "goat" then
 				atom.ball.Color = GOAT_COLORS[(i - 1) % #GOAT_COLORS + 1]
+			end
+			if fx == "satan" then -- drops of blood, dragging a dark wet streak (no white glow)
+				atom.ball.Size *= 0.6
+				atom.ball.Color = Color3.fromRGB(150, 0, 4)
+				local streak = atom.ball:FindFirstChildOfClass("Trail")
+				if streak then
+					streak.LightEmission = 0.1
+					streak.Brightness = 1.2
+					streak.Lifetime = 0.4
+					streak.Color = ColorSequence.new(Color3.fromRGB(190, 0, 6), Color3.fromRGB(40, 0, 0))
+				end
 			end
 			if own then -- in your own hands: small, and no trail (it would streak across the screen as you turn)
 				atom.ball.Size *= 0.4
@@ -307,6 +320,12 @@ local function makeState(model: Model, fx: string, atomParent: Instance?): State
 				end
 			end
 			table.insert(atoms, atom)
+		end
+	end
+	local glow: { BasePart } = {}
+	for _, d in model:GetChildren() do
+		if d:IsA("BasePart") and d.Name == SatanKit.GLOW then
+			table.insert(glow, d)
 		end
 	end
 	local textures: { Texture } = {}
@@ -333,6 +352,7 @@ local function makeState(model: Model, fx: string, atomParent: Instance?): State
 		highlight = highlight,
 		piece = piece,
 		pieceLight = pieceLight,
+		glow = glow,
 	}
 end
 
@@ -425,7 +445,12 @@ local function textureStep(st: State, t: number)
 			tex.OffsetStudsU = off
 			tex.OffsetStudsV = off * 0.6
 		end
-		if st.fx == "hell" then
+		if st.fx == "satan" then -- blood running down the gun, never up
+			tex.OffsetStudsU = 0
+			tex.OffsetStudsV = -off * 2
+			local v = 0.75 + 0.25 * pulse
+			tex.Color3 = Color3.new(1, v, v)
+		elseif st.fx == "hell" then
 			local v = 0.7 + 0.3 * pulse
 			tex.Color3 = Color3.new(math.min(1, v + 0.1), v * 0.85, v * 0.85)
 		elseif st.fx == "galaxy" then
@@ -444,10 +469,15 @@ local function textureStep(st: State, t: number)
 	end
 	local h = st.highlight
 	if h then
-		h.OutlineTransparency = if st.fx == "hell" or st.fx == "goat"
+		h.OutlineTransparency = if st.fx == "hell"
+				or st.fx == "satan"
+				or st.fx == "goat"
 			then 0.35 - 0.35 * pulse
 			else 0.15 + 0.15 * math.sin(t * 2)
-		h.FillTransparency = if st.fx == "hell" or st.fx == "goat" then 0.9 - 0.15 * pulse else 0.88
+		h.FillTransparency = if st.fx == "satan"
+			then 0.97 - 0.07 * pulse
+			elseif st.fx == "hell" or st.fx == "goat" then 0.9 - 0.15 * pulse
+			else 0.88
 		if st.fx == "goat" then
 			h.OutlineColor = goatColor(t * 0.25)
 		end
@@ -524,6 +554,21 @@ local function colorStep(st: State, t: number)
 				then Color3.fromRGB(235, 240, 255)
 				elseif info.second then Color3.fromRGB(110, 130, 230)
 				else info.color
+		end
+	elseif st.fx == "satan" then
+		-- one slow, heavy heartbeat: the eyes flare from ember to white-hot, the light swells, the gun runs red
+		local beat = t % 1.4
+		local pulse = math.max(0, 1 - math.abs(beat - 0.12) / 0.12)
+			+ 0.7 * math.max(0, 1 - math.abs(beat - 0.42) / 0.14)
+		for _, p in st.glow do
+			p.Color = Color3.fromRGB(170, 6, 0):Lerp(Color3.fromRGB(255, 190, 60), pulse)
+		end
+		for _, info in st.parts do
+			info.part.Color = info.color:Lerp(Color3.fromRGB(190, 0, 0), 0.5 * pulse)
+		end
+		local l = st.light
+		if l then
+			l.Brightness = 0.6 + 0.9 * pulse
 		end
 	elseif st.fx == "hell" then
 		-- heartbeat: two quick throbs a second and a rest
@@ -609,12 +654,16 @@ function CamoFx.preview(model: Model, parent: Instance): Preview
 	-- stars / embers / glints: { ball, local offset, phase, speed }
 	type Spark = { ball: Part, at: Vector3, phase: number, speed: number }
 	local sparks: { Spark } = {}
-	local count = if fx == "galaxy" then 22 elseif fx == "hell" then 16 elseif fx == "goat" then 34 else 6
+	local count = if fx == "galaxy"
+		then 22
+		elseif fx == "hell" or fx == "satan" then 16
+		elseif fx == "goat" then 34
+		else 6
 	local _, size = model:GetBoundingBox()
 	for _ = 1, count do
 		local color = if fx == "galaxy"
 			then Color3.fromHSV(0.6 + rng:NextNumber() * 0.3, 0.3, 1)
-			elseif fx == "hell" then Color3.fromRGB(255, rng:NextInteger(20, 90), 10)
+			elseif fx == "hell" or fx == "satan" then Color3.fromRGB(255, rng:NextInteger(20, 90), 10)
 			elseif fx == "goat" then GOAT_COLORS[rng:NextInteger(1, #GOAT_COLORS)]
 			else Color3.new(1, 1, 1)
 		local b = neonBall(parent, s * (if fx == "galaxy" then 0.012 else 0.016), color)
@@ -649,7 +698,7 @@ function CamoFx.preview(model: Model, parent: Instance): Preview
 			for _, sp in sparks do
 				local u = (t * sp.speed + sp.phase) % 1
 				local at = sp.at
-				if fx == "hell" then
+				if fx == "hell" or fx == "satan" then
 					at += Vector3.new(0, u * 0.5 * s, 0) -- embers rise and fade
 					sp.ball.Transparency = u
 				elseif fx == "galaxy" or fx == "goat" then

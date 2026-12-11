@@ -388,6 +388,26 @@ def p_devil(seed):
     return np.asarray(pil).astype(np.float32)
 
 
+def p_satan(seed):
+    """Satan's Blood (D-140): wet blood running over charred flesh, hellfire veins, dark drips (tiles)."""
+    flesh = warp(fbm(seed, 10, 1.5), seed + 1, 50)
+    img = ramp(flesh, [(0, "#020000"), (0.45, "#180204"), (0.75, "#3c0408"), (1, "#6a0a0c")])
+    _, edge, _ = voronoi(seed + 2, 30)
+    edge = warp(edge, seed + 3, 34)
+    img = img * (1 - np.exp(-edge / 7)[..., None]) + hexrgb("#c80a04") * np.exp(-edge / 7)[..., None]
+    core = np.exp(-edge / 1.6)
+    img = img * (1 - core[..., None]) + hexrgb("#ffb040") * core[..., None]
+    # blood: thick vertical runs with a wet highlight on the left edge
+    run = fbm(seed + 4, 3, 3.0, (4.0, 1.0))
+    run = warp(run, seed + 5, 30)
+    wet = np.clip((run - 0.52) * 9, 0, 1)
+    blood = ramp(fbm(seed + 6, 20, 1.4), [(0, "#5a0004"), (1, "#a80208")])
+    img = img * (1 - wet[..., None] * 0.92) + blood * wet[..., None] * 0.92
+    shine = np.clip((wet - np.roll(wet, 4, axis=1)) * 1.2, 0, 1) * wet
+    img = img + hexrgb("#ff8a80") * (shine * 0.5)[..., None]
+    return img
+
+
 # ---------------------------------------------------------------------------------------------------- the camo list
 # Must match CamoConfig.CAMOS order (6 tracks x 9, then Silver, Gold, Ultra, Devil). (slug, painter)
 def camo_list():
@@ -479,6 +499,8 @@ def main():
         pil = Image.fromarray(img)
         pil.save(os.path.join(OUT, f"{i:02d}_{slug}.png"), optimize=True)
         thumbs.append((i, slug, pil))
+    if want is None or want == 65:  # D-140: the story skin sits after the five elemental camos (59-64 use no image)
+        Image.fromarray(np.clip(p_satan(666), 0, 255).astype(np.uint8)).save(os.path.join(OUT, "65_satans_blood.png"))
     if want:
         return
     # contact sheet: 2x2 tiles of each (shows seams) in an 8-wide grid

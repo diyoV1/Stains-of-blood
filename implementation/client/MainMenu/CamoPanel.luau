@@ -58,6 +58,7 @@ local MASTERY_COLOR: { [string]: Color3 } = {
 	water = Color3.fromRGB(120, 200, 255),
 	light = Color3.fromRGB(255, 245, 200),
 	storm = Color3.fromRGB(180, 195, 255),
+	satan = Color3.fromRGB(255, 30, 20), -- D-140
 }
 
 local function rgb(c: { number }): Color3
@@ -438,10 +439,10 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 				d.Anchored = true
 			end
 		end
+		WeaponKits.addVisuals(m, kit)
 		if selectedCamo > 0 then
 			CamoPaint.apply(m, selectedCamo)
 		end
-		WeaponKits.addVisuals(m, kit)
 		m:PivotTo(CFrame.new())
 		local box, size = m:GetBoundingBox()
 		centerToPivot = box:Inverse() * m:GetPivot()
@@ -661,10 +662,18 @@ function CamoPanel.new(parent: GuiObject, deps: ButtonFx.Deps, onBack: () -> (),
 	do
 		local y = (rows - 2) * rowH
 		local head = text(grid, UDim2.fromScale(1, rowH * 0.28), UDim2.fromScale(0, y), MenuConfig.COLOR_EMBER)
-		head.Text = "MASTERY  -  each one unlocks the next   |   GOAT: Soul Seals + rank 60"
-		local order = { CamoConfig.SILVER, CamoConfig.GOLD, CamoConfig.ULTRA, CamoConfig.DEVIL, CamoConfig.GOAT }
+		head.Text =
+			"MASTERY  -  each one unlocks the next   |   GOAT: Soul Seals + rank 60   |   SATAN'S BLOOD: beat the story"
+		local order = {
+			CamoConfig.SILVER,
+			CamoConfig.GOLD,
+			CamoConfig.ULTRA,
+			CamoConfig.DEVIL,
+			CamoConfig.GOAT,
+			CamoConfig.SATAN,
+		}
 		for i, index in order do
-			swatch(index, (i - 1) / 5 + 0.006, y + rowH * 0.3, 1 / 5 - 0.012, rowH * 0.66)
+			swatch(index, (i - 1) / 6 + 0.005, y + rowH * 0.3, 1 / 6 - 0.01, rowH * 0.66)
 			local name = text(
 				swatches[index].button,
 				UDim2.fromScale(0.9, 0.4),
