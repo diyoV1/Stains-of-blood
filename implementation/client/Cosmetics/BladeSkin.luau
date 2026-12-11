@@ -1,6 +1,6 @@
 --!strict
 -- BladeSkin (D-120, client): makes the katana wear its blade skin (Cos_blade, CosmeticsConfig kind "blade").
---   BladeSkin.apply(model, itemId)   tints the blade, adds a glow, a slash trail and themed particles. Adds no parts
+--   BladeSkin.apply(model, itemId)   tints the blade, adds a glow, a slash trail and themed particles. Adds parts only for a SHAPE (welded to the blade; the viewmodel keeps them with PivotTo). Else no parts
 --                                    (the first-person viewmodel moves its own parts by CFrame), only attachments,
 --                                    a Trail, a ParticleEmitter and a PointLight on the existing blade part.
 --   BladeSkin.start()                skins every player's third-person katana (ThirdPersonGun sets the gun's
@@ -31,6 +31,14 @@ local TEX: { [string]: string } = {
 	bone = SPARKLE,
 }
 local STRENGTH = { COMMON = 0, RARE = 1, EPIC = 2, LEGENDARY = 3, MYTHIC = 4, INFERNAL = 5 }
+
+-- D-138: the shape of some blades. wide = how much heavier the blade is; ghosts = two more blades beside it.
+local SHAPES: { [string]: { wide: number, ghosts: number } } = {
+	blade_grimcleaver = { wide = 2.4, ghosts = 0 },
+	blade_devilstithe = { wide = 1.4, ghosts = 0 },
+	blade_moloch = { wide = 1.7, ghosts = 0 },
+	blade_triad = { wide = 1, ghosts = 2 },
+}
 
 local function rgb(c: { number }): Color3
 	return Color3.fromRGB(c[1], c[2], c[3])
@@ -78,6 +86,29 @@ function BladeSkin.apply(model: Instance, itemId: any)
 			o:Destroy()
 		end
 	end
+	-- D-138 shapes: back to the plain blade first (the skin may have changed), then the new one
+	for _, d in model:GetDescendants() do
+		if d.Name == "SoB_BladeExtra" then
+			d:Destroy()
+		end
+	end
+	local plain = blade:GetAttribute("PlainSize")
+	if typeof(plain) == "Vector3" then
+		blade.Size = plain
+	else
+		blade:SetAttribute("PlainSize", blade.Size)
+	end
+	local shape = SHAPES[itemId]
+	if shape then
+		-- only the two short sides grow: the blade gets heavier, never longer (looks only, the reach is the same)
+		local z = blade.Size
+		local long = math.max(z.X, z.Y, z.Z)
+		blade.Size = Vector3.new(
+			if z.X == long then z.X else z.X * shape.wide,
+			if z.Y == long then z.Y else z.Y * shape.wide,
+			if z.Z == long then z.Z else z.Z * shape.wide
+		)
+	end
 	local cols = item.colors :: { { number } }
 	local main, second, glow = rgb(cols[1]), rgb(cols[2]), rgb(cols[3])
 	local power = STRENGTH[item.rarity] or 0
@@ -105,6 +136,25 @@ function BladeSkin.apply(model: Instance, itemId: any)
 		then Vector3.new(0, 0, s.Z / 2)
 		elseif s.Y >= s.X then Vector3.new(0, s.Y / 2, 0)
 		else Vector3.new(s.X / 2, 0, 0)
+	if shape and shape.ghosts > 0 then
+		for _, sign in { -1, 1 } do -- two more blades fan out beside the real one
+			local g = blade:Clone()
+			g:ClearAllChildren()
+			g.Name = "SoB_BladeExtra"
+			g.Transparency = 0.45
+			local side = if axis.X ~= 0 then Vector3.zAxis elseif axis.Y ~= 0 then Vector3.zAxis else Vector3.xAxis
+			local rel = CFrame.identity
+				* CFrame.new(side * 0.28 * sign)
+				* CFrame.fromAxisAngle(axis.Unit:Cross(side), math.rad(9 * sign))
+			g.CFrame = blade.CFrame * rel
+			local w = Instance.new("Weld")
+			w.Part0 = blade
+			w.Part1 = g
+			w.C0 = rel
+			w.Parent = g
+			g.Parent = blade.Parent
+		end
+	end
 	local a0 = Instance.new("Attachment")
 	a0.Name = "SoB_BladeA0"
 	a0.Position = axis * 0.9

@@ -84,9 +84,60 @@ function ZombieGait.apply(model: Model)
 	end
 end
 
+-- D-138: a zombie without legs. Each arm reaches out, digs in and drags the body after it, in turns; the body rolls
+-- with the pull and the head is held up at you. Absolute joint values (the same base the server wrote in
+-- NPCService.makeCrawler), so nothing is ever added on top of an old pose. Faster when it moves faster.
+local crawlPhase: { [Model]: number } = {}
+local RunService = game:GetService("RunService")
+local function crawl(model: Model, dt: number)
+	local torso = model:FindFirstChild("Torso")
+	local root = model:FindFirstChild("HumanoidRootPart")
+	local rj, neck = motor(root, "RootJoint"), motor(torso, "Neck")
+	if rj == nil or root == nil or not root:IsA("BasePart") then
+		return
+	end
+	local speed = math.min(root.AssemblyLinearVelocity.Magnitude, 14)
+	local t = (crawlPhase[model] or math.random() * 6) + dt * (0.6 + speed * 0.75)
+	crawlPhase[model] = t
+	local pull = math.sin(t)
+	rj.C0 = CFrame.new(pull * 0.12, -0.95 + math.abs(pull) * 0.12, -0.5)
+		* CFrame.Angles(math.rad(-72), math.rad(pull * 10), math.rad(pull * 7))
+		* rj.C1.Rotation
+	for side, sign in { Right = 1, Left = -1 } do
+		local shoulder = motor(torso, side .. " Shoulder")
+		if shoulder then
+			local reach = 0.5 + 0.5 * sign * math.cos(t) -- 1 = stretched out ahead, 0 = pulled back to the chest
+			shoulder.C0 = CFrame.new(shoulder.C0.Position)
+				* CFrame.Angles(math.rad(105 + 65 * reach), 0, math.rad(sign * (20 - 14 * reach)))
+				* CFrame.Angles(0, math.rad(90 * sign), 0)
+		end
+	end
+	if neck then
+		neck.C0 = rotateInParent(base(neck), math.rad(48), math.rad(pull * 8), 0)
+	end
+end
+
+local crawlers: { [Model]: boolean } = {}
+RunService.PreRender:Connect(function(dt: number)
+	for m in crawlers do
+		if m.Parent == nil or m:GetAttribute("Crawler") ~= true or m:GetAttribute("Dead") == true then
+			crawlers[m] = nil
+			crawlPhase[m] = nil
+		else
+			crawl(m, dt)
+		end
+	end
+end)
+
 -- Re-applies the pose if the joints were reset since we posed them (the server writes template joint values when it
 -- spawns / reuses a zombie, which replicates over our local pose). Cheap: one CFrame compare per zombie.
 function ZombieGait.ensure(model: Model)
+	if model:GetAttribute("Crawler") == true then
+		if model:GetAttribute("Dead") ~= true then
+			crawlers[model] = true
+		end
+		return
+	end
 	local torso = model:FindFirstChild("Torso")
 	local rs = motor(torso, "Right Shoulder")
 	if rs == nil or model:GetAttribute("Boss") == true then

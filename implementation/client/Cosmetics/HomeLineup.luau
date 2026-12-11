@@ -150,6 +150,23 @@ function HomeLineup.start(origin: Vector3): Lineup
 		l.Range = 7
 		l.Brightness = 1.2
 		l.Parent = p
+		-- D-138: a soft warm-white lamp in front, so whoever stands here is seen in their own colours
+		local lamp = Instance.new("Part")
+		lamp.Anchored = true
+		lamp.CanCollide = false
+		lamp.CanQuery = false
+		lamp.CanTouch = false
+		lamp.Transparency = 1
+		lamp.Size = Vector3.one * 0.2
+		lamp.CFrame = CFrame.lookAt(pos + Vector3.new(1, 6, 7), pos + Vector3.new(0, 3.2, 0))
+		lamp.Parent = p
+		local key = Instance.new("SpotLight")
+		key.Face = Enum.NormalId.Front
+		key.Angle = 40
+		key.Range = 14
+		key.Brightness = 1.1
+		key.Color = Color3.fromRGB(255, 228, 205)
+		key.Parent = lamp
 		local b = Instance.new("BillboardGui")
 		b.Size = UDim2.fromScale(2.6, 0.7)
 		b.StudsOffset = Vector3.new(0, 2.2, 0)

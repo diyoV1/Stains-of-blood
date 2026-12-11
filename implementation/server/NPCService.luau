@@ -1190,13 +1190,16 @@ function NPCService.makeCrawler(id: number, speedMult: number, legHeight: number
 	local root = record.handle.root
 	local rootJoint = root:FindFirstChild("RootJoint")
 	if rootJoint and rootJoint:IsA("Motor6D") then
-		rootJoint.C0 = CFrame.new(0, -0.95, -0.5) * CFrame.Angles(math.rad(-72), 0, 0)
+		-- D-138: x C1 (the R6 joint frame is turned); without it the chest faced backwards
+		rootJoint.C0 = CFrame.new(0, -0.95, -0.5) * CFrame.Angles(math.rad(-72), 0, 0) * rootJoint.C1.Rotation
 	end
 	if torso then
 		for _, side in { "Left", "Right" } do
 			local shoulder = torso:FindFirstChild(side .. " Shoulder")
 			if shoulder and shoulder:IsA("Motor6D") then
-				shoulder.C0 = CFrame.new(shoulder.C0.Position) * CFrame.Angles(math.rad(160), 0, 0)
+				shoulder.C0 = CFrame.new(shoulder.C0.Position)
+					* CFrame.Angles(math.rad(160), 0, 0)
+					* CFrame.Angles(0, math.rad(if side == "Right" then 90 else -90), 0)
 			end
 		end
 	end
