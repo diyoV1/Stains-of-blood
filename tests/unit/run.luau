@@ -24,6 +24,7 @@ local specs: { (typeof(T)) -> () } = {
 	require("./Lore.spec"),
 	require("./Cutscene.spec"),
 	require("./Foley.spec"),
+	require("./Spectate.spec"),
 	require("./BossLogic.spec"),
 	require("./ArmoryLogic.spec"),
 	require("./PeekLogic.spec"),
