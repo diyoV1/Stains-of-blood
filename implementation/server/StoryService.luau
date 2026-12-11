@@ -10,6 +10,8 @@
 -- Story targets the phone tracks (PhoneConfig tag, priority StoryConfig.OBJECTIVE_PRIORITY) live in Workspace.Story.
 -- A new game (RoundService.GameStarted, e.g. after a wipe) resumes at the last checkpoint step (D-130), else step 1:
 -- the round is set back to the checkpoint's, doors and power come back, and everyone gets some Blood.
+-- D-140 save points: each checkpoint is also kept in everybody's profile (Save<n>), so the chapter resumes there next
+-- time; teammates who are out come back, and friends who join late get Blood to catch up.
 -- D-130: spoken lines ("say"), act cards ("act"), world beats ("beat"), choices (remote Choice), stalkers, escapes.
 -- Security: client input is ProximityPrompts (server-checked: alive, in reach) and the choice vote (1 or 2, only while
 -- a choice is open).
@@ -66,6 +68,9 @@ type Deps = {
 	powerOn: (() -> ())?,
 	turned: any?, -- D-139 TurnedService
 	getAlive: (() -> { any })?,
+	-- D-140
+	respawnDead: (() -> ())?,
+	saveStory: ((player: Player, chapter: number, value: number) -> ())?,
 }
 
 local deps: Deps? = nil
@@ -109,6 +114,7 @@ local nextBeat = 1
 local midDone = false
 local introSeen = false
 local waitingForDeps = false
+local caughtUp: { [number]: boolean } = {}
 local CHOICE_DELAY = 6 -- s of talk before the vote opens
 
 ------------------------------------------------------------------------------------------------ helpers
@@ -1372,6 +1378,45 @@ end
 
 ------------------------------------------------------------------------------------------------ steps
 
+-- D-140: everybody keeps this checkpoint, unless their own save is already further on.
+local function saveEveryone(step: number, round: number)
+	local c = chapter :: StoryConfig.Chapter
+	local save = (deps :: Deps).saveStory
+	if save == nil then
+		return
+	end
+	for _, p in Players:GetPlayers() do
+		local had = L.unpackSave(c, p:GetAttribute("Life_Save" .. c.number))
+		if had == nil or had <= step then
+			save(p, c.number, L.packSave(c, step, round, choices))
+		end
+	end
+	toastAll("PROGRESS SAVED")
+end
+
+-- D-140: the save this squad starts from: the host's (whoever picked the chapter), else the furthest one here.
+local function loadSave(c: StoryConfig.Chapter)
+	local hostId = ReplicatedStorage:GetAttribute(StoryConfig.HOST_ATTRIBUTE)
+	local host = if type(hostId) == "number" then Players:GetPlayerByUserId(hostId) else nil
+	local name = "Life_Save" .. c.number
+	if ReplicatedStorage:GetAttribute(StoryConfig.FRESH_ATTRIBUTE) == true then
+		local save = (deps :: Deps).saveStory
+		if host and save then
+			save(host, c.number, 0)
+		end
+		return
+	end
+	local best: number? = nil
+	for _, p in if host then { host } else Players:GetPlayers() do
+		local step, round, made = L.unpackSave(c, p:GetAttribute(name))
+		if step and (best == nil or step > best) then
+			best = step
+			checkpoint, checkpointRound = step, round
+			choices = made
+		end
+	end
+end
+
 local function finishChapter()
 	local c = chapter :: StoryConfig.Chapter
 	local d = deps :: Deps
@@ -1381,6 +1426,9 @@ local function finishChapter()
 	introSeen = false
 	local key = "Story" .. c.number
 	for _, p in Players:GetPlayers() do
+		if d.saveStory then
+			d.saveStory(p, c.number, 0) -- D-140: done: the next visit starts from the beginning
+		end
 		if not paid[p.UserId] then
 			paid[p.UserId] = true
 			local done = p:GetAttribute("Life_" .. key)
@@ -1450,6 +1498,11 @@ enterStep = function(i: number)
 		local gsNow = gameState()
 		checkpoint = i
 		checkpointRound = math.max(1, (gsNow and gsNow:GetAttribute("Round") :: number?) or checkpointRound)
+		saveEveryone(i, checkpointRound)
+		local back = (deps :: Deps).respawnDead
+		if back then
+			back() -- nobody sits out the next part
+		end
 	end
 	if step.act then
 		local top, name = string.match(step.act, "^(.-)|(.*)$")
@@ -1643,6 +1696,12 @@ local function beginChapter()
 	folder:SetAttribute("Chapter", c.number)
 	folder:SetAttribute("Name", c.name)
 	folder:SetAttribute("Contact", c.contact)
+	local fromSave = false
+	if not introSeen and checkpoint <= 1 and d then
+		loadSave(c)
+		fromSave = checkpoint > 1
+		introSeen = fromSave
+	end
 	local resume = checkpoint
 	if resume <= 1 or d == nil then
 		table.clear(choices)
@@ -1690,7 +1749,7 @@ local function beginChapter()
 				award(p, L.resumeBlood(checkpointRound), "story")
 			end
 		end
-		toastAll("BACK AT THE CHECKPOINT")
+		toastAll(if fromSave then "WHERE YOU LEFT OFF" else "BACK AT THE CHECKPOINT")
 		enterStep(resume)
 	end)
 end
@@ -1756,6 +1815,20 @@ function StoryService.start()
 					event:FireClient(p, "text", c.contact, "You're late. " .. step.title .. ".")
 				end
 			end)
+		end
+		-- D-140: a friend who comes in late gets Blood for a gun (once each)
+		local award = (deps :: Deps).award
+		if step and stepIndex > 2 and award and not caughtUp[p.UserId] then
+			caughtUp[p.UserId] = true
+			local giveUp = os.clock() + 120
+			while p.Parent and (p:GetAttribute("InGame") ~= true or aliveRoot(p) == nil) and os.clock() < giveUp do
+				task.wait(1)
+			end
+			task.wait(2)
+			if p.Parent then
+				local gs = gameState()
+				award(p, L.resumeBlood((gs and gs:GetAttribute("Round") :: number?) or 1), "story")
+			end
 		end
 	end)
 	-- Studio only: ServerStorage.StoryDevSkip:Fire() finishes the current step (playtests)

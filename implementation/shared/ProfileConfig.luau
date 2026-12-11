@@ -18,6 +18,10 @@ export type Profile = {
 	Story2: number, -- D-126: 1 = STORY chapter 2 finished
 	Story3: number, -- D-128: 1 = STORY chapter 3 finished
 	Story4: number, -- D-139: 1 = STORY chapter 4 finished
+	Save1: number, -- D-140: where the squad stopped in each story chapter (StoryConfig.logic.packSave; 0 = nothing)
+	Save2: number,
+	Save3: number,
+	Save4: number,
 	Banner: number, -- D-109: equipped banner id (BannerConfig; 0 = default)
 	SoulSeals: number, -- 2026-12-06: 1 = the Soul Seals mission finished (GOAT camo, with rank 60)
 	Prestige: number, -- D-134: times the rank was started over
@@ -41,6 +45,10 @@ local FIELDS = {
 	"Story2",
 	"Story3",
 	"Story4",
+	"Save1",
+	"Save2",
+	"Save3",
+	"Save4",
 	"Banner",
 	"SoulSeals",
 	"Lore",
@@ -106,6 +114,10 @@ function Logic.defaults(): Profile
 		Story2 = 0,
 		Story3 = 0,
 		Story4 = 0,
+		Save1 = 0,
+		Save2 = 0,
+		Save3 = 0,
+		Save4 = 0,
 		SoulSeals = 0,
 		Banner = 0,
 		Lore = 0,
@@ -138,6 +150,7 @@ function Logic.add(p: Profile, stat: string, by: number): boolean
 		or stat == "Victories"
 		or stat == "Banner"
 		or stat == "Lore"
+		or string.sub(stat, 1, 4) == "Save"
 		or stat == "Prestige"
 		or stat == "Codes"
 		or stat == "Referred"

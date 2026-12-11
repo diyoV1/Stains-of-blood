@@ -176,6 +176,35 @@ return function(T: typeof(TestHarness))
 			local _, dark = L.epilogue(three, { marta = 2 })
 			expect(good ~= dark).toBe(true)
 		end)
+		it("save points: pack and unpack every checkpoint, junk is ignored (D-140)", function()
+			for n, c in C.CHAPTERS do
+				for i, s in c.steps do
+					local made: { [string]: number } = {}
+					for k, other in c.steps do
+						if other.choice then
+							made[other.choice.id] = k % 2 + 1
+						end
+					end
+					local step, round, choices = L.unpackSave(c, L.packSave(c, i, 12, made))
+					if s.checkpoint then
+						expect(step).toBe(i)
+						expect(round).toBe(12)
+						for id, pick in made do
+							expect(choices[id]).toBe(pick)
+						end
+					else
+						expect(step).toBe(nil)
+					end
+				end
+				expect((L.unpackSave(c, 0))).toBe(nil)
+				expect((L.unpackSave(c, "x"))).toBe(nil)
+				expect((L.unpackSave(c, 199))).toBe(nil)
+				local map, chapter, fresh = L.splitKey(L.mapKey(n, true))
+				expect(map).toBe(c.map)
+				expect(chapter).toBe(n)
+				expect(fresh).toBe(true)
+			end
+		end)
 		it("spread picks far-apart points", function()
 			local pts = { { 0, 0 }, { 1, 0 }, { 100, 0 }, { 50, 80 } }
 			local pick = L.spread(pts, 3)

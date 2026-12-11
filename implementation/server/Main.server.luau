@@ -511,6 +511,15 @@ if RoundService and BossService and SpawnService then
 				powerOn = InteractionService.devPowerOn,
 				turned = TurnedService,
 				getAlive = NPCService.getAlive,
+				-- D-140
+				respawnDead = PlayerStateService.respawnDead,
+				saveStory = function(player: Player, n: number, value: number)
+					local profile = ProfileService.get(player)
+					if profile then
+						(profile :: any)["Save" .. n] = value
+						ProfileService.changed(player)
+					end
+				end,
 			})
 			TurnedService.setDeps({ -- D-139 Chapter 4
 				spawnAt = SpawnService.spawnAt,

@@ -171,6 +171,7 @@ local CHAPTER_1: Chapter = {
 			talk = say(C, "Three lamps. Ninety seconds. I'm in terrible shape for this."),
 			mid = say(D, "The one behind us just lit by itself.", A, "Don't look at it. Run."),
 			beats = { { at = 20, beat = "lightning" }, { at = 45, beat = "apparition", rig = "monk" } },
+			checkpoint = true, -- D-140
 			kind = "terminals",
 			count = 3,
 			time = 90,
@@ -460,6 +461,7 @@ local CHAPTER_2: Chapter = {
 			talk = say(B, "If the cooling fails, how long do we have?", "DR. VASK", "Long enough to regret it."),
 			mid = say(A, "One's up! Go go go!"),
 			beats = { { at = 15, beat = "quake" }, { at = 40, beat = "lightning" } },
+			checkpoint = true, -- D-140
 			kind = "terminals",
 			count = 3,
 			time = 75,
@@ -728,6 +730,7 @@ local CHAPTER_3: Chapter = {
 			talk = say(C, "Dropping a train into a river. Finally, a plan I like."),
 			mid = say(A, "Two more! MOVE!"),
 			beats = { { at = 15, beat = "quake" }, { at = 35, beat = "apparition", rig = "collector" } },
+			checkpoint = true, -- D-140
 			kind = "terminals",
 			count = 3,
 			time = 80,
@@ -1242,6 +1245,7 @@ local CHAPTER_4: Chapter = {
 			quiet = true,
 			turned = "husk",
 			music = "dread",
+			checkpoint = true, -- D-140
 			kind = "turned",
 			fight = "husk",
 			title = "FEED",
@@ -1269,6 +1273,7 @@ local CHAPTER_4: Chapter = {
 			quiet = true,
 			turned = "boss",
 			music = "boss",
+			checkpoint = true, -- D-140
 			kind = "turned",
 			fight = "boss",
 			title = "KILL EVERYTHING THAT IS LEFT",
@@ -1346,6 +1351,8 @@ local StoryConfig = {
 	ESCAPE_RADIUS = 16, -- studs round the exit that count as out
 	ESCAPE_SPEED = 11, -- studs a second assumed when a longer way out needs more time
 	STALK_HEALTH = 4000, -- health multiplier: far too strong to kill
+	FRESH_ATTRIBUTE = "StoryFresh", -- D-140 ReplicatedStorage: true = start over, ignore the save
+	HOST_ATTRIBUTE = "StoryHost", -- D-140 ReplicatedStorage: user id of whoever picked the chapter
 	RESUME_BLOOD = 1500, -- Blood each player gets when the squad resumes from a checkpoint, plus ...
 	RESUME_PER_ROUND = 400, -- ... this per round reached
 	RESUME_MAX = 8000,
@@ -1389,18 +1396,61 @@ function Logic.doneFor(player: any): (number) -> boolean
 end
 
 -- D-139: the id of a chapter in a list of maps (two chapters can share a map): "Hollowmere" or "Hollowmere#4".
-function Logic.mapKey(n: number): string
+-- D-140: `fresh` = ignore the saved progress, from the beginning: "Hollowmere#4n".
+function Logic.mapKey(n: number, fresh: boolean?): string
 	local c = StoryConfig.CHAPTERS[n]
+	if fresh then
+		return c.map .. "#" .. n .. "n"
+	end
 	return if Logic.chapterFor(c.map, StoryConfig.MODE_ID, nil) == n then c.map else c.map .. "#" .. n
 end
 
--- The other way: (map id, chapter or nil).
-function Logic.splitKey(key: string): (string, number?)
-	local map, n = string.match(key, "^(.-)#(%d+)$")
+-- The other way: (map id, chapter or nil, start over?).
+function Logic.splitKey(key: string): (string, number?, boolean)
+	local map, n, fresh = string.match(key, "^(.-)#(%d+)(n?)$")
 	if map and n then
-		return map, tonumber(n)
+		return map, tonumber(n), fresh == "n"
 	end
-	return key, nil
+	return key, nil, false
+end
+
+-- D-140 save points: where a squad stopped, as one whole number for the saved profile (Save<n>):
+-- step + 100 x round + 100000 x choices (3 values each: 0 not made, 1, 2, in step order).
+function Logic.packSave(c: Chapter, step: number, round: number, choices: { [string]: number }): number
+	local bits, place = 0, 1
+	for _, s in c.steps do
+		local ch = s.choice
+		if ch then
+			bits += math.clamp(choices[ch.id] or 0, 0, 2) * place
+			place *= 3
+		end
+	end
+	return step + 100 * math.clamp(math.floor(round), 1, 999) + 100000 * bits
+end
+
+-- nil when there is nothing to resume (no save, or the chapter has changed since).
+function Logic.unpackSave(c: Chapter, value: any): (number?, number, { [string]: number })
+	local choices: { [string]: number } = {}
+	if type(value) ~= "number" or value ~= value or value < 1 then
+		return nil, 1, choices
+	end
+	local v = math.floor(value)
+	local step, round, bits = v % 100, math.floor(v / 100) % 1000, math.floor(v / 100000)
+	local s = c.steps[step]
+	if s == nil or not s.checkpoint or step <= 1 then
+		return nil, 1, choices
+	end
+	for _, st in c.steps do
+		local ch = st.choice
+		if ch then
+			local pick = bits % 3
+			if pick > 0 then
+				choices[ch.id] = pick
+			end
+			bits = math.floor(bits / 3)
+		end
+	end
+	return step, math.max(1, round), choices
 end
 
 -- The chapter number for a map + mode choice (nil = no story): the mode must be MODE_ID and the map the chapter's.

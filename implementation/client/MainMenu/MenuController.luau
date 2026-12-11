@@ -11,6 +11,7 @@ local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local SocialService = game:GetService("SocialService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
@@ -743,6 +744,7 @@ function MenuController.start()
 		(rulesPanel :: CardPanel.Panel).open()
 	end
 	local storyPick = false -- D-107: the difficulty cards lead to the STORY chapter instead of the map list
+	local storyFresh = false -- D-140: start the chapter over instead of continuing
 	local storyChapter = 1 -- D-126: which chapter card was picked
 	local openDifficulty: () -> ()
 	local openStory: () -> ()
@@ -829,7 +831,7 @@ function MenuController.start()
 					local chapter = StoryConfig.CHAPTERS[storyChapter] or StoryConfig.CHAPTERS[1]
 					if remote and remote:IsA("RemoteEvent") then
 						remote:FireServer(
-							StoryConfig.logic.mapKey(chapter.number),
+							StoryConfig.logic.mapKey(chapter.number, storyFresh),
 							chosenDifficulty,
 							StoryConfig.MODE_ID
 						)
@@ -851,6 +853,17 @@ function MenuController.start()
 	-- D-107 STORY: chapter cards, then the difficulty
 	local storyPanel: CardPanel.Panel? = nil
 	local storyProgress = ""
+	local STORY_HINT = "Follow the texts on your phone (M). Progress saves at every checkpoint, for the whole squad."
+	local function inviteFriends()
+		local ok, can = pcall(SocialService.CanSendGameInviteAsync, SocialService, player)
+		if ok and can then
+			local options = Instance.new("ExperienceInviteOptions")
+			options.PromptMessage = "Play the Stains of Blood story with me"
+			pcall(SocialService.PromptGameInvite, SocialService, player, options)
+		elseif storyPanel then
+			storyPanel.setSubtitle("Invites are not available here.")
+		end
+	end
 	openStory = function()
 		player:SetAttribute("ChosenMode", "story")
 		local select = ReplicatedStorage:FindFirstChild("MapSelect")
@@ -863,10 +876,12 @@ function MenuController.start()
 		local progress = ""
 		for n in StoryConfig.CHAPTERS do
 			progress ..= if StoryConfig.logic.unlocked(n, done) then "1" else "0"
+			progress ..= ":" .. tostring(player:GetAttribute("Life_Save" .. n)) .. ";"
 		end
 		if storyPanel and storyProgress ~= progress then
 			(storyPanel :: CardPanel.Panel).destroy()
 			storyPanel = nil
+			storyFresh = false
 		end
 		storyProgress = progress
 		if storyPanel == nil then
@@ -882,20 +897,48 @@ function MenuController.start()
 				local open = StoryConfig.logic.unlocked(n, done)
 				-- the owner may play any chapter (D-111), but still sees which ones are locked for players
 				local before = player:GetAttribute("Life_Story" .. (n - 1))
+				-- D-140: where the squad stopped last time
+				local savedStep = StoryConfig.logic.unpackSave(c, player:GetAttribute("Life_Save" .. n))
+				local saved = if open and savedStep then c.steps[savedStep] else nil
 				local lockedForPlayers = n > 1 and not (type(before) == "number" and before >= 1)
 				table.insert(cards, {
 					title = string.format("Chapter %d: %s", n, c.name),
-					body = if open then c.blurb else string.format("Finish chapter %d to open this one.", n - 1),
+					body = if saved
+						then "Saved at: " .. saved.title
+						elseif open then c.blurb
+						else string.format("Finish chapter %d to open this one.", n - 1),
 					disabled = not open,
 					tag = if not open
 						then "LOCKED"
+						elseif saved then "CONTINUE"
 						elseif lockedForPlayers then "LOCKED (OWNER: OPEN)"
 						elseif type(finished) == "number" and finished >= 1 then "COMPLETED"
 						else nil,
 					color = chapterColors[n] or Color3.fromRGB(120, 30, 30),
 				})
 			end
-			storyPanel = CardPanel.new(scaled, deps, "STORY", cards, 2, function(k: number)
+			table.insert(cards, {
+				title = "Invite friends",
+				body = "Up to 4 of you. Everyone keeps the progress.",
+				color = Color3.fromRGB(60, 120, 220),
+			})
+			table.insert(cards, {
+				title = "Start over",
+				body = "On: the chapter begins again and its save is wiped.",
+				color = Color3.fromRGB(110, 100, 100),
+			})
+			storyPanel = CardPanel.new(scaled, deps, "STORY", cards, 3, function(k: number)
+				local inviteCard = #StoryConfig.CHAPTERS + 1
+				if k == inviteCard then
+					task.spawn(inviteFriends)
+					return
+				elseif k == inviteCard + 1 then
+					storyFresh = not storyFresh
+					local p = storyPanel :: CardPanel.Panel
+					p.setSelected(k, storyFresh)
+					p.setSubtitle(if storyFresh then "START OVER: the chapter you pick begins again." else STORY_HINT)
+					return
+				end
 				if StoryConfig.CHAPTERS[k] == nil then
 					return
 				end
@@ -908,7 +951,7 @@ function MenuController.start()
 				(storyPanel :: CardPanel.Panel).close()
 				modes.open()
 			end)
-			storyPanel.setSubtitle("Follow the texts on your phone (M). Everyone on this server plays the chapter.")
+			storyPanel.setSubtitle(STORY_HINT)
 		end
 		(storyPanel :: CardPanel.Panel).open()
 	end

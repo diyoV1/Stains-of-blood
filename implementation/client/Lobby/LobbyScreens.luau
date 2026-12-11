@@ -63,7 +63,14 @@ local function mapsFor(mode: string, open: boolean?): { Choice }
 		local done = StoryConfig.logic.doneFor(Players.LocalPlayer)
 		for n, c in StoryConfig.CHAPTERS do
 			if not open or StoryConfig.logic.unlocked(n, done) then
-				table.insert(out, { id = StoryConfig.logic.mapKey(n), name = string.format("%d. %s", n, c.name) })
+				local name = string.format("%d. %s", n, c.name)
+				-- D-140: with a saved game there are two ways in
+				if StoryConfig.logic.unpackSave(c, Players.LocalPlayer:GetAttribute("Life_Save" .. n)) then
+					table.insert(out, { id = StoryConfig.logic.mapKey(n), name = name .. " (continue)" })
+					table.insert(out, { id = StoryConfig.logic.mapKey(n, true), name = name .. " (start over)" })
+				else
+					table.insert(out, { id = StoryConfig.logic.mapKey(n), name = name })
+				end
 			end
 		end
 		return out

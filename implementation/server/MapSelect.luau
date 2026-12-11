@@ -143,7 +143,7 @@ function MapSelect.resolve(): string?
 		if chosen ~= nil or type(key) ~= "string" or #key > 64 then
 			return false
 		end
-		local id: string, wantChapter: number? = StoryConfig.logic.splitKey(key) -- D-139 "Hollowmere#4"
+		local id: string, wantChapter: number?, fresh: boolean = StoryConfig.logic.splitKey(key) -- D-139 "Hollowmere#4"
 		local chapter = StoryConfig.logic.chapterFor(id, mode, wantChapter)
 		if chapter and who then
 			local open = StoryConfig.logic.allowed(chapter, StoryConfig.logic.doneFor(who))
@@ -170,6 +170,9 @@ function MapSelect.resolve(): string?
 		end
 		-- D-107: STORY mode (3rd argument "story"); only for the chapter's own map, anything else plays normal rounds
 		storyChapter = chapter
+		-- D-140: whose save the story resumes from, or from the beginning
+		ReplicatedStorage:SetAttribute(StoryConfig.FRESH_ATTRIBUTE, fresh)
+		ReplicatedStorage:SetAttribute(StoryConfig.HOST_ATTRIBUTE, who and who.UserId)
 		signal:Fire()
 		return true
 	end
@@ -219,9 +222,9 @@ function MapSelect.resolve(): string?
 			end
 		end
 		local winner = LiveConfig.logic.mapWinner(voted, first)
-		for _, b in ballots do
-			if b.id == winner then
-				tryChoose(b.id, b.wanted, b.mode) -- the chapter was checked when the ballot was cast
+		for p, b in ballots do
+			if b.id == winner and p.Parent then
+				tryChoose(b.id, b.wanted, b.mode, p) -- the chapter was checked when the ballot was cast
 				return
 			end
 		end
@@ -271,6 +274,7 @@ function MapSelect.resolve(): string?
 	for n, c in StoryConfig.CHAPTERS do -- D-139: chapters that share a map ("Hollowmere#4")
 		if known.mapMode[c.map] then
 			known.mapMode[StoryConfig.logic.mapKey(n)] = known.mapMode[c.map]
+			known.mapMode[StoryConfig.logic.mapKey(n, true)] = known.mapMode[c.map]
 		end
 	end
 	local function readTicket(player: Player)

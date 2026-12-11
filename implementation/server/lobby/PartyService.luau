@@ -52,6 +52,7 @@ for _, m in LobbyConfig.MAPS do
 end
 for n in StoryConfig.CHAPTERS do -- D-139: chapters that share a map
 	known.mapMode[StoryConfig.logic.mapKey(n)] = "Zombies"
+	known.mapMode[StoryConfig.logic.mapKey(n, true)] = "Zombies" -- D-140 start over
 end
 PartyService.known = known
 
