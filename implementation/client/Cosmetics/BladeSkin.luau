@@ -1,6 +1,7 @@
 --!strict
 -- BladeSkin (D-120, client): makes the katana wear its blade skin (Cos_blade, CosmeticsConfig kind "blade").
---   BladeSkin.apply(model, itemId)   tints the blade, adds a glow, a slash trail and themed particles. Adds parts only for a SHAPE (welded to the blade; the viewmodel keeps them with PivotTo). Else no parts
+--   BladeSkin.apply(model, itemId)   tints the blade, adds a glow, a slash trail and themed particles. Adds parts only
+--                                    for a SHAPE (welded to the blade), else no parts
 --                                    (the first-person viewmodel moves its own parts by CFrame), only attachments,
 --                                    a Trail, a ParticleEmitter and a PointLight on the existing blade part.
 --   BladeSkin.start()                skins every player's third-person katana (ThirdPersonGun sets the gun's
@@ -136,23 +137,31 @@ function BladeSkin.apply(model: Instance, itemId: any)
 		then Vector3.new(0, 0, s.Z / 2)
 		elseif s.Y >= s.X then Vector3.new(0, s.Y / 2, 0)
 		else Vector3.new(s.X / 2, 0, 0)
-	if shape and shape.ghosts > 0 then
-		for _, sign in { -1, 1 } do -- two more blades fan out beside the real one
+	if shape and shape.ghosts > 0 and model:IsA("Model") then
+		-- two more blades fan out from the guard (the guard end is the one nearer the middle of the whole sword)
+		local mid = blade.CFrame:PointToObjectSpace(model:GetBoundingBox().Position)
+		local guard = if mid:Dot(axis) >= 0 then axis else -axis
+		local side = if axis.X ~= 0 then Vector3.zAxis else Vector3.xAxis
+		for _, sign in { -1, 1 } do
 			local g = blade:Clone()
 			g:ClearAllChildren()
 			g.Name = "SoB_BladeExtra"
-			g.Transparency = 0.45
-			local side = if axis.X ~= 0 then Vector3.zAxis elseif axis.Y ~= 0 then Vector3.zAxis else Vector3.xAxis
-			local rel = CFrame.identity
-				* CFrame.new(side * 0.28 * sign)
-				* CFrame.fromAxisAngle(axis.Unit:Cross(side), math.rad(9 * sign))
+			g.Material = Enum.Material.Neon
+			g.Color = second
+			g.Transparency = 0.35
+			local rel = CFrame.new(guard) * CFrame.fromAxisAngle(side, math.rad(9 * sign)) * CFrame.new(-guard)
 			g.CFrame = blade.CFrame * rel
+			g.Anchored = false
 			local w = Instance.new("Weld")
 			w.Part0 = blade
 			w.Part1 = g
 			w.C0 = rel
 			w.Parent = g
 			g.Parent = blade.Parent
+			local edge = shine:Clone()
+			edge.Adornee = g
+			edge.FillTransparency = 0.5
+			edge.Parent = g
 		end
 	end
 	local a0 = Instance.new("Attachment")
