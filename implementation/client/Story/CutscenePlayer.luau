@@ -19,6 +19,7 @@ local Workspace = game:GetService("Workspace")
 
 local Cutscene = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CutsceneConfig"))
 local ActorRig = require(script.Parent:WaitForChild("ActorRig"))
+local CutsceneSound = require(script.Parent:WaitForChild("CutsceneSound")) -- D-140
 local CutsceneSets = require(script.Parent:WaitForChild("CutsceneSets"))
 local MusicController = require(script.Parent.Parent:WaitForChild("MusicController")) -- D-131
 local FxSettings = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FxSettings"))
@@ -354,6 +355,7 @@ local function dropLive()
 	live = nil
 	liveIndex = 0
 	if lv then
+		CutsceneSound.stop()
 		for _, a in lv.actors do
 			a.model:Destroy()
 		end
@@ -369,6 +371,7 @@ local function giveBack()
 	end
 	active = false
 	dropLive()
+	CutsceneSound.clear()
 	for _, e in fxParts do
 		e:Destroy()
 	end
@@ -528,6 +531,11 @@ local function load(index: number)
 		shooters = {},
 	}
 	liveIndex = index
+	local before = 0
+	for i = 1, index - 1 do
+		before += C.SCENES[queue[i]].duration + C.GAP
+	end
+	CutsceneSound.begin(scene, squadNames(), startAt + before)
 end
 
 local function runAct(lv: Live, act: Cutscene.Act, now: number, late: boolean)
@@ -538,6 +546,9 @@ local function runAct(lv: Live, act: Cutscene.Act, now: number, late: boolean)
 	if act.act == "walk" and act.to then
 		ActorRig.walk(a, STAGE + v3(act.to), if late then 0.05 else (act.d or 1), now)
 	elseif act.act == "pose" and act.pose then
+		if not late and act.pose ~= a.pose then
+			CutsceneSound.pose(a, act.pose)
+		end
 		ActorRig.setPose(a, act.pose, if late then now - 1 else now)
 	elseif act.act == "glow" then
 		ActorRig.glow(a)
@@ -548,18 +559,6 @@ local function runAct(lv: Live, act: Cutscene.Act, now: number, late: boolean)
 	elseif act.act == "face" and act.yaw then
 		ActorRig.face(a, act.yaw)
 	end
-end
-
-local function sound(speed: number, volume: number)
-	local s = Instance.new("Sound")
-	s.SoundId = "rbxasset://sounds/electronicpingshort.wav"
-	s.PlaybackSpeed = speed
-	s.Volume = volume
-	s.Parent = gui
-	s:Play()
-	s.Ended:Once(function()
-		s:Destroy()
-	end)
 end
 
 -- D-130 ------------------------------------------------------------------------------------------ hits and gunfire
@@ -634,6 +633,7 @@ local function runFx(lv: Live, f: Cutscene.Fx, now: number, late: boolean)
 		ui.flash.BackgroundTransparency = 0.05
 		tween(ui.flash, 0.6, { BackgroundTransparency = 1 })
 	elseif f.fx == "shake" then
+		CutsceneSound.fx("shake")
 		lv.shake = 0.6
 		lv.shakeUntil = now + d
 	elseif f.fx == "heart" then
@@ -646,8 +646,7 @@ local function runFx(lv: Live, f: Cutscene.Fx, now: number, late: boolean)
 	elseif f.fx == "bell" then
 		MusicController.sfx("bell", 0.9)
 	elseif f.fx == "ring" then
-		sound(1.3, 0.6)
-		task.delay(0.18, sound, 1.3, 0.6)
+		CutsceneSound.fx("ring")
 	elseif f.fx == "impact" then
 		ui.flash.BackgroundTransparency = 0.1
 		tween(ui.flash, 0.35, { BackgroundTransparency = 1 })
@@ -658,6 +657,7 @@ local function runFx(lv: Live, f: Cutscene.Fx, now: number, late: boolean)
 			fxParts.grade.Contrast, fxParts.grade.Saturation = 0.9, -1
 			tween(fxParts.grade, 0.5, { Contrast = 0.14, Saturation = -0.08 })
 		end
+		CutsceneSound.fx("impact")
 		MusicController.sfx("slam", 1)
 		MusicController.sfx("boom", 1, 0.7)
 	elseif f.fx == "slam" and f.text then
@@ -677,6 +677,7 @@ local function runFx(lv: Live, f: Cutscene.Fx, now: number, late: boolean)
 	elseif f.fx == "burst" and f.a then
 		local a = lv.actors[f.a]
 		if a then
+			CutsceneSound.fx("burst")
 			burst(ActorRig.chest(a), lv.set or Workspace)
 		end
 	elseif f.fx == "riser" or f.fx == "whisper" or f.fx == "roar" or f.fx == "sting" then
@@ -691,6 +692,7 @@ local function runFx(lv: Live, f: Cutscene.Fx, now: number, late: boolean)
 	elseif f.fx == "music" and f.text then
 		MusicController.set("cutscene", f.text)
 	elseif f.fx == "alarm" then
+		CutsceneSound.fx("alarm")
 		lv.alarmUntil = now + d
 	elseif f.fx == "title" and f.text then
 		local top, main = string.match(f.text, "^(.-)|(.*)$")
@@ -868,6 +870,7 @@ local function frame(dt: number)
 	end
 	-- subtitle
 	local line = L.lineAt(lv.scene, local_t)
+	CutsceneSound.update(lv.scene, lv.actors, line, squadNames())
 	if line then
 		local who = L.speaker(line.who, squadNames())
 		ui.speaker.Text = who

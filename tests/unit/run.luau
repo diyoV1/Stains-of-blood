@@ -23,6 +23,7 @@ local specs: { (typeof(T)) -> () } = {
 	require("./Extraction.spec"),
 	require("./Lore.spec"),
 	require("./Cutscene.spec"),
+	require("./Foley.spec"),
 	require("./BossLogic.spec"),
 	require("./ArmoryLogic.spec"),
 	require("./PeekLogic.spec"),
