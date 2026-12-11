@@ -48,6 +48,7 @@ type Live = {
 }
 
 local started = false
+local CLOSEST = 4.4 -- studs: the nearest a shot may be to what it looks at
 local active = false
 local queue: { string } = {}
 local startAt = 0
@@ -801,6 +802,11 @@ local function frame(dt: number)
 	local k = if shot.snap then 1 - (1 - alpha) ^ 3 else L.ease(alpha)
 	local pos = v3(shot.from.pos):Lerp(v3(shot.to.pos), k)
 	local look = v3(shot.from.look):Lerp(v3(shot.to.look), k)
+	-- D-138: a close-up never goes nearer than this, or a raised hand covers the whole face
+	local gap = pos - look
+	if gap.Magnitude < CLOSEST and gap.Magnitude > 0.01 then
+		pos = look + gap.Unit * CLOSEST
+	end
 	local cf = CFrame.lookAt(STAGE + pos, STAGE + look)
 	-- a slow handheld drift, plus shakes
 	local hand = shot.hand or 1
