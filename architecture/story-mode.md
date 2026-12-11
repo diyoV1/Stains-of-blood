@@ -79,3 +79,10 @@ STORY card + mode flag. 4. New steps 6 (bell) and 7 (sigils). 5. Ending screen +
   animated characters.
 - Without checkpoints, a wipe at the Abbot means a full replay (about 25–40 min, HYPOTHESIS). Checkpoints can come later.
 - Not testable in Studio by Claude until the Studio MCP connects. The owner has to play it.
+
+## 6. Chapter 4 "The Last One" and chapter locks (D-139)
+
+- **Locks:** `StoryConfig.logic.unlocked/allowed`; checked on the server in `MapSelect` and `PartyService`, shown in the menu. A chapter opens when the one before it is finished. The owner can open any.
+- **Map key:** Chapter 4 reuses Hollowmere; its key is `Hollowmere#4` (`mapKey` / `splitKey`).
+- **Turned:** the player attribute `Turned` is fever, husk or boss. `TurnedService` spawns the friends as NPCs that shoot, filters damage so nobody is downed, and owns the boss bar and power cooldowns. Claws use the normal Stab remote.
+- **The boss bar always empties** (shots, then a 150 s limit): the fight is meant to be lost.

@@ -8,7 +8,7 @@ Project memory for Claude Code. Read this first in every session.
 
 - Owner: solo developer, Linux test machine (Roblox Studio via Vinegar), Windows machine available.
 - Language: Luau. Sync: Rojo. Toolchain: Rokit (`rokit.toml`). Format: StyLua. Lint: Selene.
-- Status: **playable prototype, not yet playtested by a human in a full run.** Co-op zombies on 3 maps (Hollowmere, Zone-7, Test Arena) and PvP (Free-for-all, Gun Game) on The Pit, picked from the menu. Play `builds/all-maps.rbxlx` (build: `python -I maps/tools/build_all_maps.py` then `rojo build maps/all-maps.project.json -o builds/all-maps.rbxlx`). No sounds uploaded yet; not published. See `project-management/progress.md` and `project-management/next-10-steps.md`.
+- Status: **playable prototype, not yet playtested by a human in a full run.** Co-op zombies and a 4-chapter story on Hollowmere, Zone-7 and Ashfall, plus PvP maps, picked from the menu. Play `builds/all-maps.rbxlx` (build: `python -I maps/tools/build_all_maps.py` then `rojo build maps/all-maps.project.json -o builds/all-maps.rbxlx`). No sounds uploaded yet; not published. See `project-management/progress.md` and `project-management/next-10-steps.md`.
 
 ## Hard rules
 

@@ -1,5 +1,12 @@
 # Progress log
 
+## 2026-12-10 and 12-11: D-129 to D-139
+- Everything in the 2026-12-10 audit that needed no owner input is built (see `decisions.md` D-129 to D-139).
+- D-139: chapters unlock in order; final Chapter 4 "The Last One" on Hollowmere (`TurnedConfig`, `TurnedService`,
+  `TurnedController`, `StoryConfig.CHAPTER_4`, 9 cutscenes). 654 unit tests pass.
+- Seen in Studio (solo, skipping between steps): locks, quiet steps, both monster fights, claws, powers, the last choice.
+- **Not checked**: Chapter 4 played start to finish without skipping, in co-op, on a phone or with a controller.
+
 ## 2026-12-06 (later) — Big-feature list, tracker phone (D-104), camo mastery (D-105)
 - Owner's big-feature list saved at the top of `next-10-steps.md` (phone, main quest + ending, escape, lore, ping wheel,
   friends + spectate, map bosses, camos). Owner wants to be asked before each next one.

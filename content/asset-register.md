@@ -371,6 +371,9 @@ experience; no upload, no credit needed. Footsteps and landing use Roblox built-
 measured in Studio (PlaybackLoudness: one clean burst, attack time, length); silent starts are skipped with
 `SoundConfig.START`. Status: IN GAME, owner listen-check pending.
 
+Added for D-137 (same library and licence terms as above, not separately re-checked): 9116335315 (LMG / turret shot),
+9125989548 (Blood Gate), 9120710896 (Bone Spring). Added for D-138: music track 1837247508 (Adrenaline Rush, secret song).
+
 ## Music and cinematic sounds (D-131, 2026-12-10)
 
 All from Roblox's licensed Creator Store audio library, usable in any Roblox experience. Ids in `MusicConfig`.

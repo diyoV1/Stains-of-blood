@@ -5,6 +5,25 @@ Claude adds an entry at the end of every session (before the last commit). Keep 
 
 ---
 
+## 2026-12-11 — main PC: chapter locks + final Chapter 4 (D-138, D-139)
+
+**Done (all committed, NOT pushed):** D-138 (arcade mode, third person, secret song, gunsmith by class, translations,
+Triad blade, crawl polish). D-139: chapters unlock in order (you, the owner, can open all of them) and the final chapter:
+the last zombie bites you, you turn, you fight your friends with claws, become a boss with 3 powers, then choose how it ends.
+Ground floors are now thick: bodies could fall through them when the game lagged.
+
+**Next:**
+1. Owner: play Chapter 4 start to finish without skipping, then in 2 to 4 player co-op. Say what feels off.
+2. Look check: new guns, Twin Irons, new perks / hexballs, Soul Seals on Zone-7 and Ashfall.
+3. 24-zombie performance, phone and controller test.
+4. Translate the Chapter 4 strings (`maps/tools/make_translations.py`).
+
+**Notes:** a grey Studio 3D view just means the window is minimised. `git fsck` shows 2 missing trees in old unreferenced
+history; main is intact. Waiting on the owner: publish + API access, place / pass / badge ids, boss and zombie model link,
+2 to 4 player test, sound review, "push".
+
+---
+
 ## 2026-12-10 — main PC: "do everything that's missing" (D-129 to D-137)
 
 **Done (all committed, NOT pushed):** safe saves, story v3 + music, rewards and comfort settings, live events / codes /

@@ -140,3 +140,5 @@
 | D-135 | 2026-12-10 | **Team deathmatch, two PvP maps, PvP lag compensation, join friends.** APPROVED (owner 2026-12-10: "do everything"). |
 | D-136 | 2026-12-10 | **First-night guide, better menu cards.** APPROVED (owner 2026-12-10: "do everything"). |
 | D-137 | 2026-12-10 | **Content batch: turret, teleporters, jump pads, guns, perks, hexballs, rites, Twin Irons, Soul Seals on every story map.** APPROVED (owner 2026-12-10: "do everything"). |
+| D-138 | 2026-12-10 | **Arcade mode, third person, secret song, gunsmith by class, translations, Triad blade, cutscene and crawl polish.** APPROVED (owner 2026-12-10: "do everything"). |
+| D-139 | 2026-12-11 | **Story chapters unlock in order (server-checked; the owner can open all). Final Chapter 4 "The Last One": the last bite, you turn, two fights as the monster, a last choice, the sea.** APPROVED (owner 2026-12-11: "chapter unlocked by progress", "last and final chapter"). |
